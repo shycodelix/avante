@@ -2135,6 +2135,21 @@
       "paths": [
         "vendor/pluralize/"
       ]
+    },
+    {
+      "id": "he",
+      "name": "he 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/mathiasbynens/he/blob/ab02411089036b31ddc6ec20def9a8712be41622/LICENSE-MIT.txt",
+      "source": "https://github.com/mathiasbynens/he",
+      "copyright": "Mathias Bynens",
+      "modified": false,
+      "added": "2026-12-25",
+      "note": "Whole MIT mathiasbynens/he repository at version 2.0.0 commit ab02411089036b31ddc6ec20def9a8712be41622 in vendor/he with LICENSE-MIT.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the six-entity replace chain in packages/feed/index.js stripTags with full named and numeric HTML character reference decoding (pass 68).",
+      "paths": [
+        "vendor/he/"
+      ]
     }
   ]
 }

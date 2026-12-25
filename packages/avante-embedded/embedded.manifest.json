@@ -73,6 +73,7 @@
     "src/full-access.js": "9ec8e9cce31611253768320daad3bee31caeeba378695fb7ccb24ac308282242",
     "src/game-studio.js": "1b3d113de18e6ee71f447d6bd21954b3b9c6f3b381483c40ef7d1450b87df82f",
     "src/handoff.js": "28b5616eff6c2b062639b30132fec9e1bb4443cc209b6be4a4a8b7791027f8f8",
+    "src/he.js": "99437a7c2e1fd0cc07924de0d6578dc767a8bd2a21b1da73d4b23b0723f255a4",
     "src/image.js": "75b61e4476bf31e491a44cf7ac691545246b585602e617053bb898880d4eac99",
     "src/index.js": "4bbd5d7037bfb9a93cb619af3877743ef1df0e805f4b1184e2ce7338a3dde76e",
     "src/integrations.js": "43a320356c4cf12c975c98633f923c194d7350e5ed6e1ce36bec659519d89859",

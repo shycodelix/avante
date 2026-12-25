@@ -3,13 +3,12 @@
    classification, and the small credit line rendered under every block. */
 
 import { cutTextAt } from "../avante-engine-sdk/src/text-cut.js";
+import { decodeHtmlEntities } from "../avante-engine-sdk/src/he.js";
 
 export function stripTags(html) {
-  return String(html || "")
+  return decodeHtmlEntities(String(html || "")
     .replace(/<!\[CDATA\[|\]\]>/g, "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ")
+    .replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ").trim();
 }
 

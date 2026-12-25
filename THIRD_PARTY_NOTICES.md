@@ -955,6 +955,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
+### he 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/mathiasbynens/he/blob/ab02411089036b31ddc6ec20def9a8712be41622/LICENSE-MIT.txt
+- Source: https://github.com/mathiasbynens/he
+- Copyright: Mathias Bynens
+- Modified: no
+- Added: 2026-12-25
+- Note: Whole MIT mathiasbynens/he repository at version 2.0.0 commit ab02411089036b31ddc6ec20def9a8712be41622 in vendor/he with LICENSE-MIT.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the six-entity replace chain in packages/feed/index.js stripTags with full named and numeric HTML character reference decoding (pass 68).
+
 ### ideogram-oss/ideogram4
 
 - Licence: Apache-2.0
