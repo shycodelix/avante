@@ -34,6 +34,8 @@ jobs:
         run: node --test scripts/test-ava-desktop-whisper.mjs
       - name: Linux FFmpeg provenance guard (R-438)
         run: PYTHONDONTWRITEBYTECODE=1 python3 apps/ava-desktop/scripts/test_ffmpeg_provenance.py
+      - name: Offline FFmpeg private source-kit contract (synthetic fixtures only)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 apps/ava-desktop/scripts/test_ffmpeg_source_kit.py -v
       - name: Property tests and workspace tests
         working-directory: apps/ava-desktop
         shell: bash

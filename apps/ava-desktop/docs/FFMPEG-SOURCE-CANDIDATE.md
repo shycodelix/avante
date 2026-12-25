@@ -20,7 +20,7 @@ Inputs:
 - No source patches. Commit/tree verified before creating gzip -n source
   archives, then actually build from those archives; archive hashes and
   included source COPYING files recorded. The configure recipe is in
-  `scripts/prove-ffmpeg-candidate.sh`; apt/system toolchain exact installed package
+  `scripts/build-ffmpeg-candidate.sh`; apt/system toolchain exact installed package
   versions are recorded, but ubuntu-24.04 is a moving runner image, not yet a
   bit-reproducible toolchain pin or a supported older-glibc proof.
 
@@ -52,3 +52,54 @@ durable corresponding-source package/access directions, complete dependency/
 license/toolchain review, supported distro capability coverage, and actual
 replacement package smoke have been accepted. Never change R438 metadata or
 status to imply that its legacy binary has matching sources.
+
+## Retaining and rebuilding the private v1 source kit
+
+This opt-in local tool keeps the **actual** two archives, both notices, the
+reviewed build recipe as inert text, a historical toolchain record from
+[the installed proof job](https://api.github.com/repos/shycodelix/avante/actions/jobs/159374671019),
+and a SHA-256 receipt. The verifier compares every byte against pins in the
+reviewed Engine checkout, **not** against hashes supplied by the kit. No
+downloads, extraction, subprocesses or builds occur during creation or verification.
+
+Prepare a new private directory outside Git and CI artifact directories.
+Using local clones of the two canonical upstreams above, verify the commit
+and tree IDs first. These commands reproduce the exact archives and notices
+(not GitHub-generated source downloads). Use a shell with `set -eo pipefail`:
+
+```sh
+umask 077
+inputs=$(mktemp -d)
+ff=bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee
+x=31e19f92f00c7003fa115047ce50978bc98c3a0d
+test "$(git -C "$FFMPEG_CLONE" rev-parse "$ff^{tree}")" = 1b7a172a670a09e280ab1e5f34b2c79ad02386c9
+test "$(git -C "$X264_CLONE" rev-parse "$x^{tree}")" = 898c5c5b3851a8736e44fcb69ccd2b29fd84a48f
+git -C "$FFMPEG_CLONE" archive --format=tar --prefix=ffmpeg/ "$ff" | gzip -n > "$inputs/ffmpeg.tar.gz"
+git -C "$X264_CLONE" archive --format=tar --prefix=x264/ "$x" | gzip -n > "$inputs/x264.tar.gz"
+git -C "$FFMPEG_CLONE" show "${ff}:COPYING.GPLv2" > "$inputs/ffmpeg.COPYING.GPLv2"
+git -C "$X264_CLONE" show "${x}:COPYING" > "$inputs/x264.COPYING"
+```
+
+Expected SHA-256: FFmpeg archive
+`b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61`;
+x264 archive `531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94`.
+A mismatch stops the build. Never regenerate accepted pins from the inputs.
+
+```sh
+# scripts is the absolute path to apps/ava-desktop/scripts in the trusted checkout.
+# kit_parent is an existing, nonsynced owner-only (0700) directory outside Git.
+kit="$kit_parent/r445-v1"  # must not already exist
+python3 -B "$scripts/ffmpeg_source_kit.py" create "$inputs" "$kit"
+python3 -B "$scripts/ffmpeg_source_kit.py" verify "$kit"
+# Optional: install normal x86_64 Linux build prerequisites separately, not from the kit.
+work=$(mktemp -d)
+unshare -Urn bash "$scripts/build-ffmpeg-candidate.sh" "$kit" "$work"
+sha256sum "$work/build/ffmpeg/ffmpeg"
+```
+
+Creation refuses CI, existing destinations, symlinks, traversal and repository/
+artifact output. The build uses the reviewed checkout script, never a script
+from the kit. Keep the private directories on trusted storage; do not store,
+publish or upload kit bytes, binaries or packages to CI artifacts. Local
+retention does not establish public access, identical binaries, an immutable
+toolchain, or installer compatibility. All publication gates above still apply.
