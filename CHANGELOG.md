@@ -192,6 +192,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- force local MP3 decoding and refine fictional roster (5d8ac57)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -1215,6 +1216,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate R491 release notes (822fd3b)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
 - claim R-491 by hosanna (18ab3e6)
 - expand Kanda fictional radio programming and music roster (0292e3f)
@@ -1896,4 +1898,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2546 commits scanned -->
+<!-- 2548 commits scanned -->
