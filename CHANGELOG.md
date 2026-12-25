@@ -377,6 +377,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6025579)
 - rebuild the avante engine (d21b8f1)
 - rebuild the avante engine (846f406)
 - rebuild the avante engine (eb2fab9)
@@ -1189,6 +1190,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- reconcile R-408 Rust loopback proof by hosanna (79e7faa)
+- claim R-408 by hosanna (29d96d3)
+- reconcile R-384 installed smoke proof by hosanna (e881181)
+- claim R-384 by hosanna (5f494a8)
 - finish R-472 by hosanna (295e557)
 - record pass 61 engine pin move and deploy proof (9b85ea7)
 - claim R-472 by hosanna (f2b333b)
@@ -1847,4 +1852,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2497 commits scanned -->
+<!-- 2502 commits scanned -->
