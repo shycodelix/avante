@@ -314,3 +314,12 @@ check: Reference only: https://github.com/gamedev-skills/awesome-gamedev-agent-s
 proof: https://github.com/shycodelix/shycodelix-site/actions/runs/51749831485/job/159981085364 — Room 03 archive: W then D moved the walk state above 0.8 then below 0.2. ArrowRight turned the book page; two turns rotated a cartridge at least π radians and Escape cleared the hand. Clicking Return restored exact shelf x/z and canvas focus. Keyboard/mouse at 390×844 and 1440×900, DPR 2; not touch, physical hardware, background-tab, keyboard exit/focus trap, Studio PC or a playable Seoul street.
 status: verified
 license: Original project observations; Apache-2.0 playtest reference, no code or assets imported.
+
+## k-0042
+module: Ava Clipfarm video-brief.js
+trap: Speech-lock is a pure draft, not independent audio/ASR verification. It compares caller-reviewed complete transcript and proposed caption sequences. Require matching authorized source, clip and supplied SHA-256, exact ordered cue/token identities and whole-millisecond boundaries, and one unchanged contiguous audio span. Only ASCII layout whitespace may change; never omit negation, punctuation, repeated terms or diacritics. Reject incomplete or altered evidence before ordinary brief handling. Digests bind supplied records, not source authenticity or decoded audio. Visual-only proposal, no render, queue, export, upload or post.
+check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-ava-video-draft.mjs; docs/AVA-CLIPFARM-SPEECH-LOCK.md
+proof: R494 red local 4f0ebaa1 (identical test blob in 58e448acb7be972d6ba0d48fe5e71b50abf14ae3): actual ordinary CLI succeeds, explicit incomplete speech-lock incorrectly succeeds instead of exit2. Fix local a86aa0544829eaf80a5bae584f37571232887c4a (identical feature/test blobs in 360da690e659433c19f1d34385ce533889e742c4): SDK/embedded and actual offline CLI 6 focused regressions plus 91 total creator/EDL/draft/video tests, synthetic colored-card source unchanged, no job/history or media writes. Local source/draft-contract evidence only, no actual speech/audio, hosted or public release proof.
+status: verified
+license: Original implementation and synthetic test fixtures; no reference media or music copied.
+

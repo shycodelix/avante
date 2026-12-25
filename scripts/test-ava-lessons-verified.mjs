@@ -361,3 +361,20 @@ test("R-339: playtest receipt is available for Kanda development, not travel or 
     }
   }
 });
+
+test("R-494: actual local Ava retrieves precise speech-lock draft evidence, not unrelated recipe advice", (t) => {
+  const { run } = indexedLessonCli(t);
+  const id = "knowledge/LESSONS.md#k-0042";
+  for (const flags of [["--fresh"], []]) {
+    const answer=JSON.parse(run("ask","Clipfarm speech-lock caller-reviewed transcript cue token source digest unchanged audio","--json",...flags));
+    assert.equal(answer.cached,flags.length===0);
+    const receipt=answer.sources.find(hit=>hit.source===id);
+    assert.ok(receipt,"missing speech-lock receipt");
+    assert.equal(receipt.verification,"verified");
+    assert.match(answer.reply,/speech-lock/i);
+    assert.match(answer.reply,/not independent audio\/ASR verification/i);
+    const unrelated=JSON.parse(run("search","sourdough bread recipe","--json",...flags));
+    assert.equal(unrelated.hits.some(hit=>hit.source===id),false);
+  }
+});
+
