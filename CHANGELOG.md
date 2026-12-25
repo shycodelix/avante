@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add source-bound launch teaser draft recipe (f351c5b)
 - add R-479 district graph plan and R-486 order lesson (bec2660)
 - absorb normalize-newline and wire CRLF normalization (pass 59) (f9a8c79)
 - absorb email-regex and proof-audit R-283..R-314 (pass 58) (701fce6)
@@ -377,6 +378,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bf531d4)
 - rebuild the avante engine (f1e8b0b)
 - rebuild the avante engine (6935df1)
 - rebuild the avante engine (6025579)
@@ -1192,6 +1194,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- retain R487 teaser draft guard and offline retrieval proof (4638253)
 - claim R-487 by hosanna (0d16867)
 - queue Ava Clipfarm launch teaser recipe (R-487) (104cbf4)
 - finish R-424 public marker proof by hosanna (5cf9017)
@@ -1858,4 +1861,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2508 commits scanned -->
+<!-- 2511 commits scanned -->

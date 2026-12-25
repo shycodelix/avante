@@ -93,8 +93,12 @@ function isDraftIntent(text) {
   return DRAFT_INTENT_RE.test(String(text ?? ""));
 }
 
+function isReferenceIntent(text) {
+  return /\b(?:reference|inspiration)[- ]+only\b/i.test(String(text ?? ""));
+}
+
 function draftIdFor(request) {
-  const raw = `${request.requestedKind || "clip"}|${request.source || ""}|${request.instruction || ""}`;
+  const raw = `${request.requestedKind || "clip"}|${request.referenceOnly ? request.reference || "" : request.source || ""}|${request.instruction || ""}`;
   let hash = 2166136261;
   for (let index = 0; index < raw.length; index += 1) {
     hash ^= raw.charCodeAt(index);
@@ -206,6 +210,11 @@ function requestOf(kind, source, instruction, attachments = [], requestedKind = 
   if (kind === "draft") {
     const useSource = cleanToken(source) || firstAttachment(attachments);
     const origin = ["edit", "clip", "captions", "reframe"].includes(requestedKind) ? requestedKind : "clip";
+    if (isReferenceIntent(cleanInstruction)) {
+      // A reference pointer must never be eligible for ingest, even when a contradictory edit command is present.
+      return { kind: "draft", draft: true, requestedKind: origin, referenceOnly: true, reference: useSource || null,
+        source: "", instruction: cleanInstruction, args: {}, missingSource: false };
+    }
     if (!useSource) {
       return {
         kind: "draft",
@@ -269,7 +278,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       const extra = Array.isArray(input.attachments) ? input.attachments : attachments;
       const source = typeof input.source === "string" ? input.source : "";
       const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
-      if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction))) {
+      if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction) || isReferenceIntent(instruction))) {
         return requestOf("draft", source, instruction, extra, command);
       }
       const request = requestOf(command, source, instruction, extra);
@@ -295,12 +304,13 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     if (kind === "status" || kind === "cancel") return requestOf(kind, "", rest, extra);
     const source = findSourceInText(rest);
     const instruction = source ? removeFirstSource(rest, source) : rest;
-    if (isDraftIntent(rest)) return requestOf("draft", source, instruction, extra, kind);
+    if (isDraftIntent(rest) || isReferenceIntent(instruction)) return requestOf("draft", source, instruction, extra, kind);
     return requestOf(kind, source, instruction, extra);
   }
 
   const phrase = String(text);
-  const draft = input?.draft === true || input?.intent === "draft" || isDraftIntent(phrase);
+  const referenceIntent = isReferenceIntent(removeFirstSource(phrase, findSourceInText(phrase)));
+  const draft = input?.draft === true || input?.intent === "draft" || isDraftIntent(phrase) || referenceIntent;
   let kind = "";
   let instruction = "";
   if (/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\b/i.test(phrase) || /^(?:please\s+)?caption\s+(?:this|the|it)\b/i.test(phrase)) {
@@ -947,7 +957,9 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
       return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE, rendered: false, uploaded: false, posted: false, output: "", files: [], queueEntries: 0, draftPlan: null };
     }
     const draftId = draftIdFor(request);
-    const draftPlan = planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
+    const draftPlan = request.referenceOnly
+      ? { kind: "reference-only", steps: [], needsAuthorizedMedia: true, note: "Reference inspiration only; provide authorized local source and explicit edit approval before any execution." }
+      : planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
     return {
       ok: true,
       kind: "draft",

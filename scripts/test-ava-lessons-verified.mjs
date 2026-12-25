@@ -231,3 +231,29 @@ test("R-472: actual Ava CLI retrieves canonical routing lesson fresh and cached,
     assert.equal(other.hits.some(item => item.source.endsWith("#k-0036")), false);
   }
 });
+
+test("R-487: actual Ava CLI retrieves source-bound launch teaser draft lesson fresh and cached, not unrelated", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ava-launch-teaser-lesson-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  mkdirSync(join(root,"knowledge"));
+  mkdirSync(join(root,"docs"));
+  writeFileSync(join(root,"knowledge/LESSONS.md"),readFileSync(new URL("../knowledge/LESSONS.md",import.meta.url)));
+  writeFileSync(join(root,"docs/andrew-rules.md"),"# Offline fixture rules\nKeep local evidence scoped.\n");
+  const script=fileURLToPath(new URL("./ava-ask.mjs",import.meta.url));
+  const run=(...args)=>{
+    const result=spawnSync(process.execPath,[script,...args,"--root",root],{encoding:"utf8"});
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout;
+  };
+  assert.match(run("build"),/rules read: yes/);
+  for (const flags of [["--fresh"],[]]) {
+    const answer=JSON.parse(run("ask","Clipfarm launch teaser frame-exact reference-only draft CTA hold", "--json",...flags));
+    assert.equal(answer.cached,flags.length===0);
+    const lesson=answer.sources.find(source=>source.source.endsWith("#k-0037"));
+    assert.ok(lesson,"launch teaser lesson missing from actual Ava CLI");
+    assert.match(answer.reply,/reference-only/);
+    assert.match(answer.reply,/draft/);
+    const unrelated=JSON.parse(run("search","sourdough bread recipe","--json",...flags));
+    assert.equal(unrelated.hits.some(hit=>hit.source.endsWith("#k-0037")),false);
+  }
+});
