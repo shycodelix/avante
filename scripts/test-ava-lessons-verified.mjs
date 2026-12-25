@@ -166,3 +166,20 @@ test("R-423: hosted receipt durability remains partial, never the superseded cla
   assert.ok(answer.sources.some(source => source.source.endsWith("#k-0032")));
   assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 }).some(hit => hit.source.endsWith("#k-0032")), false);
 });
+
+test("R-486: Ava retrieves the deterministic free-lane total order lesson", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  const entry = docs.find((doc) => doc.source.endsWith("#k-0034"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /deterministic total order/i);
+  assert.match(entry.text, /task fit descending.*observed score descending.*fresh\/unmeasured lanes at 0.*preference index ascending/i);
+  assert.match(entry.text, /does not claim model quality/i);
+  assert.match(entry.proof, /ae7bbd778746b4140eb982d838e8181cfea0cfe6/);
+  const index = buildKnowledgeIndex(docs);
+  const query = "Ava free lane deterministic total order observed score task fit preference index";
+  const hits = searchKnowledge(index, query, { limit: 4 });
+  assert.ok(hits.some((hit) => hit.source.endsWith("#k-0034")));
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
+    .some((hit) => hit.source.endsWith("#k-0034")), false);
+});

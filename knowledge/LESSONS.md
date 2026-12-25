@@ -250,3 +250,11 @@ check: site node --test scripts/test-skyhouse-portrait.mjs; CI actual 24 matched
 proof: https://github.com/shycodelix/shycodelix-site/pull/91 ; https://github.com/shycodelix/shycodelix-site/commit/d47842cd6c040a7fbda05f8855934ce8aa9a49f8 ; https://github.com/shycodelix/shycodelix-site/actions/runs/51654003350
 status: verified
 license: CC0 1.0 (existing Grab3D body); original procedural portrait, no imported image or new external code
+
+## k-0034
+module: shycodelix-site/lib/llm/router.js; shycodelix-site/scripts/test-llm.mjs
+trap: Ava free-lane visibility must be a deterministic total order: task fit descending, finite observed score descending with fresh/unmeasured lanes at 0, then stable preference index ascending. A comparator that switches between task-only and observed-aware modes can cycle; avoid the old measured-only branch and map candidates in one pass. Keep task-fit precedence, cooldown, disabled/unavailable/non-text/non-zero-pricing rejection, confirmed-quota handling, and R-422 failed-lane continuation in place. This fixes ordering only; it does not claim model quality, added probes/retries/time, paid lanes or a speed target.
+check: site node --test scripts/test-llm.mjs and npm run check:llm; engine node --test scripts/test-ava-lessons-verified.mjs.
+proof: site commit ae7bbd778746b4140eb982d838e8181cfea0cfe6; fail-before with old router blob 5edd8f96 at site HEAD: 87 tests, 84 pass, 3 fail (new runChat ordering actual [A,B,C] expected [C,B,A], helper missing, existing transient-429 old order), pass-after 87/87 and combined check:llm 173/173. Site production READY deploy remained rate limited at pass 60.
+status: live
+license: MIT

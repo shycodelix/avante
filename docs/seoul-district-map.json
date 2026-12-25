@@ -1,0 +1,4462 @@
+{
+  "version": "seoul-district-v1",
+  "accessGraphVersion": "seoul-access-graph-v1",
+  "districtId": "district:seoul-district-v1:8f60b74d",
+  "seed": "8f60b74d",
+  "seedValue": 2405480269,
+  "unit": "cm",
+  "axes": {
+    "x": "east",
+    "z": "south",
+    "north": "low-z"
+  },
+  "bounds": [
+    0,
+    0,
+    32000,
+    32000
+  ],
+  "cells": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,0",
+      "sx": 0,
+      "sz": 0,
+      "key": "0,0",
+      "hash": 366630581,
+      "zone": "northern-stream",
+      "bounds": [
+        0,
+        0,
+        6400,
+        6400
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,0",
+      "sx": 1,
+      "sz": 0,
+      "key": "1,0",
+      "hash": 3009023707,
+      "zone": "northern-stream",
+      "bounds": [
+        6400,
+        0,
+        12800,
+        6400
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,0",
+      "sx": 2,
+      "sz": 0,
+      "key": "2,0",
+      "hash": 1467932932,
+      "zone": "northern-stream",
+      "bounds": [
+        12800,
+        0,
+        19200,
+        6400
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,0",
+      "sx": 3,
+      "sz": 0,
+      "key": "3,0",
+      "hash": 1671332590,
+      "zone": "northern-stream",
+      "bounds": [
+        19200,
+        0,
+        25600,
+        6400
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,0",
+      "sx": 4,
+      "sz": 0,
+      "key": "4,0",
+      "hash": 339786290,
+      "zone": "northern-stream",
+      "bounds": [
+        25600,
+        0,
+        32000,
+        6400
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,1",
+      "sx": 0,
+      "sz": 1,
+      "key": "0,1",
+      "hash": 1760437344,
+      "zone": "west-market",
+      "bounds": [
+        0,
+        6400,
+        6400,
+        12800
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1",
+      "sx": 1,
+      "sz": 1,
+      "key": "1,1",
+      "hash": 2192477048,
+      "zone": "mixed",
+      "bounds": [
+        6400,
+        6400,
+        12800,
+        12800
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,1",
+      "sx": 2,
+      "sz": 1,
+      "key": "2,1",
+      "hash": 3520259952,
+      "zone": "mixed",
+      "bounds": [
+        12800,
+        6400,
+        19200,
+        12800
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1",
+      "sx": 3,
+      "sz": 1,
+      "key": "3,1",
+      "hash": 3330355350,
+      "zone": "mixed",
+      "bounds": [
+        19200,
+        6400,
+        25600,
+        12800
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,1",
+      "sx": 4,
+      "sz": 1,
+      "key": "4,1",
+      "hash": 3121425335,
+      "zone": "east-print-repair",
+      "bounds": [
+        25600,
+        6400,
+        32000,
+        12800
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,2",
+      "sx": 0,
+      "sz": 2,
+      "key": "0,2",
+      "hash": 212281727,
+      "zone": "west-market",
+      "bounds": [
+        0,
+        12800,
+        6400,
+        19200
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2",
+      "sx": 1,
+      "sz": 2,
+      "key": "1,2",
+      "hash": 70925444,
+      "zone": "mixed",
+      "bounds": [
+        6400,
+        12800,
+        12800,
+        19200
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2",
+      "sx": 2,
+      "sz": 2,
+      "key": "2,2",
+      "hash": 252133409,
+      "zone": "central-tower",
+      "bounds": [
+        12800,
+        12800,
+        19200,
+        19200
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2",
+      "sx": 3,
+      "sz": 2,
+      "key": "3,2",
+      "hash": 710289653,
+      "zone": "mixed",
+      "bounds": [
+        19200,
+        12800,
+        25600,
+        19200
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,2",
+      "sx": 4,
+      "sz": 2,
+      "key": "4,2",
+      "hash": 3774102623,
+      "zone": "east-print-repair",
+      "bounds": [
+        25600,
+        12800,
+        32000,
+        19200
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,3",
+      "sx": 0,
+      "sz": 3,
+      "key": "0,3",
+      "hash": 3599100989,
+      "zone": "west-market",
+      "bounds": [
+        0,
+        19200,
+        6400,
+        25600
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3",
+      "sx": 1,
+      "sz": 3,
+      "key": "1,3",
+      "hash": 550808948,
+      "zone": "mixed",
+      "bounds": [
+        6400,
+        19200,
+        12800,
+        25600
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,3",
+      "sx": 2,
+      "sz": 3,
+      "key": "2,3",
+      "hash": 2295389305,
+      "zone": "mixed",
+      "bounds": [
+        12800,
+        19200,
+        19200,
+        25600
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,3",
+      "sx": 3,
+      "sz": 3,
+      "key": "3,3",
+      "hash": 887255182,
+      "zone": "mixed",
+      "bounds": [
+        19200,
+        19200,
+        25600,
+        25600
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,3",
+      "sx": 4,
+      "sz": 3,
+      "key": "4,3",
+      "hash": 546383682,
+      "zone": "east-print-repair",
+      "bounds": [
+        25600,
+        19200,
+        32000,
+        25600
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,4",
+      "sx": 0,
+      "sz": 4,
+      "key": "0,4",
+      "hash": 854751819,
+      "zone": "southern-hill",
+      "bounds": [
+        0,
+        25600,
+        6400,
+        32000
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,4",
+      "sx": 1,
+      "sz": 4,
+      "key": "1,4",
+      "hash": 3683913963,
+      "zone": "southern-hill",
+      "bounds": [
+        6400,
+        25600,
+        12800,
+        32000
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,4",
+      "sx": 2,
+      "sz": 4,
+      "key": "2,4",
+      "hash": 4242251595,
+      "zone": "southern-hill",
+      "bounds": [
+        12800,
+        25600,
+        19200,
+        32000
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,4",
+      "sx": 3,
+      "sz": 4,
+      "key": "3,4",
+      "hash": 497788737,
+      "zone": "southern-hill",
+      "bounds": [
+        19200,
+        25600,
+        25600,
+        32000
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,4",
+      "sx": 4,
+      "sz": 4,
+      "key": "4,4",
+      "hash": 3727395366,
+      "zone": "southern-hill",
+      "bounds": [
+        25600,
+        25600,
+        32000,
+        32000
+      ]
+    }
+  ],
+  "parcels": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:0,0/parcel:stream-0",
+      "slug": "stream-0",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:0,0",
+      "sectorKey": "0,0",
+      "zone": "northern-stream",
+      "kind": "stream",
+      "bounds": [
+        200,
+        600,
+        6200,
+        1600
+      ],
+      "collider": null,
+      "assetRef": "cc0:water/stream",
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,0/parcel:stream-1",
+      "slug": "stream-1",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:1,0",
+      "sectorKey": "1,0",
+      "zone": "northern-stream",
+      "kind": "stream",
+      "bounds": [
+        6600,
+        600,
+        12600,
+        1600
+      ],
+      "collider": null,
+      "assetRef": "cc0:water/stream",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,0/parcel:stream-2",
+      "slug": "stream-2",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:2,0",
+      "sectorKey": "2,0",
+      "zone": "northern-stream",
+      "kind": "stream",
+      "bounds": [
+        13000,
+        600,
+        19000,
+        1600
+      ],
+      "collider": null,
+      "assetRef": "cc0:water/stream",
+      "variant": 1
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,0/parcel:stream-3",
+      "slug": "stream-3",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:3,0",
+      "sectorKey": "3,0",
+      "zone": "northern-stream",
+      "kind": "stream",
+      "bounds": [
+        19400,
+        600,
+        25400,
+        1600
+      ],
+      "collider": null,
+      "assetRef": "cc0:water/stream",
+      "variant": 1
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:4,0/parcel:stream-4",
+      "slug": "stream-4",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:4,0",
+      "sectorKey": "4,0",
+      "zone": "northern-stream",
+      "kind": "stream",
+      "bounds": [
+        25800,
+        600,
+        31800,
+        1600
+      ],
+      "collider": null,
+      "assetRef": "cc0:water/stream",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block",
+      "slug": "north-block",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:2,1",
+      "sectorKey": "2,1",
+      "zone": "north-block",
+      "kind": "neutral",
+      "bounds": [
+        13400,
+        6600,
+        18600,
+        10200
+      ],
+      "collider": [
+        13400,
+        6600,
+        18600,
+        10200
+      ],
+      "assetRef": "original:blender/ps2-block",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "slug": "tower",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:2,2",
+      "sectorKey": "2,2",
+      "zone": "central-tower",
+      "kind": "tower",
+      "bounds": [
+        13700,
+        13700,
+        18300,
+        18300
+      ],
+      "collider": [
+        13700,
+        13700,
+        18300,
+        18300
+      ],
+      "assetRef": "original:blender/ps2-tower",
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "slug": "west-north",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:1,1",
+      "sectorKey": "1,1",
+      "zone": "west-market",
+      "kind": "establishment",
+      "bounds": [
+        6800,
+        6600,
+        10200,
+        10400
+      ],
+      "collider": [
+        6800,
+        6600,
+        10200,
+        10400
+      ],
+      "assetRef": "original:blender/ps2-market-block",
+      "variant": 1
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "slug": "west-mid",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:1,2",
+      "sectorKey": "1,2",
+      "zone": "west-market",
+      "kind": "establishment",
+      "bounds": [
+        6800,
+        13200,
+        10200,
+        19000
+      ],
+      "collider": [
+        6800,
+        13200,
+        10200,
+        19000
+      ],
+      "assetRef": "original:blender/ps2-market-block",
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "slug": "west-south",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:1,3",
+      "sectorKey": "1,3",
+      "zone": "west-market",
+      "kind": "establishment",
+      "bounds": [
+        6800,
+        21600,
+        10200,
+        25200
+      ],
+      "collider": [
+        6800,
+        21600,
+        10200,
+        25200
+      ],
+      "assetRef": "original:blender/ps2-market-block",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "slug": "east-north",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:3,1",
+      "sectorKey": "3,1",
+      "zone": "east-print-repair",
+      "kind": "establishment",
+      "bounds": [
+        21800,
+        6600,
+        25200,
+        10400
+      ],
+      "collider": [
+        21800,
+        6600,
+        25200,
+        10400
+      ],
+      "assetRef": "original:blender/ps2-print-block",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "slug": "east-mid",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:3,2",
+      "sectorKey": "3,2",
+      "zone": "east-print-repair",
+      "kind": "establishment",
+      "bounds": [
+        21800,
+        13200,
+        25200,
+        19000
+      ],
+      "collider": [
+        21800,
+        13200,
+        25200,
+        19000
+      ],
+      "assetRef": "original:blender/ps2-print-block",
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,3/parcel:east-south",
+      "slug": "east-south",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:3,3",
+      "sectorKey": "3,3",
+      "zone": "east-print-repair",
+      "kind": "neutral",
+      "bounds": [
+        21800,
+        21600,
+        25200,
+        25200
+      ],
+      "collider": [
+        21800,
+        21600,
+        25200,
+        25200
+      ],
+      "assetRef": "original:blender/ps2-block",
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,3/parcel:south-hill",
+      "slug": "south-hill",
+      "cellId": "district:seoul-district-v1:8f60b74d/cell:2,3",
+      "sectorKey": "2,3",
+      "zone": "southern-hill",
+      "kind": "hill",
+      "bounds": [
+        13400,
+        21600,
+        18600,
+        25200
+      ],
+      "collider": null,
+      "assetRef": "original:blender/ps2-hill-ridge",
+      "variant": 0
+    }
+  ],
+  "establishments": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "name": "Central Tower Hub",
+      "category": "tower",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/service:wayfinding",
+          "action": "wayfinding",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/station:wayfinding",
+          "schema": {
+            "verb": "ask-hub-info",
+            "inputs": [
+              "destination"
+            ],
+            "outputs": [
+              "route-hint"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "name": "Corner Store",
+      "category": "convenience",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/service:buy-snack-drink",
+          "action": "buy-snack-drink",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/station:buy-snack-drink",
+          "schema": {
+            "verb": "purchase",
+            "inputs": [
+              "itemId",
+              "quantity"
+            ],
+            "outputs": [
+              "inventoryDelta",
+              "receipt"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "name": "Market Cafe",
+      "category": "cafe",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/service:order-food-sit",
+          "action": "order-food-sit",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/station:order-food-sit",
+          "schema": {
+            "verb": "order-and-sit",
+            "inputs": [
+              "menuItem"
+            ],
+            "outputs": [
+              "inventoryDelta",
+              "seatedState"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "name": "Produce Stall",
+      "category": "market",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/service:buy-produce",
+          "action": "buy-produce",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/station:buy-produce",
+          "schema": {
+            "verb": "purchase",
+            "inputs": [
+              "itemId",
+              "quantity"
+            ],
+            "outputs": [
+              "inventoryDelta",
+              "receipt"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "name": "Print Shop",
+      "category": "print",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/service:print-documents",
+          "action": "print-documents",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/station:print-documents",
+          "schema": {
+            "verb": "print",
+            "inputs": [
+              "documentId",
+              "copies"
+            ],
+            "outputs": [
+              "printJob",
+              "receipt"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "name": "Electronics Repair",
+      "category": "repair",
+      "exteriorPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/exteriorPortal:door",
+      "interiorReturnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return",
+      "interiorId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interior:main",
+      "services": [
+        {
+          "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/service:repair-device",
+          "action": "repair-device",
+          "stationId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/station:repair-device",
+          "schema": {
+            "verb": "repair",
+            "inputs": [
+              "deviceId",
+              "faultCode"
+            ],
+            "outputs": [
+              "deviceState",
+              "serviceReceipt"
+            ],
+            "repeatable": true,
+            "interruptible": true
+          }
+        }
+      ]
+    }
+  ],
+  "exteriorPortals": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "point": [
+        16000,
+        18300
+      ],
+      "facing": "south",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return",
+      "graphNodeId": "portal:central-tower-hub:exterior"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "point": [
+        10200,
+        8500
+      ],
+      "facing": "east",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return",
+      "graphNodeId": "portal:market-corner-store:exterior"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "point": [
+        10200,
+        16000
+      ],
+      "facing": "east",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return",
+      "graphNodeId": "portal:market-cafe:exterior"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "point": [
+        10200,
+        23400
+      ],
+      "facing": "east",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return",
+      "graphNodeId": "portal:market-produce:exterior"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "point": [
+        21800,
+        8500
+      ],
+      "facing": "west",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return",
+      "graphNodeId": "portal:east-print-shop:exterior"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/exteriorPortal:door",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "point": [
+        21800,
+        16000
+      ],
+      "facing": "west",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return",
+      "graphNodeId": "portal:east-repair-shop:exterior"
+    }
+  ],
+  "interiorPortals": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "point": [
+        16000,
+        17900
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/exteriorPortal:door",
+      "graphNodeId": "portal:central-tower-hub:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "point": [
+        9850,
+        8500
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/exteriorPortal:door",
+      "graphNodeId": "portal:market-corner-store:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "point": [
+        9850,
+        16000
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/exteriorPortal:door",
+      "graphNodeId": "portal:market-cafe:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "point": [
+        9850,
+        23400
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/exteriorPortal:door",
+      "graphNodeId": "portal:market-produce:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "point": [
+        22150,
+        8500
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/exteriorPortal:door",
+      "graphNodeId": "portal:east-print-shop:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "point": [
+        22150,
+        16000
+      ],
+      "returnsTo": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/exteriorPortal:door",
+      "pairedPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/exteriorPortal:door",
+      "graphNodeId": "portal:east-repair-shop:interior",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return"
+    }
+  ],
+  "interiors": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return",
+      "bounds": [
+        15900,
+        17400,
+        16100,
+        19200
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/station:wayfinding"
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return",
+      "bounds": [
+        9400,
+        8400,
+        11000,
+        8600
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/station:buy-snack-drink"
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return",
+      "bounds": [
+        9400,
+        15900,
+        11000,
+        16100
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/station:order-food-sit"
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return",
+      "bounds": [
+        9400,
+        23300,
+        11000,
+        23500
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/station:buy-produce"
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return",
+      "bounds": [
+        21700,
+        8400,
+        22600,
+        8600
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/station:print-documents"
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interior:main",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "returnPortalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return",
+      "bounds": [
+        21700,
+        15900,
+        22600,
+        16100
+      ],
+      "stations": [
+        "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/station:repair-device"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/station:wayfinding",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "action": "wayfinding",
+      "schema": {
+        "verb": "ask-hub-info",
+        "inputs": [
+          "destination"
+        ],
+        "outputs": [
+          "route-hint"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        16000,
+        17500
+      ],
+      "graphNodeId": "station:central-tower-hub:wayfinding"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/station:buy-snack-drink",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "action": "buy-snack-drink",
+      "schema": {
+        "verb": "purchase",
+        "inputs": [
+          "itemId",
+          "quantity"
+        ],
+        "outputs": [
+          "inventoryDelta",
+          "receipt"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        9500,
+        8500
+      ],
+      "graphNodeId": "station:market-corner-store:buy-snack-drink"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/station:order-food-sit",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "action": "order-food-sit",
+      "schema": {
+        "verb": "order-and-sit",
+        "inputs": [
+          "menuItem"
+        ],
+        "outputs": [
+          "inventoryDelta",
+          "seatedState"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        9500,
+        16000
+      ],
+      "graphNodeId": "station:market-cafe:order-food-sit"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/station:buy-produce",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "action": "buy-produce",
+      "schema": {
+        "verb": "purchase",
+        "inputs": [
+          "itemId",
+          "quantity"
+        ],
+        "outputs": [
+          "inventoryDelta",
+          "receipt"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        9500,
+        23400
+      ],
+      "graphNodeId": "station:market-produce:buy-produce"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/station:print-documents",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "action": "print-documents",
+      "schema": {
+        "verb": "print",
+        "inputs": [
+          "documentId",
+          "copies"
+        ],
+        "outputs": [
+          "printJob",
+          "receipt"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        22500,
+        8500
+      ],
+      "graphNodeId": "station:east-print-shop:print-documents"
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/station:repair-device",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "action": "repair-device",
+      "schema": {
+        "verb": "repair",
+        "inputs": [
+          "deviceId",
+          "faultCode"
+        ],
+        "outputs": [
+          "deviceState",
+          "serviceReceipt"
+        ],
+        "repeatable": true,
+        "interruptible": true
+      },
+      "point": [
+        22500,
+        16000
+      ],
+      "graphNodeId": "station:east-repair-shop:repair-device"
+    }
+  ],
+  "assets": [
+    {
+      "id": "original:blender/ps2-tower",
+      "kind": "building",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original Blender mesh authored for Avante"
+    },
+    {
+      "id": "original:blender/ps2-block",
+      "kind": "building",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original Blender mesh authored for Avante"
+    },
+    {
+      "id": "original:blender/ps2-market-block",
+      "kind": "building",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original Blender mesh authored for Avante"
+    },
+    {
+      "id": "original:blender/ps2-print-block",
+      "kind": "building",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original Blender mesh authored for Avante"
+    },
+    {
+      "id": "original:blender/ps2-hill-ridge",
+      "kind": "terrain",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original Blender terrain authored for Avante"
+    },
+    {
+      "id": "original:atlas/ps2-dusk",
+      "kind": "atlas",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original PS2-era dusk atlas authored for Avante"
+    },
+    {
+      "id": "original:pbr/ps2-plaster",
+      "kind": "pbr",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original plaster PBR variant authored for Avante"
+    },
+    {
+      "id": "cc0:water/stream",
+      "kind": "terrain",
+      "licence": "CC0-1.0",
+      "provenance": "CC0",
+      "source": "CC0 procedural stream material"
+    },
+    {
+      "id": "cc0:pbr/asphalt-dusk",
+      "kind": "pbr",
+      "licence": "CC0-1.0",
+      "provenance": "CC0",
+      "source": "CC0 asphalt PBR variant"
+    },
+    {
+      "id": "cc0:prop/bench",
+      "kind": "decor",
+      "licence": "CC0-1.0",
+      "provenance": "CC0",
+      "source": "CC0 street bench"
+    },
+    {
+      "id": "cc0:prop/planter",
+      "kind": "decor",
+      "licence": "CC0-1.0",
+      "provenance": "CC0",
+      "source": "CC0 planter"
+    },
+    {
+      "id": "cc0:prop/lantern-frame",
+      "kind": "decor",
+      "licence": "CC0-1.0",
+      "provenance": "CC0",
+      "source": "CC0 lantern frame"
+    },
+    {
+      "id": "original:prop/utility-box",
+      "kind": "decor",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original utility-box mesh authored for Avante"
+    },
+    {
+      "id": "original:prop/signage-frame",
+      "kind": "decor",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original blank signage frame authored for Avante"
+    },
+    {
+      "id": "original:npc/shared-rig",
+      "kind": "character",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original shared NPC rig descriptor"
+    },
+    {
+      "id": "original:vehicle/compact",
+      "kind": "vehicle",
+      "licence": "CC0-1.0",
+      "provenance": "original",
+      "source": "original compact vehicle descriptor"
+    }
+  ],
+  "decorations": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        9361,
+        9565
+      ],
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        9014,
+        8202
+      ],
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "assetRef": "cc0:prop/planter",
+      "offset": [
+        7311,
+        18176
+      ],
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "assetRef": "cc0:prop/lantern-frame",
+      "offset": [
+        7637,
+        17553
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        9274,
+        23579
+      ],
+      "variant": 1
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "assetRef": "original:prop/utility-box",
+      "offset": [
+        7533,
+        25045
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        13833,
+        7507
+      ],
+      "variant": 1
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        15656,
+        7406
+      ],
+      "variant": 3
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "assetRef": "original:prop/utility-box",
+      "offset": [
+        16436,
+        15888
+      ],
+      "variant": 0
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        14610,
+        17591
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "assetRef": "original:prop/signage-frame",
+      "offset": [
+        24194,
+        7188
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/decoration:02",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north",
+      "assetRef": "cc0:prop/lantern-frame",
+      "offset": [
+        22342,
+        7797
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid",
+      "assetRef": "cc0:prop/bench",
+      "offset": [
+        23863,
+        14450
+      ],
+      "variant": 2
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/cell:3,3/parcel:east-south/decoration:01",
+      "targetId": "district:seoul-district-v1:8f60b74d/cell:3,3/parcel:east-south",
+      "assetRef": "original:prop/utility-box",
+      "offset": [
+        22841,
+        24321
+      ],
+      "variant": 2
+    }
+  ],
+  "npcs": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-01",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 57673,
+          "endTick": 58615,
+          "nodeId": "station:central-tower-hub:wayfinding",
+          "action": "wayfinding"
+        },
+        {
+          "startTick": 167451,
+          "endTick": 197624,
+          "nodeId": "sidewalk:outer-w",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-02",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 2889,
+          "endTick": 17221,
+          "nodeId": "station:market-corner-store:buy-snack-drink",
+          "action": "buy-snack-drink"
+        },
+        {
+          "startTick": 148784,
+          "endTick": 217058,
+          "nodeId": "sidewalk:s-radial-n",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-03",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 57681,
+          "endTick": 61094,
+          "nodeId": "station:market-cafe:order-food-sit",
+          "action": "order-food-sit"
+        },
+        {
+          "startTick": 185405,
+          "endTick": 215455,
+          "nodeId": "sidewalk:inner-w",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-04",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 21710,
+          "endTick": 35255,
+          "nodeId": "station:market-produce:buy-produce",
+          "action": "buy-produce"
+        },
+        {
+          "startTick": 180800,
+          "endTick": 228340,
+          "nodeId": "sidewalk:outer-n2",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-05",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 64887,
+          "endTick": 76532,
+          "nodeId": "station:east-print-shop:print-documents",
+          "action": "print-documents"
+        },
+        {
+          "startTick": 183181,
+          "endTick": 229557,
+          "nodeId": "sidewalk:outer-n1",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:shopkeeper-06",
+      "role": "shopkeeper",
+      "establishmentId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop",
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 45660,
+          "endTick": 50423,
+          "nodeId": "station:east-repair-shop:repair-device",
+          "action": "repair-device"
+        },
+        {
+          "startTick": 168142,
+          "endTick": 225600,
+          "nodeId": "sidewalk:e-radial-w",
+          "action": "return-offer"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:resident-07",
+      "role": "resident",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 54331,
+          "endTick": 66239,
+          "nodeId": "sidewalk:w-radial-e",
+          "action": "walk"
+        },
+        {
+          "startTick": 182667,
+          "endTick": 195209,
+          "nodeId": "sidewalk:promenade-n2",
+          "action": "walk"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:courier-08",
+      "role": "courier",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 62821,
+          "endTick": 74942,
+          "nodeId": "sidewalk:outer-e",
+          "action": "walk"
+        },
+        {
+          "startTick": 187973,
+          "endTick": 217764,
+          "nodeId": "sidewalk:outer-n2",
+          "action": "walk"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:walker-09",
+      "role": "walker",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 65773,
+          "endTick": 76665,
+          "nodeId": "sidewalk:inner-e",
+          "action": "walk"
+        },
+        {
+          "startTick": 157755,
+          "endTick": 211078,
+          "nodeId": "sidewalk:inner-w",
+          "action": "walk"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:resident-10",
+      "role": "resident",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 33899,
+          "endTick": 44668,
+          "nodeId": "sidewalk:outer-n3",
+          "action": "walk"
+        },
+        {
+          "startTick": 175893,
+          "endTick": 216207,
+          "nodeId": "sidewalk:outer-w",
+          "action": "walk"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:courier-11",
+      "role": "courier",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 60218,
+          "endTick": 69632,
+          "nodeId": "sidewalk:inner-nw",
+          "action": "walk"
+        },
+        {
+          "startTick": 148002,
+          "endTick": 219554,
+          "nodeId": "sidewalk:promenade-n2",
+          "action": "walk"
+        }
+      ]
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/npc:walker-12",
+      "role": "walker",
+      "establishmentId": null,
+      "assetRef": "original:npc/shared-rig",
+      "schedule": [
+        {
+          "startTick": 30395,
+          "endTick": 43546,
+          "nodeId": "sidewalk:inner-nw",
+          "action": "walk"
+        },
+        {
+          "startTick": 167785,
+          "endTick": 198357,
+          "nodeId": "sidewalk:s-radial-n",
+          "action": "walk"
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:parked-01",
+      "kind": "parked",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:2,1/parcel:north-block",
+      "point": [
+        13150,
+        8746
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 0,
+      "spawnTick": 4087
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:parked-02",
+      "kind": "parked",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north",
+      "point": [
+        10450,
+        10211
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 3,
+      "spawnTick": 4139
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:parked-03",
+      "kind": "parked",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid",
+      "point": [
+        6550,
+        13233
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 0,
+      "spawnTick": 1686
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:parked-04",
+      "kind": "parked",
+      "parcelId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south",
+      "point": [
+        10450,
+        21636
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 1,
+      "spawnTick": 4187
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:loop-outer",
+      "kind": "loop",
+      "laneRing": "outer",
+      "laneIds": [
+        "lane:outer-north",
+        "lane:outer-east",
+        "lane:outer-south",
+        "lane:outer-west"
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 0,
+      "spawnTick": 4999
+    },
+    {
+      "id": "district:seoul-district-v1:8f60b74d/vehicle:loop-inner",
+      "kind": "loop",
+      "laneRing": "inner",
+      "laneIds": [
+        "lane:inner-north",
+        "lane:inner-east",
+        "lane:inner-south",
+        "lane:inner-west"
+      ],
+      "assetRef": "original:vehicle/compact",
+      "variant": 0,
+      "spawnTick": 655
+    }
+  ],
+  "graph": {
+    "version": "seoul-access-graph-v1",
+    "hubNodeId": "portal:central-tower-hub:exterior",
+    "nodes": [
+      {
+        "id": "lane:inner-ne",
+        "point": [
+          20000,
+          12000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:inner-nw",
+        "point": [
+          12000,
+          12000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:inner-se",
+        "point": [
+          20000,
+          20000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:inner-sw",
+        "point": [
+          12000,
+          20000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:outer-ne",
+        "point": [
+          29000,
+          3000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:outer-nw",
+        "point": [
+          3000,
+          3000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:outer-se",
+        "point": [
+          29000,
+          29000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "lane:outer-sw",
+        "point": [
+          3000,
+          29000
+        ],
+        "kind": "vehicle-lane"
+      },
+      {
+        "id": "portal:central-tower-hub:exterior",
+        "point": [
+          16000,
+          18300
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/exteriorPortal:door"
+      },
+      {
+        "id": "portal:central-tower-hub:interior",
+        "point": [
+          16000,
+          17900
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/interiorPortal:return"
+      },
+      {
+        "id": "portal:east-print-shop:exterior",
+        "point": [
+          21800,
+          8500
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/exteriorPortal:door"
+      },
+      {
+        "id": "portal:east-print-shop:interior",
+        "point": [
+          22150,
+          8500
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/interiorPortal:return"
+      },
+      {
+        "id": "portal:east-repair-shop:exterior",
+        "point": [
+          21800,
+          16000
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/exteriorPortal:door"
+      },
+      {
+        "id": "portal:east-repair-shop:interior",
+        "point": [
+          22150,
+          16000
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/interiorPortal:return"
+      },
+      {
+        "id": "portal:market-cafe:exterior",
+        "point": [
+          10200,
+          16000
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/exteriorPortal:door"
+      },
+      {
+        "id": "portal:market-cafe:interior",
+        "point": [
+          9850,
+          16000
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/interiorPortal:return"
+      },
+      {
+        "id": "portal:market-corner-store:exterior",
+        "point": [
+          10200,
+          8500
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/exteriorPortal:door"
+      },
+      {
+        "id": "portal:market-corner-store:interior",
+        "point": [
+          9850,
+          8500
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/interiorPortal:return"
+      },
+      {
+        "id": "portal:market-produce:exterior",
+        "point": [
+          10200,
+          23400
+        ],
+        "kind": "portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/exteriorPortal:door"
+      },
+      {
+        "id": "portal:market-produce:interior",
+        "point": [
+          9850,
+          23400
+        ],
+        "kind": "interior-portal",
+        "portalId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/interiorPortal:return"
+      },
+      {
+        "id": "sidewalk:e-radial-w",
+        "point": [
+          28500,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-e",
+        "point": [
+          21000,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-n",
+        "point": [
+          16000,
+          11000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-ne",
+        "point": [
+          21000,
+          11000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-nw",
+        "point": [
+          11000,
+          11000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-s",
+        "point": [
+          16000,
+          21000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-se",
+        "point": [
+          21000,
+          21000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-sw",
+        "point": [
+          11000,
+          21000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:inner-w",
+        "point": [
+          11000,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:n-radial-s",
+        "point": [
+          16000,
+          3500
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-e",
+        "point": [
+          30000,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-n1",
+        "point": [
+          9600,
+          2000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-n2",
+        "point": [
+          16000,
+          2000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-n3",
+        "point": [
+          22400,
+          2000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-ne",
+        "point": [
+          30000,
+          2000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-nw",
+        "point": [
+          2000,
+          2000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-s",
+        "point": [
+          16000,
+          30000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-se",
+        "point": [
+          30000,
+          30000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-sw",
+        "point": [
+          2000,
+          30000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:outer-w",
+        "point": [
+          2000,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:promenade-n1",
+        "point": [
+          9600,
+          300
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:promenade-n2",
+        "point": [
+          16000,
+          300
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:promenade-n3",
+        "point": [
+          22400,
+          300
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:s-radial-n",
+        "point": [
+          16000,
+          28500
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "sidewalk:w-radial-e",
+        "point": [
+          3500,
+          16000
+        ],
+        "kind": "sidewalk"
+      },
+      {
+        "id": "station:central-tower-hub:wayfinding",
+        "point": [
+          16000,
+          17500
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:2,2/parcel:tower/establishment:central-tower-hub/station:wayfinding"
+      },
+      {
+        "id": "station:east-print-shop:print-documents",
+        "point": [
+          22500,
+          8500
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:3,1/parcel:east-north/establishment:east-print-shop/station:print-documents"
+      },
+      {
+        "id": "station:east-repair-shop:repair-device",
+        "point": [
+          22500,
+          16000
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:3,2/parcel:east-mid/establishment:east-repair-shop/station:repair-device"
+      },
+      {
+        "id": "station:market-cafe:order-food-sit",
+        "point": [
+          9500,
+          16000
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:1,2/parcel:west-mid/establishment:market-cafe/station:order-food-sit"
+      },
+      {
+        "id": "station:market-corner-store:buy-snack-drink",
+        "point": [
+          9500,
+          8500
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:1,1/parcel:west-north/establishment:market-corner-store/station:buy-snack-drink"
+      },
+      {
+        "id": "station:market-produce:buy-produce",
+        "point": [
+          9500,
+          23400
+        ],
+        "kind": "station",
+        "stationId": "district:seoul-district-v1:8f60b74d/cell:1,3/parcel:west-south/establishment:market-produce/station:buy-produce"
+      }
+    ],
+    "edges": [
+      {
+        "id": "crossing:central-tower-hub",
+        "kind": "crossing",
+        "from": "portal:central-tower-hub:exterior",
+        "to": "sidewalk:inner-s",
+        "points": [
+          [
+            16000,
+            18300
+          ],
+          [
+            16000,
+            21000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:central-tower-hub:a",
+            "node": "portal:central-tower-hub:exterior",
+            "side": "south",
+            "opposite": "crossing:central-tower-hub:b"
+          },
+          {
+            "id": "crossing:central-tower-hub:b",
+            "node": "sidewalk:inner-s",
+            "side": "north",
+            "opposite": "crossing:central-tower-hub:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "lane",
+        "crossesId": "lane:inner-south",
+        "pairedPortals": [
+          {
+            "node": "portal:central-tower-hub:exterior",
+            "side": "south",
+            "socket": "crossing:central-tower-hub:a"
+          },
+          {
+            "node": "sidewalk:inner-s",
+            "side": "north",
+            "socket": "crossing:central-tower-hub:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:outer-east",
+        "kind": "crossing",
+        "from": "sidewalk:e-radial-w",
+        "to": "sidewalk:outer-e",
+        "points": [
+          [
+            28500,
+            16000
+          ],
+          [
+            30000,
+            16000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:outer-east:a",
+            "node": "sidewalk:e-radial-w",
+            "side": "east",
+            "opposite": "crossing:outer-east:b"
+          },
+          {
+            "id": "crossing:outer-east:b",
+            "node": "sidewalk:outer-e",
+            "side": "west",
+            "opposite": "crossing:outer-east:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "lane",
+        "crossesId": "lane:outer-east",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:e-radial-w",
+            "side": "east",
+            "socket": "crossing:outer-east:a"
+          },
+          {
+            "node": "sidewalk:outer-e",
+            "side": "west",
+            "socket": "crossing:outer-east:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:outer-north",
+        "kind": "crossing",
+        "from": "sidewalk:n-radial-s",
+        "to": "sidewalk:outer-n2",
+        "points": [
+          [
+            16000,
+            3500
+          ],
+          [
+            16000,
+            2000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:outer-north:a",
+            "node": "sidewalk:n-radial-s",
+            "side": "north",
+            "opposite": "crossing:outer-north:b"
+          },
+          {
+            "id": "crossing:outer-north:b",
+            "node": "sidewalk:outer-n2",
+            "side": "south",
+            "opposite": "crossing:outer-north:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "lane",
+        "crossesId": "lane:outer-north",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:n-radial-s",
+            "side": "north",
+            "socket": "crossing:outer-north:a"
+          },
+          {
+            "node": "sidewalk:outer-n2",
+            "side": "south",
+            "socket": "crossing:outer-north:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:outer-south",
+        "kind": "crossing",
+        "from": "sidewalk:s-radial-n",
+        "to": "sidewalk:outer-s",
+        "points": [
+          [
+            16000,
+            28500
+          ],
+          [
+            16000,
+            30000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:outer-south:a",
+            "node": "sidewalk:s-radial-n",
+            "side": "south",
+            "opposite": "crossing:outer-south:b"
+          },
+          {
+            "id": "crossing:outer-south:b",
+            "node": "sidewalk:outer-s",
+            "side": "north",
+            "opposite": "crossing:outer-south:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "lane",
+        "crossesId": "lane:outer-south",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:s-radial-n",
+            "side": "south",
+            "socket": "crossing:outer-south:a"
+          },
+          {
+            "node": "sidewalk:outer-s",
+            "side": "north",
+            "socket": "crossing:outer-south:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:outer-west",
+        "kind": "crossing",
+        "from": "sidewalk:w-radial-e",
+        "to": "sidewalk:outer-w",
+        "points": [
+          [
+            3500,
+            16000
+          ],
+          [
+            2000,
+            16000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:outer-west:a",
+            "node": "sidewalk:w-radial-e",
+            "side": "west",
+            "opposite": "crossing:outer-west:b"
+          },
+          {
+            "id": "crossing:outer-west:b",
+            "node": "sidewalk:outer-w",
+            "side": "east",
+            "opposite": "crossing:outer-west:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "lane",
+        "crossesId": "lane:outer-west",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:w-radial-e",
+            "side": "west",
+            "socket": "crossing:outer-west:a"
+          },
+          {
+            "node": "sidewalk:outer-w",
+            "side": "east",
+            "socket": "crossing:outer-west:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:stream-1",
+        "kind": "crossing",
+        "from": "sidewalk:promenade-n1",
+        "to": "sidewalk:outer-n1",
+        "points": [
+          [
+            9600,
+            300
+          ],
+          [
+            9600,
+            2000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:stream-1:a",
+            "node": "sidewalk:promenade-n1",
+            "side": "south",
+            "opposite": "crossing:stream-1:b"
+          },
+          {
+            "id": "crossing:stream-1:b",
+            "node": "sidewalk:outer-n1",
+            "side": "north",
+            "opposite": "crossing:stream-1:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "stream",
+        "crossesId": "feature:northern-stream",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:promenade-n1",
+            "side": "south",
+            "socket": "crossing:stream-1:a"
+          },
+          {
+            "node": "sidewalk:outer-n1",
+            "side": "north",
+            "socket": "crossing:stream-1:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:stream-2",
+        "kind": "crossing",
+        "from": "sidewalk:promenade-n2",
+        "to": "sidewalk:outer-n2",
+        "points": [
+          [
+            16000,
+            300
+          ],
+          [
+            16000,
+            2000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:stream-2:a",
+            "node": "sidewalk:promenade-n2",
+            "side": "south",
+            "opposite": "crossing:stream-2:b"
+          },
+          {
+            "id": "crossing:stream-2:b",
+            "node": "sidewalk:outer-n2",
+            "side": "north",
+            "opposite": "crossing:stream-2:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "stream",
+        "crossesId": "feature:northern-stream",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:promenade-n2",
+            "side": "south",
+            "socket": "crossing:stream-2:a"
+          },
+          {
+            "node": "sidewalk:outer-n2",
+            "side": "north",
+            "socket": "crossing:stream-2:b"
+          }
+        ]
+      },
+      {
+        "id": "crossing:stream-3",
+        "kind": "crossing",
+        "from": "sidewalk:promenade-n3",
+        "to": "sidewalk:outer-n3",
+        "points": [
+          [
+            22400,
+            300
+          ],
+          [
+            22400,
+            2000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "crossing:stream-3:a",
+            "node": "sidewalk:promenade-n3",
+            "side": "south",
+            "opposite": "crossing:stream-3:b"
+          },
+          {
+            "id": "crossing:stream-3:b",
+            "node": "sidewalk:outer-n3",
+            "side": "north",
+            "opposite": "crossing:stream-3:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 12,
+          "collision": "exclusive"
+        },
+        "crossesKind": "stream",
+        "crossesId": "feature:northern-stream",
+        "pairedPortals": [
+          {
+            "node": "sidewalk:promenade-n3",
+            "side": "south",
+            "socket": "crossing:stream-3:a"
+          },
+          {
+            "node": "sidewalk:outer-n3",
+            "side": "north",
+            "socket": "crossing:stream-3:b"
+          }
+        ]
+      },
+      {
+        "id": "door:east-print-shop",
+        "kind": "door",
+        "from": "portal:east-print-shop:exterior",
+        "to": "sidewalk:inner-ne",
+        "points": [
+          [
+            21800,
+            8500
+          ],
+          [
+            21500,
+            8500
+          ],
+          [
+            21500,
+            11000
+          ],
+          [
+            21000,
+            11000
+          ]
+        ],
+        "widthCm": 300,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "door:east-print-shop:a",
+            "node": "portal:east-print-shop:exterior",
+            "side": "south",
+            "opposite": "door:east-print-shop:b"
+          },
+          {
+            "id": "door:east-print-shop:b",
+            "node": "sidewalk:inner-ne",
+            "side": "north",
+            "opposite": "door:east-print-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 4,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "door:east-repair-shop",
+        "kind": "door",
+        "from": "portal:east-repair-shop:exterior",
+        "to": "sidewalk:inner-e",
+        "points": [
+          [
+            21800,
+            16000
+          ],
+          [
+            21000,
+            16000
+          ]
+        ],
+        "widthCm": 300,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "door:east-repair-shop:a",
+            "node": "portal:east-repair-shop:exterior",
+            "side": "west",
+            "opposite": "door:east-repair-shop:b"
+          },
+          {
+            "id": "door:east-repair-shop:b",
+            "node": "sidewalk:inner-e",
+            "side": "east",
+            "opposite": "door:east-repair-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 4,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "door:market-cafe",
+        "kind": "door",
+        "from": "portal:market-cafe:exterior",
+        "to": "sidewalk:inner-w",
+        "points": [
+          [
+            10200,
+            16000
+          ],
+          [
+            11000,
+            16000
+          ]
+        ],
+        "widthCm": 300,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "door:market-cafe:a",
+            "node": "portal:market-cafe:exterior",
+            "side": "east",
+            "opposite": "door:market-cafe:b"
+          },
+          {
+            "id": "door:market-cafe:b",
+            "node": "sidewalk:inner-w",
+            "side": "west",
+            "opposite": "door:market-cafe:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 4,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "door:market-corner-store",
+        "kind": "door",
+        "from": "portal:market-corner-store:exterior",
+        "to": "sidewalk:inner-nw",
+        "points": [
+          [
+            10200,
+            8500
+          ],
+          [
+            10500,
+            8500
+          ],
+          [
+            10500,
+            11000
+          ],
+          [
+            11000,
+            11000
+          ]
+        ],
+        "widthCm": 300,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "door:market-corner-store:a",
+            "node": "portal:market-corner-store:exterior",
+            "side": "south",
+            "opposite": "door:market-corner-store:b"
+          },
+          {
+            "id": "door:market-corner-store:b",
+            "node": "sidewalk:inner-nw",
+            "side": "north",
+            "opposite": "door:market-corner-store:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 4,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "door:market-produce",
+        "kind": "door",
+        "from": "portal:market-produce:exterior",
+        "to": "sidewalk:inner-sw",
+        "points": [
+          [
+            10200,
+            23400
+          ],
+          [
+            10500,
+            23400
+          ],
+          [
+            10500,
+            21000
+          ],
+          [
+            11000,
+            21000
+          ]
+        ],
+        "widthCm": 300,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "door:market-produce:a",
+            "node": "portal:market-produce:exterior",
+            "side": "north",
+            "opposite": "door:market-produce:b"
+          },
+          {
+            "id": "door:market-produce:b",
+            "node": "sidewalk:inner-sw",
+            "side": "south",
+            "opposite": "door:market-produce:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 4,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:central-tower-hub",
+        "kind": "interior",
+        "from": "portal:central-tower-hub:interior",
+        "to": "station:central-tower-hub:wayfinding",
+        "points": [
+          [
+            16000,
+            17900
+          ],
+          [
+            16000,
+            17500
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:central-tower-hub:a",
+            "node": "portal:central-tower-hub:interior",
+            "side": "north",
+            "opposite": "interior:central-tower-hub:b"
+          },
+          {
+            "id": "interior:central-tower-hub:b",
+            "node": "station:central-tower-hub:wayfinding",
+            "side": "south",
+            "opposite": "interior:central-tower-hub:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:east-print-shop",
+        "kind": "interior",
+        "from": "portal:east-print-shop:interior",
+        "to": "station:east-print-shop:print-documents",
+        "points": [
+          [
+            22150,
+            8500
+          ],
+          [
+            22500,
+            8500
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:east-print-shop:a",
+            "node": "portal:east-print-shop:interior",
+            "side": "east",
+            "opposite": "interior:east-print-shop:b"
+          },
+          {
+            "id": "interior:east-print-shop:b",
+            "node": "station:east-print-shop:print-documents",
+            "side": "west",
+            "opposite": "interior:east-print-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:east-repair-shop",
+        "kind": "interior",
+        "from": "portal:east-repair-shop:interior",
+        "to": "station:east-repair-shop:repair-device",
+        "points": [
+          [
+            22150,
+            16000
+          ],
+          [
+            22500,
+            16000
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:east-repair-shop:a",
+            "node": "portal:east-repair-shop:interior",
+            "side": "east",
+            "opposite": "interior:east-repair-shop:b"
+          },
+          {
+            "id": "interior:east-repair-shop:b",
+            "node": "station:east-repair-shop:repair-device",
+            "side": "west",
+            "opposite": "interior:east-repair-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:market-cafe",
+        "kind": "interior",
+        "from": "portal:market-cafe:interior",
+        "to": "station:market-cafe:order-food-sit",
+        "points": [
+          [
+            9850,
+            16000
+          ],
+          [
+            9500,
+            16000
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:market-cafe:a",
+            "node": "portal:market-cafe:interior",
+            "side": "west",
+            "opposite": "interior:market-cafe:b"
+          },
+          {
+            "id": "interior:market-cafe:b",
+            "node": "station:market-cafe:order-food-sit",
+            "side": "east",
+            "opposite": "interior:market-cafe:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:market-corner-store",
+        "kind": "interior",
+        "from": "portal:market-corner-store:interior",
+        "to": "station:market-corner-store:buy-snack-drink",
+        "points": [
+          [
+            9850,
+            8500
+          ],
+          [
+            9500,
+            8500
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:market-corner-store:a",
+            "node": "portal:market-corner-store:interior",
+            "side": "west",
+            "opposite": "interior:market-corner-store:b"
+          },
+          {
+            "id": "interior:market-corner-store:b",
+            "node": "station:market-corner-store:buy-snack-drink",
+            "side": "east",
+            "opposite": "interior:market-corner-store:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "interior:market-produce",
+        "kind": "interior",
+        "from": "portal:market-produce:interior",
+        "to": "station:market-produce:buy-produce",
+        "points": [
+          [
+            9850,
+            23400
+          ],
+          [
+            9500,
+            23400
+          ]
+        ],
+        "widthCm": 220,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "interior:market-produce:a",
+            "node": "portal:market-produce:interior",
+            "side": "west",
+            "opposite": "interior:market-produce:b"
+          },
+          {
+            "id": "interior:market-produce:b",
+            "node": "station:market-produce:buy-produce",
+            "side": "east",
+            "opposite": "interior:market-produce:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 6,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:inner-east",
+        "kind": "vehicle-lane",
+        "from": "lane:inner-ne",
+        "to": "lane:inner-se",
+        "points": [
+          [
+            20000,
+            12000
+          ],
+          [
+            20000,
+            20000
+          ]
+        ],
+        "widthCm": 700,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:inner-east:a",
+            "node": "lane:inner-ne",
+            "side": "south",
+            "opposite": "lane:inner-east:b"
+          },
+          {
+            "id": "lane:inner-east:b",
+            "node": "lane:inner-se",
+            "side": "north",
+            "opposite": "lane:inner-east:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 16,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:inner-north",
+        "kind": "vehicle-lane",
+        "from": "lane:inner-nw",
+        "to": "lane:inner-ne",
+        "points": [
+          [
+            12000,
+            12000
+          ],
+          [
+            20000,
+            12000
+          ]
+        ],
+        "widthCm": 700,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:inner-north:a",
+            "node": "lane:inner-nw",
+            "side": "east",
+            "opposite": "lane:inner-north:b"
+          },
+          {
+            "id": "lane:inner-north:b",
+            "node": "lane:inner-ne",
+            "side": "west",
+            "opposite": "lane:inner-north:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 16,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:inner-south",
+        "kind": "vehicle-lane",
+        "from": "lane:inner-se",
+        "to": "lane:inner-sw",
+        "points": [
+          [
+            20000,
+            20000
+          ],
+          [
+            12000,
+            20000
+          ]
+        ],
+        "widthCm": 700,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:inner-south:a",
+            "node": "lane:inner-se",
+            "side": "west",
+            "opposite": "lane:inner-south:b"
+          },
+          {
+            "id": "lane:inner-south:b",
+            "node": "lane:inner-sw",
+            "side": "east",
+            "opposite": "lane:inner-south:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 16,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:inner-west",
+        "kind": "vehicle-lane",
+        "from": "lane:inner-sw",
+        "to": "lane:inner-nw",
+        "points": [
+          [
+            12000,
+            20000
+          ],
+          [
+            12000,
+            12000
+          ]
+        ],
+        "widthCm": 700,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:inner-west:a",
+            "node": "lane:inner-sw",
+            "side": "north",
+            "opposite": "lane:inner-west:b"
+          },
+          {
+            "id": "lane:inner-west:b",
+            "node": "lane:inner-nw",
+            "side": "south",
+            "opposite": "lane:inner-west:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 16,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:outer-east",
+        "kind": "vehicle-lane",
+        "from": "lane:outer-ne",
+        "to": "lane:outer-se",
+        "points": [
+          [
+            29000,
+            3000
+          ],
+          [
+            29000,
+            29000
+          ]
+        ],
+        "widthCm": 800,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:outer-east:a",
+            "node": "lane:outer-ne",
+            "side": "south",
+            "opposite": "lane:outer-east:b"
+          },
+          {
+            "id": "lane:outer-east:b",
+            "node": "lane:outer-se",
+            "side": "north",
+            "opposite": "lane:outer-east:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 24,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:outer-north",
+        "kind": "vehicle-lane",
+        "from": "lane:outer-nw",
+        "to": "lane:outer-ne",
+        "points": [
+          [
+            3000,
+            3000
+          ],
+          [
+            29000,
+            3000
+          ]
+        ],
+        "widthCm": 800,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:outer-north:a",
+            "node": "lane:outer-nw",
+            "side": "east",
+            "opposite": "lane:outer-north:b"
+          },
+          {
+            "id": "lane:outer-north:b",
+            "node": "lane:outer-ne",
+            "side": "west",
+            "opposite": "lane:outer-north:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 24,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:outer-south",
+        "kind": "vehicle-lane",
+        "from": "lane:outer-se",
+        "to": "lane:outer-sw",
+        "points": [
+          [
+            29000,
+            29000
+          ],
+          [
+            3000,
+            29000
+          ]
+        ],
+        "widthCm": 800,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:outer-south:a",
+            "node": "lane:outer-se",
+            "side": "west",
+            "opposite": "lane:outer-south:b"
+          },
+          {
+            "id": "lane:outer-south:b",
+            "node": "lane:outer-sw",
+            "side": "east",
+            "opposite": "lane:outer-south:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 24,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "lane:outer-west",
+        "kind": "vehicle-lane",
+        "from": "lane:outer-sw",
+        "to": "lane:outer-nw",
+        "points": [
+          [
+            3000,
+            29000
+          ],
+          [
+            3000,
+            3000
+          ]
+        ],
+        "widthCm": 800,
+        "oneWay": true,
+        "sockets": [
+          {
+            "id": "lane:outer-west:a",
+            "node": "lane:outer-sw",
+            "side": "north",
+            "opposite": "lane:outer-west:b"
+          },
+          {
+            "id": "lane:outer-west:b",
+            "node": "lane:outer-nw",
+            "side": "south",
+            "opposite": "lane:outer-west:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 24,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:central-tower-hub",
+        "kind": "portal",
+        "from": "portal:central-tower-hub:exterior",
+        "to": "portal:central-tower-hub:interior",
+        "points": [
+          [
+            16000,
+            18300
+          ],
+          [
+            16000,
+            17900
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:central-tower-hub:a",
+            "node": "portal:central-tower-hub:exterior",
+            "side": "north",
+            "opposite": "portal:central-tower-hub:b"
+          },
+          {
+            "id": "portal:central-tower-hub:b",
+            "node": "portal:central-tower-hub:interior",
+            "side": "south",
+            "opposite": "portal:central-tower-hub:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:east-print-shop",
+        "kind": "portal",
+        "from": "portal:east-print-shop:exterior",
+        "to": "portal:east-print-shop:interior",
+        "points": [
+          [
+            21800,
+            8500
+          ],
+          [
+            22150,
+            8500
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:east-print-shop:a",
+            "node": "portal:east-print-shop:exterior",
+            "side": "east",
+            "opposite": "portal:east-print-shop:b"
+          },
+          {
+            "id": "portal:east-print-shop:b",
+            "node": "portal:east-print-shop:interior",
+            "side": "west",
+            "opposite": "portal:east-print-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:east-repair-shop",
+        "kind": "portal",
+        "from": "portal:east-repair-shop:exterior",
+        "to": "portal:east-repair-shop:interior",
+        "points": [
+          [
+            21800,
+            16000
+          ],
+          [
+            22150,
+            16000
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:east-repair-shop:a",
+            "node": "portal:east-repair-shop:exterior",
+            "side": "east",
+            "opposite": "portal:east-repair-shop:b"
+          },
+          {
+            "id": "portal:east-repair-shop:b",
+            "node": "portal:east-repair-shop:interior",
+            "side": "west",
+            "opposite": "portal:east-repair-shop:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:market-cafe",
+        "kind": "portal",
+        "from": "portal:market-cafe:exterior",
+        "to": "portal:market-cafe:interior",
+        "points": [
+          [
+            10200,
+            16000
+          ],
+          [
+            9850,
+            16000
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:market-cafe:a",
+            "node": "portal:market-cafe:exterior",
+            "side": "west",
+            "opposite": "portal:market-cafe:b"
+          },
+          {
+            "id": "portal:market-cafe:b",
+            "node": "portal:market-cafe:interior",
+            "side": "east",
+            "opposite": "portal:market-cafe:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:market-corner-store",
+        "kind": "portal",
+        "from": "portal:market-corner-store:exterior",
+        "to": "portal:market-corner-store:interior",
+        "points": [
+          [
+            10200,
+            8500
+          ],
+          [
+            9850,
+            8500
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:market-corner-store:a",
+            "node": "portal:market-corner-store:exterior",
+            "side": "west",
+            "opposite": "portal:market-corner-store:b"
+          },
+          {
+            "id": "portal:market-corner-store:b",
+            "node": "portal:market-corner-store:interior",
+            "side": "east",
+            "opposite": "portal:market-corner-store:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "portal:market-produce",
+        "kind": "portal",
+        "from": "portal:market-produce:exterior",
+        "to": "portal:market-produce:interior",
+        "points": [
+          [
+            10200,
+            23400
+          ],
+          [
+            9850,
+            23400
+          ]
+        ],
+        "widthCm": 180,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "portal:market-produce:a",
+            "node": "portal:market-produce:exterior",
+            "side": "west",
+            "opposite": "portal:market-produce:b"
+          },
+          {
+            "id": "portal:market-produce:b",
+            "node": "portal:market-produce:interior",
+            "side": "east",
+            "opposite": "portal:market-produce:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 2,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-0",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-nw",
+        "to": "sidewalk:inner-n",
+        "points": [
+          [
+            11000,
+            11000
+          ],
+          [
+            16000,
+            11000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-0:a",
+            "node": "sidewalk:inner-nw",
+            "side": "east",
+            "opposite": "sidewalk:inner-0:b"
+          },
+          {
+            "id": "sidewalk:inner-0:b",
+            "node": "sidewalk:inner-n",
+            "side": "west",
+            "opposite": "sidewalk:inner-0:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-1",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-n",
+        "to": "sidewalk:inner-ne",
+        "points": [
+          [
+            16000,
+            11000
+          ],
+          [
+            21000,
+            11000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-1:a",
+            "node": "sidewalk:inner-n",
+            "side": "east",
+            "opposite": "sidewalk:inner-1:b"
+          },
+          {
+            "id": "sidewalk:inner-1:b",
+            "node": "sidewalk:inner-ne",
+            "side": "west",
+            "opposite": "sidewalk:inner-1:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-2",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-ne",
+        "to": "sidewalk:inner-e",
+        "points": [
+          [
+            21000,
+            11000
+          ],
+          [
+            21000,
+            16000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-2:a",
+            "node": "sidewalk:inner-ne",
+            "side": "south",
+            "opposite": "sidewalk:inner-2:b"
+          },
+          {
+            "id": "sidewalk:inner-2:b",
+            "node": "sidewalk:inner-e",
+            "side": "north",
+            "opposite": "sidewalk:inner-2:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-3",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-e",
+        "to": "sidewalk:inner-se",
+        "points": [
+          [
+            21000,
+            16000
+          ],
+          [
+            21000,
+            21000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-3:a",
+            "node": "sidewalk:inner-e",
+            "side": "south",
+            "opposite": "sidewalk:inner-3:b"
+          },
+          {
+            "id": "sidewalk:inner-3:b",
+            "node": "sidewalk:inner-se",
+            "side": "north",
+            "opposite": "sidewalk:inner-3:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-4",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-se",
+        "to": "sidewalk:inner-s",
+        "points": [
+          [
+            21000,
+            21000
+          ],
+          [
+            16000,
+            21000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-4:a",
+            "node": "sidewalk:inner-se",
+            "side": "west",
+            "opposite": "sidewalk:inner-4:b"
+          },
+          {
+            "id": "sidewalk:inner-4:b",
+            "node": "sidewalk:inner-s",
+            "side": "east",
+            "opposite": "sidewalk:inner-4:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-5",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-s",
+        "to": "sidewalk:inner-sw",
+        "points": [
+          [
+            16000,
+            21000
+          ],
+          [
+            11000,
+            21000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-5:a",
+            "node": "sidewalk:inner-s",
+            "side": "west",
+            "opposite": "sidewalk:inner-5:b"
+          },
+          {
+            "id": "sidewalk:inner-5:b",
+            "node": "sidewalk:inner-sw",
+            "side": "east",
+            "opposite": "sidewalk:inner-5:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-6",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-sw",
+        "to": "sidewalk:inner-w",
+        "points": [
+          [
+            11000,
+            21000
+          ],
+          [
+            11000,
+            16000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-6:a",
+            "node": "sidewalk:inner-sw",
+            "side": "north",
+            "opposite": "sidewalk:inner-6:b"
+          },
+          {
+            "id": "sidewalk:inner-6:b",
+            "node": "sidewalk:inner-w",
+            "side": "south",
+            "opposite": "sidewalk:inner-6:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:inner-7",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-w",
+        "to": "sidewalk:inner-nw",
+        "points": [
+          [
+            11000,
+            16000
+          ],
+          [
+            11000,
+            11000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:inner-7:a",
+            "node": "sidewalk:inner-w",
+            "side": "north",
+            "opposite": "sidewalk:inner-7:b"
+          },
+          {
+            "id": "sidewalk:inner-7:b",
+            "node": "sidewalk:inner-nw",
+            "side": "south",
+            "opposite": "sidewalk:inner-7:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-0",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-nw",
+        "to": "sidewalk:outer-n1",
+        "points": [
+          [
+            2000,
+            2000
+          ],
+          [
+            9600,
+            2000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-0:a",
+            "node": "sidewalk:outer-nw",
+            "side": "east",
+            "opposite": "sidewalk:outer-0:b"
+          },
+          {
+            "id": "sidewalk:outer-0:b",
+            "node": "sidewalk:outer-n1",
+            "side": "west",
+            "opposite": "sidewalk:outer-0:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-1",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-n1",
+        "to": "sidewalk:outer-n2",
+        "points": [
+          [
+            9600,
+            2000
+          ],
+          [
+            16000,
+            2000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-1:a",
+            "node": "sidewalk:outer-n1",
+            "side": "east",
+            "opposite": "sidewalk:outer-1:b"
+          },
+          {
+            "id": "sidewalk:outer-1:b",
+            "node": "sidewalk:outer-n2",
+            "side": "west",
+            "opposite": "sidewalk:outer-1:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-2",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-n2",
+        "to": "sidewalk:outer-n3",
+        "points": [
+          [
+            16000,
+            2000
+          ],
+          [
+            22400,
+            2000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-2:a",
+            "node": "sidewalk:outer-n2",
+            "side": "east",
+            "opposite": "sidewalk:outer-2:b"
+          },
+          {
+            "id": "sidewalk:outer-2:b",
+            "node": "sidewalk:outer-n3",
+            "side": "west",
+            "opposite": "sidewalk:outer-2:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-3",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-n3",
+        "to": "sidewalk:outer-ne",
+        "points": [
+          [
+            22400,
+            2000
+          ],
+          [
+            30000,
+            2000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-3:a",
+            "node": "sidewalk:outer-n3",
+            "side": "east",
+            "opposite": "sidewalk:outer-3:b"
+          },
+          {
+            "id": "sidewalk:outer-3:b",
+            "node": "sidewalk:outer-ne",
+            "side": "west",
+            "opposite": "sidewalk:outer-3:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-4",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-ne",
+        "to": "sidewalk:outer-e",
+        "points": [
+          [
+            30000,
+            2000
+          ],
+          [
+            30000,
+            16000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-4:a",
+            "node": "sidewalk:outer-ne",
+            "side": "south",
+            "opposite": "sidewalk:outer-4:b"
+          },
+          {
+            "id": "sidewalk:outer-4:b",
+            "node": "sidewalk:outer-e",
+            "side": "north",
+            "opposite": "sidewalk:outer-4:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-5",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-e",
+        "to": "sidewalk:outer-se",
+        "points": [
+          [
+            30000,
+            16000
+          ],
+          [
+            30000,
+            30000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-5:a",
+            "node": "sidewalk:outer-e",
+            "side": "south",
+            "opposite": "sidewalk:outer-5:b"
+          },
+          {
+            "id": "sidewalk:outer-5:b",
+            "node": "sidewalk:outer-se",
+            "side": "north",
+            "opposite": "sidewalk:outer-5:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-6",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-se",
+        "to": "sidewalk:outer-s",
+        "points": [
+          [
+            30000,
+            30000
+          ],
+          [
+            16000,
+            30000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-6:a",
+            "node": "sidewalk:outer-se",
+            "side": "west",
+            "opposite": "sidewalk:outer-6:b"
+          },
+          {
+            "id": "sidewalk:outer-6:b",
+            "node": "sidewalk:outer-s",
+            "side": "east",
+            "opposite": "sidewalk:outer-6:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-7",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-s",
+        "to": "sidewalk:outer-sw",
+        "points": [
+          [
+            16000,
+            30000
+          ],
+          [
+            2000,
+            30000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-7:a",
+            "node": "sidewalk:outer-s",
+            "side": "west",
+            "opposite": "sidewalk:outer-7:b"
+          },
+          {
+            "id": "sidewalk:outer-7:b",
+            "node": "sidewalk:outer-sw",
+            "side": "east",
+            "opposite": "sidewalk:outer-7:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-8",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-sw",
+        "to": "sidewalk:outer-w",
+        "points": [
+          [
+            2000,
+            30000
+          ],
+          [
+            2000,
+            16000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-8:a",
+            "node": "sidewalk:outer-sw",
+            "side": "north",
+            "opposite": "sidewalk:outer-8:b"
+          },
+          {
+            "id": "sidewalk:outer-8:b",
+            "node": "sidewalk:outer-w",
+            "side": "south",
+            "opposite": "sidewalk:outer-8:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:outer-9",
+        "kind": "sidewalk",
+        "from": "sidewalk:outer-w",
+        "to": "sidewalk:outer-nw",
+        "points": [
+          [
+            2000,
+            16000
+          ],
+          [
+            2000,
+            2000
+          ]
+        ],
+        "widthCm": 600,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:outer-9:a",
+            "node": "sidewalk:outer-w",
+            "side": "north",
+            "opposite": "sidewalk:outer-9:b"
+          },
+          {
+            "id": "sidewalk:outer-9:b",
+            "node": "sidewalk:outer-nw",
+            "side": "south",
+            "opposite": "sidewalk:outer-9:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 64,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:promenade-0",
+        "kind": "sidewalk",
+        "from": "sidewalk:promenade-n1",
+        "to": "sidewalk:promenade-n2",
+        "points": [
+          [
+            9600,
+            300
+          ],
+          [
+            16000,
+            300
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:promenade-0:a",
+            "node": "sidewalk:promenade-n1",
+            "side": "east",
+            "opposite": "sidewalk:promenade-0:b"
+          },
+          {
+            "id": "sidewalk:promenade-0:b",
+            "node": "sidewalk:promenade-n2",
+            "side": "west",
+            "opposite": "sidewalk:promenade-0:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 32,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:promenade-1",
+        "kind": "sidewalk",
+        "from": "sidewalk:promenade-n2",
+        "to": "sidewalk:promenade-n3",
+        "points": [
+          [
+            16000,
+            300
+          ],
+          [
+            22400,
+            300
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:promenade-1:a",
+            "node": "sidewalk:promenade-n2",
+            "side": "east",
+            "opposite": "sidewalk:promenade-1:b"
+          },
+          {
+            "id": "sidewalk:promenade-1:b",
+            "node": "sidewalk:promenade-n3",
+            "side": "west",
+            "opposite": "sidewalk:promenade-1:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 32,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:radial-e",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-e",
+        "to": "sidewalk:e-radial-w",
+        "points": [
+          [
+            21000,
+            16000
+          ],
+          [
+            28500,
+            16000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:radial-e:a",
+            "node": "sidewalk:inner-e",
+            "side": "east",
+            "opposite": "sidewalk:radial-e:b"
+          },
+          {
+            "id": "sidewalk:radial-e:b",
+            "node": "sidewalk:e-radial-w",
+            "side": "west",
+            "opposite": "sidewalk:radial-e:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 48,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:radial-n",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-n",
+        "to": "sidewalk:n-radial-s",
+        "points": [
+          [
+            16000,
+            11000
+          ],
+          [
+            16000,
+            3500
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:radial-n:a",
+            "node": "sidewalk:inner-n",
+            "side": "north",
+            "opposite": "sidewalk:radial-n:b"
+          },
+          {
+            "id": "sidewalk:radial-n:b",
+            "node": "sidewalk:n-radial-s",
+            "side": "south",
+            "opposite": "sidewalk:radial-n:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 48,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:radial-s",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-s",
+        "to": "sidewalk:s-radial-n",
+        "points": [
+          [
+            16000,
+            21000
+          ],
+          [
+            16000,
+            28500
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:radial-s:a",
+            "node": "sidewalk:inner-s",
+            "side": "south",
+            "opposite": "sidewalk:radial-s:b"
+          },
+          {
+            "id": "sidewalk:radial-s:b",
+            "node": "sidewalk:s-radial-n",
+            "side": "north",
+            "opposite": "sidewalk:radial-s:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 48,
+          "collision": "exclusive"
+        }
+      },
+      {
+        "id": "sidewalk:radial-w",
+        "kind": "sidewalk",
+        "from": "sidewalk:inner-w",
+        "to": "sidewalk:w-radial-e",
+        "points": [
+          [
+            11000,
+            16000
+          ],
+          [
+            3500,
+            16000
+          ]
+        ],
+        "widthCm": 400,
+        "oneWay": false,
+        "sockets": [
+          {
+            "id": "sidewalk:radial-w:a",
+            "node": "sidewalk:inner-w",
+            "side": "west",
+            "opposite": "sidewalk:radial-w:b"
+          },
+          {
+            "id": "sidewalk:radial-w:b",
+            "node": "sidewalk:w-radial-e",
+            "side": "east",
+            "opposite": "sidewalk:radial-w:a"
+          }
+        ],
+        "queue": {
+          "mode": "bounded-fifo",
+          "capacity": 48,
+          "collision": "exclusive"
+        }
+      }
+    ]
+  }
+}
