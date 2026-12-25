@@ -198,6 +198,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- package embedded vendor runtime inside the copied tree (R-498) (e94f9e0)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -388,6 +389,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8b88143)
 - rebuild the avante engine (af9e6c6)
 - rebuild the avante engine (c89cd68)
 - rebuild the avante engine (25541fa)
@@ -1267,6 +1269,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-498 with embedded packaging proof (69475e7)
 - claim R-445 by hosanna (f1203b1)
 - add varied spectator reaction reference to R-480 (1140e16)
 - claim R-498 by buffy (4e01d8a)
@@ -1993,4 +1996,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2648 commits scanned -->
+<!-- 2651 commits scanned -->
