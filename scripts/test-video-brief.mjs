@@ -1029,6 +1029,11 @@ for (const path of speechModules) {
     assert.deepEqual(draft.source.cut,input.cut);
     assert.equal(draft.source.sha256,speechSha);
     assert.equal(draft.speechLock.sequenceMatch,true);
+    assert.equal(draft.speechLock.audioVerified,false);
+    assert.deepEqual(draft.speechLock.edl.shots,[{id:"take-one",sourceIn:0.5,sourceOut:1.5,timelineIn:0,timelineOut:1,visual:"framing-and-grade"}]);
+    const digest = value => createHash("sha256").update(JSON.stringify(value),"utf8").digest("hex");
+    assert.equal(draft.speechLock.transcriptSha256,digest({schema:"speech-lock-transcript-v1",source:draft.source,reviewed:true,complete:true,cues:input.transcript.cues}));
+    assert.equal(draft.speechLock.manifestSha256,digest({schema:"speech-lock-draft-v1",transcriptSha256:draft.speechLock.transcriptSha256,audio:input.proposal.audio,captions:input.proposal.captions,visual:input.proposal.visual}));
     assert.match(draft.speechLock.evidence,/caller-supplied transcript, not independent audio\/ASR verification/);
     assert.match(draft.speechLock.transcriptSha256,/^[a-f0-9]{64}$/);
     assert.match(draft.speechLock.manifestSha256,/^[a-f0-9]{64}$/);
@@ -1044,6 +1049,8 @@ for (const path of speechModules) {
     const wrapped=buildCreatorBrief(layout);
     assert.equal(wrapped.speechLock.transcriptSha256,draft.speechLock.transcriptSha256);
     assert.notEqual(wrapped.speechLock.manifestSha256,draft.speechLock.manifestSha256);
+    const different=speechInput();for(const record of [different.media,different.transcript,different.proposal])record.sha256="b".repeat(64);
+    assert.notEqual(buildCreatorBrief(different).speechLock.transcriptSha256,draft.speechLock.transcriptSha256);
   });
   test(`R-494 ${path}: malformed or altered transcript/selection/intent fails closed`,async()=>{
     const {buildCreatorBrief}=await import(path);
@@ -1064,6 +1071,9 @@ for (const path of speechModules) {
       ["outside cut",i=>i.transcript.cues[2].endMs=1501],
       ["unrepresentable sub-ms",i=>i.transcript.cues[2].startMs=1499.5],
       ["duplicate cue",i=>i.transcript.cues[1].id="c1"],
+      ["sparse cue",i=>delete i.transcript.cues[1]],
+      ["sparse token",i=>delete i.transcript.cues[0].tokens[1]],
+      ["sparse caption",i=>delete i.proposal.captions[1]],
       ["duplicate token",i=>i.transcript.cues[1].tokens[0].id="t1"],
       ["missing token",i=>i.proposal.captions[0].tokenIds.pop()],
       ["duplicate caption token",i=>i.proposal.captions[0].tokenIds[1]="t1"],
