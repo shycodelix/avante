@@ -673,12 +673,135 @@ test("R-487 reference/inspiration-only video intent is non-runnable across SDK/e
   }
 });
 
-test("R-487 actual CLI draft is independent of broken job/plan storage and writes no media", () => {
-  const dir = mkdtempSync(join(tmpdir(),"r487-draft-"));
+
+function launchGridInput(startFrame, targetFrames) {
+  const fps = 30;
+  const input = launchInput();
+  const edges = [startFrame, startFrame + 30, startFrame + 45, startFrame + 60, startFrame + targetFrames];
+  input.targetDurationSeconds = targetFrames / fps;
+  input.cut.start = startFrame / fps;
+  input.cut.end = (startFrame + targetFrames + 3) / fps;
+  input.transcript = [
+    { start: startFrame / fps, end: (startFrame + 10) / fps, text: "Color study" },
+    { start: (startFrame + targetFrames + 1) / fps, end: (startFrame + targetFrames + 2) / fps, text: "Not a sales offer" },
+  ];
+  input.thumbnail.sourceTime = (startFrame + 35) / fps;
+  input.launchTeaser.shots = input.launchTeaser.shots.map((shot, index) => ({
+    ...shot, sourceStartFrame: edges[index], sourceEndFrame: edges[index + 1],
+  }));
+  return input;
+}
+
+function assertLaunchGrid(draft, input, startFrame, targetFrames) {
+  const { fps, shots, totalFrames } = draft.launchTeaser;
+  assert.equal(fps, 30);
+  assert.equal(totalFrames, targetFrames);
+  assert.equal(shots.length, 4);
+  assert.equal(shots[0].sourceStartFrame, startFrame);
+  assert.equal(shots.at(-1).sourceEndFrame, startFrame + targetFrames);
+  assert.ok(shots.at(-1).sourceEndFrame - shots.at(-1).sourceStartFrame >= fps);
+  let nextFrame = startFrame;
+  for (const shot of shots) {
+    assert.equal(shot.sourceStartFrame, nextFrame);
+    assert.ok(shot.sourceEndFrame > nextFrame);
+    assert.equal(shot.timelineStartFrame, nextFrame - startFrame);
+    assert.equal(shot.timelineEndFrame, shot.sourceEndFrame - startFrame);
+    assert.equal(shot.sourceIn, shot.sourceStartFrame / fps);
+    assert.equal(shot.sourceOut, shot.sourceEndFrame / fps);
+    assert.equal(shot.timelineIn, shot.timelineStartFrame / fps);
+    assert.equal(shot.timelineOut, shot.timelineEndFrame / fps);
+    assert.equal(shot.asset, input.media.asset);
+    assert.equal(shot.clipId, input.cut.id);
+    nextFrame = shot.sourceEndFrame;
+  }
+  assert.equal(nextFrame, startFrame + targetFrames);
+  assert.equal(shots.at(-1).timelineEndFrame, targetFrames);
+  assert.deepEqual(draft.source.cut, {
+    start: input.cut.start, end: Math.min(input.cut.end, input.cut.start + input.targetDurationSeconds),
+  });
+  assert.equal(draft.status, "draft");
+  assert.equal(draft.queueEntries, 0);
+  assert.equal(draft.rendered || draft.uploaded || draft.posted, false);
+  assert.equal(draft.source.bytesUntouched, true);
+  assert.equal(draft.launchTeaser.captionsBurnedIn, null);
+}
+
+for (const path of ["../packages/avante-engine-sdk/src/video-brief.js", "../packages/avante-embedded/src/video-brief.js"]) {
+  test(`R-490 ${path}: exact 119 frames despite differing seconds; 120 control and off-grid rejection`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const control = launchGridInput(600, 120);
+    assertLaunchGrid(buildCreatorBrief(control), control, 600, 120);
+    const input = launchGridInput(600, 119);
+    assert.throws(() => buildCreatorBrief({ ...input, targetDurationSeconds: input.targetDurationSeconds + .001 }), /frame-aligned/);
+    assert.notEqual(input.cut.start + input.targetDurationSeconds, 719 / 30);
+    const draft = buildCreatorBrief(input);
+    assertLaunchGrid(draft, input, 600, 119);
+    assert.equal(draft.launchTeaser.shots.at(-1).sourceOut, 719 / 30);
+  });
+
+  test(`R-490 ${path}: 1225 exact nonzero-start integer grids preserve every source/timeline frame`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const failures = [];
+    for (let startFrame = 600; startFrame <= 634; startFrame++) {
+      for (let targetFrames = 110; targetFrames <= 144; targetFrames++) {
+        const input = launchGridInput(startFrame, targetFrames);
+        try { assertLaunchGrid(buildCreatorBrief(input), input, startFrame, targetFrames); }
+        catch (error) { failures.push({ startFrame, targetFrames, error: error.message }); }
+      }
+    }
+    assert.equal(failures.length, 0, `${failures.length}/1225 frame-grid failures; first: ${JSON.stringify(failures[0])}`);
+  });
+
+  test(`R-490 ${path}: 119-frame cut still rejects off-grid, out-of-source and ambiguous evidence`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const input = launchGridInput(600, 119);
+    const change = (index, patch) => ({
+      ...input.launchTeaser, shots: input.launchTeaser.shots.map((shot, i) => i === index ? { ...shot, ...patch } : shot),
+    });
+    const rawEnd = input.cut.start + input.targetDurationSeconds;
+    const cases = [
+      [{ targetDurationSeconds: input.targetDurationSeconds + .001 }, /frame-aligned/],
+      [{ cut: { ...input.cut, start: input.cut.start + .001 },
+        transcript: input.transcript.map((line, i) => i === 0 ? { ...line, start: line.start + .001 } : line) }, /frame-aligned/],
+      [{ targetDurationSeconds: input.targetDurationSeconds - .001, cut: { ...input.cut, end: rawEnd - .001 } }, /frame-aligned/],
+      [{ sourceDuration: input.cut.end - .001 }, /out-of-range/],
+      [{ launchTeaser: change(0, { sourceStartFrame: -1 }) }, /partition/],
+      [{ launchTeaser: change(0, { sourceStartFrame: Number.MAX_SAFE_INTEGER + 1 }) }, /partition/],
+      [{ launchTeaser: change(1, { sourceStartFrame: 629 }) }, /partition/],
+      [{ launchTeaser: change(1, { sourceStartFrame: 631 }) }, /partition/],
+      [{ launchTeaser: change(3, { sourceEndFrame: 718 }) }, /do not cover/],
+      [{ launchTeaser: change(3, { sourceEndFrame: 720 }) }, /partition/],
+      [{ launchTeaser: change(1, { asset: "fixture://other.mp4" }) }, /matching source identity/],
+      [{ launchTeaser: change(1, { clipId: "other" }) }, /matching source identity/],
+      [{ launchTeaser: change(1, { visualCue: input.launchTeaser.shots[0].visualCue }) }, /distinct shot ids\/cues/],
+      [{ thumbnail: { ...input.thumbnail, sourceTime: 21.5 } }, /thumbnail/],
+      [{ thumbnail: { ...input.thumbnail, sourceTime: 21.4996 } }, /thumbnail/],
+      [{ thumbnail: { ...input.thumbnail, shotId: "hold", sourceTime: rawEnd } }, /thumbnail/],
+      [{ thumbnail: { ...input.thumbnail, shotId: "hold", sourceTime: 719 / 30 } }, /thumbnail/],
+      [{ thumbnail: { ...input.thumbnail, shotId: "hold", sourceTime: 719 / 30 - .0001 } }, /thumbnail/],
+      [{ titles: ["Not a sales offer"] }, /unsupported title/],
+      [{ titles: ["Color study guarantees success"] }, /unsupported title/],
+      [{ launchTeaser: { ...input.launchTeaser, cta: { text: "Not a sales offer", evidence: "source" } } }, /unsupported title/],
+    ];
+    for (const [patch, expected] of cases) assert.throws(() => buildCreatorBrief({ ...input, ...patch }), expected, JSON.stringify(patch));
+  });
+}
+
+test("R-490: SDK and embedded produce identical 119-frame drafts", async () => {
+  const { buildCreatorBrief: sdk } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  const { buildCreatorBrief: embedded } = await import("../packages/avante-embedded/src/video-brief.js");
+  assert.deepEqual(sdk(launchGridInput(600, 119)), embedded(launchGridInput(600, 119)));
+});
+
+for (const [label, makeInput, expectedFrames] of [
+  ["R-487", launchInput, 120],
+  ["R-490", () => launchGridInput(600, 119), 119],
+]) test(`${label} actual CLI draft is independent of broken job/plan storage and writes no media`, () => {
+  const dir = mkdtempSync(join(tmpdir(),`${label.toLowerCase()}-draft-`));
   const home = join(dir,"home");
   const source = join(dir,"own.mp4");
   const file = join(dir,"brief.json");
-  const input = launchInput({media:{asset:source,authorization:"authorized-local"}});
+  const input = {...makeInput(), media:{asset:source,authorization:"authorized-local"}};
   input.launchTeaser.shots = input.launchTeaser.shots.map(s=>({...s,asset:source}));
   input.thumbnail.asset=source;
   writeFileSync(source,"original synthetic descriptor; not real media");
@@ -689,7 +812,7 @@ test("R-487 actual CLI draft is independent of broken job/plan storage and write
   const run = (...argv)=>spawnSync(process.execPath,["scripts/ava-video.mjs",...argv],{encoding:"utf8",env});
   const valid=run("brief",file);
   assert.equal(valid.status,0,valid.stderr);
-  assert.equal(JSON.parse(valid.stdout).launchTeaser.totalFrames,120);
+  assert.equal(JSON.parse(valid.stdout).launchTeaser.totalFrames,expectedFrames);
   assert.equal(existsSync(home),false);
   mkdirSync(home);
   const jobs=join(home,"jobs.json"),history=join(home,"plan-history.json");
@@ -702,6 +825,9 @@ test("R-487 actual CLI draft is independent of broken job/plan storage and write
   const ref=run("edit","https://example.test/reference.mp4","reference only");
   assert.equal(ref.status,0,ref.stderr);
   assert.match(ref.stdout,/"steps": \[\]/);
+  const ordinaryDraft=run("edit",source,"plan only");
+  assert.equal(ordinaryDraft.status,0,ordinaryDraft.stderr);
+  assert.match(ordinaryDraft.stdout,/not rendered, not uploaded, no queue job/);
   assert.deepEqual([digest(jobs),digest(history)],hashes);
   assert.deepEqual(readdirSync(home).sort(),["jobs.json","plan-history.json"]);
   assert.equal(digest(source),before);
