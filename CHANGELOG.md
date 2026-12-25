@@ -388,6 +388,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c89cd68)
 - rebuild the avante engine (25541fa)
 - rebuild the avante engine (52a7613)
 - rebuild the avante engine (6159445)
@@ -1265,6 +1266,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- add varied spectator reaction reference to R-480 (1140e16)
 - claim R-498 by buffy (4e01d8a)
 - close R-497 with he absorb proof (bbc5793)
 - claim R-497 by buffy (7db1bcf)
@@ -1989,4 +1991,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2644 commits scanned -->
+<!-- 2646 commits scanned -->
