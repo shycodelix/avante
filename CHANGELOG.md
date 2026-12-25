@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- scope Kanda playtest receipts to development questions (b74bcc3)
+- scope Kanda playtest receipts to development questions (R-339) (989de0b)
 - verify original radio soundtrack pilot and fictional roster (R-491) (e3739ed)
 - add source-isolated creator series design kit (R-488) (592b582)
 - absorb vgpu 0.7.1 shader check with real Dawn pixel proof (R-485) (a6b3eb3)
@@ -193,7 +193,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- keep Kanda travel verification out of playtest receipts (3e717f9)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -1227,10 +1226,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - claim R-348 by claude (421a75c)
-- regenerate after current master merge (2fe8604)
 - claim R-483 by claude (8a5b60a)
-- record Kanda travel query review fix (2c750c5)
-- record scoped Kanda playtest guidance (47f5b53)
 - claim R-339 by hosanna (3fd1b53)
 - checkpoint R-473 local repair and release hold (#85) (2fe6d22)
 - claim R-473 by hosanna (2044f06)
@@ -1918,4 +1914,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2570 commits scanned -->
+<!-- 2564 commits scanned -->
