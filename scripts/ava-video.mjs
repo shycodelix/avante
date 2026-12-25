@@ -23,6 +23,8 @@ import { fileURLToPath } from "node:url";
 import {
   VIDEO_ASK_FOR_FILE,
   cliVideoInvoke,
+  parseCliVideoArgs,
+  parseVideoRequest,
   createVideoQueue,
   videoHelpText,
 } from "../packages/avante-engine-sdk/src/video-edit.js";
@@ -380,8 +382,7 @@ async function main(argv = process.argv.slice(2)) {
     console.log(usage());
     return 0;
   }
-  const host = createVideoHost();
-  if (argv[0] === "plan" || argv[0] === "edl") return runPlanCommand(host, argv.slice(1));
+  if (argv[0] === "plan" || argv[0] === "edl") return runPlanCommand(createVideoHost(), argv.slice(1));
   if (argv[0] === "brief") {
     try {
       if (!argv[1]) throw new Error("brief: pass a brief JSON file");
@@ -394,7 +395,9 @@ async function main(argv = process.argv.slice(2)) {
       return 2;
     }
   }
-  const { queue } = host;
+  // Drafts are pure and should not depend on a job store, previous history, or runner.
+  const request = parseVideoRequest(parseCliVideoArgs(argv));
+  const queue = request?.draft ? undefined : createVideoHost().queue;
   const result = await cliVideoInvoke({ argv, queue });
   if (!result || result.kind === "help") {
     console.log(result?.line || usage());

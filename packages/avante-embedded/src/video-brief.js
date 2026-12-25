@@ -7,7 +7,7 @@
    uploads, posts, downloads or predicts CTR/revenue.
    --------------------------------------------------------------------------- */
 
-import { frameTimeForClip } from "./edl.js";
+import { frameTimeForClip, validatePlan } from "./edl.js";
 
 const CLICKBAIT_RE = /won'?t believe|shocking|guaranteed|free money|secret hack|you need to see|insane results|clickbait|miracle|will go viral/i;
 
@@ -194,6 +194,129 @@ function normalizeCriteria(criteria, sources) {
   return { criteria: rows, totalScore, overallStatus };
 }
 
+
+const TEASER_FPS = new Set([24, 25, 30, 50, 60]);
+const CREATIVE_CTA = new Set(["Learn more", "See the full story", "Explore the project"]);
+
+// The frame grid is the declared output cadence applied to source seconds,
+// not observed/decoded source frames. No arbitrary retime or skipped material.
+function teaserFrame(seconds, fps) {
+  const frames = seconds * fps;
+  const rounded = Math.round(frames);
+  if (!Number.isSafeInteger(rounded) || rounded < 0 || Math.abs(frames - rounded) > 1e-7) {
+    throw new Error("brief: launch teaser requires frame-aligned source and target times");
+  }
+  return rounded;
+}
+
+function strictId(id) {
+  return typeof id === "string" && id.length > 0 && id.length <= 128 && id.trim() === id;
+}
+
+/** One already-selected contiguous cut, with caller-supplied original cues. */
+function buildLaunchTeaser(input, cut, overlay, lines) {
+  const config = input.launchTeaser;
+  const asset = input.media.asset;
+  const clipId = input.cut.id;
+  if (!config || !TEASER_FPS.has(config.fps) || !strictId(clipId) ||
+      Object.keys(config).some(key => !["fps", "shots", "cta"].includes(key)) ||
+      Object.keys(input.cut).some(key => !["id", "start", "end"].includes(key))) {
+    throw new Error("brief: launch teaser needs an explicit output fps and selected clip id");
+  }
+  const local = /^(?:\/(?!\/)|[A-Za-z]:[\\\/])/.test(asset) && !/[\x00-\x1f]/.test(asset);
+  const fixture = /^fixture:\/\/[^\s]+$/.test(asset);
+  if (asset.trim() !== asset ||
+      !(local && input.media.authorization === "authorized-local" || fixture && input.media.authorization === "synthetic-fixture")) {
+    throw new Error("brief: launch teaser needs supplied authorized local media or a synthetic fixture; a reference URL is not source");
+  }
+  if (input.exportPath != null) throw new Error("brief: launch teaser proposal cannot select an export path");
+  if (input.targetDurationSeconds > input.cut.end - cut.start + 1e-9) {
+    throw new Error("brief: launch teaser target exceeds selected cut");
+  }
+  const fps = config.fps;
+  const firstFrame = teaserFrame(cut.start, fps);
+  const lastFrame = teaserFrame(cut.end, fps);
+  const totalFrames = teaserFrame(input.targetDurationSeconds, fps);
+  if (lastFrame - firstFrame !== totalFrames || !Array.isArray(config.shots) || config.shots.length < 4 || config.shots.length > 120) {
+    throw new Error("brief: launch teaser requires a contiguous frame-exact hook, contrast shots and final hold");
+  }
+  const ids = new Set();
+  const cues = new Set();
+  let nextFrame = firstFrame;
+  const shots = config.shots.map((shot, index) => {
+    const { id, clipId: sourceClipId, asset: shotAsset, sourceStartFrame, sourceEndFrame, visualCue } = shot || {};
+    const cue = typeof visualCue === "string" ? normalize(visualCue) : "";
+    if (Object.keys(shot || {}).some(key => !["id", "clipId", "asset", "sourceStartFrame", "sourceEndFrame", "visualCue"].includes(key)) ||
+        !strictId(id) || ids.has(id) || sourceClipId !== clipId || shotAsset !== asset ||
+        cue.length < 3 || cue.length > 160 || cues.has(cue)) {
+      throw new Error("brief: launch teaser needs distinct shot ids/cues and matching source identity");
+    }
+    if (!Number.isSafeInteger(sourceStartFrame) || !Number.isSafeInteger(sourceEndFrame) ||
+        sourceStartFrame !== nextFrame || sourceEndFrame <= sourceStartFrame || sourceEndFrame > lastFrame) {
+      throw new Error("brief: launch teaser shots must partition the effective cut without gaps or overlap");
+    }
+    const role = index === 0 ? "hook" : index === config.shots.length - 1 ? "hold" : "contrast";
+    const frames = sourceEndFrame - sourceStartFrame;
+    if ((role === "hook" && frames > fps) || (role === "contrast" && frames >= fps) || (role === "hold" && frames < fps)) {
+      throw new Error("brief: launch teaser requires compact hook/contrast shots and at least a one-second final hold");
+    }
+    ids.add(id);
+    cues.add(cue);
+    nextFrame = sourceEndFrame;
+    const timelineStartFrame = sourceStartFrame - firstFrame;
+    const timelineEndFrame = sourceEndFrame - firstFrame;
+    return {
+      id, asset, clipId, role, sourceStartFrame, sourceEndFrame, timelineStartFrame, timelineEndFrame,
+      sourceIn: sourceStartFrame / fps, sourceOut: sourceEndFrame / fps,
+      timelineIn: timelineStartFrame / fps, timelineOut: timelineEndFrame / fps,
+      visualCue: visualCue.trim(), visualEvidenceStatus: "supplied-not-independently-verified",
+      transitionProposal: index === 0 ? "none" : "hard-cut", status: "proposal",
+    };
+  });
+  if (nextFrame !== lastFrame || shots[0].sourceIn !== cut.start || shots.at(-1).sourceOut !== cut.end) {
+    throw new Error("brief: launch teaser shots do not cover only the effective cut");
+  }
+  // Reuse EDL validation, but retain the stricter frame, identity and partition checks above.
+  const edl = { shots };
+  const checked = validatePlan(edl, { sourceDuration: input.sourceDuration, timelineDuration: input.targetDurationSeconds });
+  if (checked.cuts !== shots.length) throw new Error("brief: launch teaser EDL shot count mismatch");
+
+  const thumb = input.thumbnail;
+  const selectedShot = shots.find(shot => shot.id === thumb.shotId);
+  if (!selectedShot || thumb.clipId !== clipId) throw new Error("brief: launch teaser thumbnail must name the selected source clip and shot");
+  const absolute = thumb.timeAxis === "source" ? thumb.sourceTime : cut.start + thumb.sourceTime;
+  try {
+    frameTimeForClip({ source: { path: asset }, media: { duration: input.sourceDuration }, clips: [{ id: selectedShot.id, start: selectedShot.sourceIn, end: selectedShot.sourceOut }] }, {
+      clipId: selectedShot.id, asset: thumb.asset, sourceTime: absolute, timeAxis: "source",
+    });
+  } catch {
+    throw new Error("brief: launch teaser thumbnail is outside the selected shot");
+  }
+  const choice = config.cta;
+  const ctaText = typeof choice?.text === "string" ? choice.text.trim() : "";
+  const ctaOverlay = overlayFor(ctaText);
+  if (!ctaOverlay.readable || !["source", "creative"].includes(choice?.evidence)) {
+    throw new Error("brief: launch teaser CTA needs short text and explicit evidence type");
+  }
+  const ctaEvidence = choice.evidence === "source"
+    ? validateTitleAgainstCut(ctaText, { transcript: input.transcript, cut })
+    : CREATIVE_CTA.has(ctaText) ? { evidenceStatus: "creative-proposal", sourceTimes: [] } : null;
+  if (!ctaEvidence) throw new Error("brief: launch teaser creative CTA must be neutral and non-factual");
+
+  return {
+    status: "proposal", fps, totalFrames, frameGrid: "declared-output-cadence-not-observed-source-frames",
+    shots,
+    textProposals: [
+      { role: "focal-title", shotId: shots[0].id, text: overlay.text, sourceTimes: citedStarts(topicEvidence(overlay.text, lines)), evidenceStatus: "editorial-hypothesis", motion: "selective-title-entrance", status: "proposal" },
+      { role: "final-cta", shotId: shots.at(-1).id, text: ctaText, motion: "stable-hold", ...ctaEvidence, status: "proposal" },
+    ],
+    cta: { text: ctaText, ...ctaEvidence, status: "proposal" },
+    typographyProposal: "short safe-zone text, clean negative space; review before rendering",
+    captionsBurnedIn: null, rendered: false,
+    note: "Original editorial proposal only; cues are supplied descriptions, not verified frames or rendered effects.",
+  };
+}
+
 /**
  * Turn one supplied creator brief and cut evidence into a grounded draft plan.
  * The result is always a draft: no queue entry, no render, no upload, no post.
@@ -287,6 +410,7 @@ export function buildCreatorBrief(input) {
     throw new Error("brief: thumbnail sourceTime is out-of-range for the cut");
   }
 
+  const launchTeaser = input.recipe === "launch-teaser" ? buildLaunchTeaser(input, cut, overlay, lines) : null;
   const { beats, storyboard } = buildBeats(lines, cut);
   const topicWords = overlay.text.split(" ");
   const alt = overlayFor(topicWords.slice(Math.max(1, topicWords.length - 2)).join(" "));
@@ -303,6 +427,7 @@ export function buildCreatorBrief(input) {
     status: "draft",
     kind: "creator-brief",
     version: 1,
+    ...(launchTeaser ? { recipe: "launch-teaser", launchTeaser } : {}),
     topic,
     format,
     formatStatus: format === "unknown" ? "explicit-unknown" : "explicit",
@@ -332,6 +457,7 @@ export function buildCreatorBrief(input) {
         sourceTime: thumbTime,
         timeAxis: thumbAxis,
         clipId: input.thumbnail.clipId ? String(input.thumbnail.clipId) : null,
+        ...(launchTeaser ? { shotId: input.thumbnail.shotId } : {}),
         status: "selection-only-not-independently-verified",
       },
       overlay: { ...overlay, status: "proposal", evidenceStatus: "editorial-hypothesis" },
