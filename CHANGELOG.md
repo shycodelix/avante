@@ -378,6 +378,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (759f8d2)
+- rebuild the avante engine (1ff4603)
 - rebuild the avante engine (276b760)
 - rebuild the avante engine (d78877d)
 - rebuild the avante engine (684508f)
@@ -1197,6 +1199,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-490 by hosanna (967cd01)
+- queue R-490 launch teaser frame-grid repair (e5311b7)
 - queue R-489 original Kanda protagonist personality profile (725ad86)
 - claim R-485 by buffy (6ea4a50)
 - finish R-487 by hosanna (6f737de)
@@ -1867,4 +1871,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2517 commits scanned -->
+<!-- 2521 commits scanned -->
