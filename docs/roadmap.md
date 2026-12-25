@@ -2200,6 +2200,8 @@ Penthouse-first for Kanda: finish existing R330, R462, R348 and new R464, then c
 
 ## R-464 — Finish penthouse Room07 archive modal focus and exact return (claimed claude r464-archive-focus-20261225 2026-12-25T11:12Z; Kanda)
 
+Checkpoint 2026-12-25T11:26Z: shycodelix-site PR #103 is open at f0769ff1fcda84163634fffe42d441812a55a8ea; not merged and not live. The penthouse goes inert while Room 03 is open, focus stays in the room and returns to the view, Escape closes one thing at a time, and x, z and view come back exactly. `scripts/kanda-archive-browser.mjs` fails on production in mobile, map and desktop views and passes on the local build. Inert was used instead of a native modal so the rest of the desktop stays usable. Row stays claimed until that check passes on production.
+
 Andy 2026-12-25 00:16 Manila penthouse completion before Seoul expansion. Exact Shy 811a8732 Penthouse.js:249 absolute div role=dialog nonmodal leaves underlying buttons/canvas keyboard focusable; existing StudioPC and RainWalk use native dialogs. Scope original six furnished rooms, no room duplication or design replacement. Actual red-before/pass-after Tab/Shift+Tab initial focus, background inert, nested archive/book/cart/console Escape semantics retained, exact x/z/yaw/focus return, 390/1440 map fallback and no ghost movement. Coordinate R462 physical input ownership, no unrelated code, exact CI/READY and production. No speed target.
 
 ## R-465 — Connect central Seoul penthouse elevator to a walkable lobby and first block (pending; Kanda)

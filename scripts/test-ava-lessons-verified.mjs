@@ -364,7 +364,7 @@ test("R-339: playtest receipt is available for Kanda development, not travel or 
 
 test("R-494: actual local Ava retrieves precise speech-lock draft evidence, not unrelated recipe advice", (t) => {
   const { run } = indexedLessonCli(t);
-  const id = "knowledge/LESSONS.md#k-0042";
+  const id = "knowledge/LESSONS.md#k-0043";
   for (const flags of [["--fresh"], []]) {
     const answer=JSON.parse(run("ask","Clipfarm speech-lock caller-reviewed transcript cue token source digest unchanged audio","--json",...flags));
     assert.equal(answer.cached,flags.length===0);
