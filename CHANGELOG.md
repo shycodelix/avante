@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT he and decode feed HTML entities (R-497) (f23508c)
 - absorb MIT pluralize and replace hand-count pluralization (R-496) (e266b8a)
 - retain a verified private FFmpeg/x264 source kit (R-445) (11b014a)
 - enforce source-bound speech-lock creator drafts (R-494) (191228b)
@@ -387,6 +388,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (52a7613)
 - rebuild the avante engine (6159445)
 - rebuild the avante engine (f8414c3)
 - rebuild the avante engine (743d353)
@@ -1262,6 +1264,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-497 with he absorb proof (bbc5793)
 - claim R-497 by buffy (7db1bcf)
 - checkpoint R-442 pending Esports release proof (18014fa)
 - close R-496 with pluralize absorb proof (b190941)
@@ -1984,4 +1987,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2639 commits scanned -->
+<!-- 2642 commits scanned -->
