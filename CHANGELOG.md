@@ -382,6 +382,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d26f41a)
 - rebuild the avante engine (ed7e87c)
 - rebuild the avante engine (e0c2f54)
 - rebuild the avante engine (d9bbe6f)
@@ -1216,6 +1217,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-491 pilot and release hold by hosanna (73509b4)
 - queue Ava Clipfarm supplied speech-lock proof (af5bfb7)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
 - claim R-491 by hosanna (18ab3e6)
@@ -1898,4 +1900,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2548 commits scanned -->
+<!-- 2550 commits scanned -->
