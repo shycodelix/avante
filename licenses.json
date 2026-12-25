@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight • west kitchen and night interiors",
+      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Gaëtan Renaudeau",
+      "copyright": "Ga\u00ebtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -2108,6 +2108,18 @@
       "paths": [
         "vendor/normalize-newline/"
       ]
+    },
+    {
+      "id": "vgpu-qa",
+      "name": "vgpu 0.7.1 (optional QA-only shader check)",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/vercel-labs/vgpu/blob/3b54f8d4a5cb1add78965861cb3656b096077b2c/LICENSE",
+      "source": "https://github.com/vercel-labs/vgpu",
+      "copyright": "Vercel, Inc. and contributors",
+      "modified": false,
+      "added": "2026-12-25",
+      "note": "Optional isolated QA check under qa/vgpu only; never a production renderer dependency. GitHub commit 3b54f8d4a5cb1add78965861cb3656b096077b2c, LICENSE blob 23f6a8fb86e7f7a245195757758999c460f53dda. Transitive packages in qa/vgpu/package-lock.json are MIT (vgpu, @vgpu/*, @modelcontextprotocol/*, webgpu, @webgpu/types BSD-3-Clause, debug, ms, pngjs, wgpu-matrix, zod), ISC (pixelmatch) and Apache-2.0 host libvulkan loader; install scripts are skipped. No MCP server installed."
     }
   ]
 }

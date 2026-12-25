@@ -257,3 +257,21 @@ test("R-487: actual Ava CLI retrieves source-bound launch teaser draft lesson fr
     assert.equal(unrelated.hits.some(hit=>hit.source.endsWith("#k-0037")),false);
   }
 });
+
+test("R-485: Ava retrieves the verified vgpu headless pixel proof lesson, not unrelated", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  const entry = docs.find((doc) => doc.source.endsWith("#k-0038"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /optional isolated QA-only shader check/i);
+  assert.match(entry.text, /mock checks command\/resource lifecycle only and never proves shader pixels/i);
+  assert.match(entry.text, /inverted gradient 6\/6/i);
+  assert.match(entry.text, /no device performance or visual-gameplay claim/i);
+  assert.match(entry.proof, /3b54f8d4a5cb1add78965861cb3656b096077b2c/);
+  const index = buildKnowledgeIndex(docs);
+  const query = "vgpu 0.7.1 optional QA shader check Dawn CPU readback golden pixel inverted gradient fail-before";
+  const hits = searchKnowledge(index, query, { limit: 5 });
+  assert.ok(hits.some((hit) => hit.source.endsWith("#k-0038")));
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
+    .some((hit) => hit.source.endsWith("#k-0038")), false);
+});

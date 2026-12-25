@@ -171,6 +171,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Native async runtime only; never in the wasm build.
 
+### vgpu 0.7.1 (optional QA-only shader check)
+
+- Licence: MIT
+- Licence text: https://github.com/vercel-labs/vgpu/blob/3b54f8d4a5cb1add78965861cb3656b096077b2c/LICENSE
+- Source: https://github.com/vercel-labs/vgpu
+- Copyright: Vercel, Inc. and contributors
+- Modified: no
+- Added: 2026-12-25
+- Note: Optional isolated QA check under qa/vgpu only; never a production renderer dependency. GitHub commit 3b54f8d4a5cb1add78965861cb3656b096077b2c, LICENSE blob 23f6a8fb86e7f7a245195757758999c460f53dda. Transitive packages in qa/vgpu/package-lock.json are MIT (vgpu, @vgpu/*, @modelcontextprotocol/*, webgpu, @webgpu/types BSD-3-Clause, debug, ms, pngjs, wgpu-matrix, zod), ISC (pixelmatch) and Apache-2.0 host libvulkan loader; install scripts are skipped. No MCP server installed.
+
 ## Agent skills
 
 ### Addy Osmani Agent Skills

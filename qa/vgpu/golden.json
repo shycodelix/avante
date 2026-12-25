@@ -1,0 +1,14 @@
+{
+  "target": [16, 16],
+  "format": "rgba8unorm",
+  "tolerance": 3,
+  "toleranceNote": "Max absolute difference per 8-bit RGBA channel: <= 3.",
+  "samples": [
+    { "name": "p02_01_indigo", "x": 2, "y": 1, "rgba": [25, 33, 90, 255] },
+    { "name": "p09_01_indigo_veil", "x": 9, "y": 1, "rgba": [33, 33, 90, 255] },
+    { "name": "p13_04_violet", "x": 13, "y": 4, "rgba": [107, 82, 132, 255] },
+    { "name": "p12_07_rose_veil", "x": 12, "y": 7, "rgba": [197, 107, 115, 255] },
+    { "name": "p10_10_amber", "x": 10, "y": 10, "rgba": [239, 165, 99, 255] },
+    { "name": "p14_14_fog", "x": 14, "y": 14, "rgba": [156, 148, 156, 255] }
+  ]
+}

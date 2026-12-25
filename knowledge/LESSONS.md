@@ -282,3 +282,11 @@ check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test
 proof: f351c5b672340da9fd1ecd31937b75f53d361608 ; actual Node on exact base 0d1686760ec9b661fea785ce955e0a05644b3a67 with new tests 20/26 pass (six named failures); pass-after 26/26, synthetic original silent color-card descriptors, exact selected 120 output grid frames at 30fps, source hash unchanged and corrupted job/history bytes untouched.
 status: verified
 license: MIT original implementation; external post inspiration only, no copied content
+
+## k-0038
+module: qa/vgpu/run.mjs; qa/vgpu/shaders/dusk-fog.wgsl; qa/vgpu/golden.json
+trap: vgpu 0.7.1 is an optional isolated QA-only shader check, never a production renderer or second runtime. Verify the pinned commit, LICENSE blob and package.json blob before use, install exact npm tarballs with --ignore-scripts (skip @vgpu/adapter-node and webgpu postinstall), and verify Dawn/lavapipe binaries by SHA-256. The mock checks command/resource lifecycle only and never proves shader pixels. A real Dawn CPU readback at 16x16 with six fixed golden samples and a stated +/-3 per-channel tolerance accepted the original PS2-palette dusk-fog gradient and rejected the inverted gradient 6/6. vgpu check --require-validation failed closed on invalid WGSL. No speed target, no device performance or visual-gameplay claim; Shy 390/1440 browser captures remain the consumer visual authority.
+check: cd qa/vgpu && npm ci --ignore-scripts && LD_LIBRARY_PATH=<libvulkan+libdrm path> node run.mjs --report report.json; node scripts/check-licences.mjs --media; node --test scripts/test-ava-lessons-verified.mjs relevant retrieval and unrelated negative.
+proof: upstream https://github.com/vercel-labs/vgpu/release v0.7.1 commit 3b54f8d4a5cb1add78965861cb3656b096077b2c, LICENSE blob 23f6a8fb86e7f7a245195757758999c460f53dda, packages/vgpu-api/package.json blob 59334d676abc809cee61e24c95ee709c48ce9d15; measured backend llvmpipe Mesa 25.0.7 (LLVM 19.1.7) CPU via Dawn webgpu 0.4.0, actual pixels (2,1)=[25,33,90,255], (9,1)=[33,33,90,255], (13,4)=[107,82,132,255], (12,7)=[197,107,115,255], (10,10)=[239,165,99,255], (14,14)=[156,148,156,255]; qa/vgpu/report.json.
+status: verified
+license: MIT (vgpu and transitive packages; pixelmatch ISC; @webgpu/types BSD-3-Clause)

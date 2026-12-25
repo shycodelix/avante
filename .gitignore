@@ -12,3 +12,6 @@
 
 # Per-user runtime settings state, written by scripts/ava-settings.mjs.
 memory/settings.json
+
+# Optional QA-only vgpu install; never a production dependency.
+qa/vgpu/node_modules/
