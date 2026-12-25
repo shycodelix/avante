@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- draft source-isolated Clipfarm series kits (R-488) (e11544a)
+- add source-isolated creator series design kit (R-488) (592b582)
 - absorb vgpu 0.7.1 shader check with real Dawn pixel proof (R-485) (a6b3eb3)
 - add source-bound launch teaser drafts (R-487) (8d1ebfa)
 - add R-479 district graph plan and R-486 order lesson (bec2660)
@@ -1208,7 +1208,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- retain tested series kit lesson (R-488) (bf36869)
 - claim R-488 by hosanna (861627d)
 - finish R-490 by hosanna (379199f)
 - claim R-490 by hosanna (967cd01)
@@ -1884,4 +1883,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2534 commits scanned -->
+<!-- 2533 commits scanned -->
