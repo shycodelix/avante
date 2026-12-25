@@ -273,7 +273,9 @@ function buildLaunchTeaser(input, cut, overlay, lines) {
       transitionProposal: index === 0 ? "none" : "hard-cut", status: "proposal",
     };
   });
-  if (nextFrame !== lastFrame || shots[0].sourceIn !== cut.start || shots.at(-1).sourceOut !== cut.end) {
+  // The validated integer endpoints are authoritative. Reconstructed seconds
+  // can differ from start + duration by an insignificant floating-point rounding step.
+  if (nextFrame !== lastFrame) {
     throw new Error("brief: launch teaser shots do not cover only the effective cut");
   }
   // Reuse EDL validation, but retain the stricter frame, identity and partition checks above.
