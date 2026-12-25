@@ -381,6 +381,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5c44093)
 - rebuild the avante engine (c123762)
 - rebuild the avante engine (cacd5f6)
 - rebuild the avante engine (50355ab)
@@ -1208,6 +1209,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Kanda original soundtrack and vehicle radio (3b3c5c2)
 - claim R-488 by hosanna (861627d)
 - finish R-490 by hosanna (379199f)
 - claim R-490 by hosanna (967cd01)
@@ -1883,4 +1885,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2533 commits scanned -->
+<!-- 2535 commits scanned -->
