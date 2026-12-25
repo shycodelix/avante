@@ -386,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (caffd48)
 - rebuild the avante engine (bde7352)
 - rebuild the avante engine (9648183)
 - rebuild the avante engine (a112e86)
@@ -1251,6 +1252,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-427 by buffy (5f41e0d)
 - close R-474 with portfolio-to-play keyboard proof (158cd5b)
 - verify R-459 installed Apple Silicon proof (c33e2e0)
 - claim R-459 by hosanna (c01f869)
@@ -1963,4 +1965,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2618 commits scanned -->
+<!-- 2620 commits scanned -->
