@@ -376,6 +376,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1a3e24f)
+- rebuild the avante engine (a21404b)
 - rebuild the avante engine (dd39ff2)
 - rebuild the avante engine (b0bc880)
 - rebuild the avante engine (db90631)
@@ -1179,6 +1181,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-481 reference-only motion evaluation (a94561b)
+- record R-481 Anime.js reference-only lifecycle evaluation (6effddb)
 - claim R-481 reference-only motion lifecycle evaluation by buffy (7bc2b57)
 - close R-479 and record R-486 site CI proof (ad89d68)
 - claim R-482 by hosanna (06372e9)
@@ -1828,4 +1832,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2478 commits scanned -->
+<!-- 2482 commits scanned -->
