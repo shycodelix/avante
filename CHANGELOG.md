@@ -386,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7723691)
 - rebuild the avante engine (1f207a1)
 - rebuild the avante engine (b7f1374)
 - rebuild the avante engine (8785cc1)
@@ -1246,6 +1247,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-475 with match-center route proof (bdac04d)
 - checkpoint R-465 site half (a6c4f5a)
 - close R-464 and R-495 on production proof, claim R-465 (9da2a1d)
 - claim R-475 by buffy (c4dd259)
@@ -1953,4 +1955,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2608 commits scanned -->
+<!-- 2610 commits scanned -->
