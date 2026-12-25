@@ -188,7 +188,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- honor CLI entry and require genuine skill keywords (dcfaaea)
+- honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
 - refuse public hosted schedule mutations without reading commands (deec0c8)
 - quote structured historical turns without changing current user input (de16588)
@@ -1845,4 +1845,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2496 commits scanned -->
+<!-- 2495 commits scanned -->
