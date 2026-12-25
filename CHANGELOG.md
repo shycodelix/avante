@@ -376,6 +376,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bd62233)
 - rebuild the avante engine (d1c0bc7)
 - rebuild the avante engine (b213df5)
 - rebuild the avante engine (8e5a425)
@@ -1184,6 +1185,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- return R-482 to pending release hold by hosanna (412db5f)
 - absorb Karel Hato skyline composition reference (50822b4)
 - absorb Lost Wifi PS2 transit art reference (27dee1b)
 - close R-486 after live Vercel production proof (2b13ccc)
@@ -1838,4 +1840,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2488 commits scanned -->
+<!-- 2490 commits scanned -->
