@@ -198,7 +198,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- require all private FFmpeg kit members before extraction (R-445) (9c719b7)
+- verify full private FFmpeg source kit before extraction (29ac369)
 - package embedded vendor runtime inside the copied tree (R-498) (e94f9e0)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
@@ -1999,4 +1999,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2653 commits scanned -->
+<!-- 2654 commits scanned -->
