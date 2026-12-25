@@ -378,6 +378,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d78877d)
+- rebuild the avante engine (684508f)
 - rebuild the avante engine (bf531d4)
 - rebuild the avante engine (f1e8b0b)
 - rebuild the avante engine (6935df1)
@@ -1194,6 +1196,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- finish R-487 by hosanna (6f737de)
 - queue Ava Clipfarm series design kit (R-488) (866ac6a)
 - claim R-487 by hosanna (0d16867)
 - queue Ava Clipfarm launch teaser recipe (R-487) (104cbf4)
@@ -1861,4 +1864,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2510 commits scanned -->
+<!-- 2514 commits scanned -->
