@@ -194,6 +194,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve browser-safe ordinary creator brief imports (R-494) (d883472)
+- enforce source-bound speech-lock drafts (R-494) (360da69)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -384,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b4bb8ff)
 - rebuild the avante engine (266692c)
 - rebuild the avante engine (cd44cfb)
 - rebuild the avante engine (7ed510c)
@@ -1236,7 +1239,13 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-494 against independent R-168 merge (610c1af)
+- regenerate tagged changelog for R-494 lesson coordination (2c2b39e)
+- preserve shared Kanda lesson and assign speech-lock k-0043 (R-494) (16cfe59)
 - record lesson k-0042 and the R-464 checkpoint (8db8feb)
+- regenerate tagged changelog after R-494 base refresh (e228b69)
+- regenerate tagged changelog for R-494 (d5af971)
+- teach bounded speech-lock draft evidence (R-494) (4a4906a)
 - close R-348 on production proof, claim R-464 (ff593c5)
 - assign open Kanda rows to Claude for now, close R-483 (d80e247)
 - claim R-494 by hosanna (61e487d)
@@ -1734,6 +1743,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce browser module graph regression (R-494) (026874e)
+- reproduce explicit speech-lock fallthrough (R-494) (58e448a)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -1937,4 +1948,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2592 commits scanned -->
+<!-- 2603 commits scanned -->
