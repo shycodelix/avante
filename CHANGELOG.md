@@ -385,6 +385,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6b48a54)
 - rebuild the avante engine (b4bb8ff)
 - rebuild the avante engine (266692c)
 - rebuild the avante engine (cd44cfb)
@@ -1238,6 +1239,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-494 local speech-lock draft (3b9ba53)
 - record lesson k-0042 and the R-464 checkpoint (8db8feb)
 - close R-348 on production proof, claim R-464 (ff593c5)
 - assign open Kanda rows to Claude for now, close R-483 (d80e247)
@@ -1939,4 +1941,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2594 commits scanned -->
+<!-- 2596 commits scanned -->
