@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- add source-bound launch teaser draft recipe (f351c5b)
+- add source-bound launch teaser drafts (R-487) (8d1ebfa)
 - add R-479 district graph plan and R-486 order lesson (bec2660)
 - absorb normalize-newline and wire CRLF normalization (pass 59) (f9a8c79)
 - absorb email-regex and proof-audit R-283..R-314 (pass 58) (701fce6)
