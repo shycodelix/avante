@@ -116,7 +116,47 @@ class KitTests(unittest.TestCase):
         with patch.dict(os.environ, {"CI": "true"}), self.assertRaises(ValueError):
             kit.create(self.inputs, self.dest)
 
+    def test_private_prebuild_rechecks_all_seven_members(self):
+        kit.create(self.inputs, self.dest)
+        work = self.root / "work"
+        work.mkdir(mode=0o700)
+        kit.prebuild(self.dest, work)
+        for path in sorted(self.dest.iterdir()):
+            original = path.read_bytes()
+            for action in ("missing", "changed"):
+                with self.subTest(member=path.name, action=action):
+                    if action == "missing":
+                        path.unlink()
+                    else:
+                        path.write_bytes(b"changed after verification")
+                    try:
+                        with self.assertRaises((OSError, ValueError)):
+                            kit.prebuild(self.dest, work)
+                    finally:
+                        path.write_bytes(original)
+                    self.assertEqual(list(work.iterdir()), [])
+
+    def test_raw_proof_requires_explicit_ci_mode_not_a_missing_kit(self):
+        work = self.root / "work"
+        work.mkdir(mode=0o700)
+        with self.assertRaises((OSError, ValueError)):
+            kit.prebuild(self.dest, work)
+        for mode, actions in (("private-kit", "true"), ("ci-archives", ""), ("unknown", "true")):
+            with self.subTest(mode=mode, actions=actions), patch.dict(os.environ, {
+                    "R445_BUILD_INPUTS": mode, "GITHUB_ACTIONS": actions}):
+                with self.assertRaises(ValueError):
+                    kit.prebuild(self.inputs, work)
+        kit.create(self.inputs, self.dest)
+        with patch.dict(os.environ, {"R445_BUILD_INPUTS": "ci-archives", "GITHUB_ACTIONS": "true"}):
+            kit.prebuild(self.inputs, work)
+            with self.assertRaises(ValueError):
+                kit.prebuild(self.dest, work)
+        self.assertEqual(list(work.iterdir()), [])
+
     def test_prebuild_rejects_stale_and_unsafe_paths_before_extraction(self):
+        # These original path/archive checks exercise the explicit raw CI route.
+        self.enterContext(patch.dict(os.environ, {"R445_BUILD_INPUTS": "ci-archives",
+                                                 "GITHUB_ACTIONS": "true"}))
         work = self.root / "work"
         work.mkdir(mode=0o700)
         kit.prebuild(self.inputs, work)
