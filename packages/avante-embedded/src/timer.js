@@ -1,6 +1,6 @@
 /* R-305/R-307: adapter for the whole vendored ISC d3-timer part.
    No vendor code enters Avante's MIT source tree. */
-import { now, timer } from "../../../vendor/d3-timer/src/index.js";
+import { now, timer } from "../vendor/d3-timer/src/index.js";
 
 export const D3_TIMER = Object.freeze({
   repo: "https://github.com/d3/d3-timer",

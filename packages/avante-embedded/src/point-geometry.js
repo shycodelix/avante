@@ -1,6 +1,6 @@
 /* R-373/R-375: adapter for the whole vendored ISC point-geometry part.
    No vendor code enters Avante's MIT source tree. */
-import Point from "../../../vendor/point-geometry/index.js";
+import Point from "../vendor/point-geometry/index.js";
 
 export const POINT_GEOMETRY = Object.freeze({
   repo: "https://github.com/mapbox/point-geometry",

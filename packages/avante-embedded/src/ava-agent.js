@@ -17,7 +17,7 @@
    --------------------------------------------------------------------------- */
 
 import { KEEP_TURNS, checkpointText, maybeCompact } from "./compaction.js";
-import { jsonrepair } from "../../../vendor/jsonrepair/lib/esm/index.js";
+import { jsonrepair } from "../vendor/jsonrepair/lib/esm/index.js";
 
 /** The configurable turn cap; 60 unless config or env says otherwise. */
 export const DEFAULT_TURN_CAP = 60;

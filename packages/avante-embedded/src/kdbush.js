@@ -1,6 +1,6 @@
 /* R-365/R-367: adapter for the whole vendored ISC kdbush part.
    No vendor code enters Avante's MIT source tree. */
-import KDBush from "../../../vendor/kdbush/index.js";
+import KDBush from "../vendor/kdbush/index.js";
 
 export const KDBUSH = Object.freeze({
   repo: "https://github.com/mourner/kdbush",

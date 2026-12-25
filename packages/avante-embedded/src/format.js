@@ -7,7 +7,7 @@
    No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { format } from "../../../vendor/d3-format/src/index.js";
+import { format } from "../vendor/d3-format/src/index.js";
 
 export const D3_FORMAT = Object.freeze({
   repo: "https://github.com/d3/d3-format",

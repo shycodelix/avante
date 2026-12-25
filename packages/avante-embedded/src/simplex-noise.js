@@ -7,7 +7,7 @@
    3D and fractal noise. No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { createNoise2D, createNoise3D, createNoise4D, buildPermutationTable } from "../../../vendor/simplex-noise/simplex-noise.ts";
+import { createNoise2D, createNoise3D, createNoise4D, buildPermutationTable } from "../vendor/simplex-noise/simplex-noise.ts";
 
 export const SIMPLEX_NOISE = Object.freeze({
   repo: "https://github.com/jwagner/simplex-noise.js",

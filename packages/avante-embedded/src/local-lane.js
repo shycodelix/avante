@@ -31,7 +31,7 @@
 import { replyText } from "./ai-cli.js";
 import { asArray } from "./arrify.js";
 import { classifyTask, namedFileCount } from "./policy.js";
-import { handleWhen, retry } from "../../../vendor/cockatiel/dist/index.js";
+import { handleWhen, retry } from "../vendor/cockatiel/dist/index.js";
 
 export const LOCAL_PROVIDER_TYPE = "local";
 export const LOCAL_DEFAULT_BASE_URL = "http://127.0.0.1:8091/v1";

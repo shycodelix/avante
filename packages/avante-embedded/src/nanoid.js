@@ -1,6 +1,6 @@
 /* R-416/R-418: adapter for the whole vendored MIT nanoid part.
    No vendor code enters Avante's MIT source tree. */
-import { customAlphabet, nanoid } from "../../../vendor/nanoid/index.js";
+import { customAlphabet, nanoid } from "../vendor/nanoid/index.js";
 
 export const NANOID = Object.freeze({
   repo: "https://github.com/ai/nanoid",

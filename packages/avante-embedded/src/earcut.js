@@ -7,7 +7,7 @@
    returns triangle vertex indices. No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import earcut from "../../../vendor/earcut/src/earcut.js";
+import earcut from "../vendor/earcut/src/earcut.js";
 
 export const EARCUT = Object.freeze({
   repo: "https://github.com/mapbox/earcut",

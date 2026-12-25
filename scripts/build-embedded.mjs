@@ -3,18 +3,21 @@
    build-embedded — make `packages/avante-embedded/`: the engine a consumer can
    build from with the engine repo unreachable (master brief sections 20, 21.3).
 
-   The package is a full copy of the SDK source, its plugins, and the
-   documents a consumer needs offline: `AVA_MEMORY.md`, `ENGINE_CONTRACT.md`,
-   `ROADMAP_LEDGER.md` and the design checklist the skills read. A manifest
-   records a sha256 for every file, so `--check` catches a copy that went stale.
+   The package is a copy of the SDK source, its plugins, the vendor runtime
+   files those modules import, and the documents a consumer needs offline:
+   `AVA_MEMORY.md`, `ENGINE_CONTRACT.md`, `ROADMAP_LEDGER.md` and the design
+   checklist the skills read. Vendor imports are rewritten from the repo path
+   (`../../../vendor/`) to the packaged path (`../vendor/`), so every import
+   resolves inside the copied tree. A manifest records a sha256 for every file,
+   so `--check` catches a copy that went stale.
 
      node scripts/build-embedded.mjs [--out <dir>] [--revision <sha>] [--check]
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, extname, join, posix, relative, resolve, sep } from "node:path";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SOURCE = join(ROOT, "packages/avante-engine-sdk/src");
@@ -25,6 +28,7 @@ export const DOCUMENTS = ["AVA_MEMORY.md", "ENGINE_CONTRACT.md", "ROADMAP_LEDGER
 export const PACKAGE_NAME = "@avante/embedded";
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
+const posixPath = (path) => path.split(sep).join("/");
 
 /** Every file under a directory, as `/`-separated relative paths, sorted. */
 export function walk(dir, base = dir) {
@@ -35,6 +39,97 @@ export function walk(dir, base = dir) {
     else out.push(relative(base, full).split("\\").join("/"));
   }
   return out;
+}
+
+/** Static and dynamic string import specifiers in a JavaScript module. */
+function importSpecifiers(text) {
+  const specs = new Set();
+  for (const match of text.matchAll(/(?:^|[;}\n])\s*(?:import|export)\s+(?:[^;"'`]*?\s+from\s+)?["']([^"']+)["']/gm)) specs.add(match[1]);
+  for (const match of text.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specs.add(match[1]);
+  return [...specs];
+}
+
+function resolveImport(baseFile, spec) {
+  if (!spec.startsWith(".")) return null;
+  const target = resolve(dirname(baseFile), spec);
+  const candidates = [target];
+  if (!extname(target)) {
+    candidates.push(`${target}.js`, `${target}.mjs`, `${target}.cjs`, `${target}.ts`, join(target, "index.js"));
+  }
+  for (const candidate of candidates) if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  return null;
+}
+
+/** Rewrite repo-root vendor imports to the vendor folder inside the package. */
+export function rewriteVendorImports(text, relPath = "") {
+  const here = posix.dirname(posix.join("src", relPath));
+  const prefix = `${posix.relative(here, "vendor")}/`;
+  return text.replace(/(["'])\.\.\/\.\.\/\.\.\/vendor\//g, (_match, quote) => `${quote}${prefix}`);
+}
+
+/** Vendor runtime files and licence records needed by the SDK, relative to repo root. */
+export function vendorFiles(root = ROOT) {
+  const rootAbs = resolve(root);
+  const source = join(rootAbs, "packages/avante-engine-sdk/src");
+  const vendorRoot = join(rootAbs, "vendor");
+  const seen = new Set();
+  const queue = [];
+  const add = (file) => {
+    if (file && !seen.has(file)) {
+      seen.add(file);
+      queue.push(file);
+    }
+  };
+  for (const rel of walk(source)) {
+    if (!/\.(?:js|mjs|cjs|ts)$/.test(rel)) continue;
+    const file = join(source, rel);
+    for (const spec of importSpecifiers(readFileSync(file, "utf8"))) {
+      const target = resolveImport(file, spec);
+      if (target && target.startsWith(`${vendorRoot}${sep}`)) add(target);
+    }
+  }
+  while (queue.length) {
+    const file = queue.pop();
+    if (!/\.(?:js|mjs|cjs|ts)$/.test(file)) continue;
+    for (const spec of importSpecifiers(readFileSync(file, "utf8"))) {
+      const target = resolveImport(file, spec);
+      if (!target) continue;
+      if (target.startsWith(`${vendorRoot}${sep}`)) add(target);
+    }
+  }
+  const extras = new Set();
+  const topDirs = new Set();
+  for (const file of seen) {
+    const parts = relative(vendorRoot, file).split(sep);
+    const top = join(vendorRoot, parts[0]);
+    topDirs.add(top);
+    let dir = dirname(file);
+    while (true) {
+      const pkg = join(dir, "package.json");
+      if (existsSync(pkg)) extras.add(pkg);
+      if (dir === top) break;
+      const parent = dirname(dir);
+      if (parent === dir || !parent.startsWith(`${vendorRoot}${sep}`)) break;
+      dir = parent;
+    }
+  }
+  const metadata = /^(?:licen[cs]e|copying|notice|avante-provenance)(?:[.-]|$)/i;
+  for (const top of topDirs) {
+    if (!existsSync(top)) continue;
+    for (const name of readdirSync(top)) {
+      if (!metadata.test(name)) continue;
+      const full = join(top, name);
+      if (statSync(full).isFile()) extras.add(full);
+    }
+  }
+  return [...seen, ...extras].map((file) => posixPath(relative(rootAbs, file))).sort();
+}
+
+function embeddedSource(root, rel) {
+  const file = join(root, "packages/avante-engine-sdk/src", rel);
+  const buffer = readFileSync(file);
+  if (!/\.(?:js|mjs|cjs|ts)$/.test(rel)) return buffer;
+  return Buffer.from(rewriteVendorImports(buffer.toString("utf8"), rel));
 }
 
 /** The digests of a built package, keyed by path from the package root. */
@@ -57,7 +152,16 @@ export function build({ out, revision = "unpinned", root = ROOT }) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, "src"), { recursive: true });
   mkdirSync(join(out, "docs"), { recursive: true });
-  cpSync(source, join(out, "src"), { recursive: true });
+  for (const rel of walk(source)) {
+    const target = join(out, "src", rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, embeddedSource(root, rel));
+  }
+  for (const rel of vendorFiles(root)) {
+    const target = join(out, rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(root, rel)));
+  }
   for (const [name, text] of Object.entries(documents)) writeFileSync(join(out, "docs", basename(name)), text);
 
   writeFileSync(
@@ -78,6 +182,7 @@ export function build({ out, revision = "unpinned", root = ROOT }) {
     format: 1,
     revision,
     source: "packages/avante-engine-sdk/src",
+    vendor: "vendor",
     documents: DOCUMENTS,
     files,
   };
@@ -96,14 +201,18 @@ export function verify(out, root = ROOT) {
     if (!existsSync(full)) faults.push(`${path} is in the manifest but not on disk`);
     else if (sha256(readFileSync(full)) !== digest) faults.push(`${path} changed after the build`);
   }
-  const live = digests(join(root, "packages/avante-engine-sdk/src"));
-  for (const [path, digest] of Object.entries(live)) {
-    const key = `src/${path}`;
+  const expected = new Map();
+  for (const rel of walk(join(root, "packages/avante-engine-sdk/src"))) {
+    expected.set(`src/${rel}`, sha256(embeddedSource(root, rel)));
+  }
+  for (const rel of vendorFiles(root)) expected.set(rel, sha256(readFileSync(join(root, rel))));
+  for (const name of DOCUMENTS) expected.set(`docs/${basename(name)}`, sha256(readFileSync(join(root, name))));
+  for (const [key, digest] of expected) {
     if (!(key in manifest.files)) faults.push(`${key} is new in the SDK and not in the copy`);
     else if (manifest.files[key] !== digest) faults.push(`${key} is stale; the SDK moved and the copy did not`);
   }
-  for (const name of DOCUMENTS) {
-    if (!existsSync(join(out, "docs", basename(name)))) faults.push(`docs/${basename(name)} is missing`);
+  for (const key of Object.keys(manifest.files)) {
+    if (!expected.has(key) && /^(?:src|vendor|docs)\//.test(key)) faults.push(`${key} is in the manifest but no longer part of the copy`);
   }
   return faults;
 }

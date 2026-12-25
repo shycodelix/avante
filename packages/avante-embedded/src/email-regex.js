@@ -1,6 +1,6 @@
 /* Adapter for the whole MIT email-regex part in vendor/email-regex. */
 
-import emailRegexBase from "../../../vendor/email-regex/index.js";
+import emailRegexBase from "../vendor/email-regex/index.js";
 
 /** A fresh global RFC-style email matcher; single-label domains are not email addresses. */
 export function emailRegex(options = {}) {

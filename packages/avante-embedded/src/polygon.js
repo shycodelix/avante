@@ -13,7 +13,7 @@ import {
   polygonContains,
   polygonHull,
   polygonLength,
-} from "../../../vendor/d3-polygon/src/index.js";
+} from "../vendor/d3-polygon/src/index.js";
 
 export const POLYGON = Object.freeze({
   repo: "https://github.com/d3/d3-polygon",

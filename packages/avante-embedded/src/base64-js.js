@@ -1,5 +1,5 @@
 /* Pass 44: adapter for the whole vendored MIT base64-js part; no vendor code in MIT source. */
-import base64 from "../../../vendor/base64-js/index.js";
+import base64 from "../vendor/base64-js/index.js";
 
 const bytesOf = (input) => input instanceof Uint8Array ? input : new TextEncoder().encode(String(input ?? ""));
 

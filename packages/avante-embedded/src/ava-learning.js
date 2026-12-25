@@ -16,7 +16,7 @@ import { scrubSecrets } from "./ava-secrets.js";
 // R-239: whole MIT transliterate part stays in vendor/transliterate; no file
 // from it is copied into this MIT tree. Folding lets accented words match
 // queries typed without accents (Vietnamese, Polish, German and the rest).
-import transliterate from "../../../vendor/transliterate/index.js";
+import transliterate from "../vendor/transliterate/index.js";
 import { cutTextAt } from "./text-cut.js";
 
 const foldText = (text) => transliterate(String(text ?? "")).toLowerCase();
