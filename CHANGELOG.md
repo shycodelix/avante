@@ -384,6 +384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a49726f)
 - rebuild the avante engine (140577d)
 - rebuild the avante engine (2e8419b)
 - rebuild the avante engine (6c8ae27)
@@ -1230,6 +1231,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-339 local hosted proof and release hold (c8c84bd)
 - restore full history, add R-465 (471bf25)
 - regenerate (9fc02da)
 - claim R-495, the outside-corner hold (9094b25)
@@ -1926,4 +1928,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2578 commits scanned -->
+<!-- 2580 commits scanned -->
