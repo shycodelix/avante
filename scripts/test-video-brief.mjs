@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -542,4 +542,167 @@ test("R-412 actual CLI keeps draft entry output bounded, rejects unsupported tit
   assert.equal(invalid.status, 2, invalid.stdout);
   assert.match(invalid.stderr, /brief:/);
   assert.equal(existsSync(home), false);
+});
+
+function launchInput(overrides = {}) {
+  const asset = "fixture://silent-color-cards.mp4";
+  const clipId = "selected-cut";
+  return briefInput({
+    recipe: "launch-teaser", topic: "Color study", targetDurationSeconds: 4,
+    cut: { id: clipId, start: 20, end: 25 }, media: { asset, authorization: "synthetic-fixture" },
+    transcript: [{ start: 20, end: 20.5, text: "Color study" }, { start: 24.1, end: 24.6, text: "Not a sales offer" }],
+    thumbnail: { asset, clipId, shotId: "blue", sourceTime: 21.1, timeAxis: "source" },
+    launchTeaser: {
+      fps: 30,
+      shots: [
+        { id: "white", asset, clipId, sourceStartFrame: 600, sourceEndFrame: 630, visualCue: "white square on gray" },
+        { id: "blue", asset, clipId, sourceStartFrame: 630, sourceEndFrame: 645, visualCue: "blue circle on white" },
+        { id: "green", asset, clipId, sourceStartFrame: 645, sourceEndFrame: 660, visualCue: "green triangle on black" },
+        { id: "hold", asset, clipId, sourceStartFrame: 660, sourceEndFrame: 720, visualCue: "original color study wordmark" },
+      ],
+      cta: { text: "Learn more", evidence: "creative" },
+    }, ...overrides,
+  });
+}
+
+for (const path of ["../packages/avante-engine-sdk/src/video-brief.js", "../packages/avante-embedded/src/video-brief.js"]) {
+  test(`R-487 ${path}: explicit frame-exact source-bound draft; ordinary default unchanged`, async () => {
+    const {buildCreatorBrief} = await import(path);
+    const input = launchInput();
+    const snapshot = JSON.stringify(input);
+    const draft = buildCreatorBrief(input);
+    assert.equal(JSON.stringify(input), snapshot);
+    assert.equal(draft.recipe, "launch-teaser");
+    assert.equal(draft.launchTeaser.fps, 30);
+    assert.equal(draft.launchTeaser.totalFrames, 120);
+    assert.deepEqual(draft.launchTeaser.shots.map(s => [s.id,s.timelineStartFrame,s.timelineEndFrame,s.role]), [
+      ["white",0,30,"hook"],["blue",30,45,"contrast"],["green",45,60,"contrast"],["hold",60,120,"hold"],
+    ]);
+    assert.deepEqual(draft.source.cut, {start:20,end:24});
+    for (const shot of draft.launchTeaser.shots) {
+      assert.equal(shot.asset,input.media.asset);
+      assert.equal(shot.clipId,input.cut.id);
+      assert.ok(shot.sourceIn >= 20 && shot.sourceOut <= 24);
+    }
+    assert.equal(draft.thumbnail.selectedFrame.clipId, input.cut.id);
+    assert.equal(draft.thumbnail.selectedFrame.shotId, "blue");
+    assert.equal(draft.launchTeaser.cta.evidenceStatus, "creative-proposal");
+    assert.equal(draft.launchTeaser.status, "proposal");
+    assert.equal(draft.launchTeaser.captionsBurnedIn, null);
+    assert.equal(draft.launchTeaser.rendered, false);
+    assert.equal(draft.queueEntries, 0);
+    assert.equal(draft.rendered || draft.uploaded || draft.posted, false);
+    assert.equal(draft.exportPath,null);
+    assert.equal(draft.source.bytesUntouched,true);
+    const before = { source: {path: input.media.asset}, shots: draft.launchTeaser.shots };
+    const history = createEdlHistory({initial:before,sourceDuration:60});
+    const change = JSON.parse(JSON.stringify(before));
+    change.shots[1].visualCue = "original blue diamond";
+    assert.ok(history.commit("review cue",change).changed);
+    history.undo(); assert.deepEqual(history.current(),before);
+    history.redo(); assert.deepEqual(history.current(),change);
+    const base = {...input}; delete base.recipe; delete base.launchTeaser;
+    const ordinary = buildCreatorBrief(base);
+    assert.equal(Object.hasOwn(ordinary,"recipe"),false);
+    assert.equal(Object.hasOwn(ordinary,"launchTeaser"),false);
+    assert.deepEqual(ordinary.beats.map(b=>b.kind),["hook","context","progression","payoff"]);
+  });
+  test(`R-487 ${path}: rejects ambiguous source, frame, shot and factual text`, async () => {
+    const {buildCreatorBrief} = await import(path);
+    const input = launchInput();
+    const bad = (patch)=>assert.throws(()=>buildCreatorBrief({...input,...patch}), /brief:/, JSON.stringify(patch));
+    const change = (index, patch)=>({...input.launchTeaser,shots:input.launchTeaser.shots.map((s,i)=>i===index?{...s,...patch}:s)});
+    for (const patch of [
+      {media:{asset:input.media.asset}}, {media:{asset:"https://example.test/reference.mp4",authorization:"authorized-local"}},
+      {cut:{...input.cut,id:undefined}}, {targetDurationSeconds:"4"}, {targetDurationSeconds:5.1}, {targetDurationSeconds:4.01},
+      {launchTeaser:{...input.launchTeaser,fps:"30"}}, {launchTeaser:{...input.launchTeaser,fps:29.97}},
+      {launchTeaser:change(1,{sourceStartFrame:629})}, {launchTeaser:change(1,{sourceStartFrame:631})},
+      {launchTeaser:change(1,{sourceEndFrame:630})}, {launchTeaser:change(1,{sourceEndFrame:645.5})},
+      {launchTeaser:change(1,{id:"white"})}, {launchTeaser:change(1,{asset:"fixture://unrelated.mp4"})},
+      {launchTeaser:change(1,{speed:2})}, {cut:{...input.cut,retime:2}}, {launchTeaser:change(1,{clipId:"wrong"})}, {launchTeaser:change(1,{visualCue:" "})},
+      {launchTeaser:change(1,{visualCue:"white square on gray"})},
+      {launchTeaser:{...input.launchTeaser,shots:input.launchTeaser.shots.slice(0,3)}},
+      {launchTeaser:{...input.launchTeaser,shots:[...input.launchTeaser.shots.slice(0,2),{...input.launchTeaser.shots[2],sourceEndFrame:700},{...input.launchTeaser.shots[3],sourceStartFrame:700}]}},
+      {thumbnail:{...input.thumbnail,clipId:"wrong"}}, {thumbnail:{...input.thumbnail,shotId:"wrong"}},
+      {thumbnail:{...input.thumbnail,sourceTime:21.5}}, {thumbnail:{...input.thumbnail,sourceTime:21.4996}},
+      {titles:["Not a sales offer"]}, {titles:["Color study proves 100% success"]},
+      {launchTeaser:{...input.launchTeaser,cta:{text:"Guaranteed results",evidence:"creative"}}},
+      {launchTeaser:{...input.launchTeaser,cta:{text:"Not a sales offer",evidence:"source"}}},
+      {exportPath:"/tmp/not-a-draft-output.mp4"},
+    ]) bad(patch);
+    const grounded = buildCreatorBrief({...input,launchTeaser:{...input.launchTeaser,cta:{text:"Color study",evidence:"source"}}});
+    assert.deepEqual(grounded.launchTeaser.cta.sourceTimes,[20]);
+  });
+}
+
+test("R-487 reference/inspiration-only video intent is non-runnable across SDK/embedded and API, ordinary edit still queues", async () => {
+  for (const path of ["../packages/avante-engine-sdk/src/video-edit.js","../packages/avante-embedded/src/video-edit.js"]) {
+    const {parseVideoRequest,handleVideoRequest,videoApiHandler} = await import(path);
+    for (const request of [
+      "/edit https://example.test/reel.mp4 reference only",
+      "/edit /tmp/own.mp4 inspiration-only",
+      {command:"edit",source:"https://example.test/reel.mp4",instruction:"reference only; render it"},
+      "edit this video https://example.test/reel.mp4 inspiration only",
+      "https://example.test/reel.mp4 reference only",
+    ]) {
+      const parsed = parseVideoRequest(request);
+      assert.equal(parsed.referenceOnly,true);
+      assert.equal(parsed.kind,"draft");
+      assert.equal(parsed.source,"");
+      const queue = fakeQueue();
+      const result = await handleVideoRequest(request,{queue});
+      assert.equal(result.draft,true);
+      assert.deepEqual(result.draftPlan.steps,[]);
+      assert.equal(result.draftPlan.needsAuthorizedMedia,true);
+      assert.equal(result.job,null);
+      assert.equal(result.rendered||result.uploaded||result.posted,false);
+      assert.equal(result.output,"");
+      assert.deepEqual(result.files,[]);
+      assert.equal(queue.entries+queue.runs,0);
+    }
+    const queue = fakeQueue();
+    const api = await videoApiHandler({body:{command:"edit",source:"https://example.test/reel.mp4",instruction:"reference only"},queue});
+    assert.equal(api.status,200);
+    assert.deepEqual(api.body.draftPlan.steps,[]);
+    assert.equal(queue.entries+queue.runs,0);
+    const ordinary = await handleVideoRequest("/edit /tmp/own.mp4 make a launch teaser",{queue,run:false});
+    assert.equal(ordinary.kind,"edit");
+    assert.equal(queue.entries,1);
+    assert.equal(queue.runs,0);
+    assert.equal(parseVideoRequest("/edit /tmp/reference-only.mp4 make a launch teaser").kind,"edit");
+  }
+});
+
+test("R-487 actual CLI draft is independent of broken job/plan storage and writes no media", () => {
+  const dir = mkdtempSync(join(tmpdir(),"r487-draft-"));
+  const home = join(dir,"home");
+  const source = join(dir,"own.mp4");
+  const file = join(dir,"brief.json");
+  const input = launchInput({media:{asset:source,authorization:"authorized-local"}});
+  input.launchTeaser.shots = input.launchTeaser.shots.map(s=>({...s,asset:source}));
+  input.thumbnail.asset=source;
+  writeFileSync(source,"original synthetic descriptor; not real media");
+  writeFileSync(file,JSON.stringify(input));
+  const digest = p => createHash("sha256").update(readFileSync(p)).digest("hex");
+  const before = digest(source);
+  const env={...process.env,AVANTE_VIDEO_HOME:home};
+  const run = (...argv)=>spawnSync(process.execPath,["scripts/ava-video.mjs",...argv],{encoding:"utf8",env});
+  const valid=run("brief",file);
+  assert.equal(valid.status,0,valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).launchTeaser.totalFrames,120);
+  assert.equal(existsSync(home),false);
+  mkdirSync(home);
+  const jobs=join(home,"jobs.json"),history=join(home,"plan-history.json");
+  writeFileSync(jobs,"{broken jobs");
+  writeFileSync(history,"{broken history");
+  const hashes=[digest(jobs),digest(history)];
+  const draft=run("brief",file);
+  assert.equal(draft.status,0,draft.stderr);
+  assert.equal(JSON.parse(draft.stdout).queueEntries,0);
+  const ref=run("edit","https://example.test/reference.mp4","reference only");
+  assert.equal(ref.status,0,ref.stderr);
+  assert.match(ref.stdout,/"steps": \[\]/);
+  assert.deepEqual([digest(jobs),digest(history)],hashes);
+  assert.deepEqual(readdirSync(home).sort(),["jobs.json","plan-history.json"]);
+  assert.equal(digest(source),before);
 });
