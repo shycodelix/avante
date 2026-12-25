@@ -183,3 +183,20 @@ test("R-486: Ava retrieves the deterministic free-lane total order lesson", () =
   assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
     .some((hit) => hit.source.endsWith("#k-0034")), false);
 });
+
+test("R-481: Ava retrieves the reference-only Anime.js scoped motion evaluation", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  const entry = docs.find((doc) => doc.source.endsWith("#k-0035"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /reference-only/i);
+  assert.match(entry.text, /do not install or vendor Anime\.js or duplicate a helper/i);
+  assert.match(entry.text, /not browser-confirmed/i);
+  assert.match(entry.proof, /ae7bbd778746b4140eb982d838e8181cfea0cfe6/);
+  const index = buildKnowledgeIndex(docs);
+  const query = "Anime.js reference-only scoped motion lifecycle duplicate animation runtime PauseMenu rAF";
+  const hits = searchKnowledge(index, query, { limit: 5 });
+  assert.ok(hits.some((hit) => hit.source.endsWith("#k-0035")));
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
+    .some((hit) => hit.source.endsWith("#k-0035")), false);
+});

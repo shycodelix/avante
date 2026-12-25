@@ -258,3 +258,11 @@ check: site node --test scripts/test-llm.mjs and npm run check:llm; engine node 
 proof: site commit ae7bbd778746b4140eb982d838e8181cfea0cfe6; fail-before with old router blob 5edd8f96 at site HEAD: 87 tests, 84 pass, 3 fail (new runChat ordering actual [A,B,C] expected [C,B,A], helper missing, existing transient-429 old order), pass-after 87/87 and combined check:llm 173/173. Site production READY deploy remained rate limited at pass 60.
 status: live
 license: MIT
+
+## k-0035
+module: packages/avante-engine-sdk/src/ui-rune.js; shycodelix-site/lib/openworld/motion.js; shycodelix-site/components/openworld/PauseMenu.js
+trap: Anime.js v5.1.0 scoped media queries, batch revert and externally driven engine update are useful reference patterns, but adding it would be a third animation runtime beside Engine's dependency-free ui-rune springs, Shy GSAP/Lenis/Three and Esports GSAP/Framer Motion. Keep the evaluation reference-only: do not install or vendor Anime.js or duplicate a helper. Shy open-world PauseMenu uses one caller-owned rAF in useSurfaceStyle(settingsOpen); cleanup cancels the frame and the hook is above the early return, but settingsOpen is not reset when parent open turns false, leaving a source-level hidden-spring hypothesis that is not browser-confirmed. No lifecycle fix, duplicate timeline fix or performance claim is proven here.
+check: site node --test scripts/test-pause-prefs.mjs (3/3 static controls); upstream tag commit 271ec6787976305647d63cb4d406a8b3ca4fe447, LICENSE.md blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a, package.json 5.1.0 deps {} optional three/@types/three >=0.150.0; engine node --test scripts/test-ava-lessons-verified.mjs relevant retrieval and unrelated negative.
+proof: site ae7bbd778746b4140eb982d838e8181cfea0cfe6 PauseMenu.js blob 727f16c49f95afc0f65967c5e894ff446c0bc07a and motion.js blob b91cd012c012ce233fc2c3d1029e8ff382f24d4d; docs/ANIME-MOTION-EVALUATION.md; no browser available, no site code change or pin move.
+status: live
+license: MIT reference only (no Anime.js code copied or vendored)
