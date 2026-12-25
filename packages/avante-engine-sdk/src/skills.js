@@ -231,6 +231,7 @@ export function scoreSkill(skill, text) {
       hits.push(String(keyword).toLowerCase());
     }
   }
+  if (score < MIN_SCORE) return { score, hits };
   for (const word of words(skill.when).slice(0, WHEN_WORDS)) {
     if (tokens.has(word) && !hits.includes(word)) {
       score += 1;

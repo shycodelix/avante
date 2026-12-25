@@ -7,12 +7,17 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 import {
   COST_ORDER,
   FLAKY_MS,
   isFlaky,
+  keywordHit,
+  scoreSkill,
   pickSkills,
   recordFailure,
   skillsLine,
@@ -214,3 +219,117 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);
 });
+
+/* R-472: exercise the real Node entry rather than only its exported helper. */
+const fixtureSkill = (name, applies_to, overrides = {}) => ({
+  name, applies_to, when: "alpha beta gamma", keywords: ["zebra"],
+  cost: "cheap", scope: null, repo: "fixture", licence: "MIT", path: "SKILL.md",
+  ...overrides,
+});
+const entryFixture = { skills: [
+  fixtureSkill("chat-only", ["chat"]),
+  fixtureSkill("command-only", ["command"]),
+  fixtureSkill("heartbeat-only", ["heartbeat"]),
+] };
+function runEntry(t, args) {
+  const dir = mkdtempSync(join(tmpdir(), "ava-route-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "skills.json");
+  writeFileSync(file, JSON.stringify(entryFixture));
+  return spawnSync(process.execPath, ["scripts/skill-route.mjs", "--registry", file, "--json", ...args], { encoding: "utf8" });
+}
+test("R-472: actual CLI entry controls automatic selection and reported surface", (t) => {
+  for (const [entry, surface, conflicting] of [
+    ["telegram", "chat", "command"], ["desktop", "chat", "heartbeat"],
+    ["cli", "command", "chat"], ["engine", "heartbeat", "chat"],
+  ]) {
+    const result = runEntry(t, ["--text", "zebra", "--entry", entry, "--surface", conflicting]);
+    assert.equal(result.status, 0, result.stderr);
+    const out = JSON.parse(result.stdout);
+    assert.equal(out.surface, surface, entry);
+    assert.deepEqual(out.picks.map(pick => pick.name), [surface + "-only"], entry);
+  }
+  const plain = runEntry(t, ["--text", "zebra", "--surface", "chat"]);
+  assert.equal(plain.status, 0);
+  assert.deepEqual(JSON.parse(plain.stdout).picks.map(pick => pick.name), ["chat-only"]);
+  const list = runEntry(t, ["--list", "--entry", "desktop"]);
+  assert.equal(list.status, 0);
+  assert.equal(JSON.parse(list.stdout).entry, "desktop");
+  assert.equal(JSON.parse(list.stdout).skills.length, 3);
+});
+test("R-472: actual CLI rejects unknown, empty and missing entries on pick and list", (t) => {
+  for (const mode of [["--text", "zebra"], ["--list"]]) {
+    for (const entry of [["--entry", "untrusted"], ["--entry", ""], ["--entry"]]) {
+      const result = runEntry(t, [...mode, ...entry]);
+      assert.notEqual(result.status, 0, JSON.stringify([mode, entry]));
+      assert.match(result.stderr, /unknown skill entry point/i);
+      assert.equal(result.stdout, "");
+    }
+  }
+});
+test("R-472: automatic router needs a genuine keyword, explicit still bypasses scoring", () => {
+  const skill = fixtureSkill("fixture-skill", ["chat"], { keywords: ["xylophone"] });
+  const options = { registry: { skills: [skill] }, repo: "avante", surface: "chat", now: 0 };
+  assert.deepEqual(scoreSkill(skill, "alpha beta gamma"), { score: 0, hits: [] });
+  assert.deepEqual(scoreSkill(skill, "alpha beta gamma xylophone"), { score: 6, hits: ["xylophone", "alpha", "beta", "gamma"] });
+  assert.deepEqual(pickSkills({ ...options, text: "alpha beta gamma" }), []);
+  assert.deepEqual(pickSkills({ ...options, text: "alpha beta gamma xylophones" }), []);
+  assert.deepEqual(pickSkills({ ...options, text: "alpha beta gamma xylophone" }).map(p => p.name), [skill.name]);
+  const explicit = pickSkills({ ...options, text: "use the fixture-skill skill" });
+  assert.equal(explicit[0].explicit, true);
+  assert.equal(explicit[0].name, skill.name);
+  assert.deepEqual(pickSkills({ ...options, text: "use the fixture-skill skill", surface: "command" }), []);
+  assert.deepEqual(pickSkills({ ...options, text: "use the fixture-skill skill", registry: { skills: [{ ...skill, scope: ["elsewhere"] }] } }), []);
+  const state = { [skill.name]: { flakyUntil: new Date(FLAKY_MS).toISOString() } };
+  assert.deepEqual(pickSkills({ ...options, text: "use the fixture-skill skill", state }), []);
+  assert.deepEqual(pickSkills({ ...options, text: "xylophone", state }), []);
+  assert.deepEqual(pickSkills({ ...options, text: "xylophone", limit: 0 }), []);
+});
+test("R-472: real keyword candidates preserve group exclusivity and cap of two", () => {
+  const registry = { skills: [
+    fixtureSkill("a", ["chat"], { group: "same" }),
+    fixtureSkill("b", ["chat"], { group: "same", cost: "heavy" }),
+    fixtureSkill("c", ["chat"]), fixtureSkill("d", ["chat"]),
+  ] };
+  const options = { registry, text: "zebra", repo: "avante", surface: "chat", now: 0 };
+  assert.deepEqual(pickSkills({ ...options, limit: 99 }).map(p => p.name), ["a", "c"]);
+  assert.deepEqual(pickSkills({ ...options, limit: 1 }).map(p => p.name), ["a"]);
+});
+
+// Frozen rubric: 11 representative intended matches and seven unrelated
+// requests. Judge positives by intended inclusion, negatives by zero picks;
+// additionally, every automatic pick must have a real keyword hit.
+const corpus = [
+  ["rust", "a Rust and WASM change to the engine crate: cargo build and wasm-bindgen", "avante", "heartbeat", "rust-anything"],
+  ["model", "the lane order and the provider pool", "avante", "command", "karpaty-llm-wiki"],
+  ["small", "make it smaller, the simplest thing that works", "avante", "chat", "ponytail"],
+  ["design", "a new screen and layout for the site, with spacing and typography detail", "shycodelix-site", "chat", "@design"],
+  ["grill", "grill the plan and stress-test it", "avante", "chat", "grill-me"],
+  ["test-natural", "for this bug fix, write a test first", "avante", "command", "tdd"],
+  ["unslop-natural", "this screen looks AI-made with purple gradients and emoji labels", "shycodelix-site", "chat", "unslop"],
+  ["scrape-natural", "read a site at scale and on a schedule, politely within its rules", "avante", "command", "scraping-official"],
+  ["assets-natural", "choose free game art and check its licence", "avante", "command", "phaser:game-assets"],
+  ["video-natural", "cut a long recording into short useful clips", "avante", "command", "video-use"],
+  ["test-explicit-key", "add a regression test for the parser", "avante", "command", "tdd"],
+  ["negative-noise", "zzzz qqqq", "avante", "command", null],
+  ["negative-lunch", "what time is lunch today?", "avante", "chat", null],
+  ["negative-weather", "will it rain tomorrow afternoon?", "avante", "chat", null],
+  ["negative-book", "I enjoyed the book and went for a walk", "avante", "chat", null],
+  ["negative-general", "the first thing is a change that works", "avante", "command", null],
+  ["negative-when", "first read the rules and schedule a visit", "avante", "chat", null],
+  ["negative-video", "the recording was long and useful", "avante", "chat", null],
+];
+for (const [id, text, repo, surface, expected] of corpus) {
+  test(`R-472 registry corpus: ${id}`, () => {
+    const picks = pickSkills({ registry, text, repo, surface, now: 0 });
+    const names = picks.map(pick => pick.name);
+    if (expected === null) assert.deepEqual(names, []);
+    else if (expected === "@design") assert.equal(names.filter(name => ["frontend-design", "impeccable"].includes(name)).length, 1);
+    else assert.ok(names.includes(expected), `expected ${expected}, got ${names.join(", ")}`);
+    const haystack = text.toLowerCase().replace(/\s+/g, " ");
+    for (const pick of picks) {
+      const skill = registry.skills.find(row => row.name === pick.name);
+      assert.ok(skill.keywords.some(keyword => keywordHit(haystack, keyword)), `${id}: ${pick.name} has no keyword hit`);
+    }
+  });
+}

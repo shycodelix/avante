@@ -266,3 +266,11 @@ check: site node --test scripts/test-pause-prefs.mjs (3/3 static controls); upst
 proof: site ae7bbd778746b4140eb982d838e8181cfea0cfe6 PauseMenu.js blob 727f16c49f95afc0f65967c5e894ff446c0bc07a and motion.js blob b91cd012c012ce233fc2c3d1029e8ff382f24d4d; docs/ANIME-MOTION-EVALUATION.md; no browser available, no site code change or pin move.
 status: live
 license: MIT reference only (no Anime.js code copied or vendored)
+
+## k-0036
+module: scripts/skill-route.mjs; packages/avante-engine-sdk/src/skills.js; registry/skills.json
+trap: Explicit --entry overrides --surface; Ava CLI routes and reports the same effective surface. Unknown or empty entries fail closed. Telegram and desktop are chat, CLI is command, engine is heartbeat. Automatic skill selection requires a genuine whole-keyword hit before `when` words can rank it. Preserve explicit requests, scope, group, limit two and flaky exclusion. Freeze representative natural-language positives and unrelated negatives before tightening a rule; restore only demonstrated intent phrases, not generic words. This is deterministic routing evidence, not model quality or native/hosted activation.
+check: node --test scripts/test-skills.mjs; node --test scripts/test-ava-lessons-verified.mjs (actual local Ava CLI fresh and cached retrieval). Lauren Tan's independently scored skill evaluation and executable corrections: https://latent.space/p/deep_dive_on_grok_bot_1_0_lauren_tan_matt_palmer_spacexsi/ (24:20, 26:56), https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine (9:28).
+proof: exact base f2b333bfdf5dabcba965543801205435bc893252 real Node fixture 26/36 pass and 10 fail; strict floor alone 31/36; curated candidate 36/36. Frozen 18 cases: baseline intended positive 11/11 but five depended on no-keyword scoring; unrelated zero picks 5/7. Strict floor alone 6/11 and 7/7; final 11/11 and 7/7, every automatic pick has a keyword. No provider, model or paid call.
+status: verified
+license: MIT original implementation and tests; public talks reference only

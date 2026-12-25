@@ -136,7 +136,7 @@
     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
     "src/simplex-noise.js": "d76ae85f640fe69709914afb908af059d8b96523644b963945643448e43486e1",
     "src/skill-load.js": "0b37a83f579641a30de606a90d64c21eb3bed4c33c2f6cfc10b681ea4f25289a",
-    "src/skills.js": "6adf7bc23aea6556b28a63a110b922d29c89a58e6068239ba6a76c38a8fd8fd5",
+    "src/skills.js": "77d530de64fdf2c44594a6ad9e1378e70ed1a5fb372c091a6b17d97a4fb711d3",
     "src/slash.js": "e81d08afab5b7481a9992dce650430216f81e5f2080301e6a3e8f8a75e7950c8",
     "src/slugify.js": "c6d2f23d066c75c818e0ee634f4c14669c4d8e981ef064b91404d036715a4665",
     "src/stability-gate.js": "ace4df11f6cf1795996e9ffb94956ac025ddb0058a9a9cec0e93f864e2a63739",
