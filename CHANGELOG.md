@@ -1227,6 +1227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-495, the outside-corner hold (9094b25)
 - queue R-495, the room step's outside-corner hold (a90bc80)
 - release R-465, which is reserved for Hosanna (b980e3d)
 - claim the engine half of R-465, checkpoint R-483, add the penthouse audit (9035a64)
@@ -1919,4 +1920,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2569 commits scanned -->
+<!-- 2570 commits scanned -->
