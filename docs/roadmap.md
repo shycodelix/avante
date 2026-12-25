@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-25T03:16Z — R-424 public live marker proof verified — last commit `23182e2d`
+- `hosanna` — last seen 2026-12-25T03:26Z — R-487 integrated Ava Clipfarm launch teaser recipe claimed — last commit `104cbf43`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -2316,7 +2316,9 @@ Closed by buffy 2026-12-25 08:56 Manila: Vercel production record proves live co
 
 Dec25 06:34 user reclaimed incomplete FreeMilk handoffs (R191–194/R225/R407/R410 prior scoped closures, R384 proof-only reconciliation, R390 current hosted durability R423/R470, R388 historical routing implementation). Narrow remaining R388 defect, not redo: exact current Shy 12f7b948469e5bcc1c1ecfd0096928d41aeea9fe, `lib/llm/router.js` blob 5edd8f96cc38868d6b5a11537145f7d680eb4051 actual avaObservedScore L885–894 and comparator L1011–1013 extracted and replayed in V8 without providers. BASELINE_MS=2500, three equal task-score lanes fixed indices A0 measured 1ok/1fail ms2500 observed -0.5, B1 unmeasured observed0, C2 measured 8ok/0fail ms2500 observed 1.1. Current cmp(A,B)=-1 cmp(B,C)=-1 cmp(C,A)=-1.6 cycle; actual sort permutations ABC→ABC, ACB→CAB, BAC→ABC, BCA→BCA, CAB→CAB, CBA→BCA despite fixed scores/indices. Candidate deterministic neutral prior: task score descending, per-lane finite observed score descending with unmeasured=0, then stable preference index ascending, yields CBA all six; prevents pairwise measured/unmeasured conditional nontransitivity, does not guarantee model quality. Prove fail-before/pass-after with actual shared comparator/ranking and mocked runChat entry on identical stable keys and catalogue permutations with measured successful/failing and fresh lanes; fixed task score precedence, tied preference order, cooldown, disabled/unavailable/nontext and nonzero/unknown pricing rejected, confirmed quota, R422 failed-lane continuation/replacement/hop caps and exact zero-price guard, no pinned local leakage or remote substitution; no added probes/retries/time or paid. Reuse existing router/task-fit tests, current Engine policy and vetted lesson path only where relevant, source checkout and exact CI plus READY production if shipped. No raw usage/billing, no workplace credits/Codex, no speed target. Keep R476 current claim until closure; one item at a time.
 
-## R-487 — Add a source-bound fast-paced launch teaser draft recipe to Ava Clipfarm (pending; Ava Clipfarm)
+## R-487 — Add a source-bound fast-paced launch teaser draft recipe to Ava Clipfarm (claimed by Hosanna)
+
+Claim hosanna r487-launch-teaser-20261225 2026-12-25T03:26Z; user asked reference absorption for integrated Ava Clipfarm, normal docs-only PR72 merged and exact readback. Draft recipe only, original silent synthetic tests, no protected source content, no execution on reference-only requests.
 
 Andy supplied https://www.instagram.com/reel/DgrNN8aPHGM/ for Ava Clipfarm. Exact public captioned embed https://www.instagram.com/reel/DgrNN8aPHGM/embed/captioned/ verified co-credit @prasoonnnnnnnn and @prxsoonn; explicitly describes a fast-paced edit inspired by @editbymmh, tags After Effects/launch videos and warns the video facts were not checked. Static poster alone observed: bold centered gradient Roman VI mark against near-black, warm outline, generous negative space. No playback, audio or media download; no actual shot sequence, cadence, transition, caption animation or music analysis verified. The reference is editing inspiration, not factual evidence or a media source. Do not copy protected music, footage, artwork, mark, text or exact design.
 
