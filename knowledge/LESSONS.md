@@ -314,3 +314,11 @@ check: Reference only: https://github.com/gamedev-skills/awesome-gamedev-agent-s
 proof: https://github.com/shycodelix/shycodelix-site/actions/runs/51749831485/job/159981085364 — Room 03 archive: W then D moved the walk state above 0.8 then below 0.2. ArrowRight turned the book page; two turns rotated a cartridge at least π radians and Escape cleared the hand. Clicking Return restored exact shelf x/z and canvas focus. Keyboard/mouse at 390×844 and 1440×900, DPR 2; not touch, physical hardware, background-tab, keyboard exit/focus trap, Studio PC or a playable Seoul street.
 status: verified
 license: Original project observations; Apache-2.0 playtest reference, no code or assets imported.
+
+## k-0042
+module: lib/penthouse/bedside-light.js; lib/penthouse/home.js; lib/penthouse/prep.js
+trap: A real light never reaches an unlit baked GLB, so a lamp can light the floor and leave the bed beside it unchanged. Keep an immutable copy of the vertex colours, add a bounded share per lamp, and write only when a switch changes or the model arrives late. Compare rendered pixels before trusting a passing test: the first tuning passed every numeric check and moved the linen 2 to 4 levels out of 255, which nobody can see. Assert a floor on the mean change over a whole surface, not a peak near the lamp.
+check: node --test scripts/test-bedside-light.mjs; node scripts/kanda-bedside-browser.mjs <origin> "" mobile|desktop|missing
+proof: shycodelix-site PR #101 merged as 08d9c45eaaddd2e00ccaf45237a45011adfe06dc; CI run 51769777072 passed the browser flows; the bedside browser check passed on production in mobile, desktop and missing-model views (2026-12-25).
+status: verified
+license: MIT original implementation; no new assets or dependencies
