@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-25T15:31Z — R-445 private source kit verified; public release pending — last implementation commit `11b014aa`
+- `hosanna` — last seen 2026-12-25T15:50Z — R-459 proof-only claim: reconcile Apple Silicon installed verification for merged PR #64; no new implementation — last roadmap commit `88822c30`
 
 ## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
@@ -2161,6 +2161,8 @@ R-381 closure: Verification-only re-claim 4cb81ca6014ed45404eaf02c2291a5ad26909c
 R-406 closure: Verification-only re-claim bad1a51cacffe7f5ff945acd83d2552c2a8c1a40; exact historical red/green, six files +359/−103 and original merge proof above remain. Equivalent integrated a2bd9db3084e37a85f4ffcbd216c24148d3eb8e3 Desktop51526700455 all seven jobs success, actual Rust159243059978 workspace test and release build green, Mac build159243059859 and clean installed Apple Silicon smoke159251381848 actual macos-26-arm64, same artifact17745465765 archive SHA256 57b5f6b71190b73fe4120b7f02235066ae21ca9b27d37675524cd9695d256a3e (archive, not raw DMG), 143150812-byte installed DMG. Actual doctor20 checks, journal saved-to-thread reply explicitly no model lane, turns2 sidecar ok, smoke_ok1. Exact R406 vs integrated chat.rs a18294670aa346d1358a51b046e4b09498f03d6b, process.rs b647435792dc87e37bb33d7e894e44b72ff3a1ef and local_chat_flow.rs 2dbb1f4a1508a92335cb12c653b5b9da3f266740 identical, original Mac smoke/package scripts and Cargo manifests identical; app.rs only new smoke_export module, main.rs separately gated export diagnostic, stage/workflow changes Linux-only. Original R406 exact input counting and four red/green controller regressions retained; equivalent integrated original required installed journal gate now actually met. No new code/duplicate PR/rerun, no real Mac GGUF (R448 genuine Linux separate), no Intel, no public signed/notarized first-open because test removes quarantine, script outside-home scope limited. No speed target, paid/credits or user action.
 
 ## R-459 — Preserve structured briefs and make native Ava composer keyboard submit reliable (merged; native installed verification pending)
+
+Proof-only re-verification claim (2026-12-25T15:50Z). Original PR #64 implementation remains unchanged. Check the later integrated Apple Silicon installed smoke (Desktop run `51804686999`, job `160158290351`) against the merged behavior and the current master tree; do not rebuild or close the item in this claim. No public release or physical keyboard/IME claim; no speed target.
 
 Claim hosanna r459-20261224 2026-12-24T11:06Z.
 
