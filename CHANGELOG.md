@@ -1194,7 +1194,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- retain R487 teaser draft guard and offline retrieval proof (4638253)
+- queue Ava Clipfarm series design kit (R-488) (866ac6a)
 - claim R-487 by hosanna (0d16867)
 - queue Ava Clipfarm launch teaser recipe (R-487) (104cbf4)
 - finish R-424 public marker proof by hosanna (5cf9017)
@@ -1861,4 +1861,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2511 commits scanned -->
+<!-- 2510 commits scanned -->
