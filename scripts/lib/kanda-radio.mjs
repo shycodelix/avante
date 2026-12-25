@@ -218,15 +218,17 @@ function run(binary, args, maxBuffer) {
 
 // Decode every frame of the one already hash-verified, bounded local MP3. No
 // arbitrary external URL or unrestricted input can reach the media tools.
+// Force MP3 demux, with input protocol restricted to file: even edited hashes
+// cannot make a local descriptor auto-select a nested playlist demuxer.
 export function decodeRadioFixture(doc, root) {
   const asset = verifyRadioFixture(doc, root);
   const m = doc.tracks.find(t => t.status === "fixture").media;
-  const probe = JSON.parse(run("ffprobe", ["-v", "error", "-show_entries", "format=duration,size:stream=codec_name,sample_rate,channels", "-of", "json", asset.path], 64_000).stdout.toString("utf8"));
+  const probe = JSON.parse(run("ffprobe", ["-v", "error", "-protocol_whitelist", "file", "-f", "mp3", "-show_entries", "format=duration,size:stream=codec_name,sample_rate,channels", "-of", "json", asset.path], 64_000).stdout.toString("utf8"));
   const s = probe.streams?.[0];
   check(probe.streams?.length === 1 && s.codec_name === m.format && Number(s.sample_rate) === m.sampleRate
     && s.channels === m.channels && Number(probe.format?.size) === m.bytes
     && Math.abs(Number(probe.format?.duration) - m.encodedDuration) <= .02, "actual audio probe mismatch");
-  const data = run("ffmpeg", ["-nostdin", "-v", "error", "-xerror", "-i", asset.path, "-map", "0:a:0", "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1"], MAX_DECODED).stdout;
+  const data = run("ffmpeg", ["-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mp3", "-i", asset.path, "-map", "0:a:0", "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1"], MAX_DECODED).stdout;
   check(data.length === m.decodedBytes, "actual decoded frames/bytes mismatch");
   let clipped = 0, peak = 0;
   for (let i = 0; i < data.length; i += 4) {
@@ -236,7 +238,7 @@ export function decodeRadioFixture(doc, root) {
     peak = Math.max(peak, value);
   }
   check(clipped === m.clippedSamples && clipped === 0, "actual decoded clipping");
-  const report = run("ffmpeg", ["-nostdin", "-hide_banner", "-i", asset.path, "-af", "ebur128=peak=true", "-f", "null", "-"], 1_000_000).stderr.toString("utf8").split("Summary:").pop();
+  const report = run("ffmpeg", ["-nostdin", "-hide_banner", "-protocol_whitelist", "file", "-f", "mp3", "-i", asset.path, "-af", "ebur128=peak=true", "-f", "null", "-"], 1_000_000).stderr.toString("utf8").split("Summary:").pop();
   const lufs = Number(report.match(/I:\s*([-\d.]+) LUFS/)?.[1]), truePeakDbtp = Number(report.match(/Peak:\s*([-\d.]+) dBFS/)?.[1]);
   check(Number.isFinite(lufs) && Number.isFinite(truePeakDbtp) && Math.abs(lufs - m.lufs) <= .3
     && Math.abs(truePeakDbtp - m.truePeakDbtp) <= .3 && truePeakDbtp <= -.5, "actual loudness or true peak mismatch");

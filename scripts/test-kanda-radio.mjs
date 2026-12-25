@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateRadioCatalog, verifyRadioFixture } from "./lib/kanda-radio.mjs";
+import { validateRadioCatalog, verifyRadioFixture, decodeRadioFixture } from "./lib/kanda-radio.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const original = JSON.parse(readFileSync(join(root, "registry/kanda-radio.json"), "utf8"));
@@ -25,6 +27,8 @@ test("R-491: five headliners, six supporting concepts and one original fixture",
     ["neighborhood-static", "frosted-receipt", "sunset-transfer", "cache-miss", "paper-moon-taxi", "clock-out-crew"]);
   assert.equal(byId(original.acts, "clock-out-crew").type, "unit");
   assert.equal(byId(original.lineups, "lineup-clock-out-crew-2027").memberIds.length, 3);
+  assert.equal(byId(original.lineups, "lineup-neighborhood-static-2027").memberIds.length, 4);
+  assert.equal(byId(original.acts, "sunset-transfer").gender, "female");
   assert.equal(original.tracks.filter(track => track.status === "fixture").length, 1);
   assert.equal(pilot(original).title, "B2 Superstar");
 });
@@ -114,4 +118,25 @@ test("R-491: actual fixture source and asset bytes match, and one-byte corruptio
   bytes[123] ^= 1;
   writeFileSync(join(tmp, path), bytes);
   assert.throws(() => verifyRadioFixture(original, tmp), /digest/i);
+});
+
+const probeAvailable = spawnSync("ffprobe", ["-version"], { stdio: "ignore" }).status === 0;
+test("R-491: actual forced MP3 rejects a hash-matched non-MP3 local descriptor", { skip: !probeAvailable }, t => {
+  const tmp = mkdtempSync(join(tmpdir(), "kanda-radio-descriptor-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const doc = fresh();
+  const { media } = pilot(doc);
+  const path = join(tmp, media.path);
+  mkdirSync(dirname(path), { recursive: true });
+  mkdirSync(dirname(join(tmp, media.sourcePath)), { recursive: true });
+  copyFileSync(join(root, media.sourcePath), join(tmp, media.sourcePath));
+  // The descriptor names only a copied original local fixture; no remote target.
+  // An autodetected concat demuxer can access that nested file. Force MP3 instead.
+  copyFileSync(join(root, media.path), join(dirname(path), "local-segment.mp3"));
+  const descriptor = Buffer.from("ffconcat version 1.0\nfile local-segment.mp3\n");
+  writeFileSync(path, descriptor);
+  media.bytes = descriptor.length;
+  media.sha256 = createHash("sha256").update(descriptor).digest("hex");
+  assert.equal(verifyRadioFixture(doc, tmp).sha256, media.sha256);
+  assert.throws(() => decodeRadioFixture(doc, tmp), /ffprobe could not verify original audio/);
 });
