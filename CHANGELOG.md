@@ -380,6 +380,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9cd8883)
+- rebuild the avante engine (0b660fb)
 - rebuild the avante engine (7d1e4e2)
 - rebuild the avante engine (759f8d2)
 - rebuild the avante engine (1ff4603)
@@ -1672,6 +1674,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
 - reproduce R459 historical multiline role and tag ambiguity (4309323)
@@ -1874,4 +1877,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2524 commits scanned -->
+<!-- 2527 commits scanned -->
