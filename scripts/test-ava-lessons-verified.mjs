@@ -301,16 +301,12 @@ test("R-488: actual Ava CLI retrieves source-isolated series kit episode packagi
   }
 });
 
-test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence, not a release claim", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "ava-kanda-radio-lesson-"));
+function indexedLessonCli(t) {
+  const root = mkdtempSync(join(tmpdir(), "ava-indexed-lesson-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "knowledge"));
   mkdirSync(join(root, "docs"));
   const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
-  const entry = knowledgeDocsFromParts({ lessonsText }).find(doc => doc.source.endsWith("#k-0040"));
-  assert.equal(entry?.verification, "verified");
-  assert.match(entry.text, /no consumer playback or public music release/i);
-  assert.match(entry.proof, /1418970/);
   writeFileSync(join(root, "knowledge/LESSONS.md"), lessonsText);
   writeFileSync(join(root, "docs/andrew-rules.md"), "# Offline fixture rules\nKeep local evidence scoped.\n");
   const script = fileURLToPath(new URL("./ava-ask.mjs", import.meta.url));
@@ -320,6 +316,15 @@ test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence,
     return result.stdout;
   };
   assert.match(run("build"), /rules read: yes/);
+  return { lessonsText, run };
+}
+
+test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence, not a release claim", (t) => {
+  const { lessonsText, run } = indexedLessonCli(t);
+  const entry = knowledgeDocsFromParts({ lessonsText }).find(doc => doc.source.endsWith("#k-0040"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /no consumer playback or public music release/i);
+  assert.match(entry.proof, /1418970/);
   for (const flags of [["--fresh"], []]) {
     const answer = JSON.parse(run("ask", "Kanda radio original instrumental fixture source hash MP3 decoded rights", "--json", ...flags));
     assert.equal(answer.cached, flags.length === 0);
@@ -327,5 +332,29 @@ test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence,
     assert.match(answer.reply, /original Kanda radio fixture/i);
     const other = JSON.parse(run("search", "sourdough bread recipe", "--json", ...flags));
     assert.equal(other.hits.some(hit => hit.source.endsWith("#k-0040")), false);
+  }
+});
+
+test("R-339: playtest receipt is available for Kanda development, not travel or another game", (t) => {
+  const { run } = indexedLessonCli(t);
+  const id = "knowledge/LESSONS.md#k-0041";
+  for (const flags of [["--fresh"], []]) {
+    const ask = (query) => JSON.parse(run("ask", query, "--json", ...flags));
+    const answer = ask("How should we playtest the Kanda penthouse archive return before expanding the map?");
+    assert.equal(answer.cached, flags.length === 0);
+    const receipt = answer.sources.find(hit => hit.source === id);
+    assert.ok(receipt, "missing Kanda playtest receipt");
+    assert.match(answer.reply, /greybox/i);
+    assert.equal(receipt.verification, "verified");
+    assert.match(receipt.proof, /51749831485\/job\/159981085364/);
+    assert.match(receipt.proof, /not touch, physical hardware/i);
+    assert.ok(ask("How can we verify the Room 03 archive return in Kanda?").sources.some(hit => hit.source === id));
+    for (const query of [
+      "Where should I stay in Kanda on my trip?",
+      "How do we playtest the archive room return path in another game?",
+      "What is the rights review for the original Kanda radio fixture?",
+    ]) {
+      assert.ok(!ask(query).sources.some(hit => hit.source === id), query);
+    }
   }
 });

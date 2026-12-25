@@ -61,8 +61,17 @@ function scopedDocs(docs, question) {
   const text = String(question ?? "");
   const project = /\b(?:avante|ava|kanda|shycodelix(?:-site)?|shy\s+(?:website|site))\b/i.test(text);
   const engineering = /\b(?:engineering|code|coding|implement(?:ation)?|architecture|design|security|review|verify|verification|test(?:ing|s)?|benchmark|optimization|refactor|invariants?|deployment|ci)\b/i.test(text);
-  if (project && engineering) return docs;
-  return docs.filter((doc) => !String(doc.source ?? "").startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#"));
+  // A matching "room" or "return" alone is not a Kanda playtest request.
+  const playtest = /\b(?:play[ -]?tests?|play[ -]?testing|gr[ae]ybox(?:ing)?)\b/i.test(text);
+  const roomCheck = /\b(?:room|penthouse|archive|street)\b/i.test(text)
+    && /\b(?:verify|prove|test|testing|validate)\b/i.test(text);
+  const kandaPlaytest = /\bkanda\b/i.test(text) && (playtest || roomCheck);
+  return docs.filter(doc => {
+    const source = String(doc.source ?? "");
+    if (source === "knowledge/LESSONS.md#k-0041") return kandaPlaytest;
+    if (source.startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#")) return project && engineering;
+    return true;
+  });
 }
 
 export function loadOrBuildIndex(root, { fresh = false, nightDir = "", question = "" } = {}) {

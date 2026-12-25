@@ -306,3 +306,11 @@ check: node --test scripts/test-kanda-radio.mjs; node scripts/check-kanda-radio.
 proof: commissioned original source SHA256 d612d5da3fd915188f9b77b13a756c589b8fc603bb8dcd231ce5f13b788aa906; WAV a1f2921a5a52e522d1193d229c26f3757a8825b3fd9ceb3f10c88bf132237bd9 and MP3 2c8ec9a477fde8dfc3d2e797a52ef8c4f0dbab71ccf4f21b6a73f63e50d20bd0 matched two isolated same-environment exports and original. Actual FFprobe 8.0.1 CI159938966028 reports 32.17619 s gapless while original 7.1.6 reports 32.20898 s padded; 1233 MPEG packets ×1152 samples, 1446 trimmed samples. Real decoded 1418970 stereo frames at 44100 Hz, 11351760 float32 bytes, 0 clipped samples, -13 LUFS/-1.0 dBTP, 1031689 encoded bytes. Source and artifact kept non-runtime, no performance claim.
 status: verified
 license: Original commissioned Kanda fixture use; no public release/license certification; offline tool licenses documented separately.
+
+## k-0041
+module: Kanda Afterlight playtesting (Room 03 archive)
+trap: Greybox one playable room or street before adding art or expanding the map. Drive an interaction with player input, read the resulting game state, then leave and check the return position and focus. Label a scripted sequence or render-only frame as such: neither proves player control.
+check: Reference only: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/2edd54a2af7234030770e862b155057df79988be/skills/web-engines/web-game-playtest/SKILL.md . Actual assertions: https://github.com/shycodelix/shycodelix-site/blob/07ed01712976921517d4e59e7002fe70aad87020/scripts/workbench-browser.mjs#L181-L292 .
+proof: https://github.com/shycodelix/shycodelix-site/actions/runs/51749831485/job/159981085364 — Room 03 archive: W then D moved the walk state above 0.8 then below 0.2. ArrowRight turned the book page; two turns rotated a cartridge at least π radians and Escape cleared the hand. Clicking Return restored exact shelf x/z and canvas focus. Keyboard/mouse at 390×844 and 1440×900, DPR 2; not touch, physical hardware, background-tab, keyboard exit/focus trap, Studio PC or a playable Seoul street.
+status: verified
+license: Original project observations; Apache-2.0 playtest reference, no code or assets imported.
