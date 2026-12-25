@@ -1190,6 +1190,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- finish R-424 public marker proof by hosanna (5cf9017)
+- claim R-424 by hosanna (61d0550)
 - reconcile R-408 Rust loopback proof by hosanna (79e7faa)
 - claim R-408 by hosanna (29d96d3)
 - reconcile R-384 installed smoke proof by hosanna (e881181)
@@ -1852,4 +1854,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2502 commits scanned -->
+<!-- 2504 commits scanned -->
