@@ -1216,6 +1216,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate R491 decoder correction notes (8c1511b)
 - regenerate R491 release notes (822fd3b)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
 - claim R-491 by hosanna (18ab3e6)
@@ -1695,6 +1696,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- expose exact fixture probe mismatch diagnostics (31328fe)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -1898,4 +1900,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2548 commits scanned -->
+<!-- 2550 commits scanned -->
