@@ -386,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4e38566)
 - rebuild the avante engine (ce8663a)
 - rebuild the avante engine (64a1715)
 - rebuild the avante engine (caffd48)
@@ -1254,6 +1255,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-308 by buffy (508864e)
 - close R-427 with hosted Telegram code-point proof (9d58283)
 - add daylight shoreline reference to R-477 (78c3847)
 - claim R-427 by buffy (5f41e0d)
@@ -1969,4 +1971,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2624 commits scanned -->
+<!-- 2626 commits scanned -->
