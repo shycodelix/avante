@@ -996,3 +996,188 @@ test("R-488 actual CLI paired drafts and invalid input do not touch job store or
   assert.deepEqual(sources.map(digest),hashes.slice(0,2));
   assert.equal(digest(file),invalidDigest);
 });
+
+// R-494: caller-supplied transcript, not audio/ASR verification. The cards are
+// original synthetic bytes; the speech below is fictional fixture text.
+const speechCards = "P3\n2 1\n255\n40 60 100  210 180 120\n";
+const speechSha = createHash("sha256").update(speechCards).digest("hex");
+const speechIdentity = {sourceId:"cards",clipId:"take-one",sha256:speechSha};
+function speechInput(asset = "fixture://original-cards.ppm", authorization = "synthetic-fixture") {
+  return {recipe:"speech-lock",media:{asset,authorization,...speechIdentity},
+    sourceDurationMs:2500,cut:{startMs:500,endMs:1500},
+    transcript:{...speechIdentity,reviewed:true,complete:true,cues:[
+      {id:"c1",startMs:500,endMs:900,tokens:[
+        {id:"t1",startMs:500,endMs:700,text:"No,"},{id:"t2",startMs:700,endMs:800,text:"not"},{id:"t3",startMs:800,endMs:900,text:"blue."}]},
+      {id:"c2",startMs:1000,endMs:1499,tokens:[
+        {id:"t4",startMs:1000,endMs:1100,text:"Café"},{id:"t5",startMs:1100,endMs:1200,text:"Café"},{id:"t6",startMs:1200,endMs:1499,text:"한글😀!"}]},
+      {id:"c3",startMs:1499,endMs:1500,tokens:[{id:"t7",startMs:1499,endMs:1500,text:"Yes."}]},
+    ]},
+    proposal:{...speechIdentity,visual:"framing-and-grade",audio:{mode:"unchanged",sourceStartMs:500,sourceEndMs:1500,timelineStartMs:0,timelineEndMs:1000},
+      captions:[
+        {id:"c1",startMs:500,endMs:900,tokenIds:["t1","t2","t3"],text:"No,\r\nnot blue."},
+        {id:"c2",startMs:1000,endMs:1499,tokenIds:["t4","t5","t6"],text:"Café  Café\n한글😀!"},
+        {id:"c3",startMs:1499,endMs:1500,tokenIds:["t7"],text:"Yes."},
+      ]}};
+}
+const speechModules = ["../packages/avante-engine-sdk/src/video-brief.js","../packages/avante-embedded/src/video-brief.js"];
+for (const path of speechModules) {
+  test(`R-494 ${path}: exact source-bound speech lock, original order, short cue and wrapping`,async()=>{
+    const {buildCreatorBrief}=await import(path);
+    const input=speechInput(), original=JSON.stringify(input), draft=buildCreatorBrief(input);
+    assert.equal(draft.status,"draft");
+    assert.equal(draft.recipe,"speech-lock");
+    assert.deepEqual(draft.source.cut,input.cut);
+    assert.equal(draft.source.sha256,speechSha);
+    assert.equal(draft.speechLock.sequenceMatch,true);
+    assert.equal(draft.speechLock.audioVerified,false);
+    assert.deepEqual(draft.speechLock.edl.shots,[{id:"take-one",sourceIn:0.5,sourceOut:1.5,timelineIn:0,timelineOut:1,visual:"framing-and-grade"}]);
+    const digest = value => createHash("sha256").update(JSON.stringify(value),"utf8").digest("hex");
+    assert.equal(draft.speechLock.transcriptSha256,digest({schema:"speech-lock-transcript-v1",source:draft.source,reviewed:true,complete:true,cues:input.transcript.cues}));
+    assert.equal(draft.speechLock.manifestSha256,digest({schema:"speech-lock-draft-v1",transcriptSha256:draft.speechLock.transcriptSha256,audio:input.proposal.audio,captions:input.proposal.captions,visual:input.proposal.visual}));
+    assert.match(draft.speechLock.evidence,/caller-supplied transcript, not independent audio\/ASR verification/);
+    assert.match(draft.speechLock.transcriptSha256,/^[a-f0-9]{64}$/);
+    assert.match(draft.speechLock.manifestSha256,/^[a-f0-9]{64}$/);
+    assert.deepEqual(draft.speechLock.cues,input.transcript.cues);
+    assert.deepEqual(draft.speechLock.captions,input.proposal.captions);
+    assert.deepEqual(draft.speechLock.audio,input.proposal.audio);
+    assert.equal(draft.queueEntries,0);assert.equal(draft.rendered,false);
+    assert.equal(draft.uploaded,false);assert.equal(draft.posted,false);
+    assert.equal(draft.exportPath,null);
+    assert.deepEqual(draft,buildCreatorBrief(input));
+    assert.equal(JSON.stringify(input),original);
+    const layout=speechInput();layout.proposal.captions[0].text="No, not blue.";
+    const wrapped=buildCreatorBrief(layout);
+    assert.equal(wrapped.speechLock.transcriptSha256,draft.speechLock.transcriptSha256);
+    assert.notEqual(wrapped.speechLock.manifestSha256,draft.speechLock.manifestSha256);
+    const different=speechInput();for(const record of [different.media,different.transcript,different.proposal])record.sha256="b".repeat(64);
+    assert.notEqual(buildCreatorBrief(different).speechLock.transcriptSha256,draft.speechLock.transcriptSha256);
+  });
+  test(`R-494 ${path}: malformed or altered transcript/selection/intent fails closed`,async()=>{
+    const {buildCreatorBrief}=await import(path);
+    const cases=[
+      ["unreviewed",i=>i.transcript.reviewed=false],
+      ["incomplete",i=>i.transcript.complete=false],
+      ["missing source digest",i=>delete i.media.sha256],
+      ["wrong source",i=>i.proposal.sourceId="other"],
+      ["wrong clip",i=>i.transcript.clipId="other"],
+      ["wrong digest",i=>i.transcript.sha256="a".repeat(64)],
+      ["unknown cue",i=>i.proposal.captions[0].id="other"],
+      ["omitted cue",i=>i.proposal.captions.pop()],
+      ["added cue",i=>i.proposal.captions.push(i.proposal.captions[0])],
+      ["reordered cue",i=>i.transcript.cues.reverse()],
+      ["reordered caption",i=>i.proposal.captions.reverse()],
+      ["overlapping cue",i=>i.transcript.cues[1].startMs=899],
+      ["reversed cue",i=>i.transcript.cues[0].endMs=450],
+      ["outside cut",i=>i.transcript.cues[2].endMs=1501],
+      ["unrepresentable sub-ms",i=>i.transcript.cues[2].startMs=1499.5],
+      ["duplicate cue",i=>i.transcript.cues[1].id="c1"],
+      ["sparse cue",i=>delete i.transcript.cues[1]],
+      ["sparse token",i=>delete i.transcript.cues[0].tokens[1]],
+      ["sparse caption",i=>delete i.proposal.captions[1]],
+      ["duplicate token",i=>i.transcript.cues[1].tokens[0].id="t1"],
+      ["missing token",i=>i.proposal.captions[0].tokenIds.pop()],
+      ["duplicate caption token",i=>i.proposal.captions[0].tokenIds[1]="t1"],
+      ["reordered tokens",i=>i.proposal.captions[1].tokenIds.reverse()],
+      ["misordered token time",i=>i.transcript.cues[0].tokens.reverse()],
+      ["token crosses cue",i=>i.transcript.cues[0].tokens[0].endMs=1001],
+      ["unknown beginning",i=>i.cut.startMs=499],
+      ["unknown end",i=>i.cut.endMs=1501],
+      ["caption changes time",i=>i.proposal.captions[0].endMs=800],
+      ["source altered",i=>i.proposal.audio.sourceStartMs=501],
+      ["timeline gap",i=>i.proposal.audio.timelineStartMs=1],
+      ["timeline shortening",i=>i.proposal.audio.timelineEndMs=999],
+      ["retime",i=>i.proposal.audio.speed=2],
+      ["audio alteration",i=>i.proposal.audio.mode="denoise"],
+      ["dub",i=>i.proposal.audio.voice="other"],
+      ["music",i=>i.proposal.music="track"],
+      ["multiple shots",i=>i.proposal.shots=[]],
+      ["external source",i=>i.media.asset="https://example.test/video.mp4"],
+      ["reference-only",i=>i.media.authorization="reference-only"],
+      ["export",i=>i.exportPath="/tmp/export.mp4"],
+      ["shorter target",i=>i.targetDurationSeconds=0.5],
+      ["trimmed negation",i=>i.proposal.captions[0].text="No, blue."],
+      ["added term",i=>i.proposal.captions[0].text="No, not really blue."],
+      ["changed punctuation",i=>i.proposal.captions[0].text="No not blue."],
+      ["changed case",i=>i.proposal.captions[2].text="yes."],
+      ["changed diacritic",i=>i.proposal.captions[1].text="Cafe Café 한글😀!"],
+      ["different Unicode sequence",i=>i.proposal.captions[1].text="Cafe\u0301 Café 한글😀!"],
+      ["replaced text",i=>i.proposal.captions[0].text="No, not red."],
+      ["dropped repeated term",i=>i.proposal.captions[1].text="Café 한글😀!"],
+      ["translated caption",i=>i.proposal.captions[1].text="Coffee Coffee Korean!"],
+    ];
+    for(const [label,tweak] of cases){const i=speechInput();tweak(i);assert.throws(()=>buildCreatorBrief(i),/speech-lock/,label);}
+    // Prior bug: the obsolete generic brief schema silently accepted an opt-in
+    // speech-lock recipe even without reviewed evidence, sorting reversed cues.
+    assert.throws(()=>buildCreatorBrief({...briefInput(),recipe:"speech-lock",transcript:[...transcript].reverse()}),/speech-lock/);
+  });
+}
+test("R-494 SDK/embedded parity and actual offline CLI rejects bad speech lock without job or source writes",async()=>{
+  const {buildCreatorBrief:sdk}=await import(speechModules[0]),{buildCreatorBrief:embedded}=await import(speechModules[1]);
+  assert.deepEqual(sdk(speechInput()),embedded(speechInput()));
+  const dir=mkdtempSync(join(tmpdir(),"r494-draft-")),home=join(dir,"home"),source=join(dir,"cards.ppm"),file=join(dir,"brief.json");
+  writeFileSync(source,speechCards);
+  const original=readFileSync(source),input=speechInput(source,"authorized-local");
+  const run=()=>spawnSync(process.execPath,["scripts/ava-video.mjs","brief",file],{encoding:"utf8",env:{...process.env,AVANTE_VIDEO_HOME:home}});
+  writeFileSync(file,JSON.stringify(input));
+  const good=run();assert.equal(good.status,0,good.stderr);assert.deepEqual(JSON.parse(good.stdout),sdk(input));
+  assert.equal(existsSync(home),false);
+  mkdirSync(home);const jobs=join(home,"jobs.json"),history=join(home,"plan-history.json");
+  writeFileSync(jobs,"{broken jobs");writeFileSync(history,"{broken history");
+  const hashes=[readFileSync(jobs),readFileSync(history)];
+  const old={...briefInput(),recipe:"speech-lock",transcript:[...transcript].reverse()};
+  for(const bad of [old,{...input,proposal:{...input.proposal,sha256:"a".repeat(64)}},{...input,exportPath:join(dir,"should-not-exist.mp4")}]){
+    writeFileSync(file,JSON.stringify(bad));const result=run();assert.equal(result.status,2,result.stdout);assert.match(result.stderr,/speech-lock/);
+  }
+  assert.deepEqual([readFileSync(jobs),readFileSync(history)],hashes);
+  assert.deepEqual(readFileSync(source),original);
+  assert.deepEqual(readdirSync(dir).sort(),["brief.json","cards.ppm","home"]);
+  assert.deepEqual(readdirSync(home).sort(),["jobs.json","plan-history.json"]);
+});
+
+test("R-494 explicit incomplete legacy-shaped speech-lock cannot fall through to ordinary CLI brief",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"r494-red-")),home=join(dir,"home"),file=join(dir,"brief.json");
+  const input=briefInput(),env={...process.env,AVANTE_VIDEO_HOME:home};
+  const run=()=>spawnSync(process.execPath,["scripts/ava-video.mjs","brief",file],{encoding:"utf8",env});
+  writeFileSync(file,JSON.stringify(input));const ordinary=run();assert.equal(ordinary.status,0,ordinary.stderr);
+  writeFileSync(file,JSON.stringify({...input,recipe:"speech-lock",transcript:[...transcript].reverse()}));
+  const red=run();assert.equal(red.status,2,"incomplete speech-lock was accepted as ordinary draft");
+  assert.match(red.stderr,/speech-lock/);assert.equal(existsSync(home),false);
+});
+
+
+test("R-494 browser module graph keeps ordinary/launch/series briefs importable, refuses speech-lock without Node digest support",()=>{
+  // The restricted linker models a browser: file-relative modules only,
+  // no process global, no Node builtins or browser shim. The actual module
+  // and EDL implementation run in that independent realm.
+  const program = `
+    import assert from "node:assert/strict";
+    import { readFileSync } from "node:fs";
+    import { SourceTextModule, createContext } from "node:vm";
+    import { pathToFileURL } from "node:url";
+    const context = createContext({});
+    const modules = new Map();
+    function load(url) {
+      if (!modules.has(url)) modules.set(url,new SourceTextModule(readFileSync(new URL(url),"utf8"),{context,identifier:url}));
+      return modules.get(url);
+    }
+    const entry = load(pathToFileURL(process.argv[1]).href);
+    await entry.link((specifier,mod)=>{
+      assert.ok(specifier.startsWith("."),"browser module has a bare/builtin import: "+specifier);
+      return load(new URL(specifier,mod.identifier).href);
+    });
+    await entry.evaluate();
+    const build = entry.namespace.buildCreatorBrief;
+    const inputs = JSON.parse(process.argv[2]);
+    assert.equal(build(inputs.ordinary).status,"draft");
+    assert.equal(build(inputs.launch).recipe,"launch-teaser");
+    assert.equal(build(inputs.series).recipe,"series-kit");
+    assert.throws(()=>build(inputs.speech),/speech-lock.*Node.*CLI/);
+  `;
+  for(const modulePath of speechModules) {
+    const path = new URL(modulePath,import.meta.url).pathname;
+    const child=spawnSync(process.execPath,["--experimental-vm-modules","--input-type=module","-e",program,path,
+      JSON.stringify({ordinary:briefInput(),launch:launchInput(),series:seriesInput(),speech:speechInput()})],{encoding:"utf8"});
+    assert.equal(child.status,0,child.stderr);
+  }
+});
+

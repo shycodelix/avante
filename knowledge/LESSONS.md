@@ -322,3 +322,11 @@ check: node --test scripts/test-bedside-light.mjs; node scripts/kanda-bedside-br
 proof: shycodelix-site PR #101 merged as 08d9c45eaaddd2e00ccaf45237a45011adfe06dc; CI run 51769777072 passed the browser flows; the bedside browser check passed on production in mobile, desktop and missing-model views (2026-12-25).
 status: verified
 license: MIT original implementation; no new assets or dependencies
+
+## k-0043
+module: Ava Clipfarm video-brief.js
+trap: Speech-lock is a pure draft, not independent audio/ASR verification. It compares caller-reviewed complete transcript and proposed caption sequences. Require matching authorized source, clip and supplied SHA-256, exact ordered cue/token identities and whole-millisecond boundaries, and one unchanged contiguous audio span. Only ASCII layout whitespace may change; never omit negation, punctuation, repeated terms or diacritics. Reject incomplete or altered evidence before ordinary brief handling. Digests bind supplied records, not source authenticity or decoded audio. Visual-only proposal, no render, queue, export, upload or post.
+check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-ava-video-draft.mjs; docs/AVA-CLIPFARM-SPEECH-LOCK.md
+proof: R494 red local 4f0ebaa1 (identical test blob in 58e448acb7be972d6ba0d48fe5e71b50abf14ae3): actual ordinary CLI succeeds, explicit incomplete speech-lock incorrectly succeeds instead of exit2. Fix local a86aa0544829eaf80a5bae584f37571232887c4a (identical feature/test blobs in 360da690e659433c19f1d34385ce533889e742c4): SDK/embedded and actual offline CLI 6 focused regressions plus 91 total creator/EDL/draft/video tests, synthetic colored-card source unchanged, no job/history or media writes. Browser import regression local red 22c865eb: restricted VM linker rejected static node:crypto import. Local fix 9219754f: no static Node import, ordinary/launch/series and SDK/embedded graph still browser-importable under restricted VM; unsupported speech-lock fails closed; 108 focused tests green. Real Chromium unavailable in executor, no browser speech-lock rollout. Local source/draft-contract evidence only, no actual speech/audio, hosted or public release proof.
+status: verified
+license: Original implementation and synthetic test fixtures; no reference media or music copied.

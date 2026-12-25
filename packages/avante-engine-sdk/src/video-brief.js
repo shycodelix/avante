@@ -463,6 +463,120 @@ function buildSeriesKit(input) {
     exportNote:"series draft only; no persistent episode registry, export requires an explicit authorized edit"};
 }
 
+// R-494 uses a deliberately closed schema. Unknown edit/export directives
+// must not be silently ignored in a request to preserve all supplied speech.
+function speechRecord(value, keys, field) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) {
+    throw new Error("brief: speech-lock invalid " + field);
+  }
+  return value;
+}
+function speechRequire(ok, field) {
+  if (!ok) throw new Error("brief: speech-lock " + field);
+}
+// Keep the existing SDK/browser module graph free of Node-only imports.
+// Only an explicit local speech-lock invocation needs a synchronous SHA-256.
+function speechDigest(value) {
+  const runtime = globalThis.process;
+  const crypto = runtime?.versions?.node && typeof runtime.getBuiltinModule === "function"
+    ? runtime.getBuiltinModule("node:crypto") : null;
+  speechRequire(typeof crypto?.createHash === "function", "draft receipts require the Node 22+ local CLI runtime");
+  return crypto.createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
+}
+const speechMs = value => Number.isSafeInteger(value) && value >= 0 && value <= 86_400_000;
+const speechSpan = value => speechMs(value.startMs) && speechMs(value.endMs) && value.startMs < value.endMs;
+const captionLayoutText = text => text.replace(/[ \t\r\n]+/g, " ").replace(/^ | $/g, "");
+const speechText = (text, max) => typeof text === "string" && text.length > 0 && text.length <= max &&
+  text.isWellFormed() && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text);
+
+/** A caller-attested transcript proposal. No source read, ASR or audio check. */
+function buildSpeechLock(input) {
+  speechRecord(input, ["recipe", "media", "sourceDurationMs", "cut", "transcript", "proposal"], "request (draft only)");
+  const media = speechRecord(input.media, ["asset", "authorization", "sourceId", "clipId", "sha256"], "source identity");
+  const { asset, authorization, sourceId, clipId, sha256 } = media;
+  speechRequire(seriesId(sourceId) && seriesId(clipId) && typeof sha256 === "string" &&
+    /^[a-f0-9]{64}$/.test(sha256) && authorizedBriefAsset(media) && speechText(asset, 4096) &&
+    !/[\x00-\x1f\x7f]/.test(asset), "requires an authorized local source, clip ID and SHA-256");
+  const { startMs, endMs } = speechRecord(input.cut, ["startMs", "endMs"], "selection");
+  const sourceDurationMs = input.sourceDurationMs;
+  speechRequire(speechSpan(input.cut) && speechMs(sourceDurationMs) && endMs <= sourceDurationMs, "selection must be a bounded whole-millisecond source span");
+  const cut = { startMs, endMs }, durationMs = endMs - startMs;
+  const source = { asset, authorization, sourceId, clipId, sha256, sourceDurationMs, cut,
+    status: "supplied-not-independently-verified", bytesUntouched: true };
+  const matchesSource = part => part.sourceId === sourceId && part.clipId === clipId && part.sha256 === sha256;
+  const transcript = speechRecord(input.transcript, ["sourceId", "clipId", "sha256", "reviewed", "complete", "cues"], "transcript");
+  speechRequire(matchesSource(transcript) && transcript.reviewed === true && transcript.complete === true,
+    "requires a caller-reviewed complete transcript bound to this source");
+  speechRequire(Array.isArray(transcript.cues) && transcript.cues.length > 0 && transcript.cues.length <= 256,
+    "requires 1–256 ordered cues");
+  const ids = new Set();
+  function claimId(id) {
+    speechRequire(seriesId(id) && !ids.has(id), "invalid or duplicate cue/token ID");
+    ids.add(id);
+  }
+  let previousCueEnd = startMs, tokenCount = 0;
+  const cues = Array.from(transcript.cues, raw => {
+    const cue = speechRecord(raw, ["id", "startMs", "endMs", "tokens"], "cue");
+    claimId(cue.id);
+    speechRequire(speechSpan(cue) && cue.startMs >= previousCueEnd && cue.endMs <= endMs,
+      "cues must not reverse, overlap or leave the selection");
+    speechRequire(Array.isArray(cue.tokens) && cue.tokens.length > 0 &&
+      (tokenCount += cue.tokens.length) <= 4096, "requires 1–4096 total tokens");
+    let previousTokenEnd = cue.startMs;
+    const tokens = Array.from(cue.tokens, rawToken => {
+      const token = speechRecord(rawToken, ["id", "startMs", "endMs", "text"], "token");
+      claimId(token.id);
+      speechRequire(speechSpan(token) && token.startMs >= previousTokenEnd && token.endMs <= cue.endMs,
+        "tokens must not reverse, overlap or leave their cue");
+      speechRequire(speechText(token.text, 256) && !/[ \t\r\n]/.test(token.text),
+        "each token needs literal non-layout-whitespace text");
+      previousTokenEnd = token.endMs;
+      return { id: token.id, startMs: token.startMs, endMs: token.endMs, text: token.text };
+    });
+    speechRequire(tokens[0].startMs === cue.startMs && previousTokenEnd === cue.endMs, "unknown cue edge");
+    previousCueEnd = cue.endMs;
+    return { id: cue.id, startMs: cue.startMs, endMs: cue.endMs, tokens };
+  });
+  speechRequire(cues[0].startMs === startMs && previousCueEnd === endMs, "unknown speech selection edge");
+
+  const proposal = speechRecord(input.proposal, ["sourceId", "clipId", "sha256", "visual", "audio", "captions"], "proposal");
+  speechRequire(matchesSource(proposal), "proposal source mismatch");
+  speechRequire(["framing", "grade", "layout", "framing-and-grade"].includes(proposal.visual), "requires an original visual-only treatment");
+  const audio = speechRecord(proposal.audio, ["mode", "sourceStartMs", "sourceEndMs", "timelineStartMs", "timelineEndMs"], "audio intent");
+  speechRequire(audio.mode === "unchanged" && audio.sourceStartMs === startMs && audio.sourceEndMs === endMs &&
+    audio.timelineStartMs === 0 && audio.timelineEndMs === durationMs, "audio intent must preserve the one contiguous source span and duration");
+  const lockedAudio = { mode: "unchanged", sourceStartMs: startMs, sourceEndMs: endMs, timelineStartMs: 0, timelineEndMs: durationMs };
+  speechRequire(Array.isArray(proposal.captions) && proposal.captions.length === cues.length, "caption cue count mismatch");
+  const captions = Array.from(proposal.captions, (raw, index) => {
+    const card = speechRecord(raw, ["id", "startMs", "endMs", "tokenIds", "text"], "caption cue");
+    const cue = cues[index], tokenIds = cue.tokens.map(token => token.id);
+    speechRequire(card.id === cue.id && card.startMs === cue.startMs && card.endMs === cue.endMs &&
+      Array.isArray(card.tokenIds) && card.tokenIds.length === tokenIds.length &&
+      tokenIds.every((id, i) => card.tokenIds[i] === id), "caption cue/token identity, time or order mismatch");
+    const literal = cue.tokens.map(token => token.text).join(" ");
+    speechRequire(speechText(card.text, 65_536) && captionLayoutText(card.text) === literal,
+      "caption changes supplied speech (only ASCII layout whitespace can change)");
+    return { id: cue.id, startMs: cue.startMs, endMs: cue.endMs, tokenIds, text: card.text };
+  });
+  // Authoring intent, not a runnable export. The same EDL validator guards
+  // source/timeline bounds; the exact integer-ms contract above is stronger.
+  const edl = { shots: [{ id: clipId, sourceIn: startMs / 1000, sourceOut: endMs / 1000,
+    timelineIn: 0, timelineOut: durationMs / 1000, visual: proposal.visual }],
+    audio: lockedAudio };
+  validatePlan(edl, { sourceDuration: sourceDurationMs / 1000, timelineDuration: durationMs / 1000 });
+  const transcriptSha256 = speechDigest({ schema: "speech-lock-transcript-v1", source, reviewed: true, complete: true, cues });
+  const manifestSha256 = speechDigest({ schema: "speech-lock-draft-v1", transcriptSha256, audio: lockedAudio, captions, visual: proposal.visual });
+  return { status: "draft", kind: "creator-brief", version: 1, recipe: "speech-lock", source,
+    speechLock: { sequenceMatch: true, evidence: "caller-supplied transcript, not independent audio/ASR verification",
+      transcriptSha256, manifestSha256, cues, captions, audio: lockedAudio,
+      whitespacePolicy: "ASCII space, tab, CR and LF wrapping only; preserve every other codepoint",
+      storyboard: { before: "original supplied source framing", proposed: proposal.visual, status: "proposal, not rendered" },
+      edl, audioVerified: false, captionsBurnedIn: null },
+    queueEntries: 0, rendered: false, uploaded: false, posted: false, exportPath: null,
+    exportNote: "speech-lock proposal, not rendered; source digest supplied, not checked against media; no export" };
+}
+
 /**
  * Turn one supplied creator brief and cut evidence into a grounded draft plan.
  * The result is always a draft: no queue entry, no render, no upload, no post.
@@ -471,6 +585,7 @@ export function buildCreatorBrief(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new Error("brief: a brief object is required");
   }
+  if (input.recipe === "speech-lock") return buildSpeechLock(input);
   if (input.recipe === "series-kit") return buildSeriesKit(input);
   if (!["long-form", "shorts", "unknown"].includes(input.format)) {
     throw new Error("brief: explicit format is required (long-form, shorts or unknown)");
