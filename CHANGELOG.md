@@ -192,6 +192,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- verify MP3 duration by exact packet and decoded samples (7875050)
 - force local MP3 decoding and refine fictional roster (5d8ac57)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
@@ -1216,6 +1217,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Ava Clipfarm supplied speech-lock proof (af5bfb7)
+- record R491 probe diagnostics (dc29a94)
 - regenerate R491 decoder correction notes (8c1511b)
 - regenerate R491 release notes (822fd3b)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
@@ -1900,4 +1903,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2550 commits scanned -->
+<!-- 2553 commits scanned -->
