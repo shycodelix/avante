@@ -140,3 +140,12 @@ test("R-491: actual forced MP3 rejects a hash-matched non-MP3 local descriptor",
   assert.equal(verifyRadioFixture(doc, tmp).sha256, media.sha256);
   assert.throws(() => decodeRadioFixture(doc, tmp), /ffprobe could not verify original audio/);
 });
+
+test("R-491: actual probe mismatch names the observed field, expected value and tool version", { skip: !probeAvailable }, () => {
+  const doc = fresh();
+  // Preserve exact source and asset hashes, while changing only the declared
+  // encoded duration within the manifest's outer bound.
+  pilot(doc).media.encodedDuration += .06;
+  assert.equal(verifyRadioFixture(doc, root).sha256, pilot(doc).media.sha256);
+  assert.throws(() => decodeRadioFixture(doc, root), /actual audio probe mismatch \(ffprobe version[^)]+\): .*observed=.*expected=/i);
+});

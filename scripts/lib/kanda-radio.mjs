@@ -223,11 +223,17 @@ function run(binary, args, maxBuffer) {
 export function decodeRadioFixture(doc, root) {
   const asset = verifyRadioFixture(doc, root);
   const m = doc.tracks.find(t => t.status === "fixture").media;
+  const probeVersion = run("ffprobe", ["-version"], 64_000).stdout.toString("utf8").split(/\s+/).slice(0, 3).join(" ");
   const probe = JSON.parse(run("ffprobe", ["-v", "error", "-protocol_whitelist", "file", "-f", "mp3", "-show_entries", "format=duration,size:stream=codec_name,sample_rate,channels", "-of", "json", asset.path], 64_000).stdout.toString("utf8"));
   const s = probe.streams?.[0];
-  check(probe.streams?.length === 1 && s.codec_name === m.format && Number(s.sample_rate) === m.sampleRate
-    && s.channels === m.channels && Number(probe.format?.size) === m.bytes
-    && Math.abs(Number(probe.format?.duration) - m.encodedDuration) <= .02, "actual audio probe mismatch");
+  const observed = { streams: probe.streams?.length, codec: s?.codec_name, sampleRate: Number(s?.sample_rate),
+    channels: s?.channels, bytes: Number(probe.format?.size), encodedDuration: Number(probe.format?.duration) };
+  const expected = { streams: 1, codec: m.format, sampleRate: m.sampleRate, channels: m.channels, bytes: m.bytes, encodedDuration: m.encodedDuration };
+  const mismatches = Object.keys(expected).filter(key => key === "encodedDuration"
+    ? !Number.isFinite(observed[key]) || Math.abs(observed[key] - expected[key]) > .02
+    : observed[key] !== expected[key]);
+  check(mismatches.length === 0, `actual audio probe mismatch (${probeVersion}): ${mismatches.join(", ")} observed=${JSON.stringify(observed)} expected=${JSON.stringify(expected)}`);
+  const decoderVersion = run("ffmpeg", ["-version"], 64_000).stdout.toString("utf8").split(/\s+/).slice(0, 3).join(" ");
   const data = run("ffmpeg", ["-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mp3", "-i", asset.path, "-map", "0:a:0", "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1"], MAX_DECODED).stdout;
   check(data.length === m.decodedBytes, "actual decoded frames/bytes mismatch");
   let clipped = 0, peak = 0;
@@ -242,7 +248,7 @@ export function decodeRadioFixture(doc, root) {
   const lufs = Number(report.match(/I:\s*([-\d.]+) LUFS/)?.[1]), truePeakDbtp = Number(report.match(/Peak:\s*([-\d.]+) dBFS/)?.[1]);
   check(Number.isFinite(lufs) && Number.isFinite(truePeakDbtp) && Math.abs(lufs - m.lufs) <= .3
     && Math.abs(truePeakDbtp - m.truePeakDbtp) <= .3 && truePeakDbtp <= -.5, "actual loudness or true peak mismatch");
-  return { ...asset, encodedDuration: Number(probe.format.duration), sampleRate: m.sampleRate, channels: m.channels,
+  return { ...asset, probeVersion, decoderVersion, encodedDuration: observed.encodedDuration, sampleRate: m.sampleRate, channels: m.channels,
     pcmFrames: data.length / (m.channels * 4), decodedBytes: data.length, clippedSamples: clipped,
     decodedSamplePeak: peak, lufs, truePeakDbtp };
 }

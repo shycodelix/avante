@@ -199,7 +199,7 @@ jobs:
         working-directory: .
         run: |
           node scripts/check-kanda-radio.mjs --decode
-          node --test --test-name-pattern="actual forced MP3" scripts/test-kanda-radio.mjs
+          node --test --test-name-pattern="actual (forced MP3|probe mismatch)" scripts/test-kanda-radio.mjs
       - name: clipfarm engine pin paperwork
         run: node scripts/sync-avante.mjs --verify
 
