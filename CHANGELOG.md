@@ -382,6 +382,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (12f5fe7)
+- rebuild the avante engine (41a66ad)
 - rebuild the avante engine (3abdbf3)
 - rebuild the avante engine (d26f41a)
 - rebuild the avante engine (ed7e87c)
@@ -1218,6 +1220,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-473 local repair and release hold (#85) (2fe6d22)
 - claim R-473 by hosanna (2044f06)
 - prioritize Kanda character and penthouse development (6354c17)
 - checkpoint R-491 pilot and release hold by hosanna (73509b4)
@@ -1903,4 +1906,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2553 commits scanned -->
+<!-- 2556 commits scanned -->
