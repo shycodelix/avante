@@ -2,7 +2,6 @@
 import hashlib
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +9,12 @@ import unittest
 from unittest.mock import patch
 
 import ffmpeg_source_kit as kit
+
+
+class TrustedInputsTests(unittest.TestCase):
+    def test_checked_in_recipe_and_historical_toolchain_match_pins(self):
+        kit.checked(kit.RECIPE, kit.regular(kit.RECIPE_PATH))
+        kit.checked(kit.TOOLCHAIN, kit.TOOLCHAIN_TEXT)
 
 
 class KitTests(unittest.TestCase):
@@ -110,6 +115,30 @@ class KitTests(unittest.TestCase):
                 kit.create(self.inputs, dest)
         with patch.dict(os.environ, {"CI": "true"}), self.assertRaises(ValueError):
             kit.create(self.inputs, self.dest)
+
+    def test_prebuild_rejects_stale_and_unsafe_paths_before_extraction(self):
+        work = self.root / "work"
+        work.mkdir(mode=0o700)
+        kit.prebuild(self.inputs, work)
+        self.assertEqual(list(work.iterdir()), [])
+        (work / "prefix").symlink_to(work / "missing")
+        with self.assertRaises(ValueError):
+            kit.prebuild(self.inputs, work)
+        (work / "prefix").unlink()
+        (work / "ffmpeg-build.log").touch()
+        with self.assertRaises(ValueError):
+            kit.prebuild(self.inputs, work)
+        (work / "ffmpeg-build.log").unlink()
+        child = self.inputs / "work"
+        child.mkdir(mode=0o700)
+        alias = self.root / "alias"
+        alias.symlink_to(work, target_is_directory=True)
+        for path in (child, alias, self.root / "work" / "..", Path("relative")):
+            with self.assertRaises((ValueError, OSError)):
+                kit.prebuild(self.inputs, path)
+        (self.inputs / "ffmpeg.tar.gz").write_bytes(b"altered")
+        with self.assertRaises(ValueError):
+            kit.prebuild(self.inputs, work)
 
     def test_actual_cli_refuses_synthetic_sources_and_untrusted_pins(self):
         cmd = [sys.executable, "-B", kit.__file__, "create", str(self.inputs), str(self.dest)]
