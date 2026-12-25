@@ -27,9 +27,9 @@ Buffy/Freebuff and Hosanna/ChatGPT share `ROADMAP_LEDGER.md` and this tracker. B
 - If a row is already claimed when you reach it, skip to the next unclaimed row and note the skip in the report.
 - To take an unclaimed row, set its status to `[~] buffy avante-engine-5 <UTC time>` and add a lock line naming `avante engine 5` with the Manila time, in the same commit that starts the work. Keep the row's proof path, test name and exact commit current on every commit.
 
-## Release priority — Andy, 2026-12-23 18:24 Manila
+## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
-Avante Engine and Ava are primary through year-end (Dec 31 functional-bot target); Kanda is secondary. Prioritize verified user-entry functionality, free-only inference and honest recovery, durable tasks and permissions, actual editing/export inside Ava, package/worker diagnostics and release quality over routine intake of libraries or cosmetic increments. Keep already-owned Buffy scopes intact; after current claims finish, select eligible primary functionality items before secondary world/detail work. No paid lanes, workplace credits, new Codex runs, or bypassing CI/preview gates. Continue the existing shared claim protocol and report real user-path verification separately from mocks and production activation.
+Follow the [canonical release order](roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila): Kanda character and penthouse polish first, then accessible Seoul. Existing claims and release gates remain in force; Ava’s year-end goal remains open.
 
 ## Codex allowance guard — shared coordination
 
