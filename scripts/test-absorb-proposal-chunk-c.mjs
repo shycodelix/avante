@@ -104,7 +104,7 @@ const CREATORS = [
 
 test("licence gate: chunk C URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 110);
+  assert.equal(ABSORB_LINK_COUNT, 111);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /growth-repo pitch decks and proposals chunk C \(links 86–91, 2026-12-17\)/);
   assert.match(ledger.brief, /growth-repo outreach and pipeline chunk B \(links 78–85, 2026-12-17\)/);
@@ -136,9 +136,9 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 110/);
+  assert.match(generated, /- Links: 111/);
   // Helio is reference-only; keep all per-tree licence checks below.
-  assert.match(generated, /^- Whole vendor trees: 36$/m);
+  assert.match(generated, /^- Whole vendor trees: 37$/m);
   for (const item of VENDORED) {
     assert.ok(generated.includes(`https://github.com/${item.repo}`), `${item.repo} URL is in the generated doc`);
     assert.ok(generated.includes(item.commit), `${item.repo} full commit is in the generated doc`);
@@ -147,7 +147,7 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: six MIT/Apache parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 42);
+  assert.equal(vendorRegistry.repos.length, 96);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((ledgerRow) => ledgerRow.link === item.link);
@@ -168,7 +168,7 @@ test("whole vendor trees: six MIT/Apache parts keep own licences, provenance and
     ]);
     assert.ok(existsSync(join(ROOT, entry.folder, ".gitignore")), `${item.name} keeps its upstream .gitignore`);
   }
-  assert.equal(licences.entries.length, 87);
+  assert.equal(licences.entries.length, 145);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENSE", "NOTICE", "servers/fastapi/LICENSE"]) {
     assert.ok(existsSync(join(ROOT, "vendor/presenton", file)), `presenton keeps ${file}`);

@@ -14,6 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { cutTextAt } from "./text-cut.js";
 import { diffCard } from "./cards.js";
 import { FULL_ACCESS_DEFAULT, fullAccessSwitch } from "./full-access.js";
 import { machineSelector } from "./local-lane.js";
@@ -53,6 +54,12 @@ export const RAIL_LABELS = Object.freeze({
   bots: "TELEGRAM chats",
   cron: "CRON JOBS",
 });
+/** Commands the desktop prompt bar answers on its own; the Node runner is
+ * `self-check-command.js` (`runDesktopSelfCheck`). */
+export const DESKTOP_COMMANDS = Object.freeze([
+  Object.freeze({ id: "selfcheck", summary: "Run an allowlisted self-check through Ava's bounded loop: /selfcheck <manifest.json> [--out <dir>]." }),
+]);
+
 export const DESKTOP_SHORTCUTS = Object.freeze([
   "New session",
   "Capabilities",
@@ -64,7 +71,7 @@ export const DESKTOP_SHORTCUTS = Object.freeze([
 
 const clean = (value, max = 240) => {
   const text = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  return text.length > max ? `${cutTextAt(text, max - 1)}…` : text;
 };
 
 function ageOf(now, then) {
@@ -143,10 +150,10 @@ export function railList(sessions = [], { query = "", now = Date.now(), jobs = [
 export function formatDesktopAnswer(text = "") {
   const source = String(text ?? "");
   const lines = source.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const headline = lines.length ? lines[0].replace(/^#+\s*/, "").slice(0, 160) : "";
+  const headline = lines.length ? cutTextAt(lines[0].replace(/^#+\s*/, ""), 160) : "";
   const bullets = lines.slice(1)
     .filter((line) => /^[-*•]\s+/.test(line))
-    .map((line) => line.replace(/^[-*•]\s+/, "").slice(0, 300));
+    .map((line) => cutTextAt(line.replace(/^[-*•]\s+/, ""), 300));
   const inlineCode = [...source.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
   const blocks = [
     ...(headline ? [{ type: "headline", text: headline }] : []),
@@ -204,7 +211,7 @@ export function changedFilesCard(files = []) {
 
 function trimLine(value, max = 160) {
   const flat = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  return flat.length > max ? `${cutTextAt(flat, max - 1)}…` : flat;
 }
 
 /**
@@ -396,6 +403,7 @@ export function desktopView({
     sessionTabs: tabRows,
     newTab: { label: "+", action: "new_session" },
     promptBar: { placeholder: "Ask Ava…", value: "", sendLabel: "Send" },
+    commands: DESKTOP_COMMANDS.map((entry) => ({ ...entry })),
     answer: formatDesktopAnswer(answer),
     cron: cronJobsList(jobs, now),
     picker,

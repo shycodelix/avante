@@ -16,9 +16,9 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isCopyleftVendorLicence, isWholeVendorAbsorbLicence } from "../packages/avante-engine-sdk/src/absorb-ledger.js";
@@ -39,10 +39,25 @@ export function walk(dir, base = dir) {
   for (const name of readdirSync(dir).sort()) {
     if (name === ".git") continue;
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) out.push(...walk(full, base));
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) out.push(relative(base, full).split("\\").join("/"));
+    else if (stat.isDirectory()) out.push(...walk(full, base));
     else out.push(relative(base, full).split("\\").join("/"));
   }
   return out;
+}
+
+/** Hash one vendored entry without following a symlink into a loop. */
+export function digestEntry(full) {
+  if (!lstatSync(full).isSymbolicLink()) return sha256(readFileSync(full));
+  const link = readlinkSync(full);
+  try {
+    // Keep the old manifest rule for a symlink to a real file: hash its bytes.
+    if (statSync(resolve(dirname(full), link)).isFile()) return sha256(readFileSync(full));
+  } catch {
+    // A dangling or looping target has no bytes; the link text is its identity.
+  }
+  return sha256(Buffer.from(`symlink:${link}`, "utf8"));
 }
 
 /** Digests of every file in a vendored folder, keyed from the repo root. */
@@ -50,9 +65,16 @@ export function digests(dir) {
   const files = {};
   let bytes = 0;
   for (const path of walk(dir)) {
-    const data = readFileSync(join(dir, path));
-    bytes += data.length;
-    files[path] = sha256(data);
+    const full = join(dir, path);
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) {
+      files[path] = digestEntry(full);
+      bytes += stat.size;
+    } else {
+      const data = readFileSync(full);
+      bytes += data.length;
+      files[path] = sha256(data);
+    }
   }
   return { files, bytes };
 }
@@ -67,6 +89,7 @@ export function provenanceText(entry) {
     `- Repo: ${entry.repo}`,
     `- Branch: ${entry.branch}`,
     `- Pinned commit: ${entry.commit}`,
+    ...(entry.version ? [`- Version: ${entry.version}`] : []),
     `- Licence: ${entry.licence} (${entry.licenseFile})`,
     `- Licence sha256: ${entry.licenseSha256}`,
     `- Vendored date: ${entry.date}`,
@@ -93,6 +116,7 @@ export function validateVendorRegistry(doc) {
     if (typeof entry.branch !== "string" || !entry.branch.trim()) throw new Error(`${where} has no branch`);
     if (!/^[0-9a-f]{40}$/.test(entry.commit || "")) throw new Error(`${where} needs a full 40-character commit`);
     if (entry.folder !== `vendor/${entry.name}`) throw new Error(`${where} folder must be vendor/${entry.name}`);
+    if (entry.scope !== undefined && entry.scope !== "component") throw new Error(`${where} scope must be "component" when present`);
     if (folders.has(entry.folder)) throw new Error(`${where} repeats folder ${entry.folder}`);
     folders.add(entry.folder);
     if (!isWholeVendorAbsorbLicence(entry.licence)) {
@@ -113,12 +137,41 @@ export function validateVendorRegistry(doc) {
 
 /** Copy one checkout whole into its vendor folder and stamp the manifest. */
 export function vendorRepo({ root = ROOT, entry, source, registry = null } = {}) {
-  if (!source) throw new Error(`vendor-agents: a checkout for ${entry.name} is required`);
   validateVendorRegistry({ repos: [entry] });
+  if (entry.scope === "component") throw new Error(`vendor-agents: ${entry.name} is component-scoped; keeping its tracked component manifest instead of whole-vendoring`);
+  if (!source) throw new Error(`vendor-agents: a checkout for ${entry.name} is required`);
   const target = join(root, entry.folder);
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
-  cpSync(source, target, { recursive: true, dereference: true, filter: (path) => basename(path) !== ".git" });
+  // Copy through ordinary symlinks as before, but keep a symlink that points to
+  // its own ancestor as a symlink: following it would recurse forever (ELOOP).
+  const keptLinks = [];
+  const sourceRoot = resolve(source);
+  const inside = (parent, child) => {
+    const rel = relative(parent, child);
+    return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  };
+  cpSync(source, target, {
+    recursive: true,
+    dereference: true,
+    filter: (path) => {
+      if (basename(path) === ".git") return false;
+      if (lstatSync(path).isSymbolicLink()) {
+        const link = readlinkSync(path);
+        const resolved = resolve(dirname(path), link);
+        if (inside(resolved, dirname(path))) {
+          keptLinks.push({ rel: relative(source, path), link });
+          return false;
+        }
+      }
+      return true;
+    },
+  });
+  for (const { rel, link } of keptLinks) {
+    const dest = join(target, rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    symlinkSync(link, dest);
+  }
   const licencePath = join(target, entry.licenseFile);
   if (!existsSync(licencePath)) throw new Error(`vendor-agents: ${entry.name} has no ${entry.licenseFile}`);
   const licenceHash = sha256(readFileSync(licencePath));
@@ -147,11 +200,21 @@ export function verifyRepo({ root = ROOT, entry } = {}) {
   const actualPaths = walk(target);
   const actualSet = new Set(actualPaths);
   const expectedSet = new Set(expectedPaths);
+  const folderRoot = resolve(target);
   for (const path of expectedPaths) {
     if (!actualSet.has(path)) faults.push(`${entry.folder}/${path} is missing`);
     else {
-      const got = sha256(readFileSync(join(target, path)));
-      if (got !== expected[path]) faults.push(`${entry.folder}/${path} changed after it was vendored`);
+      const full = join(target, path);
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) {
+        const link = readlinkSync(full);
+        const resolved = resolve(dirname(full), link);
+        const rel = relative(folderRoot, resolved);
+        if (rel.startsWith("..") || rel.startsWith("/")) {
+          faults.push(`${entry.folder}/${path} symlink escapes the vendor folder`);
+        }
+      }
+      if (digestEntry(full) !== expected[path]) faults.push(`${entry.folder}/${path} changed after it was vendored`);
     }
   }
   for (const path of actualPaths) {
@@ -218,6 +281,10 @@ export function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
   if (argv.includes("--clone") || fromAt >= 0) {
     const base = fromAt >= 0 ? resolve(argv[fromAt + 1]) : null;
     for (const entry of entries) {
+      if (entry.scope === "component") {
+        console.log(`vendor-agents: ${entry.name} -> ${entry.folder} (component-scoped, tracked manifest kept)`);
+        continue;
+      }
       const cloned = !base;
       const source = base ? join(base, entry.name) : cloneAt(entry.repo, entry.commit);
       if (base && !existsSync(source)) {

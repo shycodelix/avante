@@ -1,0 +1,5 @@
+node_modules/
+.loop/
+.agent-loop/
+.repo-git/
+*.log

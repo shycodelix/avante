@@ -7,6 +7,8 @@
    the browser panel, the Telegram bot and the tests share one state machine.
    --------------------------------------------------------------------------- */
 
+import { cutTextAt } from "./text-cut.js";
+
 export const TOOL_STATUSES = Object.freeze(["waiting", "running", "done", "failed"]);
 export const APPROVAL_MODES = Object.freeze(["suggest", "auto-edit", "full-auto"]);
 export const EMPTY_INBOX = Object.freeze({ items: Object.freeze([]) });
@@ -76,14 +78,14 @@ export function toolCallView(call, now = Date.now()) {
     timer: formatTimer(elapsed),
     mode: call.mode,
     argsText: safeJson(call.args),
-    resultText: call.result === null || call.result === undefined ? "" : String(call.result).slice(0, 400),
+    resultText: call.result === null || call.result === undefined ? "" : cutTextAt(String(call.result), 400),
   };
 }
 
 function safeJson(value) {
   try {
     const text = JSON.stringify(value);
-    return text && text.length > 240 ? `${text.slice(0, 237)}...` : text || "{}";
+    return text && text.length > 240 ? `${cutTextAt(text, 237)}...` : text || "{}";
   } catch {
     return "{}";
   }

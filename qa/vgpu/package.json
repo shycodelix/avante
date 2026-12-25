@@ -1,0 +1,14 @@
+{
+  "name": "avante-vgpu-qa",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional QA-only vgpu 0.7.1 headless shader check. Never a production renderer dependency.",
+  "scripts": {
+    "test": "node run.mjs",
+    "check:shader": "vgpu check --require-validation shaders/dusk-fog.wgsl"
+  },
+  "dependencies": {
+    "vgpu": "0.7.1"
+  }
+}

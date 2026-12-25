@@ -352,7 +352,7 @@ function scanPins(consumers) {
     // `refresh` because the fetched ref is a cache: a pin written in this
     // workspace is newer than the last fetch by definition, and calling that
     // unreachable would teach everyone to ignore the scan.
-    const described = describePin(revision, { cwd: ROOT, refresh: true });
+    const described = describePin(revision, { cwd: ROOT, remote: REMOTE, refresh: true });
     // Reachable and current are different questions. A pin the remote serves
     // and nobody moved for three weeks scans perfectly clean, so the scan says
     // how far back it sits: that number is the whole reason to look at it.
@@ -406,22 +406,41 @@ function resolveConsumers() {
 
 /* ---------- reading each pin ---------- */
 
-/** How old a pinned commit is, in whole days; `null` when it cannot be read. */
+/** Exact ancestor distance; null when the history needed for it is incomplete. */
 function commitsBehind(pin, targetSha) {
   if (!pin || !targetSha || pin === targetSha) return null;
   try {
-    // Only an ancestor has a distance. A pin on a side branch, or one this
-    // checkout never fetched, has none, and an invented number is worse than
-    // an absent one: it would read as "almost current".
+    // Only an ancestor has a distance. Even when this succeeds in a shallow
+    // clone, a merge may reach history through a side parent that the shallow
+    // pin cannot see. rev-list then overcounts that shared history.
     execFileSync("git", ["merge-base", "--is-ancestor", pin, targetSha], { cwd: ROOT, stdio: "ignore" });
-  } catch {
-    return null;
-  }
-  try {
+    const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+      cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (shallow === "true") {
+      const boundaryFile = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "shallow"], {
+        cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+      const boundaries = readFileSync(boundaryFile, "utf8").trim().split(/\s+/);
+      for (const boundary of boundaries) {
+        try {
+          execFileSync("git", ["merge-base", "--is-ancestor", boundary, targetSha], {
+            cwd: ROOT, stdio: "ignore",
+          });
+          // An ancestor was truncated in the target's graph. The exact
+          // distance cannot be claimed until the missing history is fetched.
+          return null;
+        } catch (error) {
+          if (error.status !== 1) return null; // Git could not answer the question.
+        }
+      }
+    } else if (shallow !== "false") {
+      return null;
+    }
     const count = Number(
       execFileSync("git", ["rev-list", "--count", `${pin}..${targetSha}`], { cwd: ROOT, encoding: "utf8" }).trim(),
     );
-    return Number.isFinite(count) ? count : null;
+    return Number.isSafeInteger(count) && count >= 0 ? count : null;
   } catch {
     return null;
   }
@@ -777,6 +796,11 @@ for (const consumer of consumers) {
     // stops "in sync at an older commit" from reading as drift.
     const same = before.pin !== target.commit && sameEngine(before.pin);
     const behind = same ? commitsBehind(before.pin, target.commit) : null;
+    if (same && behind === null) {
+      note(`${consumer.id}: pinned ${short(before.pin)} ships the same engine but commit distance unknown to ${short(target.commit)} (incomplete or unproven ancestry) — fetch the history before checking the pin`);
+      rows.push({ id: consumer.id, state: "drift", commit: short(before.pin), detail: "same engine; distance unknown", behind });
+      continue;
+    }
     rows.push({
       id: consumer.id,
       state: "in sync",

@@ -96,8 +96,8 @@ const IDEA_ONLY = [
 
 test("licence gate: links 92–109 exact metadata, permissive whole trees and idea-only rows", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 110);
-  assert.equal(ledger.rows.length, 110);
+  assert.equal(ABSORB_LINK_COUNT, 111);
+  assert.equal(ledger.rows.length, 111);
   assert.match(ledger.brief, /web design and creative-tool sites absorb pass \(links 92–109/);
   assert.deepEqual(ledger.rows.filter((row) => row.link >= 92 && row.link <= 109).map((row) => row.link), Array.from({ length: 18 }, (_, i) => 92 + i));
 
@@ -144,9 +144,9 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 110/);
+  assert.match(generated, /- Links: 111/);
   // Helio is reference-only; keep all per-tree licence checks below.
-  assert.match(generated, /^- Whole vendor trees: 36$/m);
+  assert.match(generated, /^- Whole vendor trees: 37$/m);
   for (const item of VENDORED) {
     assert.ok(generated.includes(`https://github.com/${item.repo}`));
     assert.ok(generated.includes(item.commit));
@@ -154,10 +154,10 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
   for (const [, repo] of IDEA_ONLY) assert.ok(generated.includes(repo) || generated.includes(`https://${repo}`));
 });
 
-test("whole vendor trees: 42 repos, manifests, licences, notices and non-commercial weights excluded", () => {
+test("whole vendor trees: 51 repos, manifests, licences, notices and non-commercial weights excluded", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 42);
-  assert.equal(licences.entries.length, 87);
+  assert.equal(vendorRegistry.repos.length, 96);
+  assert.equal(licences.entries.length, 145);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   const notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
   const doc = readFileSync(join(ROOT, "docs/absorb-webdesign.md"), "utf8");

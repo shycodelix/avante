@@ -60,10 +60,13 @@ stamp (`bash scripts/build-avante.sh`; `node scripts/check-wasm-budget.mjs`):
 | Bindings WASM pair (upstream artifact, opt-in; not deployed) | 131,156 bytes raw / 56,306 gzip (was 189,789 / 63,333) | same file: ≤134.5 kB raw, ≤57.8 kB gzip (+5%) |
 | Node suites | cargo workspace tests, 518 SDK smoke checks, the four-core proofs (`cores` part) | `npm test` (`scripts/test-parts.mjs`) |
 | Captures | sandbox at 390 + 1440, DPR 2, SwiftShader | `captures` job in `ci.yml` — a blank or rule-less frame fails |
-| Sandbox frames | `(fill: numbers)` — no frame-rate figure is claimed until the capture job prints one | — |
+| Cold start | 67 ms | `numbers` job 157433656495 in CI run [50994816086](https://github.com/shycodelix/avante/actions/runs/50994816086), artifact `runner-numbers`, measured 2026-12-22T06:56:45.943Z on linux SwiftShader (software), DPR 2, 1440x900 |
+| Idle memory | 10,000,000 bytes heap / 136,818,688 bytes RSS (9.5 MiB / 130.5 MiB) | same run and artifact |
+| Sandbox frames | 60 fps | same run and artifact |
 
-Cold start and idle memory are **not yet published**: no check in this repo
-measures them, so no figure is invented here. A change that grows either
-artifact past its ceiling fails `check-wasm-budget` before it lands; a change
-that slows either committed bench baseline (queries, media) by more than its
-gate fails `ci.yml`'s bench steps.
+Cold start, idle memory and sandbox fps are measured by the `numbers` job in
+`ci.yml`; the values above come from the `runner-numbers` artifact of CI run
+50994816086 (job 157433656495, measured 2026-12-22T06:56:45.943Z). No figure is
+invented here. A change that grows either artifact past its ceiling fails
+`check-wasm-budget` before it lands; a change that slows either committed bench
+baseline (queries, media) by more than its gate fails `ci.yml`'s bench steps.

@@ -99,7 +99,8 @@
         "tdd",
         "test-first",
         "red-green",
-        "regression test"
+        "regression test",
+        "test first"
       ],
       "cost": "normal",
       "applies_to": [
@@ -180,7 +181,8 @@
         "ai-looking",
         "vibecoded",
         "generic",
-        "gradient text"
+        "gradient text",
+        "ai-made"
       ],
       "cost": "normal",
       "applies_to": [
@@ -510,7 +512,8 @@
       "keywords": [
         "scrape",
         "crawl",
-        "extract pages"
+        "extract pages",
+        "read a site at scale"
       ],
       "cost": "normal",
       "applies_to": [
@@ -1003,7 +1006,8 @@
         "cc0",
         "kenney",
         "quaternius",
-        "license"
+        "license",
+        "free game art"
       ],
       "cost": "normal",
       "applies_to": [
@@ -1668,7 +1672,8 @@
         "video-use",
         "video use",
         "clip cut",
-        "cut clips"
+        "cut clips",
+        "cut a long recording"
       ],
       "cost": "normal",
       "applies_to": [

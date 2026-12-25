@@ -1,7 +1,9 @@
 //! The Ava desktop window: a pure Rust egui UI (no webview, no system webkit)
-//! with the Desktop OS tokens and the six screens the brief names plus the
-//! models screen. One thread with memory, watchers, connected apps, bundled
-//! bots, and a settings screen that proves what is inside the installer.
+//! with Desktop OS tokens, local cut export, one thread with memory,
+//! watchers, connected apps, bundled bots and installer details.
+
+#[path = "cuts.rs"]
+mod cuts;
 
 use crate::process::{self, Resources, Sidecar};
 use ava_core::apps::{connect_app, disconnect_app, load_connected, load_registry, AppsRegistry, ConnectedMap};
@@ -143,6 +145,7 @@ pub fn icon_data() -> egui::IconData {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Screen {
     Chat,
+    Cuts,
     Sessions,
     Bots,
     Models,
@@ -152,8 +155,9 @@ enum Screen {
 }
 
 impl Screen {
-    const ALL: [Screen; 7] = [
+    const ALL: [Screen; 8] = [
         Screen::Chat,
+        Screen::Cuts,
         Screen::Sessions,
         Screen::Bots,
         Screen::Models,
@@ -164,6 +168,7 @@ impl Screen {
     fn title(self) -> &'static str {
         match self {
             Screen::Chat => "Chat",
+            Screen::Cuts => "Export cut",
             Screen::Sessions => "Sessions",
             Screen::Bots => "Bots",
             Screen::Models => "Models",
@@ -223,6 +228,7 @@ pub struct AvaApp {
     connected: ConnectedMap,
     settings: Settings,
     screen: Screen,
+    cuts: cuts::Cuts,
     input: String,
     toasts: Vec<Toast>,
     toast_seq: u64,
@@ -233,9 +239,8 @@ pub struct AvaApp {
     sidecar_status: String,
     fcc_child: Option<std::process::Child>,
     fcc_up: bool,
-    llama_child: Option<std::process::Child>,
+    llama_runner: Option<process::LocalRunner>,
     llama_up: bool,
-    llama_port: u16,
     last_watch_secs: u64,
     last_poll: Instant,
     tray: Option<tray_icon::TrayIcon>,
@@ -304,6 +309,7 @@ impl AvaApp {
             connected,
             settings,
             screen: Screen::Chat,
+            cuts: cuts::Cuts::default(),
             input: String::new(),
             toasts: Vec::new(),
             toast_seq: 1,
@@ -314,9 +320,8 @@ impl AvaApp {
             sidecar_status,
             fcc_child: None,
             fcc_up: false,
-            llama_child: None,
+            llama_runner: None,
             llama_up: false,
-            llama_port: 8081,
             last_watch_secs: 0,
             last_poll: Instant::now(),
             tray: None,
@@ -348,7 +353,7 @@ impl AvaApp {
         let keys = process::load_fcc_keys(&app.paths);
         let wants_router = !keys.is_empty();
         let env_offline = std::env::var("AVA_OFFLINE").ok().as_deref() == Some("1");
-        if wants_router && !force_offline && !env_offline && !process::port_open("127.0.0.1", app.fcc.service.port, 60) {
+        if wants_router && app.settings.model_mode != "local" && !force_offline && !env_offline && !process::port_open("127.0.0.1", app.fcc.service.port, 60) {
             if let Ok(child) = process::start_fcc(&app.res, &app.paths, &app.fcc) {
                 app.fcc_child = Some(child);
             }
@@ -410,6 +415,10 @@ impl AvaApp {
     }
 
     fn trait_route_label(&self) -> String {
+        if self.settings.model_mode == "local" {
+            return format!("local GGUF · {} · no remote fallback", if self.llama_up { "runner started" } else { "start runner in Bots" });
+        }
+        if process::remote_offline() { return "offline · remote FCC disabled".into(); }
         match self.effective_route() {
             Some(route) => {
                 let keyed = process::route_has_key(&self.fcc, &self.paths, route);
@@ -425,6 +434,10 @@ impl AvaApp {
     }
 
     fn start_fcc_now(&mut self) {
+        if self.force_offline || process::remote_offline() || self.settings.model_mode == "local" {
+            self.toast("remote FCC disabled in offline/local mode");
+            return;
+        }
         if process::port_open("127.0.0.1", self.fcc.service.port, 60) {
             self.fcc_up = true;
             self.toast("FCC router is already up on 127.0.0.1:8082");
@@ -446,22 +459,23 @@ impl AvaApp {
     }
 
     fn start_llama_now(&mut self) {
-        let model = self.settings.llama_model.trim().to_string();
-        if model.is_empty() {
-            self.toast("choose a .gguf model path in models settings first");
+        if self.llama_runner.as_mut().is_some_and(|runner| runner.running()) {
+            self.toast("local runner already started");
             return;
         }
-        match process::start_llama(&self.res, &self.paths, std::path::Path::new(&model), self.llama_port) {
-            Ok(child) => {
-                self.llama_child = Some(child);
-                self.toast(format!("starting llama-server on 127.0.0.1:{}…", self.llama_port));
+        self.llama_runner = None;
+        let model = self.settings.llama_model.trim().to_string();
+        match process::start_llama(&self.res, &self.paths, std::path::Path::new(&model)) {
+            Ok(runner) => {
+                self.llama_runner = Some(runner);
+                self.toast("starting private local llama-server; select local GGUF chat in Models");
             }
             Err(e) => self.toast(e),
         }
     }
 
     fn stop_llama_now(&mut self) {
-        process::stop_child(&mut self.llama_child);
+        self.llama_runner = None;
         self.llama_up = false;
         self.toast("llama-server stopped");
     }
@@ -482,31 +496,54 @@ impl AvaApp {
     }
 
     fn send_current_input(&mut self, ctx: &egui::Context) {
-        let text = self.input.trim().to_string();
-        if text.is_empty() || self.pending.is_some() {
+        if self.input.trim().is_empty() || self.pending.is_some() {
             return;
         }
-        self.input.clear();
-        self.send_text(text, ctx);
+        let before = self.chat.thread().entries().len();
+        self.send_text(self.input.clone(), ctx);
+        // The synchronous send path appends the user turn before transport.
+        // If a later reply or model fails, the accepted message is still saved.
+        // Keep only a genuinely unaccepted draft available for another attempt.
+        if self.chat.thread().entries().len() > before {
+            self.input.clear();
+        }
     }
 
     /// The one send path: the Send button, Enter and the smoke test all call
     /// this. Offline (or forced offline) it writes both turns synchronously; a
     /// keyed lane runs on a worker thread while the window stays live.
     fn send_text(&mut self, text: String, _ctx: &egui::Context) {
-        let trimmed = text.trim().to_string();
-        if trimmed.is_empty() {
-            return;
-        }
+        let message = match ava_core::chat::prepare_user_text(&text) {
+            Ok(message) => message,
+            Err(e) => {
+                self.toast(e);
+                return;
+            }
+        };
+        let trimmed = message.as_ref();
         let day = day_string(now_secs());
-        let command = trimmed == "/rules"
+        let command = ava_core::chat::export_help(trimmed).is_some()
+            || trimmed == "/rules"
             || trimmed.starts_with("/rules ")
             || trimmed.starts_with("/remember ")
             || trimmed.starts_with("/forget ")
             || trimmed.starts_with("remember: ");
         if self.force_offline || command {
-            if let Err(e) = self.chat.send(&trimmed, &day, None) {
+            if let Err(e) = self.chat.send(trimmed, &day, None) {
                 self.toast(format!("chat: {e}"));
+            }
+            return;
+        }
+        if self.settings.model_mode == "local" {
+            self.send_local_chat(trimmed, &day);
+            return;
+        }
+        if process::remote_offline() {
+            match self.chat.append_user(trimmed, &day) {
+                Ok(_) => {
+                    let _ = self.chat.append_ava_reply("saved to your thread; AVA_OFFLINE disables remote FCC. Select local GGUF chat to use your runner.", &day, false);
+                }
+                Err(e) => self.toast(format!("chat: {e}")),
             }
             return;
         }
@@ -516,8 +553,8 @@ impl AvaApp {
             .map(|r| process::route_has_key(&self.fcc, &self.paths, r))
             .unwrap_or(false);
         if let (Some(route), true) = (route, keyed) {
-            match self.chat.append_user(&trimmed, &day) {
-                Ok((_user_id, prompt)) => match process::prepare_chat_call(&self.fcc, &self.paths, &route.id, &prompt, &trimmed) {
+            match self.chat.append_user(trimmed, &day) {
+                Ok((_user_id, prompt)) => match process::prepare_chat_call(&self.fcc, &self.paths, &route.id, &prompt, trimmed) {
                     Ok(call) => {
                         let (tx, rx) = mpsc::channel();
                         let res = self.res.clone();
@@ -537,8 +574,32 @@ impl AvaApp {
                 },
                 Err(e) => self.toast(format!("chat: {e}")),
             }
-        } else if let Err(e) = self.chat.send(&trimmed, &day, None) {
+        } else if let Err(e) = self.chat.send(trimmed, &day, None) {
             self.toast(format!("chat: {e}"));
+        }
+    }
+
+    fn send_local_chat(&mut self, text: &str, day: &str) {
+        let candidates = match self.chat.append_local_user(text, day) {
+            Ok((_, prompt)) => prompt,
+            Err(e) => { self.toast(format!("chat: {e}")); return; }
+        };
+        let result = self.llama_runner.as_mut()
+            .ok_or_else(|| "local runner stopped; start it in Bots with your GGUF".to_string())
+            .and_then(|runner| runner.prepare(candidates, text));
+        match result {
+            Ok(call) => {
+                let (tx, rx) = mpsc::channel();
+                std::thread::spawn(move || {
+                    let _ = tx.send(process::perform_local_chat(&call));
+                });
+                self.pending = Some(PendingChat { rx, day: day.into(), route_name: "local GGUF".into() });
+            }
+            Err(e) => {
+                let reply = format!("saved to your thread; {e}. No remote fallback.");
+                let _ = self.chat.append_ava_reply(&reply, day, false);
+                self.toast(e);
+            }
         }
     }
 
@@ -652,7 +713,8 @@ impl AvaApp {
         if let Some(pending) = self.pending.take() {
             match pending.rx.try_recv() {
                 Ok(Ok(reply)) => {
-                    let _ = self.chat.append_ava_reply(&reply, &pending.day, true);
+                    let attributed = if pending.route_name == "local GGUF" { format!("[local GGUF] {reply}") } else { reply };
+                    let _ = self.chat.append_ava_reply(&attributed, &pending.day, true);
                     self.toast(format!("{} answered", pending.route_name));
                 }
                 Ok(Err(e)) => {
@@ -716,13 +778,13 @@ impl AvaApp {
         if self.last_poll.elapsed() >= Duration::from_millis(700) {
             self.last_poll = Instant::now();
             self.fcc_up = process::port_open("127.0.0.1", self.fcc.service.port, 50);
-            self.llama_up = process::port_open("127.0.0.1", self.llama_port, 50);
+            self.llama_up = self.llama_runner.as_mut().is_some_and(|runner| runner.running());
             if !process::child_running(&mut self.fcc_child) {
                 // A child that exited is dropped; the port is the truth.
                 self.fcc_child = None;
             }
-            if !process::child_running(&mut self.llama_child) {
-                self.llama_child = None;
+            if !self.llama_up {
+                self.llama_runner = None;
             }
             ctx.request_repaint_after(Duration::from_millis(700));
         }
@@ -781,6 +843,9 @@ impl AvaApp {
             )
             .show(ctx, |ui| match self.screen {
                 Screen::Chat => self.ui_chat(ui),
+                Screen::Cuts => {
+                    egui::ScrollArea::vertical().show(ui, |ui| self.cuts.ui(ui, &self.paths, &self.res));
+                }
                 Screen::Sessions => self.ui_sessions(ui),
                 Screen::Bots => self.ui_bots(ui),
                 Screen::Models => self.ui_models(ui),
@@ -848,21 +913,37 @@ impl AvaApp {
     }
 
     fn ui_composer(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            let edit = ui.add(
-                egui::TextEdit::singleline(&mut self.input)
-                    .hint_text("message ava…")
-                    .desired_width(ui.available_width() - 96.0),
-            );
+        ui.horizontal_top(|ui| {
+            let width = (ui.available_width() - 96.0).max(24.0);
+            let edit = egui::ScrollArea::vertical()
+                .id_salt("ava-compose-scroll")
+                .max_width(width)
+                .max_height(120.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.add(egui::TextEdit::multiline(&mut self.input)
+                        .hint_text("message ava…")
+                        .desired_width((ui.available_width() - 8.0).max(24.0))
+                        .desired_rows(2)
+                        .return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)))
+                }).inner;
             let can_send = self.pending.is_none() && !self.input.trim().is_empty();
             let send = ui.add_enabled(can_send, egui::Button::new(rt("send →", 10.0, true, theme::SIGNAL_INK)).fill(c(theme::SIGNAL)));
-            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
+            // Plain Enter is not the text widget's return shortcut, so it
+            // remains focused. Shift+Enter inserts a line. Ignore held keys
+            // and frames carrying IME events rather than sending a draft twice.
+            let enter = ui.input(|i| {
+                !i.events.iter().any(|event| matches!(event, egui::Event::Ime(_)))
+                    && i.events.iter().any(|event| matches!(event,
+                        egui::Event::Key { key: egui::Key::Enter, pressed: true, repeat: false, modifiers, .. }
+                            if modifiers.is_none()))
+            });
             if send.clicked() || (edit.has_focus() && enter && can_send) {
                 self.send_current_input(ui.ctx());
             }
         });
         ui.label(rt(
-            "one endless thread · /rules · /remember <rule> · /forget <id> · model lanes connect when online",
+            "enter sends · shift+enter adds a line · /rules · /remember <rule> · /forget <id> · model lanes connect when online",
             8.0,
             true,
             theme::INK_FAINT,
@@ -1082,7 +1163,7 @@ impl AvaApp {
         let sidecar_status = self.sidecar_status.clone();
         let fcc_up = self.fcc_up;
         let llama_up = self.llama_up;
-        let llama_port = self.llama_port;
+        let llama_port = self.llama_runner.as_ref().map(|runner| runner.port().to_string()).unwrap_or_else(|| "not started".into());
         let active_watchers = self.watchers.active().len();
         let fcc_port = self.fcc.service.port;
         let res = self.res.clone();
@@ -1124,7 +1205,7 @@ impl AvaApp {
                 ui.label(
                     RichText::new(format!(
                         "{} · 127.0.0.1:{llama_port} · {}",
-                        if llama_up { "up" } else if self.llama_child.is_some() { "starting…" } else { "down" },
+                        if llama_up { "started (readiness checked on send)" } else if self.llama_runner.is_some() { "starting…" } else { "down" },
                         "bundled llama-server; bring your own .gguf (no weights are downloaded)"
                     ))
                     .font(font_ui(13.0))
@@ -1136,7 +1217,7 @@ impl AvaApp {
                     if ui.add(egui::TextEdit::singleline(&mut self.settings.llama_model).hint_text("/path/to/model.gguf").desired_width(420.0)).changed() {
                         llama_model_changed = true;
                     }
-                    if ui.add_enabled(!llama_up, egui::Button::new("start runner")).clicked() {
+                    if ui.add_enabled(self.llama_runner.is_none(), egui::Button::new("start runner")).clicked() {
                         start_llama = true;
                     }
                     if ui.button("stop").clicked() {
@@ -1206,6 +1287,9 @@ impl AvaApp {
                     if ui.selectable_label(selected, RichText::new(format!("{} — {}", mode.label, mode.summary)).font(font_ui(13.0))).clicked() {
                         new_mode = Some(mode.id.clone());
                     }
+                }
+                if ui.selectable_label(self.settings.model_mode == "local", RichText::new("Local GGUF — explicitly use your bundled llama-server, no remote fallback").font(font_ui(13.0))).clicked() {
+                    new_mode = Some("local".into());
                 }
                 ui.add_space(4.0);
                 ui.label(rt("EFFORT", 9.0, true, theme::INK_FAINT));
@@ -1287,6 +1371,7 @@ impl AvaApp {
         });
 
         if let Some(mode) = new_mode {
+            if mode == "local" { process::stop_child(&mut self.fcc_child); self.fcc_up = false; }
             self.settings.model_mode = mode;
             changed = true;
         }
@@ -1618,3 +1703,22 @@ impl eframe::App for AvaApp {
         self.draw_ui(ctx);
     }
 }
+
+#[path = "smoke_export.rs"]
+pub(crate) mod smoke_export;
+
+#[cfg(test)]
+#[path = "export_flow.rs"]
+mod export_flow;
+
+#[cfg(test)]
+#[path = "local_chat_flow.rs"]
+mod local_chat_flow;
+
+#[cfg(target_os = "linux")]
+#[path = "smoke_local_mock.rs"]
+pub(crate) mod smoke_local_mock;
+
+#[cfg(target_os = "linux")]
+#[path = "smoke_local_real.rs"]
+pub(crate) mod smoke_local_real;

@@ -8,7 +8,7 @@ use ava_core::apps::redact_text;
 use ava_core::bundle::{self, BundleReport};
 use ava_core::models::{route_guard, FccConfig, Route};
 use ava_core::paths::UserPaths;
-use ava_core::update::{asset_for_platform, is_newer, Release};
+use ava_core::update::{accept_update, asset_for_platform, is_newer, pinned_update_public_key, Release};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -260,6 +260,7 @@ pub struct DoctorReport {
 /// "every runtime dependency is inside the installer".
 pub fn doctor(res: &Resources, data: &UserPaths) -> DoctorReport {
     let mut problems = bundle::doctor_problems(&res.root, os_name());
+    let bundle_verified = problems.is_empty();
     let report: BundleReport = bundle::verify_bundle(&res.root, os_name());
     let mut checks: Vec<Check> = Vec::new();
     for item in &report.found {
@@ -326,6 +327,30 @@ pub fn doctor(res: &Resources, data: &UserPaths) -> DoctorReport {
             };
             problems.push(format!("run:ffmpeg: {detail}"));
             checks.push(Check { key: "run:ffmpeg".into(), ok: false, detail, path: ffmpeg.display().to_string() });
+        }
+    }
+
+    // Probe only the resolved, hash-checked installer binary, without a model.
+    if os_name() == "linux" && bundle_verified {
+        if let Some(tool) = report.found.iter().find(|item| item.key == "whisper-cli") {
+            let (ok, detail) = match run_with_timeout(&tool.path, &["--version"], &envs, Duration::from_secs(6)) {
+                Ok((0, stdout, _)) if stdout.starts_with("whisper.cpp version: ") => {
+                    (true, first_line(&stdout))
+                }
+                Ok((code, stdout, stderr)) => {
+                    (false, format!("whisper-cli exited {code}: {}", first_line(&format!("{stdout}{stderr}"))))
+                }
+                Err(error) => (false, error),
+            };
+            if !ok {
+                problems.push(format!("run:whisper-cli: {detail}"));
+            }
+            checks.push(Check {
+                key: "run:whisper-cli".into(),
+                ok,
+                detail,
+                path: tool.path.display().to_string(),
+            });
         }
     }
 
@@ -657,6 +682,7 @@ pub fn fcc_child_env(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Vec<
 
 /// Start the bundled FCC router. Does not wait: the Bots tab polls its port.
 pub fn start_fcc(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Result<Child, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let python = res.python();
     let launcher = res.fcc_launcher();
     if !python.is_file() {
@@ -677,26 +703,211 @@ pub fn start_fcc(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Result<C
     cmd.spawn().map_err(|e| format!("cannot start the bundled FCC router: {e}"))
 }
 
-pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path, port: u16) -> Result<Child, String> {
+/// A local route exists only while Ava owns the supervised runner.
+pub struct LocalRunner {
+    child: Option<Child>,
+    port: u16,
+    key: String,
+    _key_file: tempfile::NamedTempFile,
+    timeout: Duration,
+}
+
+impl LocalRunner {
+    pub fn port(&self) -> u16 { self.port }
+    pub fn running(&mut self) -> bool { child_running(&mut self.child) }
+
+    pub fn prepare(&mut self, candidates: Vec<String>, user: &str) -> Result<LocalChatCall, String> {
+        let required = candidates.last().ok_or("local runner has no required prompt")?;
+        if required.len().saturating_add(user.len()) > ava_core::chat::LOCAL_MAX_REQUEST_BYTES
+            || candidates.len() > 4
+        {
+            return Err("local chat request exceeds the local transport size limit with rules and your message intact; nothing was sent".into());
+        }
+        if !self.running() {
+            return Err("local runner stopped; start it in Bots with your GGUF".into());
+        }
+        Ok(LocalChatCall {
+            port: self.port,
+            key: self.key.clone(),
+            candidates,
+            user: user.to_owned(),
+            timeout: self.timeout,
+        })
+    }
+
+    #[cfg(test)]
+    pub fn fixture(child: Child, port: u16, key: &str) -> Self {
+        Self { child: Some(child), port, key: key.into(), _key_file: tempfile::NamedTempFile::new().unwrap(), timeout: Duration::from_secs(1) }
+    }
+}
+impl Drop for LocalRunner {
+    fn drop(&mut self) { stop_child(&mut self.child); }
+}
+
+/// Private per-process listener credential. Never return it in errors or
+/// place it in command-line arguments. The file is removed on runner drop.
+pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path) -> Result<LocalRunner, String> {
     let exe = res.llama_server();
-    if !exe.is_file() {
-        return Err(format!("bundled llama-server missing at {}", exe.display()));
+    if !exe.is_file() { return Err("bundled llama-server missing".into()); }
+    if !model.is_file() || !model.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("gguf")) {
+        return Err("choose an existing local .gguf model file in Bots".into());
     }
-    if !model.is_file() {
-        return Err(format!("model file not found: {}", model.display()));
-    }
+    let model = model.canonicalize().map_err(|_| "cannot resolve local GGUF model".to_string())?;
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
+        .map_err(|_| "cannot allocate local runner port".to_string())?;
+    let port = listener.local_addr().map_err(|_| "cannot resolve local runner port".to_string())?.port();
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|_| "cannot create local runner credential".to_string())?;
+    let key = bytes.iter().map(|byte| format!("{byte:02x}")).collect::<Vec<_>>().join("");
+    let mut key_file = tempfile::NamedTempFile::new_in(data.tmp_dir())
+        .map_err(|_| "cannot create local runner credential file".to_string())?;
+    writeln!(key_file, "{key}").map_err(|_| "cannot write local runner credential file".to_string())?;
+    key_file.flush().map_err(|_| "cannot flush local runner credential file".to_string())?;
     let log = open_log(&data.llama_log_file())?;
-    let log2 = log.try_clone().map_err(|e| format!("llama log: {e}"))?;
+    let log2 = log.try_clone().map_err(|_| "cannot open local runner log".to_string())?;
     let mut cmd = Command::new(&exe);
     cmd.arg("-m")
         .arg(model)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", "4096"])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", &ava_core::chat::LOCAL_CONTEXT_TOKENS.to_string(), "--parallel", "1", "--no-context-shift", "--alias", "ava-local", "--log-disable"])
+        .arg("--api-key-file").arg(key_file.path())
         .current_dir(data.llama_home())
         .stdin(Stdio::null())
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(log2));
     merge_env(&mut cmd, &child_env(res, data));
-    cmd.spawn().map_err(|e| format!("cannot start the bundled llama-server: {e}"))
+    drop(listener);
+    let child = cmd.spawn().map_err(|_| "cannot start bundled llama-server".to_string())?;
+    Ok(LocalRunner { child: Some(child), port, key, _key_file: key_file, timeout: Duration::from_secs(120) })
+}
+
+pub struct LocalChatCall {
+    port: u16,
+    key: String,
+    candidates: Vec<String>,
+    user: String,
+    timeout: Duration,
+}
+
+// The pinned b12977 runner reports both the actual slot context and exact
+// chat-template-aware input token count. Bound metadata responses and never
+// report their raw contents (which could contain model paths or template text).
+fn local_metadata(response: reqwest::blocking::Response, why: &str) -> Result<Value, String> {
+    let failure = || format!("local runner {why}; no remote fallback");
+    if !response.status().is_success() {
+        return Err(failure());
+    }
+    const MAX_META: u64 = 256 * 1024;
+    let mut bytes = Vec::new();
+    response.take(MAX_META + 1).read_to_end(&mut bytes).map_err(|_| failure())?;
+    if bytes.len() as u64 > MAX_META {
+        return Err(failure());
+    }
+    serde_json::from_slice(&bytes).map_err(|_| failure())
+}
+
+/// The fixed numeric loopback address never uses proxies or redirects.
+/// Verify the runner alias and credential before sharing the prompt.
+pub fn perform_local_chat(call: &LocalChatCall) -> Result<String, String> {
+    let client = reqwest::blocking::Client::builder()
+        .timeout(call.timeout)
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build().map_err(|_| "local runner client unavailable".to_string())?;
+    let url = format!("http://127.0.0.1:{}", call.port);
+    let health = client.get(format!("{url}/health")).send()
+        .map_err(|_| "local runner unreachable or timed out".to_string())?;
+    if !health.status().is_success() { return Err("local runner is not ready; wait and try again".into()); }
+    // An unprotected listener is not our runner, even if the port was reused.
+    let unauth = client.get(format!("{url}/v1/models")).send()
+        .map_err(|_| "local runner identity check failed".to_string())?;
+    if unauth.status() != reqwest::StatusCode::UNAUTHORIZED {
+        return Err("local runner identity check refused; restart it in Bots".into());
+    }
+    let models = client.get(format!("{url}/v1/models")).bearer_auth(&call.key).send()
+        .map_err(|_| "local runner identity check failed".to_string())?;
+    if !models.status().is_success() { return Err("local runner identity check refused".into()); }
+    let models: Value = models.json().map_err(|_| "local runner identity response was malformed".to_string())?;
+    if !models["data"].as_array().is_some_and(|items| items.iter().any(|item| item["id"].as_str() == Some("ava-local"))) {
+        return Err("local runner model alias was not found".into());
+    }
+    // Only after the protected identity gate. /props reports the actual
+    // per-slot limit (which may be smaller than the requested 4096) and
+    // /input_tokens applies the same parser/tokenizer as chat completion.
+    // b12977 tools/server/server-context.cpp: handle_count_tokens.
+    let props = local_metadata(client.get(format!("{url}/props")).bearer_auth(&call.key).send()
+        .map_err(|_| "local runner context size unavailable; no remote fallback".to_string())?,
+        "context size unavailable")?;
+    let ctx = props["default_generation_settings"]["n_ctx"].as_u64()
+        .filter(|n| *n > 0)
+        .ok_or("local runner context size malformed; no remote fallback")?
+        .min(ava_core::chat::LOCAL_CONTEXT_TOKENS as u64);
+    let limit = ctx.checked_sub(ava_core::chat::LOCAL_OUTPUT_TOKENS as u64)
+        .filter(|n| *n > 0)
+        .ok_or("local context budget cannot reserve the full reply; no remote fallback")?;
+
+    let mut accepted = None;
+    let mut last_tokens = None;
+    for system in &call.candidates {
+        let body = serde_json::to_vec(&json!({
+            "model": "ava-local", "max_tokens": ava_core::chat::LOCAL_OUTPUT_TOKENS, "stream": false,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": call.user}]
+        })).map_err(|_| "local runner request could not be encoded; no remote fallback")?;
+        if body.len() > ava_core::chat::LOCAL_MAX_REQUEST_BYTES {
+            continue;
+        }
+        let count = local_metadata(client.post(format!("{url}/v1/chat/completions/input_tokens"))
+            .bearer_auth(&call.key).header("content-type", "application/json").body(body.clone()).send()
+            .map_err(|_| "local runner token count unavailable; no remote fallback".to_string())?,
+            "token count unavailable")?;
+        if count["object"].as_str() != Some("response.input_tokens") {
+            return Err("local runner token count malformed; no remote fallback".into());
+        }
+        let tokens = count["input_tokens"].as_u64().filter(|n| *n > 0)
+            .ok_or("local runner token count malformed; no remote fallback")?;
+        last_tokens = Some(tokens);
+        if tokens <= limit {
+            accepted = Some(body);
+            break;
+        }
+    }
+    let body = accepted.ok_or_else(|| {
+        if let Some(tokens) = last_tokens {
+            format!("local context budget exceeded ({tokens} input tokens, {limit} available after reply reserve); no generation was sent; no remote fallback")
+        } else {
+            "local runner request exceeds the transport size limit; no generation was sent; no remote fallback".into()
+        }
+    })?;
+    // Send exactly the counted body once, with the same model/roles/template.
+    let response = client.post(format!("{url}/v1/chat/completions"))
+        .bearer_auth(&call.key).header("content-type", "application/json").body(body).send()
+        .map_err(|_| "local runner completion failed or timed out".to_string())?;
+    if !response.status().is_success() {
+        return Err(format!("local runner completion HTTP {}", response.status().as_u16()));
+    }
+    let doc: Value = response.json().map_err(|_| "local runner reply was not JSON".to_string())?;
+    let content = doc["choices"][0]["message"]["content"].as_str().unwrap_or("").trim();
+    if content.is_empty() { return Err("local runner returned no words".into()); }
+    // Explicit installed R448 proof only: compare actual server token usage
+    // with the count for the exact request; never print prompt, output or key.
+    if R448_PROOF.load(std::sync::atomic::Ordering::SeqCst) {
+        let used = doc["usage"]["prompt_tokens"].as_u64();
+        let generated = doc["usage"]["completion_tokens"].as_u64();
+        if used != last_tokens || !generated.is_some_and(|n| n > 0 && n <= ava_core::chat::LOCAL_OUTPUT_TOKENS as u64) {
+            return Err("R-448 real runner token usage did not match preflight".into());
+        }
+        println!("R-448 actual protected runner: slot={}, input_tokens={}, completion_tokens={}, one counted request", ctx, used.unwrap(), generated.unwrap());
+    }
+    Ok(content.to_owned())
+}
+
+static R448_PROOF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+#[cfg(target_os = "linux")]
+pub(crate) fn enable_real_smoke_receipt() {
+    R448_PROOF.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+pub fn remote_offline() -> bool {
+    std::env::var("AVA_OFFLINE").ok().as_deref() == Some("1")
 }
 
 pub fn stop_child(slot: &mut Option<Child>) {
@@ -767,6 +978,7 @@ pub fn prepare_chat_call(
     system: &str,
     user: &str,
 ) -> Result<ChatCall, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let route = fcc.route(route_id).ok_or_else(|| format!("models: no route named {route_id}"))?;
     route_guard(fcc, route)?;
     env_or_secret(fcc, data, route).ok_or_else(|| {
@@ -794,6 +1006,7 @@ pub fn prepare_chat_call(
 /// Send one prepared call and pull the reply text out of the OpenAI-shaped
 /// answer. Errors are short and redacted before they can reach the thread.
 pub fn perform_chat_call(call: &ChatCall, res: &Resources) -> Result<String, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let client = http_client(res, Duration::from_secs(30))?;
     let mut req = client.post(&call.url).json(&call.body);
     for (key, value) in &call.headers {
@@ -851,6 +1064,12 @@ pub struct UpdateResult {
 /// download it into the user data updates folder. Offline or with no release
 /// yet, it returns one plain line and the app carries on.
 pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> UpdateResult {
+    let public_key = match pinned_update_public_key() {
+        Ok(key) => key,
+        Err(e) => {
+            return UpdateResult { ok: false, line: format!("update check off: {e}; keeping the current build"), downloaded: None }
+        }
+    };
     let client = match http_client(res, Duration::from_secs(12)) {
         Ok(client) => client,
         Err(e) => return UpdateResult { ok: false, line: format!("update check unavailable: {e}"), downloaded: None },
@@ -887,7 +1106,16 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
     let Some(asset) = asset_for_platform(&release, os_name()) else {
         return UpdateResult { ok: true, line: format!("update {latest} has no installer for {}", os_name()), downloaded: None };
     };
+    let sig_name = format!("{}.minisig", asset.name);
+    let Some(sig_asset) = release.assets.iter().find(|a| a.name == sig_name) else {
+        return UpdateResult {
+            ok: false,
+            line: format!("update signature missing: no {sig_name} in release; keeping the current build"),
+            downloaded: None,
+        };
+    };
     let name = asset.name.clone();
+    let sig_url = sig_asset.url.clone();
     let dest = data.updates_dir().join(&name);
     let mut resp = match client.get(&asset.url).header("accept", "application/octet-stream").send() {
         Ok(r) => r,
@@ -917,24 +1145,57 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
         }
     }
     drop(file);
-    if let Err(e) = fs::rename(&tmp, &dest) {
-        return UpdateResult { ok: false, line: format!("cannot finish the update: {e}"), downloaded: None };
+    let sig_resp = match client.get(&sig_url).header("accept", "application/octet-stream").send() {
+        Ok(r) => r,
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult {
+                ok: false,
+                line: format!("signature download failed: {}; keeping the current build", redact_text(&e.to_string())),
+                downloaded: None,
+            };
+        }
+    };
+    if !sig_resp.status().is_success() {
+        let _ = fs::remove_file(&tmp);
+        return UpdateResult {
+            ok: false,
+            line: format!("signature download answered HTTP {}; keeping the current build", sig_resp.status().as_u16()),
+            downloaded: None,
+        };
     }
-    let _ = data.write_file(
-        "updates/update.json",
-        &format!("{{\"version\":\"{}\",\"asset\":\"{}\",\"path\":\"{}\"}}\n", latest, name, dest.display()),
-    );
-    UpdateResult {
-        ok: true,
-        line: format!("downloaded {latest} ({name}) to the updates folder; run it to install"),
-        downloaded: Some(dest),
+    let signature = match sig_resp.text() {
+        Ok(text) if text.len() <= 16 * 1024 => text,
+        Ok(_) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult { ok: false, line: "update signature file is too large; keeping the current build".into(), downloaded: None };
+        }
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult {
+                ok: false,
+                line: format!("cannot read signature: {}; keeping the current build", redact_text(&e.to_string())),
+                downloaded: None,
+            };
+        }
+    };
+    match accept_update(&data.updates_dir(), &name, &latest, &tmp, &signature, &public_key) {
+        Ok(dest) => UpdateResult {
+            ok: true,
+            line: format!("downloaded {latest} ({name}) to the updates folder; run it to install"),
+            downloaded: Some(dest),
+        },
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            UpdateResult { ok: false, line: format!("update rejected: {e}; keeping the current build"), downloaded: None }
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ava_core::models::{load_fcc, route_guard_with};
+    use ava_core::models::load_fcc;
 
     #[test]
     fn the_install_layout_resolves_every_tool_inside_the_root_when_variables_are_set() {
@@ -1010,3 +1271,8 @@ mod tests {
         assert_eq!(call.body["model"], "open_router/z-ai/glm-5.4");
     }
 }
+
+// Fixed installed smoke fixture, not a configurable runner adapter.
+#[cfg(target_os = "linux")]
+#[path = "local_smoke_fixture.rs"]
+pub(crate) mod local_smoke_fixture;

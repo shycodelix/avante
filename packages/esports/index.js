@@ -3,6 +3,8 @@
    keep both rows when two sources disagree (the higher-trust row renders,
    the other stays in the record — never a merged invented number). */
 
+import { cutTextAt } from "../avante-engine-sdk/src/text-cut.js";
+
 export const SOURCE_TRUST = Object.freeze([
   "riot", "opendota", "liquipedia", "pandascore", "vlr", "ballchasing", "rss",
 ]);
@@ -22,10 +24,10 @@ export function teamCode(name, acronym) {
   if (a.length >= 2 && a.length <= 5) return a;
   const words = String(name || "").trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
-    const initials = words.map((w) => w[0]).join("").toUpperCase();
-    return initials.length >= 2 ? initials.slice(0, 4) : words[0].slice(0, 3).toUpperCase();
+    const initials = words.map((w) => Array.from(w)[0]).join("").toUpperCase();
+    return initials.length >= 2 ? cutTextAt(initials, 4) : cutTextAt(words[0], 3).toUpperCase();
   }
-  return (words[0] || "?").slice(0, 3).toUpperCase();
+  return cutTextAt(words[0] || "?", 3).toUpperCase();
 }
 
 /** OpenDota kills are not series scores — map a finished game to a 1–0

@@ -29,6 +29,7 @@ import {
 import {
   appendAppEvent, fingerprint, isClearYes, parseAppJournal, redactText, scanInjection,
 } from "../../packages/avante-engine-sdk/src/apps.js";
+import { cutTextAt } from "../../packages/avante-engine-sdk/src/text-cut.js";
 
 export const ARTIFACT_APP = "artifacts";
 
@@ -494,7 +495,7 @@ export function createArtifacts({
       return { ok: true, already: true, confirmation: { id, app: request.app, tool: request.tool, binding: request.binding, preview: request.preview, phrase: existing.phrase, by: existing.by, at: existing.at } };
     }
     if (!isClearYes(phrase)) return { ok: false, error: plainError("not_a_yes", "That is not a clear yes. Nothing was approved and nothing was changed.") };
-    const event = { kind: "yes", id, app: request.app, tool: request.tool, binding: request.binding, phrase: redactText(String(phrase).slice(0, 160)), by: redactText(String(by).slice(0, 80)), at: new Date(at).toISOString() };
+    const event = { kind: "yes", id, app: request.app, tool: request.tool, binding: request.binding, phrase: redactText(cutTextAt(phrase, 160)), by: redactText(cutTextAt(by, 80)), at: new Date(at).toISOString() };
     try { await appendEvent(event); } catch (error) { return { ok: false, error: plainError("no_store", oneLine(error.message || error)) }; }
     return { ok: true, already: false, confirmation: { id, app: request.app, tool: request.tool, binding: request.binding, preview: request.preview, phrase: event.phrase, by: event.by, at: event.at } };
   }

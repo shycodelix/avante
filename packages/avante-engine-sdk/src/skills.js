@@ -22,6 +22,8 @@
    --------------------------------------------------------------------------- */
 
 import { isPermissiveAbsorbLicence } from "./absorb-ledger.js";
+import { escapeStringRegexp } from "./escape-string-regexp.js";
+import { cutTextAt } from "./text-cut.js";
 
 /** Cheapest first. A pick never prefers a heavy skill over a cheap one on a tie. */
 export const COST_ORDER = { cheap: 0, normal: 1, heavy: 2 };
@@ -78,7 +80,7 @@ export function keywordHit(haystack, keyword) {
   const needle = String(keyword || "").toLowerCase();
   if (!needle) return false;
   if (/[^\x00-\x7F]/.test(needle)) return haystack.includes(needle);
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = escapeStringRegexp(needle);
   return new RegExp("\\b" + escaped + "\\b", "i").test(haystack);
 }
 
@@ -199,7 +201,7 @@ export function recordFailure(state, name, reason, now = Date.now()) {
   const failures = (entry.failures || 0) + 1;
   next[name] = {
     failures,
-    lastReason: String(reason || "").slice(0, 300),
+    lastReason: cutTextAt(String(reason || ""), 300),
     lastFailedAt: new Date(now).toISOString(),
     ...(failures >= 2 ? { flakyUntil: new Date(now + FLAKY_MS).toISOString() } : {}),
   };
@@ -229,6 +231,7 @@ export function scoreSkill(skill, text) {
       hits.push(String(keyword).toLowerCase());
     }
   }
+  if (score < MIN_SCORE) return { score, hits };
   for (const word of words(skill.when).slice(0, WHEN_WORDS)) {
     if (tokens.has(word) && !hits.includes(word)) {
       score += 1;

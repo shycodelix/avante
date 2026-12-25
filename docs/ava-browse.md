@@ -118,12 +118,24 @@ In the browser test, when Chromium cannot start, the test is **skipped** with on
 line that names the reason and what it would have proved: a real Chromium starts,
 opens a page, and the sign-in gate stops before typing.
 
+## Local OCR
+
+`node scripts/ava-browse.mjs --ocr <image>` asks the running worker to read text
+inside a saved screenshot or image artifact with a local `tesseract` binary
+(Apache-2.0, `tesseract-ocr/tesseract`, pin `fd17c671c51d6f752f5497345b8cd789297042a6`).
+The lane is local only: it spawns the binary with the source path unchanged, so
+no image is resized or uploaded and no network or paid API is called. When
+`tesseract` is not installed the reply is one line: `OCR is off: no local
+tesseract binary was found.` Set `AVA_TESSERACT` to another binary path when
+needed. The same path is exposed as the worker op `{"op":"ocr","path":"..."}`
+and as `createBrowseTool().ocr(path)`.
+
 ## The commands
 
 ```
 node scripts/ava-browse.mjs --open <url>          --snapshot
 node scripts/ava-browse.mjs --click <sel>         --type <sel> <text>
-node scripts/ava-browse.mjs --shot <path>         --close
+node scripts/ava-browse.mjs --shot <path>         --ocr <path>         --close
 node scripts/ava-browse.mjs --needs-auth <url>    --auth-done [id]   --pending
 node scripts/ava-browse.mjs --check
 node scripts/ava-browse.mjs "/browse https://example.com"

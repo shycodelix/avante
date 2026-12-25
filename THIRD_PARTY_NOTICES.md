@@ -47,6 +47,36 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: 38 models, embedded at native texture resolution. Per-file hashes are in the site's open-world manifest.
 
+### Kanda Afterlight • west kitchen and night interiors
+
+- Licence: MIT
+- Licence text: https://opensource.org/license/mit/
+- Source: https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py
+- Copyright: 2026 Shycodelix and Avante contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Original Blender sets and procedural atlases. Prep source above. Six room sources in scripts/skyhouse/ on Avante master (MIT).
+
+### kit-cidade-lowpoly selected props
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/kayquer/kit-cidade-lowpoly/blob/main/LICENSE
+- Source: https://github.com/kayquer/kit-cidade-lowpoly
+- Copyright: kayquer / kit-cidade-lowpoly contributors, CC0 1.0 universal dedication
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: two whole unmodified texture-free GLB props (lixeira, placa_pare) at commit 4545073dfe82620e6ebaf4173121d79f39f48e3f in vendor/kit-cidade-lowpoly with LICENSE and AVANTE-PROVENANCE.md, batched into the Kanda street merged draw call (R-212).
+
+### retro-town-buildings selected props
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/kayquer/retro-town-buildings-low-poly-3d/blob/f77b3e770fbb6b662576ff9bba34a7a101541426/LICENSE
+- Source: https://github.com/kayquer/retro-town-buildings-low-poly-3d
+- Copyright: kayquer / retro-town-buildings contributors, CC0 1.0 universal dedication
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: two whole unmodified GLB props (street_palm_tree 128 tris, traffic_cone 148 tris) at commit f77b3e770fbb6b662576ff9bba34a7a101541426 in vendor/retro-town-buildings with LICENSE and AVANTE-PROVENANCE.md, batched into the Kanda street merged draw call (R-217).
+
 ## Textures
 
 ### Poly Haven HDRIs
@@ -82,6 +112,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: yes
 - Added: 2026-12-15
 - Note: Tool Call Card and Decision Inbox patterns adapted into panel.js; AffectUI Pro skipped.
+
+### minisign-verify
+
+- Licence: MIT
+- Licence text: https://github.com/jedisct1/rust-minisign-verify/blob/0.3.2/LICENSE
+- Source: https://github.com/jedisct1/rust-minisign-verify
+- Copyright: Frank Denis
+- Modified: no
+- Added: 2026-12-21
+- Note: Desktop update installer signature verification (crate 0.3.2, MIT, zero dependencies).
 
 ### Next.js
 
@@ -130,6 +170,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-09
 - Note: Native async runtime only; never in the wasm build.
+
+### vgpu 0.7.1 (optional QA-only shader check)
+
+- Licence: MIT
+- Licence text: https://github.com/vercel-labs/vgpu/blob/3b54f8d4a5cb1add78965861cb3656b096077b2c/LICENSE
+- Source: https://github.com/vercel-labs/vgpu
+- Copyright: Vercel, Inc. and contributors
+- Modified: no
+- Added: 2026-12-25
+- Note: Optional isolated QA check under qa/vgpu only; never a production renderer dependency. GitHub commit 3b54f8d4a5cb1add78965861cb3656b096077b2c, LICENSE blob 23f6a8fb86e7f7a245195757758999c460f53dda. Transitive packages in qa/vgpu/package-lock.json are MIT (vgpu, @vgpu/*, @modelcontextprotocol/*, webgpu, @webgpu/types BSD-3-Clause, debug, ms, pngjs, wgpu-matrix, zod), ISC (pixelmatch) and Apache-2.0 host libvulkan loader; install scripts are skipped. No MCP server installed.
 
 ## Agent skills
 
@@ -385,6 +435,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
+### @motion-commons/motion 0.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/RamezHany/motion-commons/blob/e933f3270498c875b23775c0d4b1b4b142dda1cb/LICENSE
+- Source: https://github.com/RamezHany/motion-commons
+- Copyright: Ramez Hany
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT motion-commons repository at commit e933f3270498c875b23775c0d4b1b4b142dda1cb in vendor/motion-commons with LICENSE, NOTICE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Scroll-motion pattern adapted for R-221/R-247.
+
+### @sindresorhus/transliterate 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/transliterate/blob/a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290/license
+- Source: https://github.com/sindresorhus/transliterate
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT transliterate repository at commit a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290 in vendor/transliterate with its license and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### abarichello/godot-ci
 
 - Licence: MIT
@@ -415,6 +485,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 50b78da6c4b901f02e4ced165dd889cbbe9a1b4a under vendor/vibrant-plugin. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### Agent Proof 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/YusefSyed/agent-proof/blob/a95d7d6b82e84e68a3514f27e0c960d73b5ff011/LICENSE
+- Source: https://github.com/YusefSyed/agent-proof
+- Copyright: Agent Proof contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole dependency-free agent-proof repository plus dist/ compiled from its pinned TypeScript source at commit a95d7d6b82e84e68a3514f27e0c960d73b5ff011 in vendor/agent-proof with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### agent-loop 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/lucaswangdev/agent-loop/blob/76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627/LICENSE
+- Source: https://github.com/lucaswangdev/agent-loop
+- Copyright: agent-loop contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole dependency-free agent-loop repository at commit 76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627 in vendor/agent-loop with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### AICommand
 
 - Licence: Unlicense
@@ -435,6 +525,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
 
+### array-uniq 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-uniq/blob/42335f573218c511c18551a22ab5605056e1fb97/license
+- Source: https://github.com/sindresorhus/array-uniq
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT array-uniq repository at version 3.0.0 commit 42335f573218c511c18551a22ab5605056e1fb97 in vendor/array-uniq with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written unique helper in work-receipt.js (pass 49).
+
+### arrify 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/arrify/blob/fae2002125a4382e547761720f05308e0dede417/license
+- Source: https://github.com/sindresorhus/arrify
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT arrify repository at version 3.0.0 commit fae2002125a4382e547761720f05308e0dede417 in vendor/arrify with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written lane list normalization in local-lane.js (pass 57).
+
 ### Auto-Editor
 
 - Licence: Unlicense
@@ -445,6 +555,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
 
+### base64-js 1.5.1
+
+- Licence: MIT
+- Licence text: https://github.com/beatgammit/base64-js/blob/88957c9943c7e2a0f03cdf73e71d579e433627d3/LICENSE
+- Source: https://github.com/beatgammit/base64-js
+- Copyright: Jameson Little
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT base64-js repository at version 1.5.1 commit 88957c9943c7e2a0f03cdf73e71d579e433627d3 in vendor/base64-js with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written b64url, plainBase64 and decodeBase64 helpers in apps-providers.js (pass 44).
+
 ### BenAbdou1001/creator-analytics
 
 - Licence: MIT
@@ -454,6 +574,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 3c17dc8638fe3543fc00b3de0ae338652eae4ac6 under vendor/creator-analytics. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
+
+### bezier-easing 3.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE
+- Source: https://github.com/gre/bezier-easing
+- Copyright: Gaëtan Renaudeau
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).
 
 ### Bhanuteja005/openprospect
 
@@ -495,6 +625,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
 
+### clamp 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/hughsk/clamp/blob/377851f0cca9f3f134b53881e294782cccdae4d8/LICENSE.md
+- Source: https://github.com/hughsk/clamp
+- Copyright: Hugh Kennedy
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT clamp repository at version 1.0.1 commit 377851f0cca9f3f134b53881e294782cccdae4d8 in vendor/clamp with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written clamp helper in media-compute.js (pass 48).
+
 ### clipfarm
 
 - Licence: MIT
@@ -535,6 +675,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### cockatiel 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/connor4312/cockatiel/blob/90457f5f066de747f70c3df89d897b23ef11195e/LICENSE
+- Source: https://github.com/connor4312/cockatiel
+- Copyright: Connor Peet
+- Modified: no
+- Added: 2026-12-22
+- Note: Published cockatiel@4.0.0 package files at commit 90457f5f066de747f70c3df89d897b23ef11195e in vendor/cockatiel with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### collapse-white-space 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/collapse-white-space/blob/728911c098ddc70e6500cbdded13899e419c2f1f/license
+- Source: https://github.com/wooorm/collapse-white-space
+- Copyright: Titus Wormer
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT collapse-white-space repository at version 2.1.0 commit 728911c098ddc70e6500cbdded13899e419c2f1f in vendor/collapse-white-space with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written whitespace collapse in feeds.js oneLine (pass 47).
+
 ### contactout/campaigns
 
 - Licence: MIT
@@ -544,6 +704,116 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
+### cu.css token abstracts
+
+- Licence: MIT
+- Licence text: https://github.com/harrycresswell/cu/blob/af17d371cd89ef79223bd705e732249529a77ef7/LICENCE.md
+- Source: https://github.com/harrycresswell/cu
+- Copyright: Studio HC Ltd / Harry Cresswell
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
+
+### d3-color 3.1.1
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-color/blob/67b05a924a85e79016254dbbd5ddccc46f51edc6/LICENSE
+- Source: https://github.com/d3/d3-color
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-color repository at commit 67b05a924a85e79016254dbbd5ddccc46f51edc6 in vendor/d3-color with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic opaque colour normalizer for Kanda (R-322/R-324).
+
+### d3-dispatch 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-dispatch/blob/3d7d734c26a09a7d97c566808f311201602c7267/LICENSE
+- Source: https://github.com/d3/d3-dispatch
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-dispatch repository at commit 3d7d734c26a09a7d97c566808f311201602c7267 in vendor/d3-dispatch with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic event dispatcher adapter for Kanda (R-331/R-333).
+
+### d3-ease 3.0.2
+
+- Licence: BSD-3-Clause
+- Licence text: https://github.com/d3/d3-ease/blob/4a37057588130cd791ebaaaf079f1a8f9be2b88e/LICENSE
+- Source: https://github.com/d3/d3-ease
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole BSD-3-Clause d3-ease repository at commit 4a37057588130cd791ebaaaf079f1a8f9be2b88e in vendor/d3-ease with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic finite-input easing adapter for Kanda (R-314/R-316).
+
+### d3-format 3.1.3
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-format/blob/36eed1a337bac2e38b5b4d70cf7cb127f5de554f/LICENSE
+- Source: https://github.com/d3/d3-format
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-format repository at commit 36eed1a337bac2e38b5b4d70cf7cb127f5de554f in vendor/d3-format with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic number-format adapter for Kanda (R-296/R-298).
+
+### d3-path 3.1.1
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-path/blob/b9ab34592535861e44ce9db03de4db2c2c9c866a/LICENSE
+- Source: https://github.com/d3/d3-path
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC d3-path repository at commit b9ab34592535861e44ce9db03de4db2c2c9c866a in vendor/d3-path with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic SVG path adapter for Kanda (R-279/R-281).
+
+### d3-polygon 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-polygon/blob/cde6c67cb8e8638b3f77219c4316f38457937d34/LICENSE
+- Source: https://github.com/d3/d3-polygon
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC d3-polygon repository at commit cde6c67cb8e8638b3f77219c4316f38457937d34 in vendor/d3-polygon with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon measurement adapter for Kanda (R-271/R-273).
+
+### d3-quadtree 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-quadtree/blob/3dcc6fa10198186ad60e7460c56190c37b45863d/LICENSE
+- Source: https://github.com/d3/d3-quadtree
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC d3-quadtree repository at commit 3dcc6fa10198186ad60e7460c56190c37b45863d in vendor/d3-quadtree with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic nearest-point spatial adapter for Kanda (R-287/R-289).
+
+### d3-timer 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-timer/blob/9791611274aa7ab05f2a1015b27e4a0aa7181284/LICENSE
+- Source: https://github.com/d3/d3-timer
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).
+
+### deepagentsjs 1.17.3
+
+- Licence: MIT
+- Licence text: https://github.com/langchain-ai/deepagentsjs/blob/4d2113ec2e7d573199580b8bdfabe84da70ed140/LICENSE
+- Source: https://github.com/langchain-ai/deepagentsjs
+- Copyright: LangChain
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT deepagentsjs repository at commit 4d2113ec2e7d573199580b8bdfabe84da70ed140 in vendor/deepagentsjs with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Planning pattern adapted for Ava (R-243).
+
+### dequal 2.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/lukeed/dequal/blob/37c21f675c1f538f2d4b63ebf19a161411e7a5fd/license
+- Source: https://github.com/lukeed/dequal
+- Copyright: Luke Edwards
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT dequal repository at commit 37c21f675c1f538f2d4b63ebf19a161411e7a5fd in vendor/dequal with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic structural equality adapter for engine state and tests (R-413/R-415).
 
 ### disit-tech/viral-scout
 
@@ -555,6 +825,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 005598a007e81664fcb8b017fae74f5dc2cd2253 under vendor/viral-scout. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
+### earcut 3.3.0
+
+- Licence: ISC
+- Licence text: https://github.com/mapbox/earcut/blob/90f0e763296627bc61213999a7595b5ee0492144/LICENSE
+- Source: https://github.com/mapbox/earcut
+- Copyright: Mapbox
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC earcut repository at commit 90f0e763296627bc61213999a7595b5ee0492144 in vendor/earcut with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon triangulation adapter for Kanda (R-262/R-264).
+
+### email-regex 6.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/email-regex/blob/0967de8c7ebf27f30fa332fc251a9d2e00ba504b/license
+- Source: https://github.com/sindresorhus/email-regex
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT email-regex repository at version 6.1.0 commit 0967de8c7ebf27f30fa332fc251a9d2e00ba504b in vendor/email-regex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written email redaction patterns in feeds.js, ava-index.js, lessons.js and night-runner.js (pass 58).
+
 ### eracle/OpenOutreach
 
 - Licence: Apache-2.0
@@ -564,6 +854,36 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 4e1b6464e67795e544f2b23269daa8adcd81cd46 under vendor/openoutreach. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
+### escape-html 1.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/component/escape-html/blob/7ac2ea3977fcac3d4c5be8d2a037812820c65f28/LICENSE
+- Source: https://github.com/component/escape-html
+- Copyright: TJ Holowaychuk, Andreas Lubbe, Tiancheng (Timothy) Gu
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).
+
+### escape-string-regexp 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/escape-string-regexp/blob/ba9a4473850cb367936417e97f1f2191b7cc67dd/license
+- Source: https://github.com/sindresorhus/escape-string-regexp
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).
+
+### fast-json-stable-stringify 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/epoberezkin/fast-json-stable-stringify/blob/b3ab8bdfb91cb182c93475c2c3518d6224672bb4/LICENSE
+- Source: https://github.com/epoberezkin/fast-json-stable-stringify
+- Copyright: Evgeny Poberezkin; James Halliday
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT fast-json-stable-stringify repository at tag v2.1.0 commit b3ab8bdfb91cb182c93475c2c3518d6224672bb4 in vendor/fast-json-stable-stringify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stableStringify in apps.js (pass 41).
 
 ### FirstGearGames/FishNet
 
@@ -594,6 +914,36 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: yes
 - Added: 2026-12-15
 - Note: Vendored whole at commit 9f0697d, with its LICENSE and headers. AGPL-3.0-only: it runs as its own localhost process and is never linked into or copied into MIT engine code. Our only addition is avante_voice_worker.py, also AGPL.
+
+### Freebuff limit nudge components
+
+- Licence: Apache-2.0
+- Licence text: https://github.com/CodebuffAI/freebuff/blob/503f89ba972e323f738608ec6e0d9be67bb01032/LICENSE
+- Source: https://github.com/CodebuffAI/freebuff
+- Copyright: CodebuffAI/freebuff contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Whole component files at commit 503f89ba972e323f738608ec6e0d9be67bb01032 in vendor/freebuff (freebuff-limit-nudge.ts, freebuff-session.ts) with Apache-2.0 LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### freemilk-bridge
+
+- Licence: MIT
+- Licence text: https://github.com/keicodex/freemilk-bridge/blob/5b62c7651d9e609a70ce6b9c27ec5f5278008008/LICENSE
+- Source: https://github.com/keicodex/freemilk-bridge
+- Copyright: keicodex/freemilk-bridge contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### ggml-org/whisper.cpp (Ava desktop Linux)
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/ggml-org/whisper.cpp/c331e9ca30b539cb5104150cabd654b6d6cd011c/LICENSE
+- Source: https://github.com/ggml-org/whisper.cpp/tree/c331e9ca30b539cb5104150cabd654b6d6cd011c
+- Copyright: The ggml authors
+- Modified: no
+- Added: 2026-12-23
+- Note: Builds the pinned whisper-cli CPU executable for the Ava Linux x86_64 installer. The MIT notice travels with the executable; no models are included.
 
 ### godot_voxel
 
@@ -635,6 +985,36 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5349506e7fae2178a90ee6159a7d957cc962a792 under vendor/inspicado-skills. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### is-finite 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-finite/blob/d92db5c0751a5050788ce33ab5637e3a8252048d/license
+- Source: https://github.com/sindresorhus/is-finite
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
+
+### is-plain-obj 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-plain-obj/blob/68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc/license
+- Source: https://github.com/sindresorhus/is-plain-obj
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT is-plain-obj repository at version 4.1.0 commit 68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc in vendor/is-plain-obj with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written isObject helper in plugin-manifest.js (pass 50).
+
+### is-url-superb 6.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-url-superb/blob/9a3d124e5513af792aa46174bf7ab17fcc10b91e/license
+- Source: https://github.com/sindresorhus/is-url-superb
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).
+
 ### isatimur/presentation-md
 
 - Licence: MIT
@@ -655,6 +1035,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at cb3eddeca28f1116dafeec4dab97700f37f13d07 under vendor/dialkit. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### jsonrepair 3.15.0
+
+- Licence: ISC
+- Licence text: https://github.com/josdejong/jsonrepair/blob/4a80ed87fb1155db064945bc2aa4f6b4f4e89c27/LICENSE.md
+- Source: https://github.com/josdejong/jsonrepair
+- Copyright: Jos de Jong
+- Modified: no
+- Added: 2026-12-22
+- Note: Published jsonrepair@3.15.0 package files at commit 4a80ed87fb1155db064945bc2aa4f6b4f4e89c27 in vendor/jsonrepair with ISC LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### kailashsr38/ascii-magic-art
 
 - Licence: MIT
@@ -664,6 +1054,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1 under vendor/ascii-magic-art. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
+### kdbush 4.1.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/kdbush/blob/a54aba994dd208665e71875e083407959c5d4617/LICENSE
+- Source: https://github.com/mourner/kdbush
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC kdbush repository at commit a54aba994dd208665e71875e083407959c5d4617 in vendor/kdbush with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Static 2D point index adapter for the engine lane (R-365/R-367).
 
 ### krayin/laravel-crm
 
@@ -725,6 +1125,46 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at e4af50fc46542dee861ab8ba667d33e9b55bfc00 under vendor/presentation-kit. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### nanoid 6.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/ai/nanoid/blob/194748e3074ecf4252bde95afabf28141b83aade/LICENSE
+- Source: https://github.com/ai/nanoid
+- Copyright: Andrey Sitnik
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT nanoid repository at commit 194748e3074ecf4252bde95afabf28141b83aade in vendor/nanoid with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. URL-safe ID adapter for Ava/Kanda state and job identifiers (R-416/R-418).
+
+### night-street selected signage, haze and wet source
+
+- Licence: MIT
+- Licence text: https://github.com/StarKnightt/night-street/blob/15685fe5011d4645e27b68e68547912ae7f0f327/LICENSE
+- Source: https://github.com/StarKnightt/night-street
+- Copyright: night-street contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: selected whole MIT source files (signage, haze, materials, signs) at commit 15685fe5011d4645e27b68e68547912ae7f0f327 in vendor/night-street with LICENSE and AVANTE-PROVENANCE.md. Adapted by a compact port; no source file is copied into MIT source (R-218).
+
+### normalize-newline 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/normalize-newline/blob/407b4a94a1aa2f62c39ea3df15620c6063c39cc2/license
+- Source: https://github.com/sindresorhus/normalize-newline
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT normalize-newline repository at version 5.0.0 commit 407b4a94a1aa2f62c39ea3df15620c6063c39cc2 in vendor/normalize-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written CRLF replacements in ava-index.js, feeds.js, lessons.js and recall.js (pass 59).
+
+### Onda design studio template (vanilla HTML)
+
+- Licence: MIT
+- Licence text: https://github.com/8bsite/design-studio-website-template/blob/9ab7c430bccbbc3db721a62497d13d2de91d4320/LICENSE
+- Source: https://github.com/8bsite/design-studio-website-template
+- Copyright: 8B
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped whole vanilla template files at commit 9ab7c430bccbbc3db721a62497d13d2de91d4320 in vendor/design-studio-template with MIT LICENSE, CREDITS.md and AVANTE-PROVENANCE.md. Patterns adapted, no asset or text copied into MIT source (R-228).
+
 ### Open Clipper
 
 - Licence: MIT
@@ -775,6 +1215,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### pad-start 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/gearcase/pad-start/blob/817502d9220cba146dd2cf130ec37d634f84e5b0/LICENSE
+- Source: https://github.com/gearcase/pad-start
+- Copyright: W.Y.
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).
+
 ### pentest-builder
 
 - Licence: GPL-3.0
@@ -795,6 +1245,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 1c9e240c3487d9d8f70765d785f85b473235fb92 under vendor/toolcraft. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### planning-with-files skill
+
+- Licence: MIT
+- Licence text: https://github.com/OthmanAdi/planning-with-files/blob/c4f7d19c38c5459c7e37c4ac66399a403963338a/LICENSE
+- Source: https://github.com/OthmanAdi/planning-with-files
+- Copyright: Ahmad Adi
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped whole skill directory at commit c4f7d19c38c5459c7e37c4ac66399a403963338a in vendor/planning-with-files with MIT LICENSE and AVANTE-PROVENANCE.md. Adapted as a plan-file contract; no file copied into MIT source (R-227).
+
+### point-geometry 1.1.0
+
+- Licence: ISC
+- Licence text: https://github.com/mapbox/point-geometry/blob/6e13572084dd07d5f038e6073985d1bffb2fee7d/LICENSE
+- Source: https://github.com/mapbox/point-geometry
+- Copyright: Mapbox
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC point-geometry repository at commit 6e13572084dd07d5f038e6073985d1bffb2fee7d in vendor/point-geometry with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. 2D point transform adapter for the engine lane (R-373/R-375).
+
 ### presenton/presenton
 
 - Licence: Apache-2.0
@@ -804,6 +1274,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 607944d4594112b339018805ebde073e2ed5be93 under vendor/presenton. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
+### quickselect 3.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/quickselect/blob/c26429fd0a6f7b63b48a269e04748c34e8c0c5f4/LICENSE
+- Source: https://github.com/mourner/quickselect
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC quickselect repository at commit c26429fd0a6f7b63b48a269e04748c34e8c0c5f4 in vendor/quickselect with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic order-statistic adapter for Kanda (R-349/R-351).
 
 ### referodesign/refero_skill
 
@@ -825,6 +1305,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 94c29abbdc1de60b3e03131715ea8c3da12bd933 under vendor/riffusion-hobby. The diffusers helper in riffusion/external retains its Apache 2.0 notice. Audio test fixtures are credited separately.
 
+### round-to 6.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/round-to/blob/1f6af16f96a7fbc0200779a9b10668cd8303313a/license
+- Source: https://github.com/sindresorhus/round-to
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT round-to repository at version 6.0.0 commit 1f6af16f96a7fbc0200779a9b10668cd8303313a in vendor/round-to with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written round2 helper in proposal-tools.js (pass 51).
+
 ### Rune
 
 - Licence: MIT
@@ -845,6 +1335,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
 
+### simplex-noise 4.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/jwagner/simplex-noise.js/blob/6bfff874f5f0efed6375a9bf27fbd39b3cec6b4e/LICENSE
+- Source: https://github.com/jwagner/simplex-noise.js
+- Copyright: Jonas Wagner
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT simplex-noise.js repository at commit 6bfff874f5f0efed6375a9bf27fbd39b3cec6b4e in vendor/simplex-noise with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic noise adapter for Kanda (R-256).
+
+### slash 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/slash/blob/98b618f5a3bfcb5dd374b204868818845b87bb2f/license
+- Source: https://github.com/sindresorhus/slash
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT slash repository at tag v5.1.0 commit 98b618f5a3bfcb5dd374b204868818845b87bb2f in vendor/slash with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written backslash-to-slash replace in normChangePath in self-improve.js (pass 42).
+
 ### SlideSpeak/slide-design-skill
 
 - Licence: MIT
@@ -854,6 +1364,46 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5e87d8ae71f6306e0c88f4910e6c09114581d91b under vendor/slide-design-skill. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
+### slugify 1.6.9
+
+- Licence: MIT
+- Licence text: https://github.com/simov/slugify/blob/78c6ee658d61d81a3a33bc1f558b50013be9ccf6/LICENSE
+- Source: https://github.com/simov/slugify
+- Copyright: Simeon Velichkov
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
+### string-truncate 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/dmnsgn/string-truncate/blob/f88b80573bf8a97e3e26f02e25c6034adfd33004/LICENSE.md
+- Source: https://github.com/dmnsgn/string-truncate
+- Copyright: Damien Seguin
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT string-truncate repository at version 1.0.0 commit f88b80573bf8a97e3e26f02e25c6034adfd33004 in vendor/string-truncate with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written truncation in cards.js oneLine (pass 46).
+
+### strip-bom 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/strip-bom/blob/c691ec5724be8bb61e9df269a2577fcba41353f7/license
+- Source: https://github.com/sindresorhus/strip-bom
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT strip-bom repository at version 5.0.0 commit c691ec5724be8bb61e9df269a2577fcba41353f7 in vendor/strip-bom with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written CSV BOM strip helper in artifacts.js (pass 54).
+
+### strip-final-newline 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/strip-final-newline/blob/4e80ba16dc381d4b86f5fb686cf66805d83a9c12/license
+- Source: https://github.com/sindresorhus/strip-final-newline
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT strip-final-newline repository at version 4.0.0 commit 4e80ba16dc381d4b86f5fb686cf66805d83a9c12 in vendor/strip-final-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written trailing newline strip in ai-cli.js parseStructured (pass 55).
 
 ### suno-ai/bark
 
@@ -865,6 +1415,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at f4f32d4cd480dfec1c245d258174bc9bde3c2148 under vendor/bark.
 
+### tinyqueue 3.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/tinyqueue/blob/6f4349d466d79c6ccd3d243f26356efd65ac5b05/LICENSE
+- Source: https://github.com/mourner/tinyqueue
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
+
+### TypeChat 0.3.0 component
+
+- Licence: MIT
+- Licence text: https://github.com/microsoft/TypeChat/blob/1d86acc1c0579197487588f9823b81a75d56588d/typescript/LICENSE
+- Source: https://github.com/microsoft/TypeChat
+- Copyright: Microsoft Corporation
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole TypeChat typescript/ component at commit 1d86acc1c0579197487588f9823b81a75d56588d in vendor/typechat with MIT LICENSE and AVANTE-PROVENANCE.md, plus core dist/esm compiled from the pinned src with TypeScript 5.9.3. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### Unity-MCP
 
 - Licence: Apache-2.0
@@ -874,6 +1444,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
+
+### word-wrap 1.2.5
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/word-wrap/blob/207044ebda1dd3809d15b6000a48409266536771/LICENSE
+- Source: https://github.com/jonschlinkert/word-wrap
+- Copyright: Jon Schlinkert
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
 
 ### zwayth/pitchlab
 

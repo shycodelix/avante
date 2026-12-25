@@ -1,0 +1,1126 @@
+/* AURAL / 9 — ink canvas, warm panel, copper accent. Outfit + Newsreader + Plex Mono. */
+
+:root {
+  color-scheme: dark;
+  --canvas: #0b0b0a;
+  --panel: #161513;
+  --ink: #f1ede5;
+  --muted: #989188;
+  --rule: #34312c;
+  --accent: #c86a34;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  --display: var(--font-display), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --mono: var(--font-mono), ui-monospace, "Cascadia Mono", monospace;
+  --sans: var(--display);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd,
+ol {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--canvas);
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mark {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.mark__slash {
+  display: inline-block;
+  margin: 0 0.15em;
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5rem;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 2.5rem;
+  padding: 1.1rem 1.5rem;
+  background: var(--accent);
+  color: var(--canvas);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: var(--ink);
+}
+
+/* 01 — Hero */
+
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.hero__top,
+.hero__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero__top {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  padding: 4rem 0 5rem;
+}
+
+.hero__title {
+  margin: 1.5rem 0 2rem;
+  font-family: var(--display);
+  font-size: clamp(3rem, 8.5vw, 8.2rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+}
+
+.hero__sub {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.hero__graphic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(14rem, 32vw, 30rem);
+}
+
+.hp-svg {
+  width: min(100%, 26rem);
+  height: auto;
+  overflow: visible;
+}
+
+.hp-svg__band {
+  stroke: var(--ink);
+}
+
+.hp-svg__band-inner {
+  stroke: var(--panel);
+}
+
+.hp-svg__crown {
+  fill: var(--ink);
+}
+
+.hp-svg__crown-mark {
+  fill: var(--accent);
+}
+
+.hp-svg__yoke {
+  stroke: var(--ink);
+}
+
+.hp-svg__pivot {
+  fill: var(--ink);
+}
+
+.hp-svg__pivot-core {
+  fill: var(--accent);
+}
+
+.hp-svg__cup {
+  fill: var(--ink);
+}
+
+.hp-svg__cup-face {
+  fill: var(--panel);
+}
+
+.hp-svg__driver {
+  fill: #2a2722;
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+
+.hp-svg__driver-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.hp-svg__dome {
+  fill: var(--accent);
+}
+
+.hp-svg__pad {
+  fill: #2c2924;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+
+.hp-svg__pad-edge {
+  stroke: var(--muted);
+}
+
+.hp-svg__cable {
+  stroke: var(--muted);
+}
+
+.hp-svg__jack {
+  fill: var(--accent);
+}
+
+.hp-svg__stamp {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+/* 02 — Spectrum */
+
+.spectrum {
+  border-bottom: 1px solid var(--rule);
+}
+
+.spectrum__scrub {
+  height: 165vh;
+}
+
+.spectrum__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.spectrum__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spectrum__head h2 {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.spectrum__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(14rem, 30%) 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.spectrum__db {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(5rem, 15vw, 13rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  color: var(--accent);
+}
+
+.spectrum__db small {
+  font-size: 0.16em;
+  letter-spacing: 0.08em;
+}
+
+.spectrum__state {
+  display: block;
+  margin-top: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spectrum__state.is-on {
+  color: var(--accent);
+}
+
+.spectrum__note {
+  max-width: 22rem;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.spectrum__plot {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.spectrum__yaxis {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0.25rem 0 1.6rem;
+  font-family: var(--mono);
+  font-size: max(0.6875rem, 11px);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.spectrum__yaxis-unit {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.spectrum__chart {
+  grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(4px, 1vw, 12px);
+  height: min(38vh, 20rem);
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--ink);
+  overflow: visible;
+}
+
+.spectrum__band {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.spectrum__bar {
+  display: block;
+  width: 100%;
+  background: var(--rule);
+  border: 1px solid var(--ink);
+}
+
+.spectrum__bar.is-lit {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.spectrum__hz {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: max(0.6875rem, 11px);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.spectrum__scale {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2.2rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spectrum__foot {
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.spectrum__labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spectrum__rail {
+  height: 2px;
+  margin-top: 1rem;
+  background: var(--rule);
+}
+
+.spectrum__rail span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* 03 — Chamber layers */
+
+.chamber {
+  border-bottom: 1px solid var(--rule);
+}
+
+.chamber__stage {
+  background: var(--canvas);
+}
+
+.chamber__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vh, 1.75rem);
+  padding: var(--pad);
+}
+
+.chamber__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chamber__cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  min-height: 0;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.chamber__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  opacity: 0.55;
+  transition: opacity 180ms linear;
+}
+
+.chamber__card.is-active {
+  opacity: 1;
+  background: #1a1814;
+}
+
+.chamber__card-top {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  border-left: 4px solid transparent;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chamber__card.is-active .chamber__card-top {
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+
+.chamber__card.is-active .chamber__card-top span:first-child {
+  color: var(--accent);
+}
+
+.layer-svg {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: clamp(14rem, 28vh, 20rem);
+  padding: 0.75rem 0.85rem 1rem;
+}
+
+.layer-svg__frame {
+  fill: #1c1a17;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.layer-svg__shell {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.layer-svg__shell-thick {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.layer-svg__rule {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.layer-svg__chamber {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+
+.layer-svg__chamber-inner {
+  fill: #2a2620;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.layer-svg__driver-dot {
+  fill: var(--ink);
+}
+
+.layer-svg__driver-core {
+  fill: var(--accent);
+}
+
+.layer-svg__pad-body {
+  fill: #d8cfc0;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.layer-svg__pad-hole {
+  fill: #1c1a17;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.layer-svg__label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.chamber__detail {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: 0.5rem;
+  transition: opacity 140ms linear;
+}
+
+.chamber__detail h2 {
+  max-width: 40ch;
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2.9vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.chamber__detail p {
+  flex: none;
+  max-width: 20rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.chamber__track {
+  height: 2px;
+  background: var(--rule);
+}
+
+.chamber__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* 04 — Driver plates */
+
+.drivers {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(6rem, 12vw, 12rem) var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+
+.drivers__ghost {
+  position: absolute;
+  top: 78%;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.drivers__ghost span {
+  font-family: var(--serif);
+  font-size: clamp(8rem, 22vw, 18rem);
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rule);
+}
+
+.drivers__head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.drivers__head h2 {
+  grid-column: 2;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.drivers__head p {
+  grid-column: 2;
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.drivers__band {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plates {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 2rem;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+/* Contain ImageReveal — never let absolute shells escape to the page. */
+.plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.plate__reveal {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.plate__canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--canvas);
+}
+
+/*
+  #180 / #408: keep the observed .hf-image shell in normal flow with aspect-ratio.
+  Only the inner clip layers are absolutely filled — never the outer shell.
+*/
+.plate__reveal.hf-image {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.plate__reveal .hf-image__clip,
+.plate__reveal .hf-image__inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plate figcaption {
+  padding: 1rem 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.art {
+  /* Light drawing surface: all plate linework must be dark ink, not the
+     near-white page ink used on the black canvas. */
+  --ink: #171614;
+  --rule: #8a8379;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem;
+  background: #f4f0e8;
+}
+
+.art__label,
+.art__caption {
+  font-family: var(--mono);
+  font-size: max(0.6875rem, 11px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.art__caption {
+  margin-top: auto;
+}
+
+.art-svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  flex: 1 1 auto;
+  margin: 0.35rem auto;
+  min-height: 11rem;
+  overflow: visible;
+}
+
+.art-svg__rim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 10;
+}
+
+.art-svg__rim-mid {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+
+.art-svg__rim-inner {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.art-svg__dome {
+  fill: var(--accent);
+}
+
+.art-svg__core {
+  fill: var(--canvas);
+}
+
+.art-svg__spoke {
+  stroke: var(--rule);
+  stroke-width: 1.25;
+}
+
+.art-svg__shell {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.art-svg__shell-wall,
+.art-svg__damper,
+.art-svg__pad-block,
+.art-svg__cup-side {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.art-svg__anno {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.art-svg__band-line,
+.art-svg__yoke-line {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.art-svg__pivot {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+/* Plate 03 pivot must stay a thin ring — never inherit the thick plate-01 rim. */
+.plates .art-svg__pivot {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.25;
+}
+
+.drivers__note {
+  position: relative;
+  z-index: 1;
+  max-width: 54ch;
+  margin-top: 2.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 05 — Spec */
+
+.spec {
+  padding: clamp(6rem, 12vw, 12rem) var(--pad) 2rem;
+}
+
+.spec__head {
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec h2 {
+  margin-top: 1.5rem;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 8vw, 7rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+}
+
+.spec__intro {
+  max-width: 42rem;
+  margin-top: 2rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.spec__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 8vw, 8rem);
+  padding: 3rem 0;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.spec-table th {
+  width: 32%;
+  padding-right: 1rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec__notes h3 {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.spec__notes p {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.spec__facts {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.spec__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec__facts dt {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec__facts dd {
+  text-align: right;
+  font-size: 0.95rem;
+}
+
+.cta--end {
+  margin: 2rem 0 6rem;
+  font-size: 0.85rem;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.foot__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.4rem;
+  align-items: flex-start;
+}
+
+.foot__links a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.foot__links a:hover,
+.foot__links a:focus-visible {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .hero__body,
+  .spectrum__body {
+    grid-template-columns: 1fr;
+  }
+
+  .spectrum__plot {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+
+  .spectrum__scale span:nth-child(2) {
+    display: none;
+  }
+
+  .hero__graphic {
+    min-height: 16rem;
+  }
+
+  .chamber__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .chamber__card:not(.is-active) {
+    display: none;
+  }
+
+  .drivers__head {
+    grid-template-columns: 1fr;
+  }
+
+  .drivers__head h2,
+  .drivers__head p {
+    grid-column: 1;
+  }
+
+  .plates,
+  .spec__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero__meta {
+    display: none;
+  }
+
+  .hero__title {
+    font-size: clamp(2.6rem, 13vw, 4.2rem);
+  }
+
+  .spectrum__head,
+  .spectrum__labels {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .spectrum__hz {
+    font-size: 0.6rem;
+  }
+
+  .chamber__card-top {
+    grid-template-columns: 2rem 1fr;
+  }
+
+  .chamber__card-top span:last-child {
+    display: none;
+  }
+
+  .chamber__detail {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .drivers__band span:nth-child(n + 4) {
+    display: none;
+  }
+
+  .foot {
+    flex-direction: column;
+  }
+}

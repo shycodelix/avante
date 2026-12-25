@@ -1,0 +1,1196 @@
+:root {
+  --cream: #efe7d5;
+  --paper: #f5efe1;
+  --surface: #e7ddc7;
+  --ink: #191710;
+  --muted: #6c6352;
+  --rule: #c7baa0;
+  --amber: #b86018;
+  --sans: var(--font-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p,
+h1,
+h2,
+h3,
+dl,
+dd,
+dt {
+  margin: 0;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--cream);
+}
+
+.eyebrow,
+.hero__meta,
+.hero__kicker,
+.hero__cue,
+.button,
+.house__tanks-caption,
+.brew__phase,
+.brew__index,
+.brew__readout,
+.brew__foot,
+.vessel__label,
+.can-label__top,
+.can-label__meta,
+.spec__row dt,
+.footer {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* 00 — Shared */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  min-height: 44px;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--ink);
+  white-space: nowrap;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.button--accent {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--cream);
+}
+
+.button--accent:hover {
+  background: transparent;
+  color: var(--amber);
+}
+
+/* 01 — Hero */
+
+.hero {
+  display: flex;
+  min-height: 88svh;
+  flex-direction: column;
+  padding: 3vh 5vw 2.5vh;
+  border-bottom: 1px solid var(--ink);
+}
+
+.hero__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.mark__glyph {
+  width: 10px;
+  height: 10px;
+  background: var(--amber);
+}
+
+.hero__meta {
+  color: var(--muted);
+}
+
+.hero__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7vh 0 5vh;
+}
+
+.hero__kicker {
+  margin-bottom: 2rem;
+  color: var(--amber);
+}
+
+.hero__title {
+  font-size: clamp(4.5rem, 17vw, 17rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.085em;
+}
+
+.hero__word {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero__word--secondary {
+  margin-top: 0.08em;
+  color: var(--amber);
+  font-size: 0.4em;
+  letter-spacing: -0.05em;
+}
+
+.hero__statement {
+  max-width: 32ch;
+  margin-top: 3rem;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.6vw, 2.6rem);
+  line-height: 1.25;
+}
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 5vh;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__lead {
+  max-width: 50ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.hero__cue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  color: var(--muted);
+}
+
+.hero__cue-rule {
+  flex: 1;
+  max-width: 22vw;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* 02 — Brewery */
+
+.house {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 3fr;
+  gap: 5vw;
+  padding: 16vh 5vw;
+  border-bottom: 1px solid var(--ink);
+}
+
+.house__body {
+  max-width: 74rem;
+}
+
+.house__title {
+  max-width: 24ch;
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 5.8vw, 6rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.house__title em {
+  color: var(--amber);
+  font-style: italic;
+}
+
+.house__copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+  margin-top: 4rem;
+}
+
+.house__copy p {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.house__tanks {
+  margin-top: 7vh;
+}
+
+.tank-row {
+  display: flex;
+  height: 150px;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.tank-row i {
+  position: relative;
+  flex: 1;
+  height: 52%;
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background:
+    linear-gradient(90deg, rgba(25, 23, 16, 0.06), transparent 30%, transparent 70%, rgba(25, 23, 16, 0.08)),
+    var(--surface);
+}
+
+.tank-row i::before {
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 18%;
+  right: 18%;
+  height: 0.45rem;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--cream);
+}
+
+.tank-row i::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  right: 22%;
+  width: 0.28rem;
+  height: 38%;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(245, 239, 225, 0.65);
+  opacity: 0.8;
+}
+
+.tank-row i:nth-child(4n + 1) {
+  height: 86%;
+  background: var(--amber);
+}
+
+.tank-row i:nth-child(4n + 2) {
+  height: 68%;
+}
+
+.tank-row i:nth-child(4n + 3) {
+  height: 100%;
+}
+
+.house__tanks-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  color: var(--muted);
+}
+
+/* 03 — Pinned brewhouse */
+
+.chapter {
+  border-bottom: 1px solid var(--ink);
+}
+
+.chapter__head,
+.story__head {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 3fr;
+  gap: 5vw;
+  padding: 12vh 5vw 8vh;
+}
+
+.chapter__head h2,
+.story__head h2,
+.spec__head h2 {
+  font-size: clamp(2.2rem, 5.5vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.chapter__head p,
+.story__head p {
+  max-width: 46ch;
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.story__head h2 {
+  overflow: visible;
+  padding-block: 0.06em;
+}
+
+.brew__stage {
+  background: var(--surface);
+}
+
+.brew__inner {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 4vh 5vw;
+}
+
+.brew__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.brew__phase {
+  color: var(--amber);
+}
+
+.brew__scene {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  gap: 6vw;
+  min-height: 0;
+}
+
+/* Ghost mark kept off the vessel labels — bottom-left, very faint. */
+.brew__ghost {
+  display: none;
+}
+
+.brew__vessels {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 4vw;
+}
+
+.vessel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.vessel__dome {
+  position: relative;
+  width: 72%;
+  height: 1.35rem;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(to bottom, var(--surface), var(--cream));
+}
+
+.vessel__hatch {
+  position: absolute;
+  top: -0.35rem;
+  left: 50%;
+  width: 1.1rem;
+  height: 0.55rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px 2px 0 0;
+  background: var(--amber);
+  transform: translateX(-50%);
+}
+
+.vessel__valve {
+  position: absolute;
+  top: 0.15rem;
+  right: -0.55rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+.vessel__valve::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+}
+
+.vessel__lip {
+  width: 100%;
+  height: 8px;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+}
+
+.vessel__body {
+  position: relative;
+  width: 100%;
+  height: min(30vh, 280px);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background:
+    linear-gradient(90deg, rgba(25, 23, 16, 0.06), transparent 18%, transparent 82%, rgba(25, 23, 16, 0.08)),
+    var(--cream);
+}
+
+.vessel__fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(to top, #8a450f 0%, var(--amber) 70%, #d4843a 100%);
+  transition: height 140ms linear;
+}
+
+.vessel__sight {
+  position: absolute;
+  z-index: 2;
+  top: 18%;
+  right: 10%;
+  bottom: 18%;
+  width: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(245, 239, 225, 0.72);
+}
+
+.vessel__sight i {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.vessel.is-active .vessel__sight i:nth-child(3) {
+  background: var(--amber);
+  opacity: 1;
+}
+
+.vessel__ticks {
+  position: absolute;
+  z-index: 1;
+  inset: 12% 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vessel__ticks i {
+  height: 1px;
+  margin: 0 18% 0 12%;
+  background: var(--ink);
+  opacity: 0.32;
+}
+
+.vessel__gauge {
+  position: absolute;
+  z-index: 2;
+  left: 0.45rem;
+  bottom: 0.45rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--ink);
+  background: rgba(245, 239, 225, 0.92);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.vessel.is-active .vessel__gauge {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.vessel__legs {
+  display: flex;
+  justify-content: space-between;
+  width: 78%;
+  height: 0.7rem;
+}
+
+.vessel__legs i {
+  width: 0.2rem;
+  height: 100%;
+  background: var(--ink);
+}
+
+.vessel__label {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.vessel.is-active .vessel__label {
+  color: var(--amber);
+}
+
+.vessel__pipe {
+  position: absolute;
+  top: 48%;
+  left: 100%;
+  width: 4vw;
+  height: 2px;
+  background: var(--ink);
+}
+
+.vessel__flange {
+  position: absolute;
+  top: -0.35rem;
+  left: 35%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+.vessel:last-child .vessel__pipe {
+  display: none;
+}
+
+.brew__notes {
+  position: relative;
+  z-index: 1;
+  min-height: 22rem;
+}
+
+.brew__notes-unit {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.brew__index {
+  color: var(--amber);
+}
+
+.brew__notes h3 {
+  margin-top: 1.5rem;
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+}
+
+.brew__note {
+  max-width: 38ch;
+  margin-top: 1.5rem;
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.brew__detail {
+  max-width: 38ch;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.brew__readout {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.brew__readout span:last-child {
+  color: var(--amber);
+  text-align: right;
+}
+
+.brew__bar {
+  width: 100%;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--rule);
+}
+
+.brew__bar span {
+  display: block;
+  height: 1px;
+  background: var(--amber);
+}
+
+.brew__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink);
+}
+
+.brew__foot p {
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.brew__foot span:last-child {
+  color: var(--amber);
+}
+
+.brew__track {
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--rule);
+}
+
+.brew__track span {
+  display: block;
+  height: 1px;
+  background: var(--amber);
+}
+
+/* 04 — Can plates — heading clears the brew pin before the fold. */
+
+.story {
+  scroll-margin-top: 10vh;
+  padding: clamp(8vh, 14vh, 16vh) 5vw;
+}
+
+.cans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5vw;
+  margin-top: 8vh;
+}
+
+.can {
+  position: relative;
+  min-width: 0;
+}
+
+.can__drift {
+  position: absolute;
+  top: -2.5rem;
+  right: 0;
+  left: auto;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.can__drift span {
+  color: var(--ink);
+  font-size: clamp(4rem, 7vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  opacity: 0.04;
+  user-select: none;
+}
+
+.can__reveal {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  aspect-ratio: 3 / 5;
+  min-height: 280px;
+}
+
+/* #180: clip lives on inner shell — keep both shells filling the plate. */
+.can__reveal.hf-image,
+.can__reveal .hf-image__clip,
+.can__reveal .hf-image__inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.can-label {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.can-label__top,
+.can-label__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.can-label__top {
+  border-bottom: 1px solid var(--rule);
+}
+
+.can-label__meta {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+}
+
+.can-label__art {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 14rem;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(184, 96, 24, 0.08), transparent 55%),
+    var(--paper);
+}
+
+.can-art {
+  display: flex;
+  width: 132px;
+  height: 262px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.can-art__rim {
+  width: 78%;
+  height: 6px;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--surface);
+}
+
+.can-art__lid,
+.can-art__base {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--surface), var(--cream));
+}
+
+.can-art__lid i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--amber);
+  transform: translate(-50%, -50%);
+}
+
+.can-art__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 86%;
+  margin: -1px 0;
+  border-right: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  background: linear-gradient(90deg, rgba(25, 23, 16, 0.05), transparent 20%, transparent 80%, rgba(25, 23, 16, 0.07)),
+    var(--paper);
+}
+
+.can-art__seam {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 50%;
+  width: 1px;
+  background: var(--rule);
+  opacity: 0.7;
+}
+
+.can-art__band {
+  display: flex;
+  height: 48%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 12%;
+  background: var(--amber);
+  color: var(--cream);
+}
+
+.can-art__band strong {
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.08em;
+}
+
+.can-art__band em {
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.can-art__note {
+  padding: 0 0.4rem 1.1rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.can__title {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  font-weight: 400;
+}
+
+.can__copy {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* 05 — Details and close */
+
+.spec {
+  padding: 14vh 5vw 0;
+  border-top: 1px solid var(--ink);
+}
+
+.spec__head {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 3fr;
+  gap: 5vw;
+  align-items: end;
+}
+
+.spec__list {
+  margin-top: 6vh;
+  border-top: 1px solid var(--ink);
+}
+
+.spec__row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 3fr;
+  gap: 5vw;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec__row dt {
+  color: var(--muted);
+}
+
+.spec__row dd {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2vw, 1.7rem);
+}
+
+.endcap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  margin-top: 16vh;
+  padding: 8vh 0;
+  border-top: 1px solid var(--ink);
+}
+
+.endcap h2 {
+  max-width: 16ch;
+  font-size: clamp(2.4rem, 7vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.endcap__side {
+  display: flex;
+  max-width: 34ch;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.endcap__side p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 2rem;
+  padding: 2rem 0 3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.footer__brand,
+.footer__credit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.footer__links a:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+/* 06 — Narrow viewports */
+
+@media (max-width: 1100px) {
+  .cans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5vw 3vw;
+  }
+
+  .can-label {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 900px) {
+  .house,
+  .chapter__head,
+  .story__head,
+  .spec__head,
+  .spec__row {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .house__copy {
+    grid-template-columns: 1fr;
+  }
+
+  .brew__scene {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 2.5vh;
+  }
+
+  .brew__ghost {
+    display: none;
+  }
+
+  /* One tank per frame on mobile — active vessel fills the row. */
+  .brew__vessels {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    min-height: 42vh;
+  }
+
+  .vessel {
+    display: none;
+    width: min(72%, 220px);
+  }
+
+  .vessel[data-active="true"],
+  .vessel.is-active {
+    display: flex;
+  }
+
+  .vessel__body {
+    width: 100%;
+    min-height: 28vh;
+  }
+
+  .brew__notes {
+    min-height: 12rem;
+  }
+
+  .brew__notes h3 {
+    font-size: clamp(2.6rem, 9vw, 5rem);
+  }
+
+  .brew__note,
+  .brew__detail {
+    max-width: 52ch;
+  }
+
+  .brew__readout {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__bar .hero__meta:last-child {
+    display: none;
+  }
+
+  .hero__title {
+    font-size: clamp(4rem, 22vw, 8rem);
+  }
+
+  .cans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.85rem;
+  }
+
+  .can-label {
+    min-height: 320px;
+  }
+
+  .can-art {
+    width: 96px;
+    height: 200px;
+  }
+
+  .can-art__band strong {
+    font-size: 2.4rem;
+  }
+
+  .can-art__band em,
+  .can-art__note,
+  .can-label__top,
+  .can-label__meta {
+    font-size: 0.6875rem;
+  }
+
+  .can__title {
+    font-size: 1.2rem;
+  }
+
+  .can__copy {
+    font-size: 0.8125rem;
+  }
+
+  .vessel__pipe {
+    width: 2vw;
+  }
+
+  .brew__foot {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+
+.vessel:not(.is-active) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.vessel.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1.05);
+}
+.brew__vessels {
+  display: grid;
+  place-items: center;
+}
+.story {
+  padding-bottom: clamp(4rem, 9vh, 7rem);
+  overflow: visible;
+}
+.can__reveal.hf-image {
+  position: relative;
+  inset: auto;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+.can__reveal .hf-image__clip,
+.can__reveal .hf-image__inner {
+  position: absolute;
+  inset: 0;
+}
+

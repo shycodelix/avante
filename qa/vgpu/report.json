@@ -1,0 +1,388 @@
+{
+  "task": "R-485",
+  "vgpu": "0.7.1",
+  "node": "v24.22.1",
+  "golden": {
+    "target": [
+      16,
+      16
+    ],
+    "format": "rgba8unorm",
+    "tolerance": 3,
+    "samples": 6
+  },
+  "dawn": {
+    "adapter": {
+      "name": "llvmpipe: Mesa 25.0.7 (LLVM 19.1.7) 0.0.1",
+      "type": "cpu"
+    },
+    "shaders": {
+      "dusk-fog.wgsl": {
+        "accepted": true,
+        "mismatches": 0,
+        "samples": [
+          {
+            "name": "p02_01_indigo",
+            "x": 2,
+            "y": 1,
+            "rgba": [
+              25,
+              33,
+              90,
+              255
+            ],
+            "actual": [
+              25,
+              33,
+              90,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          },
+          {
+            "name": "p09_01_indigo_veil",
+            "x": 9,
+            "y": 1,
+            "rgba": [
+              33,
+              33,
+              90,
+              255
+            ],
+            "actual": [
+              33,
+              33,
+              90,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          },
+          {
+            "name": "p13_04_violet",
+            "x": 13,
+            "y": 4,
+            "rgba": [
+              107,
+              82,
+              132,
+              255
+            ],
+            "actual": [
+              107,
+              82,
+              132,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          },
+          {
+            "name": "p12_07_rose_veil",
+            "x": 12,
+            "y": 7,
+            "rgba": [
+              197,
+              107,
+              115,
+              255
+            ],
+            "actual": [
+              197,
+              107,
+              115,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          },
+          {
+            "name": "p10_10_amber",
+            "x": 10,
+            "y": 10,
+            "rgba": [
+              239,
+              165,
+              99,
+              255
+            ],
+            "actual": [
+              239,
+              165,
+              99,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          },
+          {
+            "name": "p14_14_fog",
+            "x": 14,
+            "y": 14,
+            "rgba": [
+              156,
+              148,
+              156,
+              255
+            ],
+            "actual": [
+              156,
+              148,
+              156,
+              255
+            ],
+            "delta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 0,
+            "pass": true
+          }
+        ]
+      },
+      "dusk-fog-inverted.wgsl": {
+        "accepted": false,
+        "mismatches": 6,
+        "samples": [
+          {
+            "name": "p02_01_indigo",
+            "x": 2,
+            "y": 1,
+            "rgba": [
+              25,
+              33,
+              90,
+              255
+            ],
+            "actual": [
+              156,
+              148,
+              156,
+              255
+            ],
+            "delta": [
+              131,
+              115,
+              66,
+              0
+            ],
+            "maxDelta": 131,
+            "pass": false
+          },
+          {
+            "name": "p09_01_indigo_veil",
+            "x": 9,
+            "y": 1,
+            "rgba": [
+              33,
+              33,
+              90,
+              255
+            ],
+            "actual": [
+              156,
+              148,
+              156,
+              255
+            ],
+            "delta": [
+              123,
+              115,
+              66,
+              0
+            ],
+            "maxDelta": 123,
+            "pass": false
+          },
+          {
+            "name": "p13_04_violet",
+            "x": 13,
+            "y": 4,
+            "rgba": [
+              107,
+              82,
+              132,
+              255
+            ],
+            "actual": [
+              230,
+              165,
+              99,
+              255
+            ],
+            "delta": [
+              123,
+              83,
+              33,
+              0
+            ],
+            "maxDelta": 123,
+            "pass": false
+          },
+          {
+            "name": "p12_07_rose_veil",
+            "x": 12,
+            "y": 7,
+            "rgba": [
+              197,
+              107,
+              115,
+              255
+            ],
+            "actual": [
+              189,
+              107,
+              115,
+              255
+            ],
+            "delta": [
+              8,
+              0,
+              0,
+              0
+            ],
+            "maxDelta": 8,
+            "pass": false
+          },
+          {
+            "name": "p10_10_amber",
+            "x": 10,
+            "y": 10,
+            "rgba": [
+              239,
+              165,
+              99,
+              255
+            ],
+            "actual": [
+              99,
+              74,
+              132,
+              255
+            ],
+            "delta": [
+              140,
+              91,
+              33,
+              0
+            ],
+            "maxDelta": 140,
+            "pass": false
+          },
+          {
+            "name": "p14_14_fog",
+            "x": 14,
+            "y": 14,
+            "rgba": [
+              156,
+              148,
+              156,
+              255
+            ],
+            "actual": [
+              33,
+              41,
+              90,
+              255
+            ],
+            "delta": [
+              123,
+              107,
+              66,
+              0
+            ],
+            "maxDelta": 123,
+            "pass": false
+          }
+        ]
+      }
+    }
+  },
+  "cli": {
+    "version": "0.7.1",
+    "repaired": {
+      "status": 0,
+      "validation": {
+        "mode": "require",
+        "attempted": true,
+        "ok": true
+      },
+      "entry": "/workspace/chats/ed500f9854dcf2877c3ded6f/qa/vgpu/shaders/dusk-fog.wgsl"
+    },
+    "invalid": {
+      "status": 1,
+      "validation": {
+        "mode": "require",
+        "attempted": true,
+        "ok": false,
+        "error": {
+          "code": "VGPU-WGSL-NAGA-UNKNOWN",
+          "message": "unresolved value 'missingSymbol'",
+          "severity": "error",
+          "line": 4,
+          "column": 22,
+          "range": {
+            "file": "invalid.wgsl",
+            "start": {
+              "line": 4,
+              "column": 22
+            }
+          }
+        }
+      }
+    }
+  },
+  "mock": {
+    "steps": [
+      "init, target, effect, draw",
+      "effect.dispose, target.destroy, gpu.dispose"
+    ],
+    "pixelsAreProof": false,
+    "invalidTarget": {
+      "code": "VGPU-TARGET-SIZE-REQUIRED",
+      "message": "Target size required. Fix: target(gpu, { size: [w,h] }); update surface-derived targets in onResize."
+    },
+    "unpreparedShader": {
+      "code": "VGPU-SHADER-SOURCE-UNPREPARED",
+      "message": "The renderer requires a prepared ShaderSource v2, but received raw WGSL or a v1 artifact."
+    },
+    "afterDispose": {
+      "code": "VGPU-GPU-DISPOSED",
+      "message": "effect() ran after gpu.dispose(); the device and everything it owned are gone."
+    }
+  },
+  "failures": []
+}

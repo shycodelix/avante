@@ -13,12 +13,14 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { truncateText } from "./string-truncate.js";
 
 export const CARD_KINDS = Object.freeze(["document", "page", "picture", "chat", "signin", "approval", "shopping", "diff"]);
 
 const oneLine = (value, max = 240) => {
   const flat = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  if (max < flat.length && flat.charCodeAt(max - 2) >= 0xd800 && flat.charCodeAt(max - 2) <= 0xdbff) max -= 1;
+  return truncateText(flat, max);
 };
 
 function luhnCardIn(value) {

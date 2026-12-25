@@ -1,0 +1,2 @@
+{"kind":"turn","id":"t-000001","day":"2026-12-24","who":"user","role":"user","text":"old turn"}
+{"kind":"turn","id":"t-000002","day":"2026-12-24","who":"user","role":"user","text":"brief café\n- first\n\n  let x = \"✓\";\nnext"}

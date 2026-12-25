@@ -46,7 +46,11 @@ const PARTS = [
   // R-123: wasm-opt idempotence, measured+5% budget, and opt-in bindings default.
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
-  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs", "--media"] },
+  // R-299: every registry provenance sha256 must match the vendor file on disk.
+  { id: "guards-vendor-provenance", command: "node", args: ["scripts/check-vendor-provenance.mjs"] },
+  // Desktop update signature: tampered or unsigned installers never replace a build.
+  { id: "guards-desktop-update", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-desktop-update-signature.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
   // The generated licence files against licenses.json, in a temp dir: a stale
   // THIRD_PARTY_NOTICES.md or lib/licences.generated.js fails here.
@@ -55,38 +59,41 @@ const PARTS = [
   // speak, and the tauri proof has to name each way out.
   { id: "guards-ci", command: "node", args: ["--test", "scripts/test-ci-diagnostics.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
-  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs", "scripts/test-ledger-append.mjs"] },
   { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
   { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
   { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },
   // The ten node suites are one command in `npm run check`; split in two so a
   // slow machine still finishes each half inside one command.
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
-  { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
+  { id: "node-b", command: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-street-dressing.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs", "test-reminder-dates.mjs")[0], args: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-street-dressing.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs", "test-reminder-dates.mjs", "test-ava-lessons-verified.mjs", "test-kanda-radio.mjs", "test-ava-selfcheck-entry.mjs", "test-datasource-gate.mjs", "test-work-receipt.mjs")[1] },
   // The absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
-  { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-absorb-chunk-a.mjs", "scripts/test-absorb-chunk-b.mjs", "scripts/test-absorb-chunk-c.mjs", "scripts/test-absorb-3d-audio.mjs", "scripts/test-absorb-creator-chunk-a.mjs", "scripts/test-absorb-outreach-chunk-b.mjs", "scripts/test-absorb-proposal-chunk-c.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-absorb-webdesign.mjs"] },
+  { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-whisper-cues.mjs", "scripts/test-whisper-worker-media.mjs", "scripts/test-whisper-doctor.mjs", "scripts/test-absorb-chunk-a.mjs", "scripts/test-absorb-chunk-b.mjs", "scripts/test-absorb-chunk-c.mjs", "scripts/test-absorb-3d-audio.mjs", "scripts/test-absorb-creator-chunk-a.mjs", "scripts/test-absorb-outreach-chunk-b.mjs", "scripts/test-absorb-proposal-chunk-c.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-absorb-webdesign.mjs"] },
   // Piece 4: Hermes lessons — agent loop, Telegram bubbles/status/pin, full access, CDP browser, secrets, learning loop.
-  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs"] },
+  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs", "scripts/test-ava-transliterate.mjs", "scripts/test-ava-unknowns.mjs", "scripts/test-ava-todo-plan.mjs", "scripts/test-ava-evidence-verdict.mjs", "scripts/test-ava-loop-wiring.mjs", "scripts/test-motion-commons.mjs", "scripts/test-simplex-noise.mjs", "scripts/test-earcut.mjs", "scripts/test-d3-polygon.mjs", "scripts/test-d3-path.mjs", "scripts/test-d3-quadtree.mjs", "scripts/test-vendor-provenance.mjs", "scripts/test-d3-format.mjs", "scripts/test-d3-timer.mjs", "scripts/test-d3-ease.mjs", "scripts/test-d3-color.mjs", "scripts/test-d3-dispatch.mjs", "scripts/test-tinyqueue.mjs", "scripts/test-quickselect.mjs", "scripts/test-bezier-easing.mjs", "scripts/test-kdbush.mjs", "scripts/test-point-geometry.mjs", "scripts/test-dequal.mjs", "scripts/test-nanoid.mjs", "scripts/test-escape-html.mjs", "scripts/test-escape-string-regexp.mjs", "scripts/test-verify-live-deploy.mjs", "scripts/test-dispatch-consumers.mjs", "scripts/test-fast-json-stable-stringify.mjs", "scripts/test-slash.mjs", "scripts/test-slugify.mjs", "scripts/test-base64-js.mjs", "scripts/test-ava-index.mjs", "scripts/test-word-wrap.mjs", "scripts/test-ava-thread-fold.mjs", "scripts/test-string-truncate.mjs", "scripts/test-ava-feed-summary.mjs", "scripts/test-collapse-white-space.mjs", "scripts/test-ava-card-cut.mjs", "scripts/test-clamp.mjs", "scripts/test-ava-text-cut.mjs", "scripts/test-array-uniq.mjs", "scripts/test-is-plain-obj.mjs", "scripts/test-round-to.mjs", "scripts/test-is-finite.mjs", "scripts/test-strip-bom.mjs", "scripts/test-strip-final-newline.mjs", "scripts/test-is-url-superb.mjs", "scripts/test-arrify.mjs", "scripts/test-email-regex.mjs", "scripts/test-normalize-newline.mjs", "scripts/test-research-rows.mjs", "scripts/test-rejected-repos.mjs", "scripts/test-ava-text-cut-sweep.mjs", "scripts/test-pad-start.mjs", "scripts/test-text-cut-outside-sdk.mjs"] },
   // Piece 5: the local model lane and the picker: probe timeout, fallthrough, pinned model never swapped.
   { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.
   { id: "night", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-night.mjs"] },
   // Video editing: the one job path across Telegram/Desktop/CLI/API, cancel never writes a file, clipfarm stays whole.
-  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-edl.mjs", "scripts/test-editor-shortcuts.mjs", "scripts/test-clipfarm-vendor.mjs"] },
+  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-edl.mjs", "scripts/test-editor-shortcuts.mjs", "scripts/test-clipfarm-vendor.mjs", "scripts/test-video-job-store.mjs", "scripts/test-video-brief.mjs", "scripts/test-ava-video-draft.mjs", "scripts/test-video-source-bound.mjs"] },
   // The four-core proofs (npm run check runs them; they were absent here, so
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
   // starter build. CI runs npm test, so they belong in the parts.
-  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-jobs-worker-guard.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-jobs-worker-guard.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
+  { id: "seoul-district", command: "node", args: ["--test", "scripts/test-seoul-district.mjs"] },
+  { id: "seoul-first-block", command: "node", args: ["--test", "scripts/test-seoul-first-block.mjs"] },
   // Ava parity parts 1–7 last, so a failing part's own lines are the tail of the log.
   { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
   // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
   // Shared tracker proof: fail-before/pass-after, one lock, proof required, known tools only.
   { id: "quay", command: "node", args: ["--test", "scripts/quay/test.mjs"] },
+  { id: "competition", command: "node", args: ["--test", "scripts/test-competition.mjs"] },
   { id: "rain-block", command: "node", args: ["--test", "scripts/test-rain-block.mjs"] },
   { id: "tracker", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-tracker.mjs"] },
   // R-117: image generation and editing, off until a free or local lane is ready; its four invariants.

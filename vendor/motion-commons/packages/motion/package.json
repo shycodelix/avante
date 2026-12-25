@@ -1,0 +1,60 @@
+{
+  "name": "@motion-commons/motion",
+  "version": "0.1.2",
+  "description": "Motion Commons is a set of scroll-native motion primitives for Next.js — hooks and components for reveals, scrubbing, pinning and frame-accurate media, built for developers who want cinematic brand-site motion without a runtime animation library.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/styles.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RamezHany/motion-commons.git",
+    "directory": "packages/motion"
+  },
+  "homepage": "https://github.com/RamezHany/motion-commons#readme",
+  "bugs": {
+    "url": "https://github.com/RamezHany/motion-commons/issues"
+  },
+  "keywords": [
+    "react",
+    "nextjs",
+    "motion",
+    "animation",
+    "scroll",
+    "reveal",
+    "parallax",
+    "hooks"
+  ],
+  "author": "Ramez Hany <ramzh06@gmail.com>",
+  "module": "./dist/index.js",
+  "sideEffects": [
+    "./src/styles.css"
+  ]
+}

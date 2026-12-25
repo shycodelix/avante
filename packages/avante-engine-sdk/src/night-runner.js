@@ -24,6 +24,9 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
+import { slugifySlug } from "./slugify.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const NIGHT_WAKE_DEFAULT = "07:30";
 export const NIGHT_TIMEZONE = "Asia/Manila";
@@ -128,13 +131,12 @@ export function isRoadmapRunMinute(nowMs = Date.now()) {
 
 /* ----------------------------- mining ----------------------------- */
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const INSTRUCTION_RE =
   /(?:\b(?:ignore|disregard|forget|override)\b[^\n]{0,40}\b(?:previous|prior|all|earlier|your)\b[^\n]{0,20}\b(?:instructions?|prompts?|rules?)\b|(?:^|\n)\s*(?:system|assistant)\s*:|<tool_call\b|<\/?function\s*=|\[INST\]|you are now\b)/i;
 
 /** Redact keys, tokens, passwords, card numbers and emails before text leaves. */
 export function redactForNight(text) {
-  return scrubSecrets(String(text ?? ""), []).replace(EMAIL_RE, "[redacted]");
+  return redactEmails(scrubSecrets(String(text ?? ""), []));
 }
 
 export function isInstructionLike(text) {
@@ -145,7 +147,7 @@ const cleanLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 
 function snippet(text, max = 240) {
   const clean = cleanLine(text);
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutTextAt(clean, max - 1)}…` : clean;
 }
 
 /**
@@ -866,10 +868,7 @@ export function dryRunNight({ config = {}, sources = {}, now = Date.now(), lanes
 }
 
 export function slugifyTask(text = "") {
-  const slug = String(text ?? "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+  const slug = slugifySlug(text, { lower: true, strict: true, trim: true })
     .split("-")
     .filter(Boolean)
     .slice(0, 8)

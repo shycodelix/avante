@@ -13,7 +13,8 @@
    drive every branch, including cancellation, with fakes.
    --------------------------------------------------------------------------- */
 
-import { diffPlans } from "./edl.js";
+import { diffPlans, frameTimeForClip } from "./edl.js";
+export { frameTimeForClip } from "./edl.js";
 
 /** The skill name registered in registry/skills.json. */
 export const VIDEO_SKILL = "video-editing";
@@ -84,6 +85,26 @@ export function videoHelpText() {
     "/cancel [job-id] — cancel a queued or running video job",
     "plain words also work: \"edit this video\", \"cut a clip from this\", \"add captions\"",
   ].join("\n");
+}
+
+const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+)?(?:proposed\s+)?plan\s+first)\b/i;
+
+function isDraftIntent(text) {
+  return DRAFT_INTENT_RE.test(String(text ?? ""));
+}
+
+function isReferenceIntent(text) {
+  return /\b(?:reference|inspiration)[- ]+only\b/i.test(String(text ?? ""));
+}
+
+function draftIdFor(request) {
+  const raw = `${request.requestedKind || "clip"}|${request.referenceOnly ? request.reference || "" : request.source || ""}|${request.instruction || ""}`;
+  let hash = 2166136261;
+  for (let index = 0; index < raw.length; index += 1) {
+    hash ^= raw.charCodeAt(index);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return `draft-${hash.toString(36)}`;
 }
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
@@ -184,8 +205,38 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
 }
 
 /** Build a normalized request, so text and structured API callers agree. */
-function requestOf(kind, source, instruction, attachments = []) {
+function requestOf(kind, source, instruction, attachments = [], requestedKind = "") {
   const cleanInstruction = String(instruction ?? "").trim();
+  if (kind === "draft") {
+    const useSource = cleanToken(source) || firstAttachment(attachments);
+    const origin = ["edit", "clip", "captions", "reframe"].includes(requestedKind) ? requestedKind : "clip";
+    if (isReferenceIntent(cleanInstruction)) {
+      // A reference pointer must never be eligible for ingest, even when a contradictory edit command is present.
+      return { kind: "draft", draft: true, requestedKind: origin, referenceOnly: true, reference: useSource || null,
+        source: "", instruction: cleanInstruction, args: {}, missingSource: false };
+    }
+    if (!useSource) {
+      return {
+        kind: "draft",
+        draft: true,
+        requestedKind: origin,
+        source: "",
+        instruction: cleanInstruction,
+        args: {},
+        missingSource: true,
+        ask: VIDEO_ASK_FOR_FILE,
+      };
+    }
+    return {
+      kind: "draft",
+      draft: true,
+      requestedKind: origin,
+      source: useSource,
+      instruction: cleanInstruction,
+      args: videoArgs(origin, cleanInstruction, useSource),
+      missingSource: false,
+    };
+  }
   if (kind === "status" || kind === "cancel") {
     return {
       kind,
@@ -227,7 +278,19 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       const extra = Array.isArray(input.attachments) ? input.attachments : attachments;
       const source = typeof input.source === "string" ? input.source : "";
       const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
-      return requestOf(command, source, instruction, extra);
+      if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction) || isReferenceIntent(instruction))) {
+        return requestOf("draft", source, instruction, extra, command);
+      }
+      const request = requestOf(command, source, instruction, extra);
+      if (Object.hasOwn(input, "creativeSelection") || Object.hasOwn(input, "projectId")) {
+        const choice = input.creativeSelection;
+        request.projectId = input.projectId;
+        request.creativeSelection = choice && typeof choice === "object" && !Array.isArray(choice)
+          ? { clipId: choice.clipId, asset: choice.asset, sourceTime: choice.sourceTime, timeAxis: choice.timeAxis }
+          : null;
+        if (!request.missingSource) request.args.thumbnail = true;
+      }
+      return request;
     }
   }
   const text = typeof input === "string" ? input.trim() : String(input?.text ?? "").trim();
@@ -241,10 +304,13 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     if (kind === "status" || kind === "cancel") return requestOf(kind, "", rest, extra);
     const source = findSourceInText(rest);
     const instruction = source ? removeFirstSource(rest, source) : rest;
+    if (isDraftIntent(rest) || isReferenceIntent(instruction)) return requestOf("draft", source, instruction, extra, kind);
     return requestOf(kind, source, instruction, extra);
   }
 
   const phrase = String(text);
+  const referenceIntent = isReferenceIntent(removeFirstSource(phrase, findSourceInText(phrase)));
+  const draft = input?.draft === true || input?.intent === "draft" || isDraftIntent(phrase) || referenceIntent;
   let kind = "";
   let instruction = "";
   if (/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\b/i.test(phrase) || /^(?:please\s+)?caption\s+(?:this|the|it)\b/i.test(phrase)) {
@@ -256,6 +322,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
   } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\b/i.test(phrase)) {
     kind = "edit";
   }
+  if (!kind && draft && (/\b(?:clip|video|reel|vod|captions?|subtitles?)\b/i.test(phrase) || VIDEO_FILE_RE.test(firstAttachment(extra)) || VIDEO_FILE_RE.test(findSourceInText(phrase)))) kind = "clip";
   if (!kind) return null;
   const source = findSourceInText(phrase) || firstAttachment(extra);
   const stripped = source ? removeFirstSource(phrase, source) : phrase;
@@ -264,6 +331,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\s*/i, "")
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:reframe|make\s+(?:this|it|the\s+video)\s+vertical|vertical\s+(?:this|it))\s*/i, "")
     .trim();
+  if (draft) return requestOf("draft", source, instruction, extra, kind);
   return requestOf(kind, source, instruction, extra);
 }
 
@@ -287,13 +355,21 @@ function refineInstructionFor(kind, instruction, args) {
  * The exact steps a request becomes. Pure data: tool, category and argv.
  * `{project}` is filled from `clipfarm ingest --json` by the runner.
  */
-export function planVideoJob(request, { outDir = "out", projectId = "{project}" } = {}) {
+export function planVideoJob(request, { outDir = "out", projectId = "{project}", project = null } = {}) {
   if (!request || !["edit", "clip", "captions", "reframe"].includes(request.kind)) {
     return { kind: request?.kind || "", steps: [], note: "" };
   }
   const args = request.args || videoArgs(request.kind, request.instruction, request.source);
   const steps = [];
-  steps.push({
+  const selected = Object.hasOwn(request, "creativeSelection");
+  if (selected) {
+    if (!project || project.id !== request.projectId || projectId !== request.projectId || project.clips?.length !== 1 || args.clips !== 1 || args.audioCleanup || args.captions || request.kind !== "clip" || !/^(?:selected )?thumbnail(?: frame)?$/i.test(request.instruction.trim())) {
+      throw new Error("video: selected thumbnail requires one existing clip and an explicit thumbnail-only request");
+    }
+    if (!request.creativeSelection || typeof request.creativeSelection.asset !== "string") throw new Error("video: selected thumbnail needs an identified asset");
+    frameTimeForClip(project, request.creativeSelection);
+  }
+  if (!selected) steps.push({
     stage: "ingest",
     tool: "clipfarm",
     category: "autoclip",
@@ -306,7 +382,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}" 
     ],
   });
   const refine = refineInstructionFor(request.kind, request.instruction, args);
-  if (refine) {
+  if (!selected && refine) {
     steps.push({
       stage: "refine",
       tool: "clipfarm",
@@ -323,7 +399,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}" 
     });
   } else {
     const outFile = `${outDir}/${request.kind}.mp4`;
-    const exportArgv = ["export", projectId, "1", "--rendered", "--quality", args.quality];
+    const exportArgv = ["export", projectId, selected ? request.creativeSelection.clipId : "1", "--rendered", "--quality", args.quality];
     if (request.kind === "reframe" || args.aspect !== "9:16") exportArgv.push("--aspect", args.aspect);
     exportArgv.push("--out", outFile);
     steps.push({
@@ -347,23 +423,55 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}" 
     }
   }
   if (args.thumbnail) {
+    let clipArg = "1";
+    let at = "0";
+    if (request.creativeSelection) {
+      const selection = request.creativeSelection;
+      if (!project) throw new Error("video: a clipfarm project is needed for the selected thumbnail frame");
+      const atValue = frameTimeForClip(project, selection);
+      clipArg = selection.clipId;
+      at = String(atValue);
+    }
     steps.push({
       stage: "thumbnail",
       tool: "clipfarm",
       category: "thumbnails",
-      argv: ["frame", projectId, "1", "--at", "0", "--out", `${outDir}/thumb.png`],
+      argv: ["frame", projectId, clipArg, "--at", at, "--out", `${outDir}/thumb.png`],
     });
   }
-  return { kind: request.kind, steps, note: videoDoneNote(request) };
+  return { kind: request.kind, steps, note: videoDoneNote(request, { planned: true }) };
 }
 
-/** The one line returned with a finished edit. */
-export function videoDoneNote(request, { files = [] } = {}) {
+/**
+ * Whether a finished export carries evidence that captions were burned in: a
+ * video output exists AND the clipfarm project shows caption lines (or an
+ * explicit burn-in flag). An SRT sidecar or a requested caption step is intent,
+ * not proof, so it returns false here.
+ */
+export function captionBurnInEvidence(project, files = []) {
+  const nameOf = (file) => typeof file === "string" ? file : String(file?.name || file?.path || file?.tempPath || "");
+  if (!files.some((file) => /\.(?:mp4|mov|mkv|webm|m4v)$/i.test(nameOf(file)))) return false;
+  if (!project || typeof project !== "object") return false;
+  if (project.burnedCaptions === true || project.captions_burned === true) return true;
+  const clips = Array.isArray(project.clips) ? project.clips : [];
+  return clips.some((clip) => Array.isArray(clip?.captions) && clip.captions.length > 0);
+}
+
+/**
+ * The one line returned with a finished edit. `planned` marks the prospective
+ * plan; otherwise a caption request only says "captions burned in" when the
+ * caller supplies export evidence (`captionsBurnedIn: true`). Absent evidence
+ * reports "caption burn-in not verified", never confirmed absence and never a
+ * claim that something was burned in.
+ */
+export function videoDoneNote(request, { files = [], captionsBurnedIn = false, planned = false } = {}) {
   if (!request) return "video job done";
   const args = request.args || {};
   const verb = request.kind === "captions" ? "captioned" : request.kind === "reframe" ? "reframed" : request.kind === "clip" ? "clipped" : "edited";
   const bits = [verb, `${args.clips || 1} clip${(args.clips || 1) === 1 ? "" : "s"}`];
-  if (args.captions || request.kind === "captions") bits.push("captions burned in");
+  if (args.captions || request.kind === "captions") {
+    bits.push(planned ? "captions requested" : captionsBurnedIn === true ? "captions burned in" : "caption burn-in not verified");
+  }
   bits.push(`aspect ${args.aspect || "9:16"}`);
   bits.push(`${args.quality || "balanced"} export`);
   if (args.audioCleanup) bits.push("audio cleaned + loudness normalized");
@@ -389,6 +497,7 @@ function snapshot(job) {
   return {
     ...job,
     args: { ...(job.args || {}) },
+    request: job.request ? JSON.parse(JSON.stringify(job.request)) : job.request,
     logs: [...(job.logs || [])],
     outputs: (job.outputs || []).map((entry) => ({ ...entry })),
     metrics: metrics
@@ -538,6 +647,7 @@ export function createVideoQueue({
   onFinish = null,
   onMetrics = null,
   onPlan = null,
+  prepareRequest = null,
   outDir = "out",
 } = {}) {
   if (typeof runner !== "function") throw new Error("video queue: a runner is required");
@@ -627,6 +737,10 @@ export function createVideoQueue({
   const queue = {
     enqueue(request) {
       if (!request || typeof request !== "object") throw new Error("video queue: a request is required");
+      if (Object.hasOwn(request, "creativeSelection")) {
+        if (typeof prepareRequest !== "function") throw new Error("video: selected requests require a source-verifying host");
+        request = prepareRequest(request);
+      }
       seq += 1;
       const job = {
         id: `${prefix}-${seq}`,
@@ -646,7 +760,7 @@ export function createVideoQueue({
         outputs: [],
         cancelled: false,
         logs: [],
-        request: { ...request, args: { ...(request.args || {}) } },
+        request: JSON.parse(JSON.stringify(request)),
         plan: null,
         metrics: {
           startedAt: null,
@@ -699,7 +813,7 @@ export function createVideoQueue({
           if (ctx.isCancelled() || !entry || typeof entry !== "object") return false;
           let summary = null;
           if (typeof onPlan === "function") {
-            try { summary = onPlan(entry, snapshot(job)); } catch { summary = null; }
+            summary = onPlan(entry, snapshot(job));
           }
           if (!summary || typeof summary !== "object") {
             const diff = entry.before === null && entry.after && typeof entry.after === "object"
@@ -788,7 +902,7 @@ export function createVideoQueue({
         : null;
       job.outputs = written;
       job.output = written[0]?.path || "";
-      job.note = String(result.note || videoDoneNote(job.request, { files: written })).replace(/\s+/g, " ").trim();
+      job.note = String(result.note || videoDoneNote(job.request, { files: written, captionsBurnedIn: result.captionsBurnedIn === true })).replace(/\s+/g, " ").trim();
       pushLog(job, `job ${job.id} done: ${job.output}${job.note ? ` — ${job.note}` : ""}`);
       replace(job);
       notify(job);
@@ -836,9 +950,37 @@ export function createVideoQueue({
 /* ---------- the one handler every surface calls ---------- */
 
 export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true } = {}) {
-  if (!queue || typeof queue.enqueue !== "function") throw new Error("video: a job queue is required");
   const request = parseVideoRequest(input, { attachments });
   if (!request) return null;
+  if (request.kind === "draft") {
+    if (request.missingSource) {
+      return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE, rendered: false, uploaded: false, posted: false, output: "", files: [], queueEntries: 0, draftPlan: null };
+    }
+    const draftId = draftIdFor(request);
+    const draftPlan = request.referenceOnly
+      ? { kind: "reference-only", steps: [], needsAuthorizedMedia: true, note: "Reference inspiration only; provide authorized local source and explicit edit approval before any execution." }
+      : planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
+    return {
+      ok: true,
+      kind: "draft",
+      requestedKind: request.requestedKind,
+      draft: true,
+      draftId,
+      surface,
+      request,
+      job: null,
+      line: `draft ${draftId} — not rendered, not uploaded, no queue job`,
+      rendered: false,
+      uploaded: false,
+      posted: false,
+      output: "",
+      files: [],
+      queueEntries: 0,
+      plan: null,
+      draftPlan,
+    };
+  }
+  if (!queue || typeof queue.enqueue !== "function") throw new Error("video: a job queue is required");
   if (request.kind === "status") {
     const jobId = request.args.jobId || "";
     const line = queue.status(jobId);
@@ -852,7 +994,11 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
   if (request.missingSource) {
     return { ok: false, kind: request.kind, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
   }
-  const queued = queue.enqueue(request);
+  let queued;
+  try { queued = queue.enqueue(request); } catch (error) {
+    if (!Object.hasOwn(request, "creativeSelection")) throw error;
+    return { ok: false, kind: request.kind, surface, request, job: null, line: String(error?.message || error), invalidSelection: true };
+  }
   if (!run) {
     return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "", metricsLine: videoMetricsLine(queued), metrics: queued.metrics, plan: queued.plan || null, planLine: videoPlanLine(queued), planDiffLines: queued.plan?.diffLines || [] };
   }
@@ -931,17 +1077,19 @@ export async function cliVideoInvoke({ argv, queue, run = true } = {}) {
 /** `POST /api/video` body → the same request; returns a JSON-ready response. */
 export async function videoApiHandler({ body, queue, run = true } = {}) {
   const source = body && typeof body === "object" ? body : {};
-  const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [] };
+  const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [], draft: source.draft === true, intent: source.intent === "draft" ? "draft" : undefined };
   if (source.command) {
     input.command = source.command;
     input.source = source.source ?? "";
     input.instruction = source.instruction ?? source.text ?? "";
     if (source.jobId) input.jobId = source.jobId;
+    if (Object.hasOwn(source, "creativeSelection")) input.creativeSelection = source.creativeSelection;
+    if (Object.hasOwn(source, "projectId")) input.projectId = source.projectId;
   }
   const result = await handleVideoRequest(input, { queue, surface: "api", run });
   if (!result) return { status: 400, body: { ok: false, line: "not a video request" } };
   const ok = result.ok || result.kind === "status" || result.kind === "cancel";
-  const status = ok ? 200 : result.missingSource ? 400 : 500;
+  const status = ok ? 200 : result.missingSource || result.invalidSelection ? 400 : 500;
   return {
     status,
     body: {
@@ -957,6 +1105,7 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
       output: result.output || null,
       request: result.request,
       job: result.job || null,
+      ...(result.draft ? { draft: true, draftId: result.draftId || null, draftPlan: result.draftPlan || null, requestedKind: result.request?.requestedKind || null, rendered: false, uploaded: false, posted: false, queueEntries: 0, files: [] } : {}),
     },
   };
 }

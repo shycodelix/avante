@@ -76,3 +76,249 @@ trap: R-157: streaming an over-limit Telegram answer sent a new continuation bub
 check: node --test scripts/test-ava-hermes.mjs 36/36 (new property test failed before: part 2 of a 3-part answer was sent 2 times; passes after); node scripts/check-absorb.mjs 110 rows; node scripts/absorb-ledger.mjs --check; node scripts/build-embedded.mjs --check.
 proof: https://github.com/shycodelix/avante/commit/23fe91e0edace463b91ccd9a83874b5ab42923ab ; ledger link 110 https://github.com/spinabot/brigade/commit/6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8
 status: live
+
+## k-0011
+module: lib/penthouse/rain-scene.js
+trap: Three ShapeGeometry UVs are in local shape coordinates, not normalized. Remap the existing outline into the shared RG8 alpha texture and use the green channel. Feather inward to avoid a halo, then compare matched crop poses and draw counts.
+check: node --test scripts/test-rain-look.mjs; node scripts/rain-block-browser.mjs with the local exact export at 390 and 1440.
+proof: https://github.com/shycodelix/shycodelix-site/pull/77 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50855636505
+status: live
+
+## k-0012
+module: scripts/dispatch-consumers.mjs
+trap: A source merge can carry the new raw module while its derived manifest still lists the previous hash. A consumer must pin the authoritative manifest revision whose raw digest matches its fresh build, not assume the source merge is the release pin.
+check: Rebuild under the resolved pin using the consumer script; compare the authoritative manifest, consumer stamp and deployed raw bytes without weakening parity.
+proof: https://github.com/shycodelix/avante/pull/35 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50865450937 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50871281867
+status: live
+
+## k-0013
+module: scripts/publish-home-parity.mjs
+trap: A generated report that rebases over newer commits can publish numbers measured from an older tree, and a token without workflow scope cannot land the CI swap even when the helper and tests push cleanly. Validate the measured source SHA against the checked-out head and remote head, push fast-forward only, and split workflow edits from code pushes so the blocked part is named.
+check: node --test scripts/test-home-parity-publish.mjs (success, failed-measurement retention, stale source, two-writer race, non-race push failure); node scripts/check-tracker.mjs.
+proof: https://github.com/shycodelix/shycodelix-site/commit/6b41fd84ec160e123d5cca25c2c28367133fd2a9 ; https://github.com/shycodelix/avante/commit/f8ac8faaf90576681668e4f76510746b60907c46
+status: partial
+
+## k-0014
+module: lib/penthouse/storefront-diners.js
+trap: Headless Chromium installed by Playwright still will not launch on a VM without libglib-2.0.so.0; a UI change and its 390/1440 draw-call numbers stay unverified until the system libraries are present. Budget the diner geometry into existing material batches so the static bound (zero new draw calls, requests or lights) can be proved in Node while browser numbers wait.
+check: node --test scripts/test-storefront-diners.mjs scripts/test-world-vehicles.mjs; node scripts/check-tracker.mjs; browser measurement pending.
+proof: https://github.com/shycodelix/shycodelix-site/commit/6b41fd84ec160e123d5cca25c2c28367133fd2a9
+status: partial
+
+## k-0015
+module: packages/avante-engine-sdk/src/ocr.js
+trap: A new local binary lane must pass the source path straight to the tool, return one honest line when the binary is missing, and be testable without the real tool. Inject or point at a fake executable in a temp dir; assert the source bytes hash before and after so no resize or rewrite can sneak in, and grep the module for network calls.
+check: node --test scripts/test-ava-ocr.mjs scripts/test-ava-browse.mjs
+proof: engine R-181 commit (claim 72aa7c2e5)
+status: live
+
+## k-0016
+module: lib/world/vehicles.js
+trap: A wet-only handling change can keep every dry and straight-line number exact. Gate the scrub on wet && steer, add a property test that fails on the old code (wet turn speed equal to dry) and passes after, and run the existing INV1-INV9 suite as the guard rather than only the new assertion.
+check: node --test scripts/test-world-vehicles.mjs
+proof: site R-201 commit
+status: live
+
+## k-0017
+module: lib/ascii-look.js
+trap: Applying an absorbed browser/Node glyph runtime to a React lab works with a thin adapter importing the whole vendored file in place, plus LICENSE and provenance beside it; keep the default look equal to the old output so existing behaviour is unchanged, and add the new look as an explicit choice. Verify licence sha256 and provenance pin in the test.
+check: node --test scripts/test-ascii-look.mjs
+proof: site R-202 commit
+status: live
+
+## k-0018
+module: registry/vendor-repos.json
+trap: A component-scoped vendor part must carry a component-scoped manifest, and the vendor-agents workflow must not re-vendor it whole. The freebuff entry had the whole upstream manifest; fixing only the registry was reverted by workflow commit bdcbc6cff because `--clone` processes every registry entry. Mark the entry `scope: "component"`, skip and refuse component-scoped entries in `scripts/vendor-agents.mjs`, add the `test-absorb-parts` guard, and never edit `vendor/` or weaken the check.
+check: node --test scripts/test-absorb-parts.mjs; node scripts/vendor-agents.mjs --check --name freebuff
+proof: avante 03a4010d4079b6358832eb02a610711cbbc619c7
+status: live
+
+## k-0019
+module: lib/world/vehicles.js
+trap: Damage already cuts top speed, so a damaged car enters a turn slower and lower speed raises the steering formula; a damage grip factor must be large enough to overcome that coupling or the damaged car can turn more than a fresh one. Multiply grip by `1 - DAMAGE_GRIP * car.damage` (0.5 here) and assert monotonic reduction plus exact straight-line and fresh-car numbers; run INV1-INV10 as guards.
+check: node --test scripts/test-world-vehicles.mjs
+proof: site 88836a1207d21d0fe30f7b0090ded49560babd81
+status: live
+
+
+## k-0020
+module: packages/avante-engine-sdk/src/kanda-practice-drive.js
+trap: Kanda practice coupe coordinate sign and reset accumulator belong to its own Avante session. Zero heading drives along negative Z, unlike Shy's separate world-vehicle solver. Render a narrow pose from the practice solver and rebuild its seeded session on restart; target respawn does not clear car state. Never advance both solvers for a single input. Original practice tunes reset that same seeded session on selection: Power increases straight-line acceleration; Grip reduces handbrake-induced slip at the same entry speed. Stock and the shared drivetrain keep their original settings.
+check: node --test scripts/test-kanda-practice-drive.mjs scripts/test-engine-golden.mjs
+proof: https://github.com/shycodelix/avante/pull/35 ; R-207 fixed-step replay, collision, reset, and offline Ava retrieval checks.
+status: live
+
+## k-0021
+module: lib/llm/router.js; app/api/telegram/webhook/route.server.js
+trap: Hosted Ava preflight failures returned zero attempts, so Telegram collapsed missing config, catalog timeout/non-2xx/malformed/empty, all-cooling and confirmed quota into one retry line. Classify those states in runAva before any provider POST, expose the code through /api/chat, and map each code to a redacted actionable Telegram notice; a generic 429 stays rate-limited, never daily exhausted.
+check: node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs
+proof: site 02319cf3706c69f87e3c1f1c803a8865708b8022 CI 51338709071 green; Vercel dpl_5HTTEkkwpn5cPjUe2BSQkL5sTUEt READY/PROMOTED production
+status: live
+
+## k-0022
+module: packages/avante-engine-sdk/src/reminders.js
+trap: Date.UTC silently normalizes impossible dates and clock values such as 2026-02-30 or 24:00 onto another instant, so a reminder can land on a different day. Validate the written calendar date, clock range and explicit offset before conversion; refuse an invalid CLI --add without changing the journal, and keep leap days and offsets exact.
+check: node --test scripts/test-reminder-dates.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-parity-2-watch-schedule.mjs
+proof: avante 97b7798395f107d14efdccd6f7d2257185076104
+status: live
+
+## k-0023
+module: scripts/bot-task.mjs
+trap: A missing check must not become an inert true command or a successful task receipt. Block missing and recognized standalone no-op checks before executing any fix; denied execution is not a retryable failure. Count only actual passing checks and match historical receipts to the exact task and step identity, without rerunning historical work or claiming a fresh pass. Keep findings and progress unchanged. A receipt digest detects accidental drift, not authentication or arbitrary shell correctness.
+check: node --test scripts/test-bot-task.mjs; nine R399 regressions and prior SDK tests, including real CLI blocked exit and silent-check reload.
+proof: https://github.com/shycodelix/avante/pull/43 ; https://github.com/shycodelix/avante/actions/runs/51344118576 ; https://github.com/shycodelix/avante/actions/runs/51346402487 ; original reference https://www.youtube.com/watch?v=O_zcc6Xl12g&t=911s (adapted principle, no copied code)
+status: live
+
+## k-0024
+module: lib/llm/ava-roadmap.js; app/api/telegram/webhook/route.server.js
+trap: A hosted Ava roadmap answer must read the current public ROADMAP_LEDGER.md at the exact commit from master.patch with a 2 MB byte cap, classify task commands before state questions, label the older build snapshot separately, and fail closed on bad pins, malformed ledgers or unavailable fetches; never put the raw ledger or private fields in the prompt.
+check: node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs
+proof: site R-386 commit; R-386 site tests green 149/149
+status: live
+license: MIT
+
+## k-0025
+module: packages/avante-engine-sdk/src/ava-index.js; packages/avante-engine-sdk/src/knowledge.js; packages/avante-engine-sdk/src/lessons.js
+trap: Project lessons carry verification status. Index live/verified lessons as verified with source SHA, proof and licence; keep partial lessons explicitly as "partial evidence (not complete)"; never index stale or unverified lessons; deduplicate journal lessons by source plus meaning; retrieve only relevant bounded lessons and never put the raw ledger in a prompt.
+check: node --test scripts/test-ava-lessons-verified.mjs scripts/test-ava-self-develop.mjs
+proof: engine R-389 commit; R-389 red-before 3 failing tests then 4/4 green
+status: live
+license: MIT
+
+## k-0026
+module: apps/ava-desktop/crates/ava-core/src/chat.rs; apps/ava-desktop/crates/ava-desktop/src/process.rs
+trap: Native local chat uses a 4096-token context with 1200 tokens reserved for the reply. Enforce the aggregate system prompt plus user message input budget with a conservative UTF-8 byte upper bound, keep rules and the user ask intact, fail honestly on oversize input without sending or falling back to remote, and never erase stored history. Keep design and lexer tests in Node unrun when cargo is unavailable on the cloud VM.
+check: node --test scripts/test-ava-local.mjs (Rust cargo test pending on a machine with cargo)
+proof: engine R-389 commit; Rust budget tests written but unrun (no cargo in cloud VM)
+status: stale c331a0c08ea40a62d3daaea621fd791c758b196f
+license: MIT
+
+## k-0027
+module: packages/avante-engine-sdk/src/ai-cli.js; packages/avante-engine/src/agent.js; lib/llm/prompts.js
+trap: Ava's original irreverent voice needs strict limits: no copied character, insults, sexual or cruel jokes, or jokes on serious failures; banter stays out of code, patches, financial and quality-critical work. Task reports lead with outcome, commit SHA, resolved model and next checkbox when known. Never repeat or concatenate the user's message. Ordinary chat carries no visible model footer; /model and diagnostics stay explicit.
+check: node --test scripts/test-bot.mjs; site node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs scripts/test-improve.mjs scripts/test-agent.mjs
+proof: engine and site R-387 commits; fail-before 2 engine + 1 site tests red, pass-after green
+status: live
+license: MIT
+
+## k-0028
+module: packages/avante-engine-sdk/src/video-brief.js; packages/avante-engine-sdk/src/video-edit.js; packages/avante-engine-sdk/src/edl.js; scripts/ava-video.mjs
+trap: Clipfarm creator briefs are drafts only: explicit format, supplied transcript/media evidence, evidenced-only brand scores with no fake total, timestamped beats inside the cut and target duration, titles checked against cut evidence, stable thumbnail selection separate from volatile thumbnail paths, one-variable A/B hypotheses, no predicted CTR/revenue, no queue/render/upload/post. Explicit draft/read-only intent must win before mutation parsing. Validate source/timeline spans before EDL apply; frame --at is clip-relative and ambiguous retimed/transitioned/multi-clip mapping is rejected.
+check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-video-job-store.mjs
+proof: engine R-401 commit; R-401 red-before 9/10 tests failed, pass-after 10/10 and focused 53/53 green
+status: live
+license: MIT
+
+## k-0029
+module: apps/ava-desktop/crates/ava-core/src/chat.rs; apps/ava-desktop/crates/ava-desktop/src/process.rs
+trap: Native local chat uses authenticated /props slot context and /v1/chat/completions/input_tokens template-aware exact counts, capped at 4096 with 1200 reserved for output. Preserve required rules and user ask; bound optional notes/history to four candidates. Generate only the already counted body once; missing metadata or oversize refuses without remote fallback or history deletion. macOS installed smoke was cancelled, and real GGUF inference and public release remain unverified.
+check: Cargo workspace tests and clean installed Linux/Windows smoke passed; macOS installed smoke cancelled before steps.
+proof: c331a0c08ea40a62d3daaea621fd791c758b196f; Desktop CI 51400768990: Rust 158819244936, Linux smoke 158823109111 and Windows smoke 158824663983 passed; macOS smoke 158823643856 cancelled.
+status: partial
+license: MIT
+
+## k-0030
+module: packages/avante-engine-sdk/src/work-receipt.js; scripts/bot-order.mjs; scripts/bot-jobs.mjs; scripts/bot-status.mjs; lib/llm/work-receipt.js; app/api/telegram/webhook/route.server.js
+trap: Explicit work requests need a durable correlated receipt and a pre-write intent brief, not just the newest repository_dispatch run. Keep the actual user goal separate from assumptions, refuse scope expansion, protected or conflicting scope, keep playback/status/chatter non-executing, start queued or accepted with real evidence required for done, and never link a competing run. Adapts the pstack in-your-own-words principle (MIT, cursor/plugins commit 48669ee2546d78385e7ef9373fa389050f03b910); no plugin install, no copied code and no new paid service.
+check: node --test scripts/test-work-receipt.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs; site node --test scripts/test-improve.mjs scripts/test-telegram-webhook.mjs and npm run check:llm
+proof: engine R-390 commit; fail-before new module/tests missing, pass-after engine focused 74/74 and site check:llm 153/153
+status: stale f2b7a1114d57fe3d29d636297b515ced64c73a64
+license: MIT
+
+
+## k-0031
+module: lib/llm/router.js (hosted Ava)
+trap: Task-fit sorting may put discovered free lanes ahead of a healthy preferred lane. Once the discovered attempt cap of two is exhausted, skip additional discovered candidates, not the rest of the ordered list; continue to eligible preferred models within the existing total hop and deadline budgets. Keep zero-price catalog and exact max_price guard, cooldown, confirmed quota, and strict local route isolation. Do not infer a model is superior from catalog capabilities. Synthetic replay and mocked entry only, no live model benchmark or dispatch.
+check: site node --test scripts/test-llm.mjs; R422 candidate regression with three discovered candidates and a healthy preferred, plus total hop/deadline bounds.
+proof: source https://github.com/shycodelix/shycodelix-site/commit/fcb80839ab1afe3f123c084746a1ea4a4c432c93 ; exact source replay: two synthetic discovered 503s wrongly ended the old turn, same replay with continue reaches preferred in three hops, all max_price fields zero. Candidate https://github.com/shycodelix/shycodelix-site/commit/a6967788dc825add907d61d516d439e5dc34a643 ; see canonical R-422 for actual release proof.
+status: live
+license: MIT
+
+
+## k-0032
+module: packages/avante-engine-sdk/src/work-receipt.js; app/api/telegram/webhook/route.server.js
+trap: Hosted receipt durability is not established by a stable ID or process-local Map. Before dispatch, require private durable owner-and-target-bound intent, an atomic claim stable across independent processes, and a worker acceptance contract with exact reconciliation after acceptance or response loss. Do not send another dispatch when the outcome is unknown, and never promote a workflow's successful checks into proof of authorized work. Until the contract is verified, /improve is a read-only plan with no dispatch or invented receipt. Keep past receipts unavailable when ownership/evidence cannot be verified. R421 corrected owner-bound lookup and false completion; R423 is a safety hold, not a durable worker implementation. No new grants, paid service, or disclosure of private receipt data.
+check: Engine node --test scripts/test-work-receipt.mjs; site authenticated mocked webhook, independent cold hosts and zero mutation requests. No live dispatch.
+proof: R421 Engine 56da9cefb811a6879d8191600dcdb052323b46e7 and Shy f2b7a1114d57fe3d29d636297b515ced64c73a64 actual CI and live source. R423 candidate 3df03b82f990e62a585ce6f7950801b716b486b1, not asserted deployed; see canonical R423. Durable cross-instance worker recovery remains open.
+status: partial
+license: MIT
+
+## k-0033
+module: shycodelix-site/lib/penthouse/portrait.js; shycodelix-site/lib/penthouse/avatar.js; shycodelix-site/scripts/test-skyhouse-portrait.mjs; shycodelix-site/scripts/skyhouse-portrait.mjs
+trap: Kanda retro protagonist avatar scalp coverage needs real front, three-quarter, profile and rear/chase views at both LODs. Green geometry budgets hid visible crown/nape gaps; continuous original matte hair backing and regression rays close them without changing the CC0 rig, original default, materials or asset requests. Original/retro close/chase head meshes contain 90,668/21,758/8,894 triangles; stationary draw calls match, not an FPS benchmark. Keep the opt-in pilot reversible and acknowledge pre-existing collar clipping.
+check: site node --test scripts/test-skyhouse-portrait.mjs; CI actual 24 matched 1440/390 browser captures and geometry/request counts.
+proof: https://github.com/shycodelix/shycodelix-site/pull/91 ; https://github.com/shycodelix/shycodelix-site/commit/d47842cd6c040a7fbda05f8855934ce8aa9a49f8 ; https://github.com/shycodelix/shycodelix-site/actions/runs/51654003350
+status: verified
+license: CC0 1.0 (existing Grab3D body); original procedural portrait, no imported image or new external code
+
+## k-0034
+module: shycodelix-site/lib/llm/router.js; shycodelix-site/scripts/test-llm.mjs
+trap: Ava free-lane visibility must be a deterministic total order: task fit descending, finite observed score descending with fresh/unmeasured lanes at 0, then stable preference index ascending. A comparator that switches between task-only and observed-aware modes can cycle; avoid the old measured-only branch and map candidates in one pass. Keep task-fit precedence, cooldown, disabled/unavailable/non-text/non-zero-pricing rejection, confirmed-quota handling, and R-422 failed-lane continuation in place. This fixes ordering only; it does not claim model quality, added probes/retries/time, paid lanes or a speed target.
+check: site node --test scripts/test-llm.mjs and npm run check:llm; engine node --test scripts/test-ava-lessons-verified.mjs.
+proof: site commit ae7bbd778746b4140eb982d838e8181cfea0cfe6; fail-before with old router blob 5edd8f96 at site HEAD: 87 tests, 84 pass, 3 fail (new runChat ordering actual [A,B,C] expected [C,B,A], helper missing, existing transient-429 old order), pass-after 87/87 and combined check:llm 173/173. Site production READY deploy remained rate limited at pass 60.
+status: live
+license: MIT
+
+## k-0035
+module: packages/avante-engine-sdk/src/ui-rune.js; shycodelix-site/lib/openworld/motion.js; shycodelix-site/components/openworld/PauseMenu.js
+trap: Anime.js v5.1.0 scoped media queries, batch revert and externally driven engine update are useful reference patterns, but adding it would be a third animation runtime beside Engine's dependency-free ui-rune springs, Shy GSAP/Lenis/Three and Esports GSAP/Framer Motion. Keep the evaluation reference-only: do not install or vendor Anime.js or duplicate a helper. Shy open-world PauseMenu uses one caller-owned rAF in useSurfaceStyle(settingsOpen); cleanup cancels the frame and the hook is above the early return, but settingsOpen is not reset when parent open turns false, leaving a source-level hidden-spring hypothesis that is not browser-confirmed. No lifecycle fix, duplicate timeline fix or performance claim is proven here.
+check: site node --test scripts/test-pause-prefs.mjs (3/3 static controls); upstream tag commit 271ec6787976305647d63cb4d406a8b3ca4fe447, LICENSE.md blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a, package.json 5.1.0 deps {} optional three/@types/three >=0.150.0; engine node --test scripts/test-ava-lessons-verified.mjs relevant retrieval and unrelated negative.
+proof: site ae7bbd778746b4140eb982d838e8181cfea0cfe6 PauseMenu.js blob 727f16c49f95afc0f65967c5e894ff446c0bc07a and motion.js blob b91cd012c012ce233fc2c3d1029e8ff382f24d4d; docs/ANIME-MOTION-EVALUATION.md; no browser available, no site code change or pin move.
+status: live
+license: MIT reference only (no Anime.js code copied or vendored)
+
+## k-0036
+module: scripts/skill-route.mjs; packages/avante-engine-sdk/src/skills.js; registry/skills.json
+trap: Explicit --entry overrides --surface; Ava CLI routes and reports the same effective surface. Unknown or empty entries fail closed. Telegram and desktop are chat, CLI is command, engine is heartbeat. Automatic skill selection requires a genuine whole-keyword hit before `when` words can rank it. Preserve explicit requests, scope, group, limit two and flaky exclusion. Freeze representative natural-language positives and unrelated negatives before tightening a rule; restore only demonstrated intent phrases, not generic words. This is deterministic routing evidence, not model quality or native/hosted activation.
+check: node --test scripts/test-skills.mjs; node --test scripts/test-ava-lessons-verified.mjs (actual local Ava CLI fresh and cached retrieval). Lauren Tan's independently scored skill evaluation and executable corrections: https://latent.space/p/deep_dive_on_grok_bot_1_0_lauren_tan_matt_palmer_spacexsi/ (24:20, 26:56), https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine (9:28).
+proof: exact base f2b333bfdf5dabcba965543801205435bc893252 real Node fixture 26/36 pass and 10 fail; strict floor alone 31/36; curated candidate 36/36. Frozen 18 cases: baseline intended positive 11/11 but five depended on no-keyword scoring; unrelated zero picks 5/7. Strict floor alone 6/11 and 7/7; final 11/11 and 7/7, every automatic pick has a keyword. No provider, model or paid call.
+status: verified
+license: MIT original implementation and tests; public talks reference only
+
+## k-0037
+module: packages/avante-engine-sdk/src/video-brief.js; packages/avante-engine-sdk/src/video-edit.js; scripts/ava-video.mjs
+trap: Clipfarm reference-only launch teaser draft: zero runnable steps. Frame-exact recipes are explicit opt-in only, sourced from one declared authorized local or synthetic clip. Separate public reference-only inspiration from source identity and factual evidence. Plan compact hook, contrasted original cue descriptions and stable CTA hold on a contiguous output-cadence grid, preserve half-open clip and thumbnail boundaries, short grounded overlay and neutral creative CTA. Treat motion/text/cut timing as proposal, not decoded frames or rendered effect; reference-only or inspiration-only video intent has zero runnable steps and no source eligible for ingest. Brief CLI must not instantiate job store or runner. Existing captions, receipts, ordinary explicit edits and default briefs remain separate, unchanged. No music, model, paid lane, media copying, training, hosted or installed release claim.
+check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test-ava-lessons-verified.mjs fresh/cached relevant retrieval and unrelated negative. Public captioned reference https://www.instagram.com/reel/DgrNN8aPHGM/embed/captioned/ reviewed caption and static poster only, not playback/audio; reference facts unverified.
+proof: f351c5b672340da9fd1ecd31937b75f53d361608 ; actual Node on exact base 0d1686760ec9b661fea785ce955e0a05644b3a67 with new tests 20/26 pass (six named failures); pass-after 26/26, synthetic original silent color-card descriptors, exact selected 120 output grid frames at 30fps, source hash unchanged and corrupted job/history bytes untouched.
+status: verified
+license: MIT original implementation; external post inspiration only, no copied content
+
+## k-0038
+module: qa/vgpu/run.mjs; qa/vgpu/shaders/dusk-fog.wgsl; qa/vgpu/golden.json
+trap: vgpu 0.7.1 is an optional isolated QA-only shader check, never a production renderer or second runtime. Verify the pinned commit, LICENSE blob and package.json blob before use, install exact npm tarballs with --ignore-scripts (skip @vgpu/adapter-node and webgpu postinstall), and verify Dawn/lavapipe binaries by SHA-256. The mock checks command/resource lifecycle only and never proves shader pixels. A real Dawn CPU readback at 16x16 with six fixed golden samples and a stated +/-3 per-channel tolerance accepted the original PS2-palette dusk-fog gradient and rejected the inverted gradient 6/6. vgpu check --require-validation failed closed on invalid WGSL. No speed target, no device performance or visual-gameplay claim; Shy 390/1440 browser captures remain the consumer visual authority.
+check: cd qa/vgpu && npm ci --ignore-scripts && LD_LIBRARY_PATH=<libvulkan+libdrm path> node run.mjs --report report.json; node scripts/check-licences.mjs --media; node --test scripts/test-ava-lessons-verified.mjs relevant retrieval and unrelated negative.
+proof: upstream https://github.com/vercel-labs/vgpu/release v0.7.1 commit 3b54f8d4a5cb1add78965861cb3656b096077b2c, LICENSE blob 23f6a8fb86e7f7a245195757758999c460f53dda, packages/vgpu-api/package.json blob 59334d676abc809cee61e24c95ee709c48ce9d15; measured backend llvmpipe Mesa 25.0.7 (LLVM 19.1.7) CPU via Dawn webgpu 0.4.0, actual pixels (2,1)=[25,33,90,255], (9,1)=[33,33,90,255], (13,4)=[107,82,132,255], (12,7)=[197,107,115,255], (10,10)=[239,165,99,255], (14,14)=[156,148,156,255]; qa/vgpu/report.json.
+status: verified
+license: MIT (vgpu and transitive packages; pixelmatch ISC; @webgpu/types BSD-3-Clause)
+
+## k-0039
+module: packages/avante-engine-sdk/src/video-brief.js; scripts/ava-video.mjs; docs/AVA-CLIPFARM-SERIES-KIT.md
+trap: Ava Clipfarm series kit is request-only, never persistent uniqueness. Explicit bounded 2–8 episode drafts preserve client-owned design tokens and distinct episode IDs within one request. Pair distinct authorized-local or fixture source IDs/assets with matching per-episode transcript and thumbnail; factual headline/context must cite only complete supplied evidence inside that episode's effective output cut, with editorial hypotheses separate. Treat sponsor disclosure as explicit supplied metadata, unknown otherwise. Use validated opaque 4.5:1 text panel contrast, separate normalized safe slots and decorative accent; no actual rendered layout, motion, audio, virality, training, hosted or installed proof. Existing R487/R490 launch and ordinary briefs remain separate. Draft CLI must not create or mutate job store, source, queue, upload, render or post. Reuse R400 calendar context, not external distribution automation.
+check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test-ava-lessons-verified.mjs fresh and cached retrieval, unrelated negative. Public static profile and five captioned embeds recorded in Engine docs; no playback, media download or copied artwork.
+proof: e11544a0fd8d0a4330be4438556a0fbe34888ca9 ; actual Node v24.24.0 fail-before exact engine source with R488 tests 34/42 pass and eight named failures, pass-after 42/42 including paired SDK/embedded fixtures, fresh and corrupt CLI job home, unchanged source digests; no factual truth or media-byte verification asserted from descriptors.
+status: verified
+license: MIT original implementation; third-party visual references only, no copied media
+
+## k-0040
+module: scripts/check-kanda-radio.mjs; registry/kanda-radio.json
+trap: Original Kanda radio fixture only: pin source and audio hashes, verify complete offline decode and distinguish commissioned instrumental test use from voice/stream or public release rights. Force MP3 demux and file-only input protocol, even for a hash-matched local descriptor. FFprobe 7 padded vs 8 gapless duration is not a changed asset: verify exact MPEG packet count and decoded frames; accept only those two packet-bound durations within 10 microseconds, never broaden a timer tolerance. Keep an explicit local asset path, byte/duration/decoded frame budgets, stable fictional artist/release/lineup IDs with home affiliation and eligibility snapshots, and reject ambiguous credits or draft playback. The B2 Superstar instrumental has no samples, weights, borrowed audio or voices. Tool licenses are not composition rights; no consumer playback or public music release, no listening or Korean lyric review, no legal guarantee. Future car radio must be opt-in, lazy, safe to mute/dispose and independent of vehicle simulation.
+check: node --test scripts/test-kanda-radio.mjs; node scripts/check-kanda-radio.mjs --decode; node --test scripts/test-ava-lessons-verified.mjs; docs/KANDA-RADIO-PILOT.md.
+proof: commissioned original source SHA256 d612d5da3fd915188f9b77b13a756c589b8fc603bb8dcd231ce5f13b788aa906; WAV a1f2921a5a52e522d1193d229c26f3757a8825b3fd9ceb3f10c88bf132237bd9 and MP3 2c8ec9a477fde8dfc3d2e797a52ef8c4f0dbab71ccf4f21b6a73f63e50d20bd0 matched two isolated same-environment exports and original. Actual FFprobe 8.0.1 CI159938966028 reports 32.17619 s gapless while original 7.1.6 reports 32.20898 s padded; 1233 MPEG packets ×1152 samples, 1446 trimmed samples. Real decoded 1418970 stereo frames at 44100 Hz, 11351760 float32 bytes, 0 clipped samples, -13 LUFS/-1.0 dBTP, 1031689 encoded bytes. Source and artifact kept non-runtime, no performance claim.
+status: verified
+license: Original commissioned Kanda fixture use; no public release/license certification; offline tool licenses documented separately.
+
+## k-0041
+module: Kanda Afterlight playtesting (Room 03 archive)
+trap: Greybox one playable room or street before adding art or expanding the map. Drive an interaction with player input, read the resulting game state, then leave and check the return position and focus. Label a scripted sequence or render-only frame as such: neither proves player control.
+check: Reference only: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/2edd54a2af7234030770e862b155057df79988be/skills/web-engines/web-game-playtest/SKILL.md . Actual assertions: https://github.com/shycodelix/shycodelix-site/blob/07ed01712976921517d4e59e7002fe70aad87020/scripts/workbench-browser.mjs#L181-L292 .
+proof: https://github.com/shycodelix/shycodelix-site/actions/runs/51749831485/job/159981085364 — Room 03 archive: W then D moved the walk state above 0.8 then below 0.2. ArrowRight turned the book page; two turns rotated a cartridge at least π radians and Escape cleared the hand. Clicking Return restored exact shelf x/z and canvas focus. Keyboard/mouse at 390×844 and 1440×900, DPR 2; not touch, physical hardware, background-tab, keyboard exit/focus trap, Studio PC or a playable Seoul street.
+status: verified
+license: Original project observations; Apache-2.0 playtest reference, no code or assets imported.
+
+## k-0042
+module: lib/penthouse/bedside-light.js; lib/penthouse/home.js; lib/penthouse/prep.js
+trap: A real light never reaches an unlit baked GLB, so a lamp can light the floor and leave the bed beside it unchanged. Keep an immutable copy of the vertex colours, add a bounded share per lamp, and write only when a switch changes or the model arrives late. Compare rendered pixels before trusting a passing test: the first tuning passed every numeric check and moved the linen 2 to 4 levels out of 255, which nobody can see. Assert a floor on the mean change over a whole surface, not a peak near the lamp.
+check: node --test scripts/test-bedside-light.mjs; node scripts/kanda-bedside-browser.mjs <origin> "" mobile|desktop|missing
+proof: shycodelix-site PR #101 merged as 08d9c45eaaddd2e00ccaf45237a45011adfe06dc; CI run 51769777072 passed the browser flows; the bedside browser check passed on production in mobile, desktop and missing-model views (2026-12-25).
+status: verified
+license: MIT original implementation; no new assets or dependencies

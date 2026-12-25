@@ -28,6 +28,7 @@ import {
   createFccClient, fccBaseUrl, fccSecretValues, validateFccConfig,
 } from "../packages/avante-engine-sdk/src/fcc.js";
 import { redactText } from "../packages/avante-engine-sdk/src/apps.js";
+import { cutTextAt } from "../packages/avante-engine-sdk/src/text-cut.js";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
 import { fccDoctor, fccLogTail, fccStatus, startFcc, stopFcc } from "./lib/fcc-runtime.mjs";
 import { transcribeVoiceNote } from "./lib/fcc-voice.mjs";
@@ -66,7 +67,7 @@ function runtime({ root = ROOT, env = process.env } = {}) {
   return { config, store, secrets, client };
 }
 
-async function main(argv, { env = process.env, stdout = console.log, stderr = console.error } = {}) {
+async function main(argv, { env = process.env, stdout = console.log, stderr = console.error, client: injectedClient = null } = {}) {
   const [verb = "status", ...rest] = argv;
   const json = rest.includes("--json");
   const root = ROOT;
@@ -116,7 +117,8 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
     return 0;
   }
 
-  const { config, store, secrets, client } = runtime({ root, env });
+  let { config, store, secrets, client } = runtime({ root, env });
+  if (injectedClient) client = injectedClient;
 
   if (verb === "status" || verb === "health") {
     const status = await fccStatus(config, env);
@@ -201,7 +203,7 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
     stdout(`endpoint: ${result.endpointUrl}`);
     stdout(`model: ${result.model || "not named by router"}`);
     stdout(`response time: ${ms} ms`);
-    stdout(`reply: ${result.text.slice(0, 120)}`);
+    stdout(`reply: ${cutTextAt(result.text, 120)}`);
     return 0;
   }
 

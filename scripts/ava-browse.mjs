@@ -7,6 +7,7 @@
      node scripts/ava-browse.mjs --click "a.more"
      node scripts/ava-browse.mjs --type "#q" "hello"
      node scripts/ava-browse.mjs --shot /tmp/page.png
+     node scripts/ava-browse.mjs --ocr /tmp/page.png
      node scripts/ava-browse.mjs --needs-auth https://site.example/login --reason 2fa
      node scripts/ava-browse.mjs --auth-done
      node scripts/ava-browse.mjs --pending
@@ -163,7 +164,7 @@ function arg(name, fallback = "") {
 }
 function freeArgs() {
   const out = [];
-  const takesValue = new Set(["open", "click", "type", "shot", "needs-auth", "reason", "auth-done", "pending"]);
+  const takesValue = new Set(["open", "click", "type", "shot", "ocr", "needs-auth", "reason", "auth-done", "pending"]);
   for (let i = 2; i < process.argv.length; i += 1) {
     const part = process.argv[i];
     if (part.startsWith("--")) {
@@ -339,6 +340,20 @@ async function main() {
     return 0;
   }
 
+  if (has("ocr")) {
+    const answer = await send({ op: "ocr", path: arg("ocr") });
+    if (!answer.ok) {
+      console.error(`ava-browse: ${answer.error}`);
+      return 1;
+    }
+    if (answer.text === undefined) {
+      console.log(answer.line);
+      return 0;
+    }
+    console.log(answer.text);
+    return 0;
+  }
+
   if (has("close")) {
     const info = workerAddress();
     if (!info) {
@@ -382,7 +397,7 @@ async function main() {
     return 0;
   }
 
-  console.error("usage: ava-browse --open <url> | --snapshot | --click <sel> | --type <sel> <text> | --shot <path> | --needs-auth <url> [--reason 2fa] | --auth-done [id] | --pending | --close | --check | \"/browse <url>\"");
+  console.error("usage: ava-browse --open <url> | --snapshot | --click <sel> | --type <sel> <text> | --shot <path> | --ocr <path> | --needs-auth <url> [--reason 2fa] | --auth-done [id] | --pending | --close | --check | \"/browse <url>\"");
   return 2;
 }
 

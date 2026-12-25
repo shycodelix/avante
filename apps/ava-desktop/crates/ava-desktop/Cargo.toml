@@ -27,5 +27,5 @@ global-hotkey = "=0.11.0"
 notify-rust = { version = "=4.11.3", default-features = false, features = ["z"] }
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-manual-roots"] }
 
-[dev-dependencies]
+getrandom = "0.3"
 tempfile = "3"

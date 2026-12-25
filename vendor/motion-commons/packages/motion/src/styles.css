@@ -1,0 +1,253 @@
+/* Motion Commons — opt-in stylesheet. All effects honor prefers-reduced-motion. */
+
+/* #622: a visible focus indicator for every interactive element in every app. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent, #0b5fff);
+  outline-offset: 2px;
+}
+
+.hf-reveal,
+.hf-image,
+.hf-text__unit {
+  --hf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity var(--hf-duration, 700ms) var(--hf-ease) var(--hf-delay, 0ms),
+    transform var(--hf-duration, 700ms) var(--hf-ease) var(--hf-delay, 0ms),
+    filter var(--hf-duration, 700ms) var(--hf-ease) var(--hf-delay, 0ms),
+    clip-path var(--hf-duration, 700ms) var(--hf-ease) var(--hf-delay, 0ms);
+}
+
+.hf-reveal {
+  opacity: 1;
+}
+
+.hf-reveal[data-state="hidden"] {
+  will-change: opacity, transform, filter;
+}
+
+.hf-reveal[data-state="hidden"] {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--hf-x, 0px), var(--hf-y, 1.5rem), 0)
+    scale(var(--hf-scale, 1));
+  filter: blur(var(--hf-blur, 0px));
+}
+
+.hf-reveal[data-state="visible"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Clip lives on an inner shell so the observed node stays measurable. */
+.hf-reveal--clip .hf-reveal__clip {
+  display: block;
+  transition: clip-path var(--hf-duration, 700ms) var(--hf-ease) var(--hf-delay, 0ms);
+}
+
+.hf-reveal--clip[data-state="hidden"] .hf-reveal__clip {
+  clip-path: inset(0 0 100% 0);
+}
+
+.hf-reveal--clip[data-state="visible"] .hf-reveal__clip {
+  clip-path: inset(0 0 0 0);
+}
+
+.hf-parallax {
+  transform: translate3d(var(--hf-px, 0px), var(--hf-py, 0px), 0);
+}
+
+.hf-parallax[data-animating="true"] {
+  will-change: transform;
+}
+
+.hf-pin {
+  position: relative;
+  height: calc(100vh + var(--hf-pin-length, 100vh));
+  height: calc(100svh + var(--hf-pin-length, 100vh));
+}
+
+.hf-pin__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hf-pin[data-reduced="true"] {
+  height: auto;
+}
+
+.hf-pin[data-reduced="true"] .hf-pin__stage {
+  position: relative;
+  height: auto;
+  min-height: 100vh;
+}
+
+.hf-text__word {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.24em;
+}
+
+.hf-text__word:last-child {
+  margin-right: 0;
+}
+
+.hf-text__unit {
+  display: inline-block;
+}
+
+.hf-text--inView[data-state="hidden"] .hf-text__unit {
+  will-change: opacity, transform, filter;
+}
+
+/* #619: scroll mode drives units with a CSS variable, not per-frame inline transforms. */
+.hf-text--scroll .hf-text__unit {
+  opacity: var(--hf-unit-local, 1);
+  transform: translate3d(0, calc((1 - var(--hf-unit-local, 1)) * 0.7em), 0);
+  filter: blur(calc((1 - var(--hf-unit-local, 1)) * 4px));
+}
+
+.hf-text--inView[data-state="hidden"] .hf-text__unit {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0.8em, 0) rotate(2deg);
+  filter: blur(4px);
+}
+
+.hf-text--inView[data-state="visible"] .hf-text__unit {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.hf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+  Observe `.hf-image` (unclipped). Apply clip-path on `.hf-image__clip` so
+  Chromium IntersectionObserver can still report intersection while hidden.
+*/
+.hf-image {
+  position: relative;
+}
+
+.hf-image[data-state="hidden"] {
+  pointer-events: none;
+}
+
+.hf-image__clip {
+  overflow: hidden;
+  clip-path: var(--hf-clip-visible, inset(0 0 0 0));
+  transition: clip-path var(--hf-duration, 900ms) var(--hf-ease, cubic-bezier(0.22, 1, 0.36, 1))
+    var(--hf-delay, 0ms);
+}
+
+.hf-image[data-state="hidden"] .hf-image__clip {
+  clip-path: var(--hf-clip-hidden, inset(0 0 100% 0));
+}
+
+.hf-image[data-scroll="true"] .hf-image__clip,
+.hf-image[data-scroll="true"] .hf-image__inner {
+  transition: none;
+}
+
+.hf-image[data-state="visible"] .hf-image__clip {
+  clip-path: var(--hf-clip-visible, inset(0 0 0 0));
+}
+
+.hf-image__inner {
+  transform: scale(var(--hf-image-scale, 1));
+  transition: transform var(--hf-duration, 900ms) var(--hf-ease, cubic-bezier(0.22, 1, 0.36, 1))
+    var(--hf-delay, 0ms);
+}
+
+.hf-video,
+.hf-frames {
+  position: relative;
+  overflow: hidden;
+}
+
+.hf-video video,
+.hf-frames canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-reveal,
+  .hf-parallax,
+  .hf-text__unit {
+    will-change: auto !important;
+  }
+
+  /* #610: one shared reset so per-app scroll-behavior overrides cannot win. */
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  [data-reduced="true"] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .hf-reveal,
+  .hf-image,
+  .hf-image__inner,
+  .hf-text__unit {
+    transition: none !important;
+  }
+
+  .hf-reveal[data-state="hidden"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+
+  .hf-text--inView[data-state="hidden"] .hf-text__unit {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .hf-image[data-state="hidden"] .hf-image__clip,
+  .hf-reveal--clip[data-state="hidden"] .hf-reveal__clip {
+    clip-path: var(--hf-clip-visible, inset(0 0 0 0));
+  }
+
+  .hf-parallax {
+    transform: none !important;
+  }
+}
+
+/* #626: non-deliverable demo CTAs are visibly disabled, not fake links. */
+[data-demo-cta] {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.demo-note {
+  display: block;
+  margin-top: 0.35rem;
+  font: 500 0.72rem var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  color: var(--muted, #a29f98);
+}
+
+/* #620: cursor position is a CSS variable, never an inline layout property. */
+.hf-cursor-x { left: calc(var(--hf-cursor, 0) * 100%); }
+.hf-cursor-y { top: calc(var(--hf-cursor, 0) * 100%); }

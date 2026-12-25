@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { absorbRecord, noticeEntry, verifyBeforeClose, licenseAccepted } from "./ai-cli.js";
+import { cutTextAt } from "./text-cut.js";
 
 export { absorbRecord, noticeEntry, verifyBeforeClose, licenseAccepted };
 
@@ -26,7 +27,7 @@ export function sourceNote({ url = "", title = "", text = "", licence = "", comm
     url: String(url || ""),
     title: String(title || ""),
     // The lesson, capped: a note is a pointer at the source, not a copy of it.
-    text: String(text || "").slice(0, 4000),
+    text: cutTextAt(String(text || ""), 4000),
     licence: String(licence || ""),
     commit: String(commit || ""),
     adopted: false,

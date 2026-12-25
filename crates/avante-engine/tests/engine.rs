@@ -661,6 +661,52 @@ fn the_car_backs_out_of_a_corner() {
     assert!(world.player[2] > 0.5, "the body backed away: {}", world.player[2]);
 }
 
+#[test]
+fn reverse_steering_mirrors_without_turning_at_rest_or_leaving_a_wall() {
+    fn drive(steer: f32, brake: f32, wall: bool) -> World {
+        let mut world = World::new(8);
+        world.driving = true;
+        world.player = [0.0, 0.7, 0.0];
+        if wall {
+            world.spawn_box([-10.0, 0.0, 3.0], [10.0, 2.0, 3.5]);
+        }
+        let input = Input {
+            steer,
+            brake,
+            auto_shift: true,
+            ..Input::default()
+        };
+        for _ in 0..240 {
+            world.step_drive(&input);
+        }
+        world
+    }
+
+    let (left, right) = (drive(-1.0, 1.0, false), drive(1.0, 1.0, false));
+    assert!(
+        left.car.heading > 0.05 && right.car.heading < -0.05,
+        "opposite reverse yaw: {}, {}",
+        left.car.heading,
+        right.car.heading
+    );
+    assert!(
+        left.player[0] < -0.04 && right.player[0] > 0.04,
+        "the chassis follows the reverse yaw"
+    );
+    assert!((left.car.heading + right.car.heading).abs() < 1e-5);
+    assert!((left.player[0] + right.player[0]).abs() < 1e-5);
+    for world in [left, right] {
+        assert!((-8.0..-0.5).contains(&world.car.speed));
+        assert!(world.player[2] > 0.5);
+    }
+    let straight = drive(0.0, 1.0, false);
+    assert_eq!((straight.car.heading, straight.player[0]), (0.0, 0.0));
+    let parked = drive(1.0, 0.0, false);
+    assert_eq!((parked.car.heading, parked.player), (0.0, [0.0, 0.7, 0.0]));
+    let blocked = drive(1.0, 1.0, true);
+    assert!(blocked.player[2] <= 3.0 - blocked.car_radius + 1e-5);
+}
+
 /* ---------- the `.avante.json` input schema ---------- */
 
 /// A minimal valid input document. Every refusal test below is this string with

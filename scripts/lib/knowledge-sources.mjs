@@ -12,6 +12,8 @@ import { join, relative } from "node:path";
 import { knowledgeDocsFromParts, buildKnowledgeIndex } from "../../packages/avante-engine-sdk/src/ava-index.js";
 import { ANDREW_RULES_PATH } from "../../packages/avante-engine-sdk/src/rules-file.js";
 
+const LEDGER_MAX_BYTES = 2_000_000;
+
 function readText(path, maxBytes = 400000) {
   try {
     const stat = statSync(path);
@@ -73,7 +75,7 @@ export function collectKnowledgeParts({ root, nightDir = "", secrets = [] } = {}
     lessonsText: readText(join(root, "knowledge/LESSONS.md")),
     lessonsJournal: readText(join(root, "memory/lessons.jsonl")),
     feedsText: readText(join(root, "memory/feeds.jsonl")),
-    roadmapText: readText(join(root, "ROADMAP_LEDGER.md")),
+    roadmapText: readText(join(root, "ROADMAP_LEDGER.md"), LEDGER_MAX_BYTES),
     reports,
     rulesText: readText(join(root, ANDREW_RULES_PATH)),
     secrets,

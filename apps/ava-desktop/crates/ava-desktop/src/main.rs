@@ -1,3 +1,4 @@
+mod export;
 mod app;
 mod process;
 
@@ -21,14 +22,66 @@ fn main() {
 
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!("ava-desktop {} — Ava for the desktop", ava_core::VERSION);
-        println!("usage: ava-desktop [--doctor] [--smoke-chat <text>] [--version]");
+        println!("usage: ava-desktop [--doctor] [--smoke-chat <text>] [--smoke-export <cancel|complete>] [--version]");
         println!("  --doctor            check every bundled runtime and exit with JSON");
         println!("  --smoke-chat TEXT   launch, send one message through the composer, print the result and exit");
+        println!("  --smoke-export PHASE  offline fixture-only installed export diagnostic (cancel or complete)");
+        #[cfg(target_os = "linux")]
+        println!("  --smoke-local-mock  isolated installed Linux diagnostic; protected MOCK only, no model");
+        #[cfg(target_os = "linux")]
+        println!("  --smoke-local-real  isolated installed Linux diagnostic; exact licensed test fixture required");
         return;
     }
     if args.iter().any(|a| a == "--version") {
         println!("ava-desktop {} ({})", ava_core::VERSION, process::os_name());
         return;
+    }
+
+    let export_smoke = if args.iter().any(|a| a == "--smoke-export") {
+        if args.len() != 2 || args[0] != "--smoke-export" || !matches!(args[1].as_str(), "cancel" | "complete") ||
+            std::env::var("AVA_OFFLINE").ok().as_deref() != Some("1") ||
+            std::env::var("AVA_SMOKE_EXPORT").ok().as_deref() != Some("1") ||
+            std::env::var_os("AVA_DATA_DIR").is_none() || std::env::var_os("AVA_RESOURCE_DIR").is_some() ||
+            !data.root().is_absolute() || data.root().is_symlink() ||
+            data.root().file_name().and_then(|s| s.to_str()) != Some("export-smoke") ||
+            !data.root().join("fixture.mp4").is_file()
+        {
+            eprintln!("smoke-export: use an explicit isolated export-smoke data folder with fixture.mp4, offline mode and installed resources");
+            std::process::exit(2);
+        }
+        Some(args[1].as_str())
+    } else { None };
+
+    let local_mock = args.iter().any(|a| a == "--smoke-local-mock");
+    if local_mock {
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("smoke-local-mock: installed Linux diagnostic only");
+            std::process::exit(2);
+        }
+        #[cfg(target_os = "linux")]
+        {
+            if !app::smoke_local_mock::allowed(&args, &data, &res) {
+                eprintln!("smoke-local-mock: requires isolated fresh fixture data, installed resources and offline loopback-only namespace");
+                std::process::exit(2);
+            }
+        }
+    }
+
+    let local_real = args.iter().any(|a| a == "--smoke-local-real");
+    if local_real {
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("smoke-local-real: installed Linux diagnostic only");
+            std::process::exit(2);
+        }
+        #[cfg(target_os = "linux")]
+        {
+            if !app::smoke_local_real::allowed(&args, &data, &res) {
+                eprintln!("smoke-local-real: requires isolated fresh fixture data, installed resources and offline loopback-only namespace");
+                std::process::exit(2);
+            }
+        }
     }
 
     if let Err(e) = data.ensure() {
@@ -49,6 +102,32 @@ fn main() {
         let report = process::doctor(&res, &data);
         print_json(&report);
         std::process::exit(if report.ok { 0 } else { 2 });
+    }
+
+    #[cfg(target_os = "linux")]
+    if local_mock {
+        if let Err(e) = app::smoke_local_mock::run(data, res) {
+            eprintln!("R-439 local mock smoke: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    #[cfg(target_os = "linux")]
+    if local_real {
+        if let Err(e) = app::smoke_local_real::run(data, res) {
+            eprintln!("R-448 local real smoke: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    if let Some(phase) = export_smoke {
+        if let Err(e) = app::smoke_export::run(data, res, phase) {
+            eprintln!("R-384 export smoke: {e}");
+            std::process::exit(1);
+        }
+        return;
     }
 
     let smoke_text = args

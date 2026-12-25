@@ -12,6 +12,7 @@
 import { resolveTurnCap, runAgentTurn } from "./ava-agent.js";
 import { scrubSecrets } from "./ava-secrets.js";
 import { createTelegramTurn, intentLine, turnCapFromConfig } from "./telegram-turn.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const BOT_HANDLE = "@avanteenginebot";
 export const TELEGRAM_API_BASE = "https://api.telegram.org";
@@ -109,7 +110,7 @@ function toolSummary(output) {
   const text = String(output ?? "").replace(/\s+/g, " ").trim();
   if (!text) return "";
   if (/^[{[].*[}\]]$/.test(text)) return "done";
-  return text.slice(0, 120);
+  return cutTextAt(text, 120);
 }
 
 /**

@@ -15,7 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,11 +38,13 @@ import { validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
-const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents"]);
+const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences"]);
+// licences/ holds canonical licence texts (for example the CC0 1.0 text); an
+// identical public licence file is a licence record, not vendor code.
 // A one-line Python runtime pin that predates vendor/openprospect and is pinned
 // equal to vendor/free-claude-code/.python-version by test-fcc. It is generic
 // runtime metadata, not vendor code, so the copy guard skips only this path.
-const COPY_SKIP_FILES = new Set([".python-version"]);
+const COPY_SKIP_FILES = new Set([".python-version", "licences/awesome-motion-design-LICENSE.txt"]);
 // Presenton bundles third-party OFL fonts (DM Sans, EB Garamond) that Avante
 // already has in apps/ava-desktop/assets/fonts and its site builds. Font files
 // and their OFL texts are assets, not vendor code, so the copy guard skips that
@@ -57,7 +59,8 @@ export function vendorDigests(root, folder) {
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
-      const stat = statSync(full);
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) continue;
       if (stat.isDirectory()) walk(full);
       else if (stat.isFile() && stat.size <= 5_000_000) {
         const rel = relative(base, full).split("\\").join("/");

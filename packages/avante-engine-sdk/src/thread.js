@@ -182,6 +182,14 @@ export function appendTurns(text, turns = [], { day = "", who = "", role = "" } 
  * The summary of a run of turns. A pure function of those turns: the same turns
  * give the same words, which is what lets a second fold write nothing.
  */
+const clipFoldText = (text, max = 72) => {
+  if (text.length <= max) return text;
+  let end = max;
+  const code = text.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end -= 1;
+  return `${text.slice(0, end)}…`;
+};
+
 export function foldText(turns = []) {
   const count = turns.length;
   if (!count) return "";
@@ -190,7 +198,7 @@ export function foldText(turns = []) {
   const span = first && last ? `${first} to ${last}` : first || last || "no day";
   const lines = turns.map((turn) => {
     const words = String(turn.text).replace(/\s+/g, " ").trim();
-    const short = words.length > 72 ? `${words.slice(0, 72)}…` : words;
+    const short = clipFoldText(words);
     return `${turn.who || "someone"} (${turn.role || "user"}): ${short}`;
   });
   return `${count} turn${count === 1 ? "" : "s"}, ${span}: ${lines.join(" | ")}`;
@@ -297,15 +305,32 @@ export function promptThread(text = "", { keep = KEEP_TURNS } = {}) {
   };
 }
 
+// Native JSONL user records can contain escaped line breaks. Quote these
+// historical values as one prompt record; do not change readback or the writer.
+const HISTORY_MARKUP = {
+  "<": "\\u003c", ">": "\\u003e", "\r": "\\r", "\n": "\\n",
+  "\u0085": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029",
+};
+const historyMarkup = (text) => String(text).replace(/[<>\r\n\u0085\u2028\u2029]/g, (c) => HISTORY_MARKUP[c]);
+
+function historyTurn(turn) {
+  const who = turn.who || "someone";
+  const role = turn.role || "user";
+  if (/[\r\n\u0085\u2028\u2029]/.test(turn.text)) {
+    return `historical multiline turn (quoted JSON): ${historyMarkup(JSON.stringify({ who, role, text: turn.text }))}`;
+  }
+  return `${who} (${role}): ${turn.text}`;
+}
+
 /** The block the prompt carries: the fold, then the turns, named and closed. */
 export function threadBlock(text = "", { keep = KEEP_TURNS } = {}) {
   const { fold, turns } = promptThread(text, { keep });
   if (!fold && !turns.length) return "";
   const parts = ["<ava-thread>"];
-  if (fold) parts.push(`earlier turns, folded: ${fold}`);
+  if (fold) parts.push(`earlier turns, folded: ${historyMarkup(fold)}`);
   if (turns.length) {
     parts.push("the last turns, word for word:");
-    for (const turn of turns) parts.push(`${turn.who || "someone"} (${turn.role || "user"}): ${turn.text}`);
+    for (const turn of turns) parts.push(historyTurn(turn));
   }
   parts.push("</ava-thread>", "");
   return parts.join("\n");

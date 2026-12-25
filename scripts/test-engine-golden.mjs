@@ -146,3 +146,36 @@ test("the mirror replays the shared golden scenario", async () => {
     engine.dispose();
   }
 });
+
+test("reverse steering mirrors without turning at rest or leaving a wall", async () => {
+  async function drive(steer, brake, { wall = false, batch = 1 } = {}) {
+    const engine = await createEngine({ seed: 8 });
+    assert.equal(engine.backend, "js");
+    engine.setDriving(true);
+    if (wall) engine.spawnBox({ x: -10, y: 0, z: 3 }, { x: 10, y: 2, z: 3.5 });
+    for (let i = 0; i < 240; i += batch)
+      engine.advance(batch / 120, { steer, brake });
+    const result = engine.cartridge();
+    engine.dispose();
+    assert.equal(result.ticks, 240);
+    return result;
+  }
+
+  const [left, right] = await Promise.all([drive(-1, 1), drive(1, 1)]);
+  assert.ok(left.car.heading > .05 && right.car.heading < -.05,
+    `opposite reverse yaw: ${left.car.heading}, ${right.car.heading}`);
+  assert.ok(left.player[0] < -.04 && right.player[0] > .04, "the chassis follows the reverse yaw");
+  assert.ok(Math.abs(left.car.heading + right.car.heading) < 1e-5);
+  assert.ok(Math.abs(left.player[0] + right.player[0]) < 1e-5);
+  for (const result of [left, right]) {
+    assert.ok(result.car.speed >= -8 && result.car.speed < -.5);
+    assert.ok(result.player[2] > .5);
+  }
+  assert.deepEqual(await drive(1, 1, { batch: 2 }), right, "60 Hz host feeds the same 120 Hz ticks");
+  const straight = await drive(0, 1);
+  assert.deepEqual([straight.car.heading, straight.player[0]], [0, 0]);
+  const parked = await drive(1, 0);
+  assert.deepEqual([parked.car.heading, parked.player], [0, [0, .7, 0]]);
+  const blocked = await drive(1, 1, { wall: true });
+  assert.ok(blocked.player[2] <= 3 - 1.05 + 1e-5);
+});

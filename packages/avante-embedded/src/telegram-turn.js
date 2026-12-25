@@ -24,6 +24,7 @@
 
 import { TELEGRAM_LIMIT, chunkReply } from "./ai-cli.js";
 import { scrubSecrets } from "./ava-secrets.js";
+import { cutTextAt } from "./text-cut.js";
 
 /** Telegram's 20 messages per second group and 20 edits per minute; the cap we keep is 20 calls / 5 s. */
 export const TELEGRAM_CALL_LIMIT = Object.freeze({ calls: 20, windowMs: 5000 });
@@ -53,7 +54,7 @@ export function intentLine(name = "tool", args = {}) {
     for (const key of keys) if (args[key] !== undefined && args[key] !== null && String(args[key]).trim()) return String(args[key]).trim();
     return "";
   };
-  const clip = (text) => String(text).replace(/\s+/g, " ").slice(0, 80);
+  const clip = (text) => cutTextAt(String(text).replace(/\s+/g, " "), 80);
   if (["read_file", "read", "open_file", "cat"].includes(tool)) return `reading ${clip(value(["path", "file", "url"]) || "a file")}`;
   if (["write_file", "write", "edit_file", "edit", "patch"].includes(tool)) return `editing ${clip(value(["path", "file"]) || "a file")}`;
   if (["run", "shell", "exec", "bash", "terminal"].includes(tool)) return `running ${clip(value(["command", "cmd", "script"]) || "a command")}`;
@@ -258,7 +259,7 @@ export function createTelegramTurn({
       }
       const stopLine = failure
         ? `stopped: ${failure?.message || failure}`
-        : result?.summary || result?.stop || (result?.answer ? `done: ${String(result.answer).slice(0, 120)}` : "stopped: the turn ended without a summary");
+        : result?.summary || result?.stop || (result?.answer ? `done: ${cutTextAt(String(result.answer), 120)}` : "stopped: the turn ended without a summary");
       if (!summaryPosted || statusText !== clean(stopLine)) {
         try { await postSummary(stopLine); } catch (error) { if (!failure) failure = error; }
       }

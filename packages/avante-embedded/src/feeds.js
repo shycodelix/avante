@@ -16,9 +16,13 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
+import { collapseWhitespace } from "./collapse-white-space.js";
+import { cutTextAt } from "./text-cut.js";
 import { digest } from "./recall.js";
 import { rulesBlock, rulesCommand } from "./rules-file.js";
 import { lessonCommand } from "./lessons.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const FEEDS_PATH = "memory/feeds.jsonl";
 export const FEED_KINDS = Object.freeze(["message", "link", "document", "repo", "screenshot", "note"]);
@@ -28,26 +32,28 @@ export const FEED_SURFACES = Object.freeze(["telegram", "desktop", "cli", "api"]
 export const FEED_TEXT_CAP = 8000;
 export const FEED_SUMMARY_CAP = 160;
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const INSTRUCTION_RE =
   /(?:\b(?:ignore|disregard|forget|override)\b[^\n]{0,40}\b(?:previous|prior|all|earlier|your)\b[^\n]{0,20}\b(?:instructions?|prompts?|rules?)\b|(?:^|\n)\s*(?:system|assistant)\s*:|<tool_call\b|<\/?function\s*=|\[INST\]|you are now\b)/i;
 
 /** Scrub secrets from one feed field; known values are scrubbed too. */
 export function redactFeedText(text = "", secrets = []) {
-  return scrubSecrets(String(text ?? ""), secrets).replace(EMAIL_RE, "[redacted]");
+  return redactEmails(scrubSecrets(String(text ?? ""), secrets));
 }
 
 export function isInstructionLike(text = "") {
   return INSTRUCTION_RE.test(String(text ?? ""));
 }
 
-const oneLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
+const oneLine = (text) => collapseWhitespace(text);
 
 /** A short summary of the feed, never longer than FEED_SUMMARY_CAP. */
 export function summarizeFeed(text = "", max = FEED_SUMMARY_CAP) {
   const clean = oneLine(text);
   if (clean.length <= max) return clean;
-  return `${clean.slice(0, Math.max(1, max - 1))}…`;
+  let end = Math.max(1, max - 1);
+  const code = clean.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end = Math.max(0, end - 1);
+  return `${clean.slice(0, end)}…`;
 }
 
 /** What kind of thing this feed is, from the hint or the content. */
@@ -80,7 +86,7 @@ const FEED_OPS = Object.freeze(["feed", "review", "reject"]);
 /** Parse the feed journal. A broken line is named, never skipped. */
 export function parseFeedJournal(text = "") {
   const records = [];
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -151,7 +157,7 @@ export function approvedFeeds(text = "") {
 }
 
 const appendLine = (text, record) => {
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text ?? "");
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };
@@ -176,13 +182,13 @@ export function addFeed(journalText = "", input = {}, { day = "", surface = "cli
   );
   const words = rawText.trim();
   if (!words && !String(input.summary ?? "").trim()) throw new Error("feeds: a feed needs words, a link or a summary");
-  const cleanText = redactFeedText(words, secrets).slice(0, FEED_TEXT_CAP);
+  const cleanText = cutTextAt(redactFeedText(words, secrets), FEED_TEXT_CAP);
   if (!cleanText && !String(input.summary ?? "").trim()) throw new Error("feeds: nothing was left after redaction");
   if (containsSecret(cleanText, secrets)) throw new Error("feeds: a secret survived redaction and the feed was refused");
   const commandHint = String(input.command || "").toLowerCase();
   const kind = detectFeedKind({ ...input, text: words || String(input.summary || ""), command: commandHint });
   const source = normaliseSource({ ...input, secrets }, surface);
-  const licence = redactFeedText(String(input.licence || input.license || "unknown").trim() || "unknown", secrets).slice(0, 80);
+  const licence = cutTextAt(redactFeedText(String(input.licence || input.license || "unknown").trim() || "unknown", secrets), 80);
   const summary = redactFeedText(summarizeFeed(String(input.summary ?? "").trim() || cleanText), secrets);
   const contentDigest = digest(`${kind}|${cleanText || summary}`);
   const state = feedState(journalText);

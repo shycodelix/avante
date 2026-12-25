@@ -275,6 +275,38 @@ test("model tool call parsing reads one tag or one JSON object", () => {
   assert.equal(json.toolCalls[0].args.command, "ls");
 });
 
+test("a tool call with malformed JSON is repaired so the tool still runs", () => {
+  const tag = parseModelToolCalls('check <tool name="write_file">{"path":"notes.js","body":"hi",}</tool>');
+  assert.equal(tag.toolCalls[0].name, "write_file");
+  assert.equal(tag.toolCalls[0].args.path, "notes.js");
+  assert.equal(tag.toolCalls[0].args.body, "hi");
+  assert.equal(tag.text, "check");
+  const open = parseModelToolCalls('{"tool":"run","args":{"command":"ls","cwd":"repo"}');
+  assert.equal(open.toolCalls[0].name, "run");
+  assert.equal(open.toolCalls[0].args.command, "ls");
+  assert.equal(open.toolCalls[0].args.cwd, "repo");
+  assert.deepEqual(parseModelToolCalls("not json").toolCalls, []);
+});
+
+test("free text tool request becomes a typed action through TypeChat", async () => {
+  const { translateToolAction } = await import("../packages/avante-engine-sdk/src/typed-action.js");
+  const embedded = await translateToolAction('Sure, I will run it: {"tool":"run","args":{"command":"ls"}}');
+  assert.equal(embedded.toolCalls[0].name, "run");
+  assert.equal(embedded.toolCalls[0].args.command, "ls");
+  assert.equal(embedded.toolCalls[0].typed, true);
+  const tag = await translateToolAction('check <tool name="write_file">{"path":"notes.js","text":"hi",}</tool>');
+  assert.equal(tag.toolCalls[0].name, "write_file");
+  assert.equal(tag.toolCalls[0].args.path, "notes.js");
+  assert.equal(tag.toolCalls[0].args.text, "hi");
+  assert.equal(tag.text, "check");
+  const missing = await translateToolAction('{"tool":"run","args":{}}');
+  assert.deepEqual(missing.toolCalls, [], "a typed action with a missing required argument is rejected");
+  assert.match(missing.reason, /args\.command/);
+  const prose = await translateToolAction("just words");
+  assert.deepEqual(prose.toolCalls, []);
+  assert.equal(prose.text, "just words");
+});
+
 /* ----------------------------- Telegram UI ----------------------------- */
 
 test("one status bubble is edited in place: Working — 5 min — iteration 18/60", async () => {

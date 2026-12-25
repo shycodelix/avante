@@ -23,6 +23,9 @@
    --------------------------------------------------------------------------- */
 
 import { authHeaders, buildRequest, normalizeResponse, writePreview } from "./apps-providers.js";
+import { stableStringify } from "./fast-json-stable-stringify.js";
+import { cutTextAt } from "./text-cut.js";
+export { stableStringify };
 
 export const APP_AUTH_KINDS = Object.freeze(["oauth", "api_key", "pat"]);
 export const APP_TOOL_KINDS = Object.freeze(["list", "read", "write"]);
@@ -230,13 +233,6 @@ export function fingerprint(value) {
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return `${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
-}
-
-export function stableStringify(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
 }
 
 /** Parse the append-only confirmation journal. A bad line is named, not guessed. */
@@ -459,8 +455,8 @@ export function createApps({
       app: request.app,
       tool: request.tool,
       binding: request.binding,
-      phrase: redactText(String(phrase).slice(0, 160), secrets),
-      by: redactText(String(by).slice(0, 80), secrets),
+      phrase: redactText(cutTextAt(String(phrase), 160), secrets),
+      by: redactText(cutTextAt(String(by), 80), secrets),
       at: new Date(at).toISOString(),
     };
     try { appendEvent(event); } catch (error) { return { ok: false, error: plainError("no_store", String(error.message || error)) }; }

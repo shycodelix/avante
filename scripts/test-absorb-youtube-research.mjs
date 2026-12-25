@@ -70,7 +70,7 @@ function seeded(seed) {
 
 test("the YouTube research repo is vendored whole at its pinned MIT commit", () => {
   assert.ok(youtubeEntry, "youtube-research-skills is in registry/vendor-repos.json");
-  assert.equal(vendorRegistry.repos.length, 42);
+  assert.equal(vendorRegistry.repos.length, 96);
   assert.equal(youtubeEntry.repo, "https://github.com/TubeLabHQ/youtube-research-skills");
   assert.equal(youtubeEntry.commit, "7ea8d6d5288e139bdf7804ee055f3fce16383779");
   assert.equal(youtubeEntry.licence, "MIT");
@@ -303,4 +303,173 @@ test("the YouTube research inventory doc names the repo, all 18 skills and what 
   assert.match(doc, /\/research/);
   assert.match(doc, /\/skills why/);
   assert.match(doc, /find outlier videos in this niche/);
+});
+
+function draftCli(value, env = cleanEnv) {
+  const body = typeof value === "string" ? value : JSON.stringify(value);
+  const result = spawnSync(process.execPath, ["scripts/ava-agent.mjs", "--json", `/research draft ${body}`], {
+    cwd: process.cwd(), encoding: "utf8", env,
+  });
+  assert.ok(result.stdout, result.stderr);
+  return { status: result.status, out: JSON.parse(result.stdout) };
+}
+
+test("R400 offline creator brief preserves source evidence and does not invent missing criteria or metrics", () => {
+  const result = draftCli({
+    target: "original mechanical keyboard repairs",
+    sources: [{ id: "a", kind: "user-observation", label: "My channel notes", observedOn: "2026-12-20" }],
+    criteria: [{ name: "production-effort", score: 4, assessment: "I own the tools", sourceIds: ["a"] }],
+    competitors: [{ pattern: "Recorded repair videos", gap: "Try original troubleshooting episodes", sourceIds: ["a"] }],
+    identity: { audience: "Beginners", positioning: "Original repair walkthroughs", voice: "Clear", series: ["Fixing old keyboards"] },
+    keywords: [{ phrase: "how to fix a switch", type: "question", intent: "informational", sourceIds: ["a"] }],
+    production: { draftsPerWeek: 1, assets: [{ id: "keyboard", label: "My keyboard" }], drafts: [{ topic: "Switch troubleshooting", assetIds: ["keyboard"] }] },
+    checkpoints: [{ day: 30, condition: "If comments ask for more repairs", nextAction: "Plan a second repair episode" }],
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.out.ok, true);
+  assert.equal(result.out.action, "research-draft");
+  assert.equal(result.out.apiCalled, false);
+  assert.equal(result.out.modelCalled, false);
+  assert.equal(result.out.published, false);
+  const brief = result.out.brief;
+  assert.equal(brief.target, "original mechanical keyboard repairs");
+  assert.equal(brief.criteria.find(c => c.name === "production-effort").score, 4);
+  assert.equal(brief.criteria.find(c => c.name === "demand").score, null);
+  assert.equal(brief.totalScore, null);
+  assert.equal(brief.metrics.find(m => m.kind === "rpm").value, null);
+  assert.equal(brief.metrics.find(m => m.kind === "search-volume").value, null);
+  assert.equal(brief.sources[0].observedOn, "2026-12-20");
+  assert.equal(brief.sources[0].verification, "supplied-not-independently-verified");
+  assert.deepEqual(brief.competitors[0].sourceIds, ["a"]);
+  assert.equal(brief.identity.status, "proposal");
+  assert.equal(brief.keywords[0].type, "question");
+  assert.equal(brief.calendar.days.length, 30);
+  assert.equal(brief.calendar.days.filter(d => d.draft).length, 1);
+  assert.equal(brief.checkpoints[0].status, "conditional");
+  assert.equal(brief.eligibility.status, "not-assessed");
+  assert.ok(brief.eligibility.references.some(r => r.includes("answer/72851")));
+  assert.ok(result.out.skills.some(s => s === "niche-validator"), "existing registered research skill selected");
+});
+
+test("R400 Shorts observations keep starts/replays distinct from Engaged views and preserve windows without aggregation", () => {
+  const { status, out } = draftCli({
+    target: "original short repairs",
+    sources: [{ id: "a", kind: "public-url", url: "https://www.youtube.com/watch?v=abc123", observedOn: "2026-12-20" }],
+    metrics: [
+      { kind: "shorts-public-starts-replays", format: "shorts", value: 120, unit: "count", sourceId: "a", window: { start: "2026-12-01", end: "2026-12-10" } },
+      { kind: "shorts-engaged-views", format: "shorts", value: 55, unit: "count", sourceId: "a", window: { start: "2026-12-10", end: "2026-12-20" } },
+    ],
+  }, { ...cleanEnv, TUBELAB_API_KEY: "fixture-only-never-called" });
+  assert.equal(status, 0);
+  assert.equal(out.action, "research-draft");
+  assert.equal(out.apiCalled, false);
+  assert.equal(out.modelCalled, false);
+  const [starts, engaged] = ["shorts-public-starts-replays", "shorts-engaged-views"].map(k => out.brief.metrics.find(m => m.kind === k));
+  assert.equal(starts.value, 120);
+  assert.equal(engaged.value, 55);
+  assert.notEqual(starts.definition, engaged.definition);
+  assert.notDeepEqual(starts.window, engaged.window);
+  assert.equal(out.brief.eligibility.status, "not-assessed");
+  assert.ok(out.brief.eligibility.references.some(r => r.includes("answer/10059070")));
+});
+
+test("R400 malformed/oversized drafts, invalid source and unknown metric references fail closed", () => {
+  for (const input of [
+    "{ bad JSON",
+    "{" + "x".repeat(17000),
+    { target: "test", sources: [{ id: "a", kind: "public-url", url: "file:///etc/passwd", observedOn: "2026-12-20" }] },
+    { target: "test", sources: [{ id: "a", kind: "user-observation", label: "note", observedOn: "2026-02-30" }] },
+    { target: "test", criteria: [{ name: "demand", score: 5, assessment: "unknown", sourceIds: ["missing"] }] },
+    { target: "test", sources: [{ id: "a", kind: "example", label: "hypothetical", observedOn: "2026-12-20" }], criteria: [{ name: "demand", score: 5, assessment: "hypothetical", sourceIds: ["a"] }] },
+    { target: "test", metrics: [{ kind: "shorts-engaged-views", format: "longform", value: 5, unit: "count", sourceId: "a", window: { start: "2026-12-01", end: "2026-12-10" } }] },
+  ]) {
+    const { status, out } = draftCli(input);
+    assert.equal(status, 2);
+    assert.equal(out.ok, false);
+    assert.equal(out.action, "research-draft");
+    assert.equal(out.apiCalled, false);
+    assert.equal(out.modelCalled, false);
+    assert.equal(out.brief, undefined);
+    assert.ok(out.reply.length < 500, "bounded refusal without input echo");
+  }
+});
+
+test("R400 calendar obeys capacity and does not schedule unavailable assets or invent posts", () => {
+  const out = draftCli({
+    target: "repair originals",
+    production: { draftsPerWeek: 1, assets: [{ id: "a", label: "own kit" }], drafts: [
+      { topic: "One", assetIds: ["a"] }, { topic: "Two", assetIds: ["a"] }, { topic: "Three", assetIds: ["a"] },
+      { topic: "Four", assetIds: ["a"] }, { topic: "Five", assetIds: ["a"] }, { topic: "Unavailable", assetIds: ["missing"] },
+    ] },
+  }).out;
+  assert.equal(out.ok, true);
+  assert.equal(out.brief.calendar.days.length, 30);
+  assert.equal(out.brief.calendar.days.filter(d => d.draft).length, 4);
+  assert.equal(out.brief.calendar.unscheduled.length, 2);
+  assert.ok(out.brief.calendar.unscheduled.some(d => d.reason === "missing-assets"));
+  for (let week = 0; week < 4; week += 1) assert.ok(out.brief.calendar.days.slice(week * 7, week * 7 + 7).filter(d => d.draft).length <= 1);
+  assert.equal(out.brief.calendar.days.slice(28).some(d => d.draft), false);
+});
+
+test("R400 bare draft is explicit and existing non-draft parsing is unaffected", () => {
+  assert.equal(draftCli("").status, 2);
+  assert.deepEqual(parseResearchCommand("/research draft strategy trends"), { action: "research", target: "draft strategy trends", missing: false });
+  const legacy = spawnSync(process.execPath, ["scripts/ava-agent.mjs", "--json", "/research draft strategy trends"], {
+    cwd: process.cwd(), encoding: "utf8", env: cleanEnv,
+  });
+  assert.equal(legacy.status, 0, legacy.stderr);
+  const result = JSON.parse(legacy.stdout);
+  assert.equal(result.action, "research");
+  assert.equal(result.target, "draft strategy trends");
+  assert.equal(result.apiCalled, false);
+  assert.match(result.reply, /not connected/);
+  assert.deepEqual(parseResearchCommand("/research fitness niche"), { action: "research", target: "fitness niche", missing: false });
+  assert.equal(parseResearchCommand("create a draft"), null);
+});
+
+test("R400 a complete supplied rubric can total only its explicit scores; examples do not replace unknown observations", () => {
+  const { status, out } = draftCli({
+    target: "original repair tutorials",
+    sources: [
+      { id: "a", kind: "user-observation", label: "own notes", observedOn: "2026-12-20" },
+      { id: "b", kind: "example", label: "illustrative only", observedOn: "2026-12-20" },
+    ],
+    criteria: ["economic-potential", "demand", "competitive-feasibility", "evergreen-interest", "production-effort"].map(name => ({
+      name, score: 3, assessment: "User supplied assessment", sourceIds: ["a"],
+    })),
+    metrics: [{ kind: "rpm", format: "channel", value: 5.5, unit: "USD", sourceId: "b",
+      window: { start: "2026-12-01", end: "2026-12-10" } }],
+  });
+  assert.equal(status, 0);
+  assert.equal(out.brief.totalScore, 15);
+  assert.equal(out.brief.metrics.find(m => m.kind === "rpm" && m.status === "illustrative-example").value, 5.5);
+  assert.equal(out.brief.metrics.find(m => m.kind === "rpm" && m.status === "unknown").value, null);
+  assert.equal(out.brief.eligibility.status, "not-assessed");
+});
+
+test("R400 invalid metric date ranges, mismatched formats and credentialed citation URLs refuse without echo", () => {
+  const source = { id: "s", kind: "public-url", url: "https://www.youtube.com/watch?v=abc123", observedOn: "2026-12-20" };
+  const metric = { kind: "shorts-engaged-views", format: "shorts", value: 10, unit: "count", sourceId: "s",
+    window: { start: "2026-12-01", end: "2026-12-10" } };
+  for (const value of [
+    { sources: [source], metrics: [{ ...metric, format: "longform" }] },
+    { sources: [source], metrics: [{ ...metric, value: 4111111111111111 }] },
+    { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-21", end: "2026-12-22" } }] },
+    { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-10", end: "2026-12-01" } }] },
+    { sources: [{ ...source, url: "https://user:fixture-pass@example.org/notes" }] },
+  ]) {
+    const { status, out } = draftCli({ target: "test", ...value });
+    assert.equal(status, 2);
+    assert.equal(out.action, "research-draft");
+    assert.equal(out.ok, false);
+    assert.doesNotMatch(JSON.stringify(out), /fixture-pass/);
+  }
+});
+
+test("R400 encoded token-shaped evidence is scrubbed in structured and plain output", () => {
+  const raw = '{"target":"test","sources":[{"id":"a","kind":"user-observation","label":"\\u0073k-abcdefghijklmnop","observedOn":"2026-12-20"}]}';
+  const { status, out } = draftCli(raw);
+  assert.equal(status, 0);
+  assert.equal(out.brief.sources[0].label, "[redacted]");
+  assert.doesNotMatch(JSON.stringify(out), /sk-abcdefghijklmnop/);
 });

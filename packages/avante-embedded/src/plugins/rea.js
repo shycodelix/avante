@@ -3,6 +3,8 @@
    THIRD_PARTY_NOTICES.md. A trace is capped in characters and turns; it is
    never the answer. */
 
+import { cutTextAt } from "../text-cut.js";
+
 export const REA_MAX_CHARS = 1200;
 export const REA_TURNS = 8;
 
@@ -15,7 +17,7 @@ export const rea = {
     return {
       /** Record one turn's reasoning. An empty trace is not a fault. */
       trace({ lane = null, reasoning = "", answer = "" } = {}) {
-        const text = String(reasoning || "").trim().slice(0, maxChars);
+        const text = cutTextAt(String(reasoning || "").trim(), maxChars);
         if (!text) return { recorded: false, turns: trace.length };
         trace.push({ lane, text });
         while (trace.length > turns) trace.shift();

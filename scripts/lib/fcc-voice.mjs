@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { redactText } from "../../packages/avante-engine-sdk/src/apps.js";
+import { cutTextAt } from "../../packages/avante-engine-sdk/src/text-cut.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -78,7 +79,7 @@ export async function transcribeVoiceNote(file, {
         finish({ ok: true, text: redactText(parsed.text, secrets), line: `fcc voice: ${parsed.text.length} characters read` });
         return;
       }
-      const reason = redactText(String(parsed?.error || err.trim().split(/\r?\n/).at(-1) || `exit ${code}`), secrets).slice(0, 200);
+      const reason = cutTextAt(redactText(String(parsed?.error || err.trim().split(/\r?\n/).at(-1) || `exit ${code}`), secrets), 200);
       finish({ ok: false, code: "failed", line: `fcc voice: could not read the note (${reason}); the bot keeps its normal send path` });
     });
   });

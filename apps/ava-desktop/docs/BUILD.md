@@ -97,3 +97,48 @@ bundled binary from the install folder alone.
 
 Each smoke job prints installer size, install time, first-launch time and the
 smoke result before and after, and uploads `metrics.json`.
+
+## FFmpeg publication hold (Linux x86_64)
+
+The existing installed export smoke stays unchanged. In the same offline
+container after it runs, the provenance check creates `ffmpeg-provenance.json`
+within the existing `ava-desktop-smoke-linux` CI artifact, with the original
+release README and licence copies. It verifies the decompressed executable's
+release digest, installed bundle-manifest entries, actual FFmpeg `-version`
+and `-buildconf`, installer digest and architecture. The compressed asset pin
+and the raw release digest are distinct. `b6.1.1` is a repackager tag, not
+an asserted executable version.
+
+**Do not publish the installer yet.** `corresponding_source.status` is
+`unresolved`, `source_access_directions` is null and `public_release_ready` is
+false. The binary producer's current source index is an investigation lead,
+not a verified match; the producer's download URL in the tagged repackager is
+unversioned. The producer index observed on December 24, 2026 lists older
+FFmpeg 4.1 and older linked component archives, not an established match to
+these pinned release bytes. The initial installed receipt proof at
+[`85a85f0e`, smoke job 159223797815](https://github.com/shycodelix/avante/actions/runs/51520028267/job/159223797815)
+reports `7.0.2-static`, GCC 8.3.0, and `--enable-gpl --enable-version3`
+with `--enable-libx264`; the archived release README independently reports
+7.0.2 and libx264 0.164.3191. Even this matching version and digest are not
+matching-source proof. A matching version string alone is insufficient. The check below
+intentionally exits 3 for the unresolved receipt and fails closed on malformed
+or unreviewed source statuses (it has no release-success path yet):
+
+```sh
+python3 apps/ava-desktop/scripts/ffmpeg_linux_provenance.py \
+  --require-source-ready smoke-out/ffmpeg-provenance.json
+```
+
+Before public distribution, separately review the exact corresponding core and
+linked libraries' source revisions, patches, configure/build scripts and
+licence requirements for this binary and make matching source accessible
+alongside the actual installer. If the present prebuilt asset cannot be mapped,
+plan a separate pinned source build: lock each component and toolchain/build
+recipe, archive exact sources and patches, produce and hash the executable,
+verify installed manifest and rerun the R-384 offline selected-cut test. Do
+not substitute a different executable in this receipt-only change. Official
+reference: [FFmpeg licensing notes](https://ffmpeg.org/legal.html),
+[GPLv3, section 6](https://www.gnu.org/licenses/gpl-3.0.en.html).
+This is engineering evidence and a distribution-review gate, not a legal
+conclusion or a public release. Other targets need their own receipts and
+matching source review.

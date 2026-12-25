@@ -22,10 +22,16 @@
    Pure: transport, clock and machines are injected. Setup notes and the
    study-only credit for StephenLovino/qwen4-local-setup live in
    `docs/ava-local-models.md`; nothing from that guide was copied.
+
+   One bounded retry of a transient local completion failure uses the separate
+   MIT part connor4312/cockatiel kept whole in `vendor/cockatiel` (see its
+   AVANTE-PROVENANCE.md); no upstream file is copied into this MIT source.
    --------------------------------------------------------------------------- */
 
 import { replyText } from "./ai-cli.js";
+import { asArray } from "./arrify.js";
 import { classifyTask, namedFileCount } from "./policy.js";
+import { handleWhen, retry } from "../../../vendor/cockatiel/dist/index.js";
 
 export const LOCAL_PROVIDER_TYPE = "local";
 export const LOCAL_DEFAULT_BASE_URL = "http://127.0.0.1:8091/v1";
@@ -94,6 +100,22 @@ export function validateLocalLanes(doc) {
   }
   return doc;
 }
+
+/** A local failure another attempt can fix: transient HTTP or transport, never 4xx or a timeout. */
+export function isTransientLocalFailure(error) {
+  const message = String(error?.message || error || "");
+  const http = /^HTTP (\d{3})/.exec(message);
+  if (http) {
+    const code = Number(http[1]);
+    return code === 408 || code === 429 || (code >= 500 && code <= 599);
+  }
+  if (/timed out/i.test(message)) return false;
+  return Boolean(message);
+}
+
+// cockatiel maxAttempts counts retries: 1 means two attempts total, then the
+// caller still falls through to the free cloud lanes once.
+const TRANSIENT_LOCAL_RETRY = retry(handleWhen(isTransientLocalFailure), { maxAttempts: 1 });
 
 function withTimeout(promise, ms, label) {
   let timer;
@@ -170,7 +192,7 @@ export function createLocalLaneClient({
   fetch = null,
   fallback = null,
 } = {}) {
-  const list = (Array.isArray(lanes) ? lanes : [lanes]).map(localLaneFrom);
+  const list = asArray(lanes).map(localLaneFrom);
   const send = transport || fetch || defaultTransport(timeoutMs);
 
   const health = async ({ timeout = timeoutMs } = {}) => {
@@ -236,7 +258,7 @@ export function createLocalLaneClient({
       const probe = await probeLocalLane(lane, { transport: send, timeoutMs });
       if (probe.ok) {
         try {
-          const answer = await localTurn(lane, { prompt, messages, system });
+          const answer = await TRANSIENT_LOCAL_RETRY.execute(() => localTurn(lane, { prompt, messages, system }));
           return {
             ok: true,
             text: answer.text,
@@ -313,7 +335,7 @@ export function sendRow(entry) {
 
 /** The whole picker: local lanes first, then the cloud policy lanes. */
 export function modelPicker({ lanes = [LOCAL_LANE_DEFAULT], policy = null, current = null, effort = "Auto" } = {}) {
-  const localEntries = (Array.isArray(lanes) ? lanes : [lanes]).filter((lane) => lane && lane.enabled !== false).map((lane) => ({ ...pickerEntry(lane, { effort: effort === "Auto" ? null : effort }), current: current === lane.id }));
+  const localEntries = asArray(lanes).filter((lane) => lane && lane.enabled !== false).map((lane) => ({ ...pickerEntry(lane, { effort: effort === "Auto" ? null : effort }), current: current === lane.id }));
   const cloudEntries = (policy?.models || []).filter((lane) => lane.enabled).map((lane) => ({ ...pickerEntry(lane, { effort: effort === "Auto" ? null : effort }), current: current === lane.id }));
   const entries = [...localEntries, ...cloudEntries];
   const selected = entries.find((entry) => entry.current) || entries[0] || null;
@@ -353,7 +375,7 @@ export function assertNoSilentSwitch({ pinned = null, resolved = null } = {}) {
 
 /** Where a job goes: light chat/small edits -> light lane; coding/complex -> coding lanes. */
 export function routeJob(prompt = "", { lanes = [LOCAL_LANE_DEFAULT], task = null } = {}) {
-  const list = (Array.isArray(lanes) ? lanes : [lanes]).map(localLaneFrom).filter((lane) => lane.enabled);
+  const list = asArray(lanes).map(localLaneFrom).filter((lane) => lane.enabled);
   const text = String(prompt ?? "");
   const classified = task || classifyTask(text);
   const smallEdit = classified === "code" && namedFileCount(text) <= 1 && (text.length <= 240 || /\b(typo|small|one[- ]line|rename|tidy|comment|quick)\b/i.test(text));

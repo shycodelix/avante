@@ -235,6 +235,107 @@ function diffCaptions(before, after, lines, changes) {
 }
 
 /**
+ * Validate source and timeline axes before a plan is applied. Diffing stays
+ * read-only and tolerant; apply/commit must reject inverted spans, spans past
+ * the supplied source duration, and inverted or past-duration timeline spans.
+ */
+export function validatePlan(plan, { sourceDuration = null, timelineDuration = null } = {}) {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) {
+    throw new Error("edl: a plan must be a JSON object");
+  }
+  const view = normalizePlan(plan);
+  const sourceLimit = Number.isFinite(Number(sourceDuration)) && Number(sourceDuration) > 0 ? Number(sourceDuration) : null;
+  const timelineLimit = Number.isFinite(Number(timelineDuration)) && Number(timelineDuration) > 0 ? Number(timelineDuration) : null;
+  for (const cut of view.cuts) {
+    const start = cut.sourceIn;
+    const end = cut.sourceOut;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < 0) {
+      throw new Error(`edl: cut ${cut.index} has an invalid source span`);
+    }
+    if (start >= end) {
+      throw new Error(`edl: cut ${cut.index} has an inverted source span (${start} >= ${end})`);
+    }
+    if (sourceLimit !== null && end > sourceLimit + 1e-9) {
+      throw new Error(`edl: cut ${cut.index} source span ends at ${end}s past source duration ${sourceLimit}s`);
+    }
+  }
+  const rawList = Array.isArray(plan.clips) ? plan.clips : Array.isArray(plan.shots) ? plan.shots : Array.isArray(plan.cuts) ? plan.cuts : [];
+  rawList.forEach((raw, index) => {
+    const tIn = firstNumber(raw?.timelineIn, raw?.timelineStart, raw?.tlIn);
+    const tOut = firstNumber(raw?.timelineOut, raw?.timelineEnd, raw?.tlOut);
+    if (tIn === null && tOut === null) return;
+    if (tIn === null || tOut === null || tIn < 0 || tOut < 0 || tIn >= tOut) {
+      throw new Error(`edl: cut ${index + 1} has an invalid timeline span`);
+    }
+    if (timelineLimit !== null && tOut > timelineLimit + 1e-9) {
+      throw new Error(`edl: cut ${index + 1} timeline span ends at ${tOut}s past timeline duration ${timelineLimit}s`);
+    }
+  });
+  return { ok: true, kind: view.kind, cuts: view.cuts.length };
+}
+
+
+const RETIME_KEYS = ["speed", "retime", "timeScale", "time_scale", "playbackRate", "rate", "speedFactor", "timeMap"];
+const TRANSITION_KEYS = ["transition", "transitions", "xfade", "transitionType"];
+
+/** The native frame command rounds absolute source seek to milliseconds. */
+export function frameTimeForClip(project, { clipId, asset, sourceTime, timeAxis } = {}) {
+  const clips = project?.clips ?? project?.shots ?? project?.cuts;
+  if (!Array.isArray(clips) || !clips.length || typeof clipId !== "string" || !clipId) {
+    throw new Error("video: frame mapping needs an explicit clip");
+  }
+  const matches = clips.filter((clip) => clip?.id === clipId);
+  if (matches.length !== 1) throw new Error("video: missing or ambiguous duplicate clip for frame mapping");
+  const clip = matches[0];
+  const projectAsset = project.source?.path ?? (typeof project.source === "string" ? project.source : project.asset);
+  if (asset !== undefined && (typeof asset !== "string" || !asset || asset !== projectAsset)) {
+    throw new Error("video: selected asset does not match project source");
+  }
+  const mapping = [project, clip, clip.settings || {}];
+  if (mapping.some((part) => RETIME_KEYS.some((key) => part[key] != null && part[key] !== false && part[key] !== 1) || part.retimed === true)) {
+    throw new Error("video: ambiguous retimed clip frame mapping");
+  }
+  if (mapping.some((part) => TRANSITION_KEYS.some((key) => part[key] != null && part[key] !== false && part[key] !== "none"))) {
+    throw new Error("video: ambiguous transition frame mapping");
+  }
+  const start = clip.start ?? clip.sourceIn ?? clip.inS ?? clip.startS ?? clip.in;
+  const end = clip.end ?? clip.sourceOut ?? clip.outS ?? clip.endS ?? clip.out;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start ||
+      (project.media?.duration !== undefined && (!Number.isFinite(project.media.duration) || end > project.media.duration))) {
+    throw new Error("video: clip source span is invalid for frame mapping");
+  }
+  if (!Number.isFinite(sourceTime)) throw new Error("video: frame mapping needs a finite sourceTime");
+  if (timeAxis !== "source" && timeAxis !== "clip") throw new Error("video: timeAxis must be explicitly source or clip");
+  const absolute = timeAxis === "source" ? sourceTime : start + sourceTime;
+  if ((timeAxis === "clip" && sourceTime < 0) || absolute < start || absolute >= end) throw new Error("video: frame source time is out-of-range");
+  // Match native ffmpeg seek formatting; refuse a rounded value outside [start,end).
+  const relative = Number((absolute - start).toFixed(6));
+  const at = start + relative;
+  const scaled = at * 1000;
+  const lower = Math.floor(scaled);
+  const seek = Number(at.toFixed(3));
+  // Rust and JS can differ on an exact half-ms tie. Require both neighbours
+  // to stay inside the clip if multiplication could represent a tie.
+  const possibleTie = Math.abs(scaled - lower - 0.5) <= Math.max(1e-10, Math.abs(scaled) * Number.EPSILON * 2);
+  if (!Number.isSafeInteger(lower) || seek < start || seek >= end ||
+      (possibleTie && (lower / 1000 < start || (lower + 1) / 1000 >= end))) {
+    throw new Error("video: rounded frame source time is out-of-range");
+  }
+  return relative;
+}
+
+/** Store a stable thumbnail choice separately from volatile thumbnail output paths. */
+export function setThumbnailSelection(plan, { clipId, asset, sourceTime, timeAxis } = {}) {
+  if (typeof asset !== "string" || !asset) throw new Error("edl: thumbnail selection needs a source asset");
+  frameTimeForClip(plan, { clipId, asset, sourceTime, timeAxis });
+  const next = clonePlan(plan);
+  const existing = Array.isArray(next.creative?.thumbnailSelections) ? next.creative.thumbnailSelections : [];
+  const selection = { clipId, asset, sourceTime, timeAxis };
+  next.creative = { ...(next.creative || {}), thumbnailSelections: [...existing.filter((entry) => entry.clipId !== clipId), selection] };
+  return next;
+}
+
+/**
  * Diff two plan versions in plain lines. Returns counts and structured changes
  * too, so a screen can show just the lines it wants.
  */
@@ -382,7 +483,8 @@ function cloneEntry(entry) {
  * a no-op edit is not recorded, and the oldest step drops once `limit` is
  * reached. `undo()` / `redo()` restore the exact stored plan JSON.
  */
-export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null } = {}) {
+export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null, sourceDuration = null, timelineDuration = null, validate = null } = {}) {
+  const check = (candidate) => { validatePlan(candidate, { sourceDuration, timelineDuration }); if (validate) validate(candidate); };
   const cap = Math.max(1, Math.trunc(Number(limit) || EDL_UNDO_LIMIT));
   let present = initial === null || initial === undefined ? null : clonePlan(initial);
   let undoStack = [];
@@ -440,6 +542,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       if (!nextPlan || typeof nextPlan !== "object" || Array.isArray(nextPlan)) {
         throw new Error("edl: a plan must be a JSON object");
       }
+      check(nextPlan);
       const name = cleanLabel(label);
       const next = clonePlan(nextPlan);
       if (present === null) {
@@ -472,13 +575,16 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       if (typeof mutate !== "function") throw new Error("edl: an edit function is required");
       const draft = clonePlan(present);
       const result = mutate(draft);
-      return history.commit(label, result && typeof result === "object" ? result : draft);
+      const next = result && typeof result === "object" ? result : draft;
+      check(next);
+      return history.commit(label, next);
     },
 
     undo() {
       if (!undoStack.length) {
         return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to undo", ...history.depth() };
       }
+      if (undoStack.at(-1).plan) check(undoStack.at(-1).plan);
       const entry = undoStack.pop();
       const before = clonePlan(present);
       redoStack.push({ label: entry.label, plan: before });
@@ -499,6 +605,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       if (!redoStack.length) {
         return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to redo", ...history.depth() };
       }
+      if (redoStack.at(-1).plan) check(redoStack.at(-1).plan);
       const entry = redoStack.pop();
       const before = clonePlan(present);
       undoStack.push({ label: entry.label, plan: before });

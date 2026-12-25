@@ -18,8 +18,10 @@
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest } from "./recall.js";
 import { appendRule } from "./rules-file.js";
+import { slashPath } from "./slash.js";
 import { nightActionAllowed } from "./night-runner.js";
 import { LESSONS_JOURNAL_PATH, lessonState, recordLesson } from "./lessons.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const SELF_IMPROVE_PATH = "memory/self-improve.jsonl";
 export const IMPROVE_QUEUE_PATH = "memory/improve-queue.jsonl";
@@ -74,7 +76,7 @@ export function assertSelfImproveSafe(action) {
   return check;
 }
 
-export const normChangePath = (path = "") => String(path ?? "").replace(/\\/g, "/").replace(/^\.\//, "").trim();
+export const normChangePath = (path = "") => slashPath(path).replace(/^\.\//, "").trim();
 
 export function isTestPath(path = "") {
   return TEST_PATH.test(normChangePath(path));
@@ -363,12 +365,12 @@ export function queueImprovement(queueText = "", improvement = {}, { day = "" } 
   const id = `q-${String(top + 1).padStart(4, "0")}`;
   const clean = {
     id,
-    title: scrubSecrets(String(improvement.title), []).slice(0, 160),
+    title: cutTextAt(scrubSecrets(String(improvement.title), []), 160),
     kind: SELF_IMPROVE_KINDS.includes(improvement.kind) ? improvement.kind : "docs",
     files: Array.isArray(improvement.files) ? improvement.files.map(normChangePath) : [],
-    reason: scrubSecrets(String(improvement.reason || ""), []).slice(0, 240),
+    reason: cutTextAt(scrubSecrets(String(improvement.reason || ""), []), 240),
     source: String(improvement.source || ""),
-    rule: scrubSecrets(String(improvement.rule || ""), []).slice(0, 200),
+    rule: cutTextAt(scrubSecrets(String(improvement.rule || ""), []), 200),
     risky: Boolean(improvement.risky),
     needsDecision: Boolean(improvement.needsDecision),
     edits: improvement.edits && typeof improvement.edits === "object" ? improvement.edits : undefined,
@@ -386,7 +388,7 @@ export function markImprovementDone(queueText = "", id = "", { sha = "", day = "
 
 const clip = (text = "", max = 80) => {
   const clean = String(text ?? "").replace(/\s+/g, " ").trim();
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutTextAt(clean, max - 1)}…` : clean;
 };
 
 function proposalId(title) {

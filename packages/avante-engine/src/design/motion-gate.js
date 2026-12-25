@@ -15,6 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { formatFindings } from "./lint.js";
+import { cutTextAt } from "../../../avante-engine-sdk/src/text-cut.js";
 
 /**
  * Files that define the motion tokens. The numbers in them are the source of
@@ -292,7 +293,7 @@ export function lintMotion(source, { file = "input.css", guards = [] } = {}) {
     if (!rule.applies(file)) continue;
     lines.forEach((line, index) => {
       if (rule.test(line, text, index, file)) {
-        findings.push({ rule: rule.id, line: index + 1, text: clean[index].trim().slice(0, 120), message: rule.message });
+        findings.push({ rule: rule.id, line: index + 1, text: cutTextAt(clean[index].trim(), 120), message: rule.message });
       }
     });
   }

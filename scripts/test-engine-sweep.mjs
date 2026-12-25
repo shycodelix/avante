@@ -93,3 +93,94 @@ test("Binaryen probes the extracted binary before GitHub applies PATH to later s
   assert.ok(probes.length > 0);
   for (const [, dir, command] of probes) assert.equal(command, `"${dir}/wasm-opt" --version`);
 });
+
+
+// R-403: the public loader must boot the actual deployed raw module, rather
+// than pass parity by silently selecting the JavaScript implementation.
+async function withWasmFetch(fetchImpl, run) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fetchImpl;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+test("the SDK and generated embedded loader boot real raw wasm and match seeded mirror movement", async () => {
+  const raw = readFileSync(RAW);
+  const entries = [
+    ["SDK", await import("../packages/avante-engine-sdk/src/engine.js")],
+    ["embedded", await import("../packages/avante-embedded/src/engine.js")],
+  ];
+  for (const [name, { createEngine }] of entries) {
+    for (const seed of [24301, 424242]) {
+      const requests = [];
+      const wasm = await withWasmFetch(async (url) => {
+        requests.push(String(url));
+        return new Response(raw, { headers: { "content-type": "application/wasm" } });
+      }, () => createEngine({ seed, tier: "high" }));
+      const mirror = await withWasmFetch(async () => { throw new Error("offline"); },
+        () => createEngine({ seed, tier: "high" }));
+      try {
+        assert.equal(wasm.backend, "wasm", name + " fell back despite valid raw bytes");
+        assert.equal(wasm.telemetry().bindings, false, "default path must remain raw");
+        assert.deepEqual(requests, ["/avante/avante_engine.wasm"]);
+        assert.equal(mirror.backend, "js");
+        const initial = wasm.state();
+        assert.equal(initial.ticks, 0, "fresh world must be initialized");
+        assert.ok(Math.abs(initial.py - 1.65) < 1e-5);
+        assert.equal(wasm.heightCm(-193, 17), mirror.heightCm(-193, 17));
+        assert.equal(wasm.biomeIndex(-3, -2), mirror.biomeIndex(-3, -2));
+        for (const lod of [0, 1, 2]) {
+          assert.equal(wasm.sectorDigest(-3, -2, lod), mirror.sectorDigest(-3, -2, lod));
+        }
+        // The same noncombat fixed-step walk and the same tolerances used by
+        // scripts/test-engine-golden.mjs, across the actual loader boundary.
+        for (let frame = 0; frame < 40; frame += 1) {
+          assert.equal(wasm.advance(1 / 120, { forward: -1 }), 1);
+          assert.equal(mirror.advance(1 / 120, { forward: -1 }), 1);
+        }
+        const a = wasm.state(), b = mirror.state();
+        assert.equal(a.ticks, 40);
+        assert.equal(a.ticks, b.ticks);
+        for (const key of ["px", "py", "pz", "vx", "vy", "vz", "distance", "fixed"]) {
+          assert.ok(Number.isFinite(a[key]));
+          assert.ok(Math.abs(a[key] - b[key]) <= 8e-4 + Math.abs(b[key]) * 1e-4,
+            name + " " + key + ": raw " + a[key] + ", mirror " + b[key]);
+        }
+        assert.equal(wasm.cartridge().format, "avante.cartridge");
+        assert.equal(wasm.cartridge().ticks, 40);
+      } finally {
+        wasm.dispose();
+        mirror.dispose();
+      }
+      assert.equal(wasm.backend, "disposed");
+    }
+  }
+});
+
+test("missing, malformed and unreachable raw wasm deliberately fall back to the live mirror", async () => {
+  const { createEngine } = await import("../packages/avante-engine-sdk/src/engine.js");
+  for (const [label, response] of [
+    ["404", () => new Response(null, { status: 404 })],
+    ["malformed bytes", () => new Response("not wasm")],
+    ["missing ABI", () => new Response(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0))],
+    ["offline", () => { throw new Error("offline"); }],
+  ]) {
+    const urls = [];
+    const engine = await withWasmFetch(async (url) => {
+      urls.push(String(url));
+      return response();
+    }, () => createEngine({ seed: 24301 }));
+    try {
+      assert.equal(engine.backend, "js", label);
+      assert.equal(engine.telemetry().bindings, false);
+      assert.deepEqual(urls, ["/avante/avante_engine.wasm"]);
+      assert.equal(engine.advance(1 / 120, { forward: -1 }), 1);
+      assert.equal(engine.state().ticks, 1);
+    } finally {
+      engine.dispose();
+    }
+  }
+});

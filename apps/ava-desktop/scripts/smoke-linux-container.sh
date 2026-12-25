@@ -36,6 +36,30 @@ INSTALL_MS=$(( (T1 - T0) / 1000000 ))
 echo "after: installed ava-desktop at $(command -v ava-desktop) size_bytes=$SIZE install_time_ms=$INSTALL_MS"
 
 DATA="/home/tester/.avante/desktop"
+# The runtime is private to the installer and needs neither PATH nor model weights.
+if command -v whisper-cli >/dev/null 2>&1; then
+  echo "smoke: unexpected system whisper-cli" >&2
+  exit 1
+fi
+if ! su -s /bin/bash tester -c "cd /home/tester && env -u AVA_RESOURCE_DIR AVA_DATA_DIR=$DATA AVA_OFFLINE=1 ava-desktop --doctor" >"$OUT/doctor.json" 2>&1 ||
+   ! grep -Fq '"key": "run:whisper-cli"' "$OUT/doctor.json" ||
+   ! grep -Fq '"detail": "whisper.cpp version: ' "$OUT/doctor.json" ||
+   ! grep -Fq '"path": "/usr/lib/ava-desktop/resources/bin/whisper-cli"' "$OUT/doctor.json" ||
+   ! test -s /usr/lib/ava-desktop/resources/licenses/whisper.cpp.LICENSE ||
+   find /usr/lib/ava-desktop/resources \( -iname '*.gguf' -o -iname 'ggml-*.bin' -o -iname 'for-tests-*.bin' \) -print -quit | grep -q .; then
+  cat "$OUT/doctor.json"
+  echo "smoke: installed whisper runtime, MIT notice or weight exclusion failed" >&2
+  exit 1
+fi
+echo "smoke: installed whisper-cli verified"
+# R-384: assert the installed app exposes the explicit offline export smoke
+# entrypoint before running it. The old installer has no such coverage.
+if ! su -s /bin/bash tester -c "cd /home/tester && env -u AVA_RESOURCE_DIR ava-desktop --help" >"$OUT/help.txt" 2>&1 ||
+   ! grep -Fq -- "--smoke-export" "$OUT/help.txt"; then
+  cat "$OUT/help.txt"
+  echo "R-384 RED: installed export smoke entrypoint is missing" >&2
+  exit 1
+fi
 S0="$(date +%s%N)"
 set +e
 su -s /bin/bash tester -c "cd /home/tester && env AVA_DATA_DIR=$DATA AVA_OFFLINE=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x800x24' ava-desktop --smoke-chat 'hello from a clean container'" >"$OUT/smoke.log" 2>&1

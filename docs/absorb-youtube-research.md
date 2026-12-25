@@ -80,3 +80,65 @@ MCP account itself is a decision for Andy.
    YouTube skill names its repo, licence and path; all four entry points see the
    same skill list; a research command with no data source says so in one line
    and makes no claim.
+
+## Offline creator strategy drafts (R-400)
+
+When a creator supplies their own observations or authorized citations, the
+CLI can prepare a deterministic draft without connecting TubeLab or invoking
+a model. This is a separate, explicit command, not a relaxation of the ordinary
+`/research <niche or channel>` data-source refusal:
+
+```sh
+node scripts/ava-agent.mjs --json '/research draft {"target":"original repair tutorials","sources":[{"id":"notes","kind":"user-observation","label":"My own repair notes","observedOn":"2026-12-20"}],"criteria":[{"name":"production-effort","score":4,"assessment":"I own the necessary tools","sourceIds":["notes"]}],"production":{"draftsPerWeek":1,"assets":[{"id":"kit","label":"My own repair kit"}],"drafts":[{"topic":"Troubleshoot a switch","assetIds":["kit"]}]}}'
+```
+
+Omit `--json` for the readable report. JSON payload is bounded to 16,000
+characters and only recognized fields are accepted. The bare draft command and JSON-shaped payloads are reserved; ordinary niche
+names such as `/research draft strategy trends` still use the regular research path.
+Invalid JSON-shaped inputs return a brief, bounded refusal, not a provider request. The output is a draft, not a
+video job, independent verification, prediction or instruction to publish.
+
+- `target` is required. `sources` accepts at most 16 unique IDs with
+  `kind` of `user-observation`, `public-url` or `example` and exact
+  `observedOn` date. Supply a label for notes/examples or HTTPS citation for
+  public URLs (no credentials, fragments or arbitrary query tokens; ordinary
+  YouTube video IDs are accepted). No URL is opened.
+- `criteria` has at most five distinct names: `economic-potential`,
+  `demand`, `competitive-feasibility`, `evergreen-interest`,
+  `production-effort`. Each supplied 1–5 rating needs a distinct valid name,
+  assessment and observation source IDs (examples cannot rate a niche).
+  Higher means favorable, including lower production effort. Missing ratings
+  and total with incomplete evidence remain unknown.
+- `competitors` rows contain `pattern`, proposed `gap` and `sourceIds`.
+  They are supplied observations/examples and hypotheses, not factual
+  certification. `identity` accepts proposed `audience`, `positioning`,
+  `voice` and original `series` ideas; absent values stay unknown.
+- `keywords` rows contain `phrase`, `type` (`search`, `long-tail`,
+  `question`, `trend`), `intent` (`informational`, `commercial`,
+  `transactional`, `navigational`, `unknown`) and `sourceIds`.
+  Source dates are explicit. Search volumes are not derived from keywords.
+- `metrics` supports `search-volume`, `cpm`, `rpm`, `views`
+  (long-form), `shorts-public-starts-replays`, `shorts-engaged-views`,
+  and `eligible-watch-hours` (long-form). Every row needs `format`
+  (`shorts`, `longform`, `channel` or `unspecified`), `value`,
+  `unit` (count, hours, or a user-supplied three-letter currency code for CPM/RPM (not validated against an ISO registry)), `sourceId`,
+  and a `window:{start,end}` ending no later than the observation date.
+  Optional `subject` distinguishes own-channel, competitor, market, example
+  or unspecified. Each observation stays separate; examples never replace
+  missing observations. No aggregation across windows, revenue extrapolation,
+  CTR prediction or substitution of public Shorts starts/replays for Engaged
+  views.
+- `production` accepts a known `draftsPerWeek` (0–7), available original
+  `assets` (id/label), and `drafts` (topic/assetIds). A 30-day draft calendar
+  fills at most four weeks at supplied capacity, reserves days 29–30 for review,
+  and holds ideas with missing assets or exhausted/unknown capacity.
+- `checkpoints` are optional `day`, `condition`, `nextAction` rows.
+  These are explicitly conditional, not promised milestones. Current-account
+  eligibility remains unassessed; the report links official YouTube guidance on
+  eligibility, Shorts metrics and originality/metadata. No threshold is hardcoded.
+
+The workflow names existing registered TubeLab skill references without
+running those hosted tools. Source evidence must be supplied by the user. The
+CLI does not create Clipfarm jobs or modify material; production brief and
+rendering are separate downstream tasks. Hosted Telegram/desktop integration
+is not implied by this CLI check.

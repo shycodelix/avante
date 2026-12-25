@@ -10,9 +10,14 @@
 
    Pure: `complete` and `tools` are injected, so the tests drive every branch
    without a network. No clock, no file read, no fetch.
+
+   `parseModelToolCalls` repairs malformed JSON with the separate ISC part
+   josdejong/jsonrepair kept whole in `vendor/jsonrepair` (see its
+   AVANTE-PROVENANCE.md); no upstream file is copied into this MIT source.
    --------------------------------------------------------------------------- */
 
 import { KEEP_TURNS, checkpointText, maybeCompact } from "./compaction.js";
+import { jsonrepair } from "../../../vendor/jsonrepair/lib/esm/index.js";
 
 /** The configurable turn cap; 60 unless config or env says otherwise. */
 export const DEFAULT_TURN_CAP = 60;
@@ -202,6 +207,13 @@ export async function runAgentTurn({
   return finish("cap", { answer: lastText });
 }
 
+function parseToolJson(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return undefined;
+  try { return JSON.parse(text); } catch { /* repair below */ }
+  try { return JSON.parse(jsonrepair(text)); } catch { return undefined; }
+}
+
 /** Parse a tool call the model wrote as one JSON object or `<tool name="...">` tag. */
 export function parseModelToolCalls(text = "") {
   const source = String(text ?? "");
@@ -209,19 +221,17 @@ export function parseModelToolCalls(text = "") {
   const tag = /<tool\s+name=["']([a-z0-9_]+)["']\s*>([\s\S]*?)<\/tool>/gi;
   let match;
   while ((match = tag.exec(source))) {
-    let args = {};
-    try { args = JSON.parse(match[2].trim() || "{}"); } catch { args = {}; }
+    const parsed = parseToolJson(match[2] || "{}");
+    const args = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     calls.push({ id: `call-${calls.length + 1}`, name: match[1], args });
   }
   if (calls.length) return { text: source.replace(tag, "").trim(), toolCalls: calls };
   const trimmed = source.trim();
-  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-    try {
-      const parsed = JSON.parse(trimmed);
-      if (parsed && typeof parsed.tool === "string") {
-        return { text: "", toolCalls: [{ id: "call-1", name: parsed.tool, args: parsed.args && typeof parsed.args === "object" ? parsed.args : {} }] };
-      }
-    } catch { /* not a tool call */ }
+  if (trimmed.startsWith("{")) {
+    const parsed = parseToolJson(trimmed);
+    if (parsed && typeof parsed.tool === "string") {
+      return { text: "", toolCalls: [{ id: "call-1", name: parsed.tool, args: parsed.args && typeof parsed.args === "object" ? parsed.args : {} }] };
+    }
   }
   return { text: source, toolCalls: [] };
 }

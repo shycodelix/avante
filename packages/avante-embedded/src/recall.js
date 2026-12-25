@@ -1,3 +1,4 @@
+import { normalizeNewline } from "./normalize-newline.js";
 /* ---------------------------------------------------------------------------
    Memory that lasts: facts kept word for word, found by meaning, forgotten on
    request.
@@ -141,7 +142,7 @@ const RECORD = ["save", "replace", "forget"];
 /** Read the journal. A line that is not a record is a bug, and is named. */
 export function parseJournal(text = "") {
   const records = [];
-  const lines = String(text).replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text).split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -203,7 +204,7 @@ export function readJournal(text = "") {
   const body = String(text);
   // No carriage return in a file the journal writes, so do not pay a regex
   // over 120 kB every turn to look for one.
-  const lines = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+  const lines = normalizeNewline(body).split("\n");
   for (let at = 0; at < lines.length; at += 1) {
     const raw = lines[at];
     if (!raw.trim()) continue;
@@ -245,7 +246,7 @@ export function nextFactId(records = []) {
 
 const line = (record) => JSON.stringify(record);
 const append = (text, record) => {
-  const body = String(text).replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text);
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${line(record)}\n`;
 };
@@ -360,7 +361,7 @@ function sliceField(raw, key) {
  */
 function tailNotes(text, budget, max = Infinity) {
   const body = String(text);
-  const raw = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+  const raw = normalizeNewline(body).split("\n");
   const gone = new Set();
   const replaced = new Set();
   let ordered = true;
@@ -491,7 +492,7 @@ export function passages(files = {}) {
   const out = [];
   const seen = new Set();
   for (const path of Object.keys(files).sort()) {
-    const body = String(files[path] ?? "").replace(/\r\n/g, "\n");
+    const body = normalizeNewline(files[path] ?? "");
     for (const block of body.split(/\n\s*\n/)) {
       const text = block.trim();
       if (text.length < 24 || text.startsWith("<!--")) continue;

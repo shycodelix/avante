@@ -78,12 +78,17 @@ disk and still readable. Archiving hides a chat; it does not delete a word.
 `packages/avante-engine-sdk/src/workspots.js` is the machine handoff for one
 piece of work. The whole plan lives in one plain Markdown file under
 `memory/workspots/` and carries the goal, the pieces in order, where each piece
-lives (its workspot and path) and what is done (the checkbox in each row).
+lives (its workspot and path) and the state in each row: `[ ]` todo, `[~]` underway, `[!]` blocked,
+and `[x]` done. Legacy todo/done rows still work.
 `buildWorkspotPlan()` writes it; `parseWorkspotPlan()` reads it back;
 `handoffPiece()` assigns a piece to another workspot and marks it doing without
 touching the other rows; `pieceCompletionWake()` marks a finished piece done
-and wakes Ava with the result and the next piece in order. A failed, stopped or
-asking piece is never marked done.
+and prepares a result message. Failed, stopped or asking pieces are blocked;
+missing or unknown outcomes are rejected without rewriting the file. The CLI
+`complete <plan> <id> <outcome>` records an explicit result locally. `next`
+reports the first unresolved piece as next, underway or blocked: it never
+skips an unresolved dependency. `handoff` records an assignment, not a launch
+or a push notification; restarting the CLI only reads the saved plan.
 
 If a handed-off piece asks a question, `answerPieceQuestion()` answers from what
 is known (`known` can be a map or a list of `{ key, answer, source }`). It asks
@@ -92,7 +97,7 @@ or secrets. An unknown question that is not one of those gets the safe default
 (“keep the smallest reversible default and record it”) instead of interrupting
 the person. This is the counterpart of the chat handoff above: the Markdown
 brief is for a fresh agent to read, the workspot plan is a live checklist that
-survives the handoff and produces the completion wake.
+survives the handoff and prepares the local completion message. No background worker is started.
 
 ## Numbers
 

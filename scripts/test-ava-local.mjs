@@ -159,6 +159,40 @@ test("when the local lane is off it says local lane off and falls through to fre
   assert.equal(off.code, "local_lane_off");
 });
 
+test("one transient local completion failure is retried once before any fallback", async () => {
+  let posts = 0;
+  let fallbackCalls = 0;
+  const client = createLocalLaneClient({
+    lanes: [localLaneFrom()],
+    transport: async (request) => {
+      if (request.url.endsWith("/models")) return { status: 200, json: { data: [{ id: LOCAL_DEFAULT_MODEL }] } };
+      posts += 1;
+      if (posts === 1) return { status: 503, text: "busy", json: {} };
+      return { status: 200, json: { model: LOCAL_DEFAULT_MODEL, choices: [{ message: { content: "local retry answer" } }] } };
+    },
+    fallback: async () => { fallbackCalls += 1; return { ok: true, text: "free" }; },
+  });
+  const result = await client.ask({ prompt: "hello", pinned: LOCAL_LANE_DEFAULT.id });
+  assert.equal(result.ok, true);
+  assert.equal(result.local, true);
+  assert.equal(result.text, "local retry answer");
+  assert.equal(posts, 2, "one retry, then the local lane answered");
+  assert.equal(fallbackCalls, 0, "no cloud fallback when the retry succeeded");
+  let bad = 0;
+  const noRetry = createLocalLaneClient({
+    lanes: [localLaneFrom()],
+    transport: async (request) => {
+      if (request.url.endsWith("/models")) return { status: 200, json: { data: [{ id: LOCAL_DEFAULT_MODEL }] } };
+      bad += 1;
+      return { status: 400, text: "bad", json: {} };
+    },
+  });
+  const off = await noRetry.ask({ prompt: "hello" });
+  assert.equal(off.ok, false);
+  assert.equal(off.line, "local lane off");
+  assert.equal(bad, 1, "a 4xx is not retried");
+});
+
 test("property: an offline local lane never hangs and always falls through once", async () => {
   const rng = seeded(123);
   for (let i = 0; i < 50; i += 1) {

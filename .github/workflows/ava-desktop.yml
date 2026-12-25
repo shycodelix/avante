@@ -6,6 +6,11 @@ on:
     paths:
       - "apps/ava-desktop/**"
       - ".github/workflows/ava-desktop.yml"
+  pull_request:
+    paths:
+      - "apps/ava-desktop/**"
+      - "scripts/test-ava-desktop-whisper.mjs"
+      - ".github/workflows/ava-desktop.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,9 +26,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: dtolnay/rust-toolchain@stable
       - name: Motion stays on everywhere (gate)
         run: bash apps/ava-desktop/scripts/check-motion-always-on.sh
+      - name: Linux Whisper installer contract
+        run: node --test scripts/test-ava-desktop-whisper.mjs
+      - name: Linux FFmpeg provenance guard (R-438)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 apps/ava-desktop/scripts/test_ffmpeg_provenance.py
       - name: Property tests and workspace tests
         working-directory: apps/ava-desktop
         shell: bash
@@ -58,9 +68,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build dependencies for the Linux UI (build machine only)
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
+      - name: Linux UI and Whisper build dependencies (build machine only)
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libx11-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
       - name: Install uv (build tool only)
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -78,6 +89,7 @@ jobs:
           if-no-files-found: error
 
   build-macos:
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -104,6 +116,7 @@ jobs:
           if-no-files-found: error
 
   build-windows:
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -139,23 +152,65 @@ jobs:
 
   smoke-linux:
     needs: build-linux
-    runs-on: ubuntu-latest
+    # Only the explicit R445 candidate proof needs a 24.04 build compiler.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r445/source-candidate-proof' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/download-artifact@v4
         with:
           name: ava-desktop-linux
           path: artifact
-      - name: Clean ubuntu:24.04 container install, launch and one chat message
+      - name: Clean ubuntu:24.04 install, chat and isolated installed export
+        env:
+          R448_PROOF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r448/explicit-fixture-proof' && '1' || '0' }}
         run: |
           mkdir -p smoke-out
-          docker run --rm \
+          container="ava-desktop-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="ava-local-smoke:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup() {
+            docker rm -f "$container" >/dev/null 2>&1 || true
+            docker image rm "$image" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run --name "$container" \
             -v "$PWD/artifact:/artifact:ro" \
             -v "$PWD/smoke-out:/out" \
             -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
             ubuntu:24.04 bash /scripts/smoke-linux-container.sh
+          # Local, ephemeral image of the installed container, never pushed.
+          docker commit "$container" "$image" >/dev/null
+          docker run --rm --network none \
+            -v "$PWD/artifact:/artifact:ro" \
+            -v "$PWD/smoke-out:/out" \
+            -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
+            "$image" bash -c "bash /scripts/smoke-export-linux.sh && bash /scripts/capture-ffmpeg-provenance.sh && bash /scripts/smoke-local-linux.sh"
+          # Deliberate R448 proof branch only: no weights acquired on master,
+          # ordinary PRs, or application startup. Fixture never enters package/artifacts.
+          if [ "$R448_PROOF" = 1 ]; then
+            docker run --rm --network none "$image" bash -c 'ava-desktop --help | grep -F -- --smoke-local-real || { echo "R-448 RED: installed real composer diagnostic missing"; exit 1; }'
+            fixture="$(mktemp -d)"
+            trap 'rm -rf "$fixture"; cleanup' EXIT
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-filesize 105454144 --max-time 180 \
+              'https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/resolve/bc0c9750aafd6018c0bf14262d2e6a58017bf500/SmolLM2-135M-Instruct-Q4_K_M.gguf' \
+              -o "$fixture/model.gguf"
+            test "$(stat -c %s "$fixture/model.gguf")" = 105454144
+            echo "bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169  $fixture/model.gguf" | sha256sum -c -
+            chmod 755 "$fixture"
+            chmod 444 "$fixture/model.gguf"
+            docker run --rm --network none -v "$fixture:/r448-model:ro" \
+              -v "$PWD/artifact:/artifact:ro" -v "$PWD/smoke-out:/out" \
+              -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" "$image" bash /scripts/smoke-local-real-linux.sh
+          fi
+          # R445: explicit one-off proof branch, never an ordinary build or release.
+          if [ '${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r445/source-candidate-proof' }}' = true ]; then
+            test -f apps/ava-desktop/scripts/prove-ffmpeg-candidate.sh || { echo 'R-445 RED: source candidate proof harness absent'; exit 1; }
+            bash apps/ava-desktop/scripts/prove-ffmpeg-candidate.sh "$image" "$PWD/artifact/ava-desktop-linux.deb" "$PWD/smoke-out"
+          fi
+          # R-438: functional smoke is not a package/source receipt.
+          test -s smoke-out/ffmpeg-provenance.json || { echo "R-438: installed FFmpeg provenance receipt missing"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -163,6 +218,7 @@ jobs:
           path: smoke-out
 
   smoke-macos:
+    if: github.event_name != 'pull_request'
     needs: build-macos
     runs-on: macos-latest
     steps:
@@ -182,6 +238,7 @@ jobs:
           path: smoke-out
 
   smoke-windows:
+    if: github.event_name != 'pull_request'
     needs: build-windows
     runs-on: windows-latest
     steps:

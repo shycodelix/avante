@@ -20,6 +20,7 @@
    --------------------------------------------------------------------------- */
 
 import { cronFieldMatches } from "./ai-cli.js";
+import { padStart } from "./pad-start.js";
 
 /** Where the reminders live, relative to the repo root. */
 export const REMINDERS_PATH = "memory/reminders.jsonl";
@@ -50,18 +51,16 @@ export function manilaFields(instant) {
   };
 }
 
-const pad = (value, size = 2) => String(value).padStart(size, "0");
-
 /** An instant as `2026-12-14T15:00:00+08:00`. */
 export function manilaStamp(instant) {
   const f = manilaFields(instant);
-  return `${f.year}-${pad(f.month)}-${pad(f.day)}T${pad(f.hour)}:${pad(f.minute)}:${pad(f.second)}+08:00`;
+  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}:${padStart(f.second, 2)}+08:00`;
 }
 
 /** The slot key of an instant: its Manila minute, to the minute. */
 export function manilaMinute(instant) {
   const f = manilaFields(instant);
-  return `${f.year}-${pad(f.month)}-${pad(f.day)}T${pad(f.hour)}:${pad(f.minute)}+08:00`;
+  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}+08:00`;
 }
 
 /** The instant of a Manila wall clock. Never the machine's zone. */
@@ -75,6 +74,24 @@ export function minuteFloor(instant) {
 }
 
 const CLOCK = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i;
+
+/** True only when the written wall clock names a real calendar instant. */
+function validWallClock(year, month, day, hour = 0, minute = 0, second = 0) {
+  if (![year, month, day, hour, minute, second].every(Number.isInteger)) return false;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) return false;
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second, 0);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function utcWallClock(year, month, day, hour, minute, second) {
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second, 0);
+  return date.getTime();
+}
 
 /**
  * Read a time the way he says it, as a Manila instant.
@@ -92,18 +109,25 @@ export function parseManila(input, now = Date.now()) {
   const explicit = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?$/.exec(text);
   if (explicit) {
     const [, y, mo, d, h, mi, s, zone] = explicit;
-    if (zone && zone !== "+08:00") {
-      const stamp = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s || 0));
-      if (zone === "Z") return stamp;
-      // An offset written out is honoured as written, so +08:00 means Manila.
-      const [hours, minutes] = zone.slice(1).split(":");
+    const parts = [Number(y), Number(mo), Number(d), Number(h), Number(mi), Number(s || 0)];
+    if (!validWallClock(...parts)) return 0;
+    if (zone) {
+      if (zone === "Z") return utcWallClock(...parts);
+      const [hours, minutes] = zone.slice(1).split(":").map(Number);
       const sign = zone[0] === "-" ? -1 : 1;
-      return stamp - sign * (Number(hours) * 60 + Number(minutes)) * MINUTE_MS;
+      if (hours > 23 || minutes > 59) return 0;
+      // An offset written out is honoured as written, so +08:00 means Manila.
+      if (zone === "+08:00") return fromManila(...parts);
+      return utcWallClock(...parts) - sign * (hours * 60 + minutes) * MINUTE_MS;
     }
-    return fromManila(Number(y), Number(mo), Number(d), Number(h), Number(mi), Number(s || 0));
+    return fromManila(...parts);
   }
   const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (day) return fromManila(Number(day[1]), Number(day[2]), Number(day[3]), 9, 0, 0);
+  if (day) {
+    const parts = [Number(day[1]), Number(day[2]), Number(day[3]), 9, 0, 0];
+    if (!validWallClock(...parts)) return 0;
+    return fromManila(...parts);
+  }
   const clock = CLOCK.exec(text);
   if (!clock) return 0;
   let hour = Number(clock[1]);

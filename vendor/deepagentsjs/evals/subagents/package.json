@@ -1,0 +1,16 @@
+{
+  "name": "@deepagents/eval-subagents",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:eval": "vitest run"
+  },
+  "dependencies": {
+    "@deepagents/evals": "workspace:*",
+    "deepagents": "workspace:*",
+    "langchain": "^1.5.10",
+    "langsmith": "^0.14.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.3.6"
+  }
+}

@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement to the library, docs, or showcases
+body:
+  - type: markdown
+    attributes:
+      value: Describe the problem and the proposed change.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context

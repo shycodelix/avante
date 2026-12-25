@@ -20,9 +20,13 @@ import { fileURLToPath } from "node:url";
 import {
   LESSONS_PATH, before, mergeLesson, nextId, parseLessons, renderLessons, search, staleAt, staleLesson,
 } from "../packages/avante-engine-sdk/src/knowledge.js";
+import {
+  UNKNOWNS_PATH, UNKNOWN_PREAMBLE, closeUnknown, openUnknowns, parseUnknowns, renderUnknowns,
+} from "../packages/avante-engine-sdk/src/unknowns.js";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const FILE = join(ROOT, LESSONS_PATH);
+const UNKNOWN_FILE = join(ROOT, UNKNOWNS_PATH);
 
 const LEAD = `# Lessons, by module
 
@@ -74,8 +78,23 @@ if (command === "before") {
     const stale = staleAt(entry);
     console.log(`${entry.id} · ${entry.module} · ${stale.stale ? `stale ${stale.commit}` : "live"} · ${entry.trap}`);
   }
+} else if (command === "unknown") {
+  const sub = rest[0];
+  const items = existsSync(UNKNOWN_FILE) ? parseUnknowns(readFileSync(UNKNOWN_FILE, "utf8")) : [];
+  if (sub === "list") {
+    const open = openUnknowns(items);
+    for (const item of open) console.log(`- ${item.text}`);
+    console.log(`${open.length} open unknown item(s), ${items.length - open.length} closed`);
+  } else if (sub === "close") {
+    const query = rest[1] || "";
+    const out = closeUnknown(items, query, { proof: flag("proof"), day: flag("day") });
+    writeFileSync(UNKNOWN_FILE, renderUnknowns(out.items, { preamble: UNKNOWN_PREAMBLE }), "utf8");
+    console.log(`closed unknown item: ${out.item.text}`);
+  } else {
+    throw new Error("usage: ava-knowledge unknown <list|close <text> --proof <source> [--day yyyy-mm-dd]>");
+  }
 } else {
-  console.error("usage: ava-knowledge <before|search|add|stale|list> …");
+  console.error("usage: ava-knowledge <before|search|add|stale|list|unknown> …");
   process.exitCode = 2;
 }
 

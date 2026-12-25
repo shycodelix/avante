@@ -10,7 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -424,6 +424,54 @@ test("whisper converts local segments to monotonic SRT and VTT cues", () => {
   assert.throws(() => parseWhisperJson("{not json"), /not valid JSON/);
 });
 
+test("whisper.cpp millisecond offsets produce exact captions without invalid cues", () => {
+  const dir = mkdtempSync(join(tmpdir(), "avante-whisper-offsets-"));
+  try {
+    const audio = join(dir, "note.wav");
+    const model = join(dir, "model.bin");
+    writeFileSync(audio, "fixture audio");
+    writeFileSync(model, "fixture model");
+    const result = runWhisper({ audio, model, outDir: dir, spawn(_binary, args) {
+      writeFileSync(args[args.indexOf("-of") + 1] + ".json", JSON.stringify({ transcription: [
+        { offsets: { from: 1250, to: 2750 }, text: "timed caption" },
+        { offsets: { from: 4000, to: 3900 }, text: "reversed" },
+        { offsets: { from: -100, to: 4000 }, text: "negative" },
+        { offsets: { from: 5000, to: 5000 }, text: "empty interval" },
+        { offsets: { from: 5000, to: null }, text: "invalid offset" },
+        { offsets: { from: "7000", to: 7250 }, text: "coerced offset" },
+        { offsets: { from: 6000 }, text: "missing offset" },
+      ] }));
+      return { status: 0 };
+    } });
+    assert.equal(readFileSync(result.srtPath, "utf8"), "1\n00:00:01,250 --> 00:00:02,750\ntimed caption\n");
+    assert.equal(readFileSync(result.vttPath, "utf8"), "WEBVTT\n\n00:00:01.250 --> 00:00:02.750\ntimed caption\n");
+    assert.equal(result.cues, 1);
+    assert.deepEqual(parseWhisperJson({ segments: [{ start: 0.125, end: 1.375, text: " legacy " }] }),
+      [{ start: 0.125, end: 1.375, text: "legacy" }]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the whisper caption worker asks for JSON without disabling timestamp decoding", () => {
+  const dir = mkdtempSync(join(tmpdir(), "avante-whisper-args-"));
+  try {
+    const audio = join(dir, "note.wav");
+    const model = join(dir, "model.bin");
+    writeFileSync(audio, "fixture audio");
+    writeFileSync(model, "fixture model");
+    const result = runWhisper({ audio, model, outDir: dir, spawn(_binary, args) {
+      assert.ok(args.includes("-oj") && args.includes("-of"));
+      assert.ok(!args.includes("-nt") && !args.includes("--no-timestamps"), "caption decoding needs timestamp tokens");
+      writeFileSync(args[args.indexOf("-of") + 1] + ".json", '{"segments":[]}');
+      return { status: 0 };
+    } });
+    assert.equal(result.ok, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("property: splitting segments keeps every word and stays monotonic", () => {
   const rng = seeded(41);
   const words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"];
@@ -444,7 +492,7 @@ test("property: splitting segments keeps every word and stays monotonic", () => 
 
 test("the local whisper worker runs a local binary and fails plainly without a model", () => {
   const dir = mkdtempSync(join(tmpdir(), "avante-whisper-test-"));
-  const audio = join(dir, "note.m4a");
+  const audio = join(dir, "note.wav");
   const model = join(dir, "ggml-base.bin");
   const fake = join(dir, "fake-whisper.sh");
   writeFileSync(audio, "fake audio");

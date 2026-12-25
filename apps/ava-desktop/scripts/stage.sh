@@ -2,7 +2,7 @@
 # Stage every runtime dependency inside apps/ava-desktop/stage/resources.
 # Linux and macOS. Windows uses stage.ps1.
 #
-# Inputs: cargo, uv (0.13.7+), python3, curl, tar, gzip, git.
+# Inputs: cargo, uv (0.13.7+), python3, curl, tar, gzip, git; Linux also needs CMake and C++.
 # Outputs: stage/resources/{bin,fcc,certs,fonts,icons,licenses} and
 #          stage/resources/bundle.manifest.json
 set -euo pipefail
@@ -68,10 +68,34 @@ if [ "$PLATFORM" = "linux" ]; then
     "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa" "$WORK/dl/ffmpeg.gz"
   gzip -dc "$WORK/dl/ffmpeg.gz" > "$RES/bin/ffmpeg"
   chmod +x "$RES/bin/ffmpeg"
+  # R-438: verify the raw executable and archive the exact release metadata.
+  if [ "$(sha256_of "$RES/bin/ffmpeg")" != "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99" ]; then
+    echo "stage: decompressed FFmpeg SHA256 mismatch" >&2
+    exit 1
+  fi
+  fetch_checked "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.README" \
+    "72f4b1b06d419d22ace6e7cc75f06826f90737345aa0b1736158929f4aacc537" "$RES/licenses/ffmpeg-linux-x64.README"
+  fetch_checked "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.LICENSE" \
+    "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" "$RES/licenses/ffmpeg-linux-x64.LICENSE"
 
   fetch_checked "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-ubuntu-x64.tar.gz" \
     "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b" "$WORK/dl/llama.tar.gz"
   tar -xzf "$WORK/dl/llama.tar.gz" -C "$WORK/llama"
+
+  # Build the pinned offline CPU runtime. Only the executable and licence travel.
+  fetch_checked "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/c331e9ca30b539cb5104150cabd654b6d6cd011c" \
+    "eb9477674d4688b6ceb2681730b1ebb7967c14330e951a8dd30a925feaa11643" "$WORK/dl/whisper.tar.gz"
+  mkdir -p "$WORK/whisper"
+  tar -xzf "$WORK/dl/whisper.tar.gz" --strip-components=1 -C "$WORK/whisper"
+  cmake -S "$WORK/whisper" -B "$WORK/whisper-build" -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_SSE42=OFF \
+    -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_BMI2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF \
+    -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=OFF \
+    -DWHISPER_COMMON_FFMPEG=OFF
+  cmake --build "$WORK/whisper-build" --target whisper-cli --parallel 2
+  install -m 755 "$WORK/whisper-build/bin/whisper-cli" "$RES/bin/whisper-cli"
+  install -m 644 "$WORK/whisper/LICENSE" "$RES/licenses/whisper.cpp.LICENSE"
+  "$RES/bin/whisper-cli" --version
 else
   if [ "$ARCH" = "arm64" ]; then
     fetch_checked "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz" \

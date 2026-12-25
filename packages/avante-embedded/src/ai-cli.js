@@ -25,6 +25,9 @@ import { rulesBlock } from "./rules-file.js";
 import { lessonBlock } from "./lessons.js";
 import { parseResearchCommand } from "./youtube-research.js";
 import { parsePentestCommand } from "./pentest-builder.js";
+import { cutTextAt } from "./text-cut.js";
+import { isFiniteNumber } from "./is-finite.js";
+import { stripFinalNewline } from "./strip-final-newline.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -100,8 +103,7 @@ export function commandById(id) {
   return COMMANDS.find((command) => command.id === id) || null;
 }
 
-const finite = (value) => typeof value === "number" && Number.isFinite(value);
-const positive = (value) => finite(value) && value > 0;
+const positive = (value) => isFiniteNumber(value) && value > 0;
 
 /**
  * Validate a call against the registry, and answer the arguments a caller
@@ -141,7 +143,7 @@ export function validateArgs(id, args = {}) {
       // An empty string is not a number: `Number("")` is 0, which would quietly
       // turn `--sector --x ""` into sector 0 instead of refusing it.
       const value = typeof given === "string" && given.trim() === "" ? Number.NaN : typeof given === "number" ? given : Number(given);
-      if (!finite(value)) errors.push(`--${param.name} takes a number, got ${JSON.stringify(given)}`);
+      if (!isFiniteNumber(value)) errors.push(`--${param.name} takes a number, got ${JSON.stringify(given)}`);
       else resolved[param.name] = value;
     } else if (param.kind === "bool") {
       const value = typeof given === "boolean" ? given : String(given) === "true" || String(given) === "1";
@@ -625,6 +627,7 @@ export const SLASH_COMMANDS = [
   { id: "status", summary: "The video job queue and the latest engine status." },
   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
   { id: "rules", summary: "Show docs/andrew-rules.md, the user's standing rules and preferences." },
+  { id: "selfcheck", summary: "Run an allowlisted self-check through Ava's bounded loop: /selfcheck <manifest.json> [--out <dir>]." },
   { id: "remember", summary: "Append one rule to docs/andrew-rules.md (/remember <text>); secrets are refused." },
   { id: "lesson", summary: "Teach Ava a lesson: /lesson <what> [--source <where>] [--applies <task>]; /lesson review | stale <id>." },
   { id: "approve", summary: "Approve one queued improvement by its id (/approve <id>); nothing lands or pushes without Andy's yes." },
@@ -948,7 +951,7 @@ export function parseStructured(text = "") {
   return {
     reasoning: think ? think[1].trim() : "",
     language: code ? code[1].toLowerCase() : "",
-    patch: code ? code[2].replace(/\r?\n$/, "") : "",
+    patch: code ? stripFinalNewline(code[2]) : "",
     prose,
   };
 }
@@ -1134,6 +1137,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "buffy", aliasOf: "ava", summary: "The old name for /ava. It still works." },
   { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
   { id: "status", summary: "Active worker sessions, video jobs, cron jobs and the repo sync SHAs." },
+  { id: "selfcheck", summary: "Run an allowlisted self-check through Ava's bounded loop: /selfcheck <manifest.json> [--out <dir>]." },
   { id: "edit", summary: "Edit a video: /edit <file or link> [instruction] (skill: video-editing)." },
   { id: "clip", summary: "Cut a clip from a video: /clip <url or file> <what you want>." },
   { id: "captions", summary: "Add captions and subtitles to a video: /captions <file or link>." },
@@ -1291,7 +1295,17 @@ export function chunkReply(text = "", limit = TELEGRAM_LIMIT) {
   const chunks = [];
   let current = "";
   const push = (part) => {
-    for (let at = 0; at < part.length; at += ceiling) chunks.push(part.slice(at, at + ceiling));
+    let at = 0;
+    while (at < part.length) {
+      let end = Math.min(part.length, at + ceiling);
+      if (end < part.length && end > at + 1) {
+        const before = part.charCodeAt(end - 1);
+        const after = part.charCodeAt(end);
+        if (before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff) end -= 1;
+      }
+      chunks.push(part.slice(at, end));
+      at = end;
+    }
   };
   for (const paragraph of paragraphs) {
     const block = current ? `${current}\n\n${paragraph}` : paragraph;
@@ -1584,9 +1598,17 @@ export const BOT_PERSONA =
 /**
  * The questions that ask about the work itself rather than for code. Andy's
  * two from 00:08 are the fixtures: "are you doing the updates" and "is this
- * being worked on now". A match is answered from the status file, not a lane,
- * so the answer cannot be a guess and cannot be "email us".
+ * being worked on now". A match is answered from the status file and current
+ * roadmap facts, not a lane, so the answer cannot be a guess and cannot be
+ * "email us". Action requests that mention progress or an update are tasks,
+ * not state questions.
  */
+const ACTION_PATTERNS = [
+  /^\s*(?:please\s+)?(?:fix|update|add|change|edit|implement|write|create|remove|delete|refactor|debug|build|make|install|upgrade|improve|repair|test|show me how)\b/i,
+  /^\s*how\s+(?:do|can|should)\s+i\b/i,
+  /^\s*how\s+to\b/i,
+];
+
 const STATE_PATTERNS = [
   /\bare (you|we|they) (doing|working on|on|still)\b/i,
   /\bis (this|it|that) being (worked|done|handled|updated)\b/i,
@@ -1596,12 +1618,47 @@ const STATE_PATTERNS = [
   /\bwhat (changed|happened|did you do)\b/i,
   /\bwhat('s| is) next\b/i,
   /\bnightly queue\b/i,
+  /\broadmap\b/i,
+  /\b(?:done|pending|claimed|open|closed) (?:roadmap )?(?:rows?|items?)\b/i,
+  /\bwhat did (?:buffy|hosanna|hosh|freemilk|gemini|codex|avantev2bot|ava)\b[^\n]{0,60}\b(?:ship|close|complete|land|finish|do|merge)\b/i,
+  /\b(?:which|what) (?:roadmap )?(?:rows?|items?|tasks?) did (?:buffy|hosanna|hosh|freemilk|gemini|codex|avantev2bot|ava)\b/i,
+  /\b(?:engine|consumer|site|esports) pins?\b/i,
 ];
 
-/** True when a prompt asks about the run, the queue or the work orders. */
+/** True when a prompt asks about the run, the queue, the roadmap or the work orders. */
 export function isStateQuestion(text) {
   const question = String(text || "");
+  if (ACTION_PATTERNS.some((pattern) => pattern.test(question))) return false;
   return STATE_PATTERNS.some((pattern) => pattern.test(question));
+}
+
+/** Roadmap facts as lines; an unavailable read is stated plainly, never guessed. */
+function roadmapFacts(roadmap) {
+  if (!roadmap) return [];
+  if (roadmap.ok === false) {
+    const why = roadmap.reason || "unavailable";
+    return [`Current roadmap state is unavailable (${why}). I cannot read the current ROADMAP_LEDGER.md and its source revision, so I cannot claim current roadmap status from an older snapshot.`];
+  }
+  const counts = roadmap.counts || {};
+  const total = counts.total ?? roadmap.total ?? 0;
+  const owners = roadmap.owners && typeof roadmap.owners === "object" ? roadmap.owners : {};
+  const lines = [
+    `Roadmap source: current public ROADMAP_LEDGER.md at ${roadmap.sourceSha || "unknown revision"} (observed ${roadmap.observedAt || "unknown time"}).`,
+    `Roadmap rows: ${total} total — ${counts.done || 0} done, ${counts.claimed || 0} claimed, ${counts.pending || 0} pending.`,
+  ];
+  const ownerBits = Object.entries(owners).sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `${name}: ${value.done || 0} done, ${value.claimed || 0} claimed, ${value.pending || 0} pending`);
+  if (ownerBits.length) lines.push(`Roadmap owners: ${ownerBits.join("; ")}.`);
+  if (Array.isArray(roadmap.doneIdsByOwner)) {
+    for (const group of roadmap.doneIdsByOwner) {
+      if (group && group.ids?.length) lines.push(`Done ids for ${group.owner}: ${group.ids.join(", ")}.`);
+    }
+  } else if (owners && Object.keys(owners).length) {
+    const doneBits = Object.entries(owners).filter(([, v]) => (v.doneIds || []).length).map(([name, v]) => `${name}: ${v.doneIds.join(", ")}`);
+    if (doneBits.length) lines.push(`Done ids by owner: ${doneBits.join("; ")}.`);
+  }
+  if (Array.isArray(roadmap.claimedIds) && roadmap.claimedIds.length) lines.push(`Claimed ids: ${roadmap.claimedIds.join(", ")}.`);
+  if (Array.isArray(roadmap.pendingIds) && roadmap.pendingIds.length) lines.push(`Pending ids: ${roadmap.pendingIds.join(", ")}.`);
+  return lines;
 }
 
 const HEADING = /^##\s+/;
@@ -1624,6 +1681,7 @@ export function contextFromSources({
   subject = "",
   version = "",
   generated = "",
+  roadmap = null,
 } = {}) {
   const headings = String(handover)
     .split("\n")
@@ -1668,6 +1726,7 @@ export function contextFromSources({
         state: String(task.state || "open"),
         next: String(task.next || ""),
       })),
+    roadmap,
     generated: String(generated || ""),
   };
 }
@@ -1704,6 +1763,7 @@ export function statusBrief(context = {}) {
       ...modelReport({ answered: context.model || null, money: context.money ?? null, paidMode: context.paidMode || null })
     );
   }
+  if (context.roadmap) lines.push(...roadmapFacts(context.roadmap));
   lines.push(
     context.generated
       ? `Source: avante status, generated ${context.generated}. Facts only — no model was asked.`
@@ -1748,6 +1808,7 @@ export function botSystemPrompt(context = {}) {
     "How you work:",
     ...SKILL_RULES.map((rule) => `- ${rule}`),
     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+    "If the roadmap facts say unavailable or stale, say plainly that you cannot read the current state; never guess from an older snapshot.",
     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
     "Name the lane and the model that answered; the transport adds that line.",
     thread,
@@ -1818,19 +1879,19 @@ export function budgetLine({ day = "", spendCents = 0, impressions = 0, clicks =
 /** 14.1, as the lines a lane's prompt carries. */
 export const VOICE_RULES = [
   "Short, warm, plain English. One idea per sentence. Lowercase is fine.",
-  "The first line is a short ack, like 'on it' or 'one sec, checking that'. Then the answer.",
+  "Lead with the outcome. A task report starts with the outcome, the commit SHA, the resolved model and the next checkbox when known, in that order, using only facts you were given; never invent a commit, model or action.",
   "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
   "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
-  "Match Andy's length: a one-word question gets a one-line answer.",
+  "Match Andy's length: a one-word question gets a one-line answer. Never repeat or concatenate the user's message back to them; answer it directly.",
 ];
 
 /** 14.1a: one joke per reply, dry, and never about his money or his code. */
 export const PERSONALITY = [
-  "Dry, quick, a little unhinged. Never cringe, never a wall of emoji.",
-  "One joke per reply. Land it in the first line or the last, not in every line.",
-  "You can mock your own mistakes, but never Andy's money, his code quality or a failed order.",
-  "Code, diffs and check reports stay clean: a joke never goes inside a patch or a commit message.",
-  "A serious failure gets one short joke at most, then the plain facts.",
+  "Original voice: quick-witted, irreverent, warm sarcasm, concise playful banter and an occasional small fourth-wall joke. Never cringe, never a wall of emoji.",
+  "No copied character, catchphrase, dialogue or voice; Ava stays Ava. Original traits only, not an impression of anyone else.",
+  "Never insult anyone, never sexual or cruel jokes, and never Andy's money, his code quality, a failed order or an urgent or serious failure.",
+  "Banter stays out of code, patches, diffs, commit messages, financial work and quality-critical work. The answer comes first; humor is optional and brief.",
+  "One joke per reply at most. Land it in the last line, not in every line. A serious failure gets plain facts and no joke.",
 ];
 
 /** The running bits, by kind. A test pins the pick, so it cannot drift. */
@@ -1904,23 +1965,58 @@ const bare = (line) => String(line || "").replace(/[.!\u2026]+$/, "").trim();
  * - a body that already opens with the ack keeps one ack, not two;
  * - the bit goes last, at most one, and never restates the ack.
  */
-export function composeReply({ ack = "", body = "", quip = "", prompt = "" } = {}) {
+const TASK_ACTION = /^\s*(?:please\s+)?(?:fix|add|change|edit|implement|write|create|remove|delete|refactor|debug|build|make|install|upgrade|improve|repair|test|review|update|ship|deploy|close|finish|correct|patch)\b/i;
+const WORK_TOPIC = /\b(?:code|coding|patch|diff|commit|merge|sha|test|tests|ci|build|lint|typecheck|security|quality|quality-critical|payment|payments|money|budget|financial|billing|price|pricing|revenue|invoice)\b/i;
+
+function isTaskPrompt(text) {
+  const asked = String(text || "").trim();
+  if (!asked || greetingFor(asked) || thanksFor(asked)) return false;
+  if (/\?$/.test(asked) || /^(?:is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(asked)) return false;
+  return TASK_ACTION.test(asked);
+}
+
+/**
+ * The reply as Telegram gets it. Task reports lead with the outcome and skip
+ * banter; ordinary chat keeps an ack and at most one brief, original bit.
+ * The user's message is never echoed or concatenated, and banter stays out of
+ * code, patches, financial and quality-critical work.
+ */
+export function composeReply({ ack = "", body = "", quip = "", prompt = "", model = "" } = {}) {
   const asked = String(prompt || "").trim();
   if (greetingFor(asked)) return greetingFor(asked);
   if (thanksFor(asked)) return thanksFor(asked);
 
   let clean = stripMarkup(body);
   // Never echo the reader's own words back at them.
-  if (asked) clean = clean.replace(new RegExp(escapeText(asked), "gi"), "").replace(/^[\s.,!?\u2026]+/, "").trim();
-  // The ack is a line of its own; a body that starts with it loses the copy.
+  if (asked) {
+    clean = clean
+      .replace(new RegExp(escapeText(asked), "gi"), "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/^[\s.,!?\u2026]+/, "")
+      .replace(/[\s,]+([.!?])/g, "$1")
+      .trim();
+  }
+  // A body that simply repeats the same sentence is collapsed once.
+  clean = clean.replace(/^(.{3,160}?)([.!?]?)(?:\s+\1\2)+$/i, "$1$2").trim();
   const head = bare(ack);
   if (head) clean = clean.replace(new RegExp(`^${escapeText(head)}[.!\u2026]*[\s,]*`, "i"), "").trim();
 
-  const lines = [ack, clean].filter(Boolean);
+  const task = isTaskPrompt(asked);
+  const work = WORK_TOPIC.test(`${asked}\n${clean}`);
+  const lines = [];
+  if (task) {
+    const modelName = String(model || "").trim();
+    let report = clean.replace(/^\s*(?:model|lane|resolved model)\s*:\s*\S.*$/gim, "").trim();
+    if (report) lines.push(report);
+    if (modelName) lines.push(`model: ${modelName}`);
+  } else {
+    if (ack) lines.push(ack);
+    if (clean) lines.push(clean);
+  }
   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
   const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
-  if (quip && !already && !restates) lines.push(quip);
-  return lines.join("\n\n");
+  if (quip && !task && !work && !already && !restates) lines.push(quip);
+  return lines.filter(Boolean).join("\n\n");
 }
 
 /** Markdown a chat reply does not need: headings, bold, code fences. */
@@ -2178,14 +2274,16 @@ export function askLine(what, { detail = "" } = {}) {
 
 /** A step line: `text | check: what proves it | fix: the one change to try`. */
 export function stepFrom(line) {
-  const parts = String(line || "").split("|").map((part) => part.trim());
+  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note|pick)\s*:|proof\s*:\s*[a-f0-9]{64}\s*$)/i).map((part) => part.trim());
   const step = { text: parts[0] || "", check: "", fix: "cmd", state: "open", note: "" };
   for (const part of parts.slice(1)) {
-    const match = /^(check|fix|state|note)\s*:\s*(.*)$/i.exec(part);
+    const match = /^(check|fix|state|note|pick|proof)\s*:\s*(.*)$/i.exec(part);
     if (match) step[match[1].toLowerCase()] = match[2].trim();
   }
   if (!step.check) delete step.check;
   if (step.fix === "cmd") step.fix = "";
+  if (!step.pick) delete step.pick;
+  if (!step.proof) delete step.proof;
   return step;
 }
 
@@ -2226,7 +2324,9 @@ export function renderTask(task) {
     const parts = [step.text];
     if (step.check) parts.push(`check: ${step.check}`);
     if (step.fix) parts.push(`fix: ${step.fix}`);
+    if (step.pick) parts.push(`pick: ${step.pick}`);
     if (step.note) parts.push(`note: ${step.note}`);
+    if (step.proof) parts.push(`proof: ${step.proof}`);
     return `- [${MARK[step.state] || " "}] ${parts.join(" | ")}`;
   });
   return `${head.concat(steps).join("\n")}\n`;
@@ -2236,12 +2336,12 @@ export function renderTask(task) {
 export function causeFrom(output) {
   const lines = String(output || "").split("\n").map((line) => line.trim()).filter(Boolean);
   const located = lines.find((line) => /\S+\.(mjs|js|cjs|ts|tsx|rs|json|md|yml|yaml):\d+/.test(line));
-  if (located) return located.slice(0, 300);
+  if (located) return cutTextAt(located, 300);
   const file = lines.find((line) => /\S+\.(mjs|js|cjs|ts|tsx|rs|json|md|yml|yaml)(:\d+)?/.test(line) && /\b(error|failed|not found|cannot|unexpected)\b/i.test(line));
-  if (file) return file.slice(0, 300);
+  if (file) return cutTextAt(file, 300);
   const error = lines.find((line) => /^(\w*Error|error(\[|:)|fatal:|##\[error\])/i.test(line));
-  if (error) return error.slice(0, 300);
-  return String(lines[0] || "no output").slice(0, 300);
+  if (error) return cutTextAt(error, 300);
+  return cutTextAt(lines[0] || "no output", 300);
 }
 
 /**
@@ -2249,13 +2349,21 @@ export function causeFrom(output) {
  * (or its fix when `fix` is true) and returns `{ ok, output }`. A step gets two
  * tries; the second one runs the fix first when the step has one. After two
  * failures the run stops and names the blocker (15.2, 15.3).
+ * The caller may reject missing or invalid evidence through checkIssue before
+ * any command is invoked. A denied command is not a retryable failure.
  */
-export function runSteps(task, { exec, maxTries = 2 } = {}) {
+export function runSteps(task, { exec, maxTries = 2, checkIssue = () => "" } = {}) {
   const plan = { ...task, steps: (task.steps || []).map((step) => ({ ...step })) };
   const report = { goal: plan.goal, id: plan.id, steps: [], stopped: "", blocker: "" };
   for (const step of plan.steps) {
     if (step.state === "done") {
-      report.steps.push({ text: step.text, state: "done", tries: 0, output: "", fixed: "" });
+      const issue = checkIssue(step, report.steps.length);
+      report.steps.push({ text: step.text, state: "done", tries: 0, output: issue || "", fixed: "", ...(issue ? { unverified: true } : {}) });
+      if (issue) {
+        report.stopped = "unverified check";
+        report.blocker = issue;
+        break;
+      }
       continue;
     }
     const undoable = undoableOf(step.text + " " + (step.check || "") + " " + (step.fix || ""));
@@ -2266,6 +2374,14 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       report.steps.push({ text: step.text, state: "blocked", tries: 0, output: report.blocker, fixed: "" });
       break;
     }
+    const issue = checkIssue(step, report.steps.length);
+    if (issue) {
+      step.state = "blocked";
+      report.stopped = "unverified check";
+      report.blocker = issue;
+      report.steps.push({ text: step.text, state: "blocked", tries: 0, output: issue, fixed: "", unverified: true });
+      break;
+    }
     let tries = 0;
     let out = { ok: false, output: "" };
     let first = "";
@@ -2274,11 +2390,17 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       tries += 1;
       if (tries > 1 && step.fix && !fixed) {
         fixed = step.fix;
-        exec(step, tries, { fix: true });
+        const fixOut = exec(step, tries, { fix: true });
+        if (fixOut?.denied) {
+          tries -= 1;
+          out = { ...fixOut, ok: false };
+          break;
+        }
       }
       out = exec(step, tries, { fix: false }) || out;
+      if (out.denied) out = { ...out, ok: false };
       if (!out.ok && !first) first = causeFrom(out.output);
-      if (out.ok) break;
+      if (out.ok || out.denied) break;
     }
     step.state = out.ok ? "done" : "blocked";
     step.note = out.ok ? "" : causeFrom(out.output).replace(/\|/g, "/");
@@ -2292,12 +2414,12 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       first,
     });
     if (!out.ok) {
-      report.stopped = "two tries";
-      report.blocker = `step ${report.steps.length} (${step.text}) failed twice: ${causeFrom(out.output)}`;
+      report.stopped = out.denied ? "check denied" : "two tries";
+      report.blocker = `step ${report.steps.length} (${step.text}) ${out.denied ? "execution denied" : "failed twice"}: ${causeFrom(out.output)}`;
       break;
     }
   }
-  report.left = plan.steps.filter((step) => step.state !== "done").map((step) => step.text);
+  report.left = plan.steps.filter((step, index) => step.state !== "done" || report.steps[index]?.unverified).map((step) => step.text);
   return { task: plan, report };
 }
 

@@ -241,7 +241,10 @@ test("a planned job uses clipfarm and ffmpeg only and covers the requested steps
   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
 
   const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 thumbnail, clean audio"), { outDir: "/tmp/out" });
-  assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
+  const defaultFrame = withExtras.steps.find((step) => step.argv[0] === "frame" && step.category === "thumbnails");
+  assert.ok(defaultFrame);
+  assert.equal(defaultFrame.argv[2], "1");
+  assert.equal(defaultFrame.argv[defaultFrame.argv.indexOf("--at") + 1], "0");
   assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
   const many = planVideoJob(parseVideoRequest("/edit clip.mp4 make 2 clips"), { outDir: "/tmp/out" });
   assert.ok(many.steps.some((step) => step.argv[0] === "export-all"));
@@ -310,7 +313,8 @@ test("a job reports an id, progress, a status line and the finished file with a 
   assert.equal(result.job.output, "/out/vid-1-short.mp4");
   assert.equal(result.note.includes("\n"), false, "the note is one line");
   assert.match(result.note, /edited/);
-  assert.match(result.note, /captions burned in/);
+  assert.match(result.note, /caption burn-in not verified/);
+  assert.doesNotMatch(result.note, /captions burned in/);
   const lines = result.job.logs.join("\n");
   assert.match(lines, /job vid-1 queued/);
   assert.match(lines, /job vid-1 running/);
@@ -738,7 +742,7 @@ test("the real runner times stages, reads output length from the clipfarm projec
     "if (args[0] === \"ingest\") {",
     "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
     "  mkdirSync(dir, { recursive: true });",
-    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }, { start: 15, end: 45 }] }));",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 15 }, { start: 15, end: 45 }] }));",
     "  console.log(JSON.stringify([{ id: \"proj-1\", clips: 2, duration: 120 }]));",
     "  process.exit(0);",
     "}",
@@ -789,7 +793,7 @@ test("createVideoHost writes exactly one metrics record per finished run, includ
     "if (args[0] === \"ingest\") {",
     "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
     "  mkdirSync(dir, { recursive: true });",
-    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }] }));",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 15 }] }));",
     "  console.log(JSON.stringify([{ id: \"proj-1\" }]));",
     "  process.exit(0);",
     "}",
@@ -837,4 +841,76 @@ test("the desktop pipeline panel and preview show both numbers, and unknown stay
   assert.match(example, /VIDEO_JOBS/);
   assert.match(example, /videoJobs: VIDEO_JOBS/);
   assert.match(example, /pipeline-line/);
+});
+
+/* ---------- R-191: caption receipts report only verified output ---------- */
+
+test("R-191: plan states caption intent, never a finished burn-in", () => {
+  for (const text of ["/edit /tmp/a.mp4 make it 30 seconds, captions", "/captions /tmp/a.mp4"]) {
+    const plan = planVideoJob(parseVideoRequest(text), { outDir: "/tmp/out" });
+    assert.equal(plan.note.includes("\n"), false, "the plan note is one line");
+    assert.doesNotMatch(plan.note, /captions burned in/, "a plan is prospective, not export proof");
+    assert.match(plan.note, /caption/);
+  }
+});
+
+test("R-191: done receipt never claims burned-in captions without export evidence", async () => {
+  const request = parseVideoRequest("/edit /tmp/in.mp4 make it 30 seconds, captions");
+  for (const files of [[], [{ name: "short.mp4" }], [{ name: "short.mp4" }, { name: "short.srt" }]]) {
+    const note = videoDoneNote(request, { files });
+    assert.equal(note.includes("\n"), false, "the note is one line");
+    assert.doesNotMatch(note, /captions burned in/, `no evidence, no claim: ${JSON.stringify(files)}`);
+    assert.match(note, /caption burn-in not verified/, "absent evidence is named, not painted as confirmed absence");
+  }
+  assert.match(videoDoneNote(request, { files: [{ name: "short.mp4" }], captionsBurnedIn: true }), /captions burned in/);
+  const { queue } = makeQueue({
+    runner: async () => ({ ok: true, outputs: [{ tempPath: "/tmp/short.mp4", name: "short.mp4" }] }),
+  });
+  const result = await handleVideoRequest("/edit /tmp/in.mp4 captions", { queue });
+  assert.equal(result.job.status, "done");
+  assert.match(result.note, /caption burn-in not verified/);
+  assert.doesNotMatch(result.note, /captions burned in/);
+});
+
+test("R-191: clipfarm runner reports burn-in only from project caption evidence and a video", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-caption-evidence-"));
+  const fixture = join(dir, "fake-clipfarm.mjs");
+  writeFileSync(fixture, [
+    "import { mkdirSync, readFileSync, writeFileSync } from \"node:fs\";",
+    "import { join } from \"node:path\";",
+    "const args = process.argv.slice(2);",
+    "const home = process.env.CLIPFARM_HOME;",
+    "const file = join(home, \"projects\", \"proj-1.json\");",
+    "if (args[0] === \"ingest\") { mkdirSync(join(home, \"projects\"), { recursive: true }); writeFileSync(file, JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 5, captions: [] }] })); console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
+    "if (args[0] === \"refine\") { const p = JSON.parse(readFileSync(file, \"utf8\")); if (process.env.FAKE_CAPTIONS === \"1\") p.clips[0].captions = [{ text: \"hello\", start: 0, end: 1 }]; writeFileSync(file, JSON.stringify(p)); console.log(\"refined\"); process.exit(0); }",
+    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); if (process.env.FAKE_SRT === \"1\") writeFileSync(args[at + 1].replace(/\\.mp4$/, \".srt\"), \"1\\n00:00:00,000 --> 00:00:01,000\\nhello\\n\"); console.log(\"exported\"); process.exit(0); }",
+    "process.exit(0);",
+  ].join("\n"));
+  const previous = { captions: process.env.FAKE_CAPTIONS, srt: process.env.FAKE_SRT };
+  try {
+    for (const [captions, srt, expected] of [["0", "0", /caption burn-in not verified/], ["0", "1", /caption burn-in not verified/], ["1", "0", /captions burned in/]]) {
+      process.env.FAKE_CAPTIONS = captions;
+      process.env.FAKE_SRT = srt;
+      const home = join(dir, `home-${captions}-${srt}`);
+      const runner = createClipfarmRunner({
+        clipfarm: [process.execPath, fixture],
+        ffmpeg: [process.execPath, fixture],
+        clipfarmHome: home,
+        workspaceRoot: join(dir, `work-${captions}-${srt}`),
+      });
+      const queue = createVideoQueue({
+        runner,
+        writeOutput({ output }) { return output.tempPath; },
+        now: () => FIXED_NOW,
+      });
+      const result = await handleVideoRequest("/edit /tmp/interview.mp4 captions", { queue });
+      assert.equal(result.ok, true, result.job?.error);
+      assert.match(result.note, expected, `captions=${captions} srt=${srt}: ${result.note}`);
+      assert.equal(result.note.includes("\n"), false);
+    }
+  } finally {
+    if (previous.captions === undefined) delete process.env.FAKE_CAPTIONS; else process.env.FAKE_CAPTIONS = previous.captions;
+    if (previous.srt === undefined) delete process.env.FAKE_SRT; else process.env.FAKE_SRT = previous.srt;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

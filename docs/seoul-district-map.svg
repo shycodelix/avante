@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32000 32000 32000 32000" width="800" height="800" role="img" aria-label="district:seoul-district-v1:8f60b74d">
+  <title>district:seoul-district-v1:8f60b74d — generated diagnostic map from the district graph</title>
+  <rect x="0" y="0" width="32000" height="32000" fill="#0d1016"/>
+  <rect x="0" y="0" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="250" y="750" fill="#4f5d72" font-family="monospace" font-size="650">0,0</text>
+  <rect x="6400" y="0" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="6650" y="750" fill="#4f5d72" font-family="monospace" font-size="650">1,0</text>
+  <rect x="12800" y="0" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="13050" y="750" fill="#4f5d72" font-family="monospace" font-size="650">2,0</text>
+  <rect x="19200" y="0" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="19450" y="750" fill="#4f5d72" font-family="monospace" font-size="650">3,0</text>
+  <rect x="25600" y="0" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="25850" y="750" fill="#4f5d72" font-family="monospace" font-size="650">4,0</text>
+  <rect x="0" y="6400" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="250" y="7150" fill="#4f5d72" font-family="monospace" font-size="650">0,1</text>
+  <rect x="6400" y="6400" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="6650" y="7150" fill="#4f5d72" font-family="monospace" font-size="650">1,1</text>
+  <rect x="12800" y="6400" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="13050" y="7150" fill="#4f5d72" font-family="monospace" font-size="650">2,1</text>
+  <rect x="19200" y="6400" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="19450" y="7150" fill="#4f5d72" font-family="monospace" font-size="650">3,1</text>
+  <rect x="25600" y="6400" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="25850" y="7150" fill="#4f5d72" font-family="monospace" font-size="650">4,1</text>
+  <rect x="0" y="12800" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="250" y="13550" fill="#4f5d72" font-family="monospace" font-size="650">0,2</text>
+  <rect x="6400" y="12800" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="6650" y="13550" fill="#4f5d72" font-family="monospace" font-size="650">1,2</text>
+  <rect x="12800" y="12800" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="13050" y="13550" fill="#4f5d72" font-family="monospace" font-size="650">2,2</text>
+  <rect x="19200" y="12800" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="19450" y="13550" fill="#4f5d72" font-family="monospace" font-size="650">3,2</text>
+  <rect x="25600" y="12800" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="25850" y="13550" fill="#4f5d72" font-family="monospace" font-size="650">4,2</text>
+  <rect x="0" y="19200" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="250" y="19950" fill="#4f5d72" font-family="monospace" font-size="650">0,3</text>
+  <rect x="6400" y="19200" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="6650" y="19950" fill="#4f5d72" font-family="monospace" font-size="650">1,3</text>
+  <rect x="12800" y="19200" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="13050" y="19950" fill="#4f5d72" font-family="monospace" font-size="650">2,3</text>
+  <rect x="19200" y="19200" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="19450" y="19950" fill="#4f5d72" font-family="monospace" font-size="650">3,3</text>
+  <rect x="25600" y="19200" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="25850" y="19950" fill="#4f5d72" font-family="monospace" font-size="650">4,3</text>
+  <rect x="0" y="25600" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="250" y="26350" fill="#4f5d72" font-family="monospace" font-size="650">0,4</text>
+  <rect x="6400" y="25600" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="6650" y="26350" fill="#4f5d72" font-family="monospace" font-size="650">1,4</text>
+  <rect x="12800" y="25600" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="13050" y="26350" fill="#4f5d72" font-family="monospace" font-size="650">2,4</text>
+  <rect x="19200" y="25600" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="19450" y="26350" fill="#4f5d72" font-family="monospace" font-size="650">3,4</text>
+  <rect x="25600" y="25600" width="6400" height="6400" fill="none" stroke="#202733" stroke-width="60"/>
+  <text x="25850" y="26350" fill="#4f5d72" font-family="monospace" font-size="650">4,4</text>
+  <rect x="200" y="600" width="6000" height="1000" fill="#274b63" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="3200" y="1100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">stream-0</text>
+  <rect x="6600" y="600" width="6000" height="1000" fill="#274b63" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="9600" y="1100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">stream-1</text>
+  <rect x="13000" y="600" width="6000" height="1000" fill="#274b63" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="16000" y="1100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">stream-2</text>
+  <rect x="19400" y="600" width="6000" height="1000" fill="#274b63" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="22400" y="1100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">stream-3</text>
+  <rect x="25800" y="600" width="6000" height="1000" fill="#274b63" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="28800" y="1100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">stream-4</text>
+  <rect x="13400" y="6600" width="5200" height="3600" fill="#2a3040" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="16000" y="8400" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">north-block</text>
+  <rect x="13700" y="13700" width="4600" height="4600" fill="#c18b37" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="16000" y="16000" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Central Tower Hub</text>
+  <rect x="6800" y="6600" width="3400" height="3800" fill="#b55f3d" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="8500" y="8500" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Corner Store</text>
+  <rect x="6800" y="13200" width="3400" height="5800" fill="#b55f3d" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="8500" y="16100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Market Cafe</text>
+  <rect x="6800" y="21600" width="3400" height="3600" fill="#b55f3d" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="8500" y="23400" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Produce Stall</text>
+  <rect x="21800" y="6600" width="3400" height="3800" fill="#b55f3d" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="23500" y="8500" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Print Shop</text>
+  <rect x="21800" y="13200" width="3400" height="5800" fill="#b55f3d" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="23500" y="16100" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">Electronics Repair</text>
+  <rect x="21800" y="21600" width="3400" height="3600" fill="#2a3040" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="23500" y="23400" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">east-south</text>
+  <rect x="13400" y="21600" width="5200" height="3600" fill="#3f5b3f" fill-opacity="0.72" stroke="#d8d2c4" stroke-width="120"/>
+  <text x="16000" y="23400" text-anchor="middle" fill="#f4efe2" font-family="monospace" font-size="700">south-hill</text>
+  <polyline points="16000,18300 16000,21000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="28500,16000 30000,16000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="16000,3500 16000,2000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="16000,28500 16000,30000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="3500,16000 2000,16000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="9600,300 9600,2000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="16000,300 16000,2000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="22400,300 22400,2000" fill="none" stroke="#e6c35c" stroke-width="230" stroke-opacity="0.9"/>
+  <polyline points="21800,8500 21500,8500 21500,11000 21000,11000" fill="none" stroke="#7fd69a" stroke-width="190" stroke-opacity="0.9"/>
+  <polyline points="21800,16000 21000,16000" fill="none" stroke="#7fd69a" stroke-width="190" stroke-opacity="0.9"/>
+  <polyline points="10200,16000 11000,16000" fill="none" stroke="#7fd69a" stroke-width="190" stroke-opacity="0.9"/>
+  <polyline points="10200,8500 10500,8500 10500,11000 11000,11000" fill="none" stroke="#7fd69a" stroke-width="190" stroke-opacity="0.9"/>
+  <polyline points="10200,23400 10500,23400 10500,21000 11000,21000" fill="none" stroke="#7fd69a" stroke-width="190" stroke-opacity="0.9"/>
+  <polyline points="16000,17900 16000,17500" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="22150,8500 22500,8500" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="22150,16000 22500,16000" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="9850,16000 9500,16000" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="9850,8500 9500,8500" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="9850,23400 9500,23400" fill="none" stroke="#6fa8dc" stroke-width="150" stroke-opacity="0.9"/>
+  <polyline points="20000,12000 20000,20000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="12000,12000 20000,12000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="20000,20000 12000,20000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="12000,20000 12000,12000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="29000,3000 29000,29000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="3000,3000 29000,3000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="29000,29000 3000,29000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="3000,29000 3000,3000" fill="none" stroke="#8f7550" stroke-width="420" stroke-opacity="0.9" stroke-dasharray="700 250"/>
+  <polyline points="16000,18300 16000,17900" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="21800,8500 22150,8500" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="21800,16000 22150,16000" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="10200,16000 9850,16000" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="10200,8500 9850,8500" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="10200,23400 9850,23400" fill="none" stroke="#6fa8dc" stroke-width="160" stroke-opacity="0.9"/>
+  <polyline points="11000,11000 16000,11000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,11000 21000,11000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="21000,11000 21000,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="21000,16000 21000,21000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="21000,21000 16000,21000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,21000 11000,21000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="11000,21000 11000,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="11000,16000 11000,11000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="2000,2000 9600,2000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="9600,2000 16000,2000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,2000 22400,2000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="22400,2000 30000,2000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="30000,2000 30000,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="30000,16000 30000,30000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="30000,30000 16000,30000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,30000 2000,30000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="2000,30000 2000,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="2000,16000 2000,2000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="9600,300 16000,300" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,300 22400,300" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="21000,16000 28500,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,11000 16000,3500" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="16000,21000 16000,28500" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <polyline points="11000,16000 3500,16000" fill="none" stroke="#a9b6c6" stroke-width="170" stroke-opacity="0.9"/>
+  <circle cx="16000" cy="18300" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <circle cx="10200" cy="8500" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <circle cx="10200" cy="16000" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <circle cx="10200" cy="23400" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <circle cx="21800" cy="8500" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <circle cx="21800" cy="16000" r="230" fill="#7fd69a" stroke="#0d1016" stroke-width="80"/>
+  <rect x="15840" y="17340" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <rect x="9340" y="8340" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <rect x="9340" y="15840" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <rect x="9340" y="23240" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <rect x="22340" y="8340" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <rect x="22340" y="15840" width="320" height="320" fill="#f1d48a" stroke="#0d1016" stroke-width="70"/>
+  <text x="500" y="31400" fill="#c8d2e0" font-family="monospace" font-size="620">district:seoul-district-v1:8f60b74d · 8f60b74d · cells 25 · parcels 14 · edges 57</text>
+</svg>

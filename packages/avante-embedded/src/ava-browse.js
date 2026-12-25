@@ -14,6 +14,9 @@
    `createPlaywrightBrowser` in the worker; this module holds the policy.
    --------------------------------------------------------------------------- */
 
+import { ocrImage } from "./ocr.js";
+import { cutTextAt } from "./text-cut.js";
+
 export const BROWSE_DEFAULT_TIMEOUT_MS = 15000;
 export const BROWSE_DEFAULT_PAGE_BUDGET = 25;
 
@@ -29,7 +32,7 @@ export function isReadOnlyUrl(url) {
 
 export function isReadOnlyPage({ url = "", title = "", text = "" } = {}) {
   if (isReadOnlyUrl(url)) return true;
-  return BLOCKED_TEXT.test(`${title} ${text}`.slice(0, 4000));
+  return BLOCKED_TEXT.test(cutTextAt(`${title} ${text}`, 4000));
 }
 
 function withTimeout(promise, ms, label) {
@@ -51,7 +54,7 @@ function withTimeout(promise, ms, label) {
  *   screenshot(path), eval(js)
  * A real Playwright page satisfies it through the adapter in the worker.
  */
-export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_MS, pageBudget = BROWSE_DEFAULT_PAGE_BUDGET } = {}) {
+export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_MS, pageBudget = BROWSE_DEFAULT_PAGE_BUDGET, ocr = ocrImage } = {}) {
   if (!pageLike) throw new Error("browse: a pageLike is required");
   let pagesRead = 0;
   let lastReadOnly = false;
@@ -86,7 +89,7 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
         withTimeout(pageLike.links(), timeout, "read links"),
       ]);
       lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, text: String(text || "").slice(0, 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
+      return { url: lastUrl, title, text: cutTextAt(String(text || ""), 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
     },
 
     async click(selector, { timeout = timeoutMs } = {}) {
@@ -109,6 +112,14 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
       return { file: path };
     },
 
+    /** Local OCR of a saved screenshot or image artifact; no network, no resize. */
+    async ocr(path, opts = {}) {
+      if (!path) throw new Error("browse ocr: a path is required");
+      const answer = await withTimeout(Promise.resolve(ocr({ ...opts, path })), timeoutMs, "ocr");
+      if (!answer.ok) return { file: path, ok: false, line: answer.line };
+      return { file: path, ok: true, text: answer.text };
+    },
+
     /** Read-only page state. `js` runs in the page; mutations are refused by policy text. */
     async eval(js, { timeout = timeoutMs } = {}) {
       if (lastReadOnly) refuse("eval");
@@ -127,7 +138,7 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
 export function knowledgeNote({ url = "", title = "", text = "", read = null, date = "" } = {}) {
   const source = String(url || read?.url || "");
   if (!source) throw new Error("knowledgeNote: a source url is required");
-  const body = String(text || read?.text || "").replace(/\s+/g, " ").trim().slice(0, 4000);
+  const body = cutTextAt(String(text || read?.text || "").replace(/\s+/g, " ").trim(), 4000);
   return {
     kind: "knowledge-note",
     source,

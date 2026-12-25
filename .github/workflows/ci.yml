@@ -118,14 +118,11 @@ jobs:
         # instead of disappearing into a retry.
         run: node --test scripts/test-ava.mjs scripts/test-ava-autonomy.mjs
       - name: The family check reads a coherent set of consumers as in sync
-        # The gate that guards every release only says anything where all three
-        # consumers exist, and a clean checkout of this repository has none of
-        # them. These are fixtures: each one holds the exact file its own CI
-        # reads, pinned to this checkout, so the release path runs here rather
-        # than only on a machine that has the clones.
-        run: |
-          node scripts/fixture-consumers.mjs .consumers/sync-fixture
-          node scripts/sync-avante.mjs --check --root .consumers/sync-fixture
+        # Exercise the actual CLI through the isolated, frozen local engine
+        # workspace. A detached PR merge commit is not live origin/master;
+        # using live origin for a synthetic consumer fixture races other pushes.
+        # Run every pin-guard test, including coherent/stale fixture family.
+        run: node --test scripts/test-pin-guard.mjs
       - name: Check wasm-bindgen target
         run: cargo check --locked -p avante-engine --target wasm32-unknown-unknown --features bindings
       - name: Check the async runtime on the wasm target
@@ -193,6 +190,16 @@ jobs:
         run: cargo test -p clipfarm-core --test binary_resolution --locked
       - name: clipfarm desktop app builds
         run: cargo build -p clipfarm-app --locked
+      - name: Build native Clipfarm CLI for R-411
+        run: cargo build -p clipfarm-cli --locked
+      - name: Actual Ava selected-frame source fixture (FFmpeg, no audio)
+        working-directory: .
+        run: R411_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test scripts/test-video-source-native.mjs
+      - name: Actual original Kanda instrumental fixture (offline full decode)
+        working-directory: .
+        run: |
+          node scripts/check-kanda-radio.mjs --decode
+          node --test --test-name-pattern="actual (forced MP3|probe mismatch)" scripts/test-kanda-radio.mjs
       - name: clipfarm engine pin paperwork
         run: node scripts/sync-avante.mjs --verify
 
