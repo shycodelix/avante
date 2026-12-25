@@ -349,8 +349,11 @@ test("R-339: playtest receipt is available for Kanda development, not travel or 
     assert.match(receipt.proof, /51749831485\/job\/159981085364/);
     assert.match(receipt.proof, /not touch, physical hardware/i);
     assert.ok(ask("How can we verify the Room 03 archive return in Kanda?").sources.some(hit => hit.source === id));
+    assert.ok(ask("How should we verify Kanda street player input?").sources.some(hit => hit.source === id));
     for (const query of [
       "Where should I stay in Kanda on my trip?",
+      "Can you verify my hotel room booking in Kanda?",
+      "Can you verify the street address of my hotel in Kanda?",
       "How do we playtest the archive room return path in another game?",
       "What is the rights review for the original Kanda radio fixture?",
     ]) {

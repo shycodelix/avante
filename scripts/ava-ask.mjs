@@ -63,7 +63,8 @@ function scopedDocs(docs, question) {
   const engineering = /\b(?:engineering|code|coding|implement(?:ation)?|architecture|design|security|review|verify|verification|test(?:ing|s)?|benchmark|optimization|refactor|invariants?|deployment|ci)\b/i.test(text);
   // A matching "room" or "return" alone is not a Kanda playtest request.
   const playtest = /\b(?:play[ -]?tests?|play[ -]?testing|gr[ae]ybox(?:ing)?)\b/i.test(text);
-  const roomCheck = /\b(?:room|penthouse|archive|street)\b/i.test(text)
+  const gameContext = /\b(?:kanda afterlight|room\s*03|archive|penthouse|player|collision)\b/i.test(text);
+  const roomCheck = gameContext && /\b(?:room|penthouse|archive|street)\b/i.test(text)
     && /\b(?:verify|prove|test|testing|validate)\b/i.test(text);
   const kandaPlaytest = /\bkanda\b/i.test(text) && (playtest || roomCheck);
   return docs.filter(doc => {
