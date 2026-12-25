@@ -384,6 +384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ed7e87c)
 - rebuild the avante engine (e0c2f54)
 - rebuild the avante engine (d9bbe6f)
 - rebuild the avante engine (78306ed)
@@ -1217,6 +1218,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate R491 duration correction notes (a5319cb)
 - queue Ava Clipfarm supplied speech-lock proof (af5bfb7)
 - record R491 probe diagnostics (dc29a94)
 - regenerate R491 decoder correction notes (8c1511b)
@@ -1903,4 +1905,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2553 commits scanned -->
+<!-- 2556 commits scanned -->
