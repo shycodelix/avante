@@ -1735,9 +1735,11 @@ Source intake (exact public Git revisions and top-level license declarations; co
 
 Existing equivalents: R-125 already has IvanMurzak Unity MCP tooling (different repo from CoplayDev), R-270 Rive proof and existing Kanda Playwright/browser runners. Do not duplicate. First pilot: use [web-game-playtest](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/2edd54a2af7234030770e862b155057df79988be/skills/web-engines/web-game-playtest/SKILL.md) as a reference for actual input → observed state → restart/return receipt; no new runtime. Keep the existing design/source/ownership gates.
 
-## R-348 — Make Kanda’s original bedroom furnishings respond to bedside lights (claimed by claude)
+## R-348 — Make Kanda’s original bedroom furnishings respond to bedside lights (done by claude)
 
 Checkpoint: Shy PR #101 (head dd82554bee64e2c55e712737ba60ec673eff757f) was merged by shycodelix as 08d9c45eaaddd2e00ccaf45237a45011adfe06dc. NOT LIVE: Vercel refused that production deploy (rate limited). Row stays claimed until `scripts/kanda-bedside-browser.mjs` passes on production.
+
+Live check 2026-12-25T11:12Z: canonical production served a deploy of Shy 171d3ca6d, which contains merge 08d9c45eaaddd2e00ccaf45237a45011adfe06dc (PR #101, CI run 51769777072, Workbench browser flows passed). `scripts/kanda-bedside-browser.mjs` passed there at 390x844, 1440x900 and with the bedroom model missing: lamp warms the bed, off restores it exactly, rest and get up still work. Same draw calls, triangles and models as before. Limits: marble side tables and books do not take lamp light; no physical phone used.
 
 Claimed by Claude (Claude Code; r348-bedlight-20261225, 2026-12-25T09:33Z). Scope: local lamp response on the existing bedroom GLB vertex colours, plus a read-only penthouse audit. No scene.js edit (R-482 and R-165 candidates own changes there), no input or avatar change.
 
@@ -2196,7 +2198,7 @@ Andy supplied 12 screenshots on 2026-12-24 21:26 Manila (Lauren Tan @poteto and 
 
 Penthouse-first for Kanda: finish existing R330, R462, R348 and new R464, then connect actual elevator/lobby/street via R465 and purposeful surrounding services in R466; applicable R393–398 rendering quality gates remain, no blind rewrite or duplication. Overall Avante/Ava reliability priority unchanged except explicit Kanda sequence. Original central Seoul-inspired district, not a real address; preserve approved Lantern Lane as its own existing neighborhood. Source-linked research and concrete criteria below.
 
-## R-464 — Finish penthouse Room07 archive modal focus and exact return (pending; Kanda)
+## R-464 — Finish penthouse Room07 archive modal focus and exact return (claimed claude r464-archive-focus-20261225 2026-12-25T11:12Z; Kanda)
 
 Andy 2026-12-25 00:16 Manila penthouse completion before Seoul expansion. Exact Shy 811a8732 Penthouse.js:249 absolute div role=dialog nonmodal leaves underlying buttons/canvas keyboard focusable; existing StudioPC and RainWalk use native dialogs. Scope original six furnished rooms, no room duplication or design replacement. Actual red-before/pass-after Tab/Shift+Tab initial focus, background inert, nested archive/book/cart/console Escape semantics retained, exact x/z/yaw/focus return, 390/1440 map fallback and no ghost movement. Coordinate R462 physical input ownership, no unrelated code, exact CI/READY and production. No speed target.
 

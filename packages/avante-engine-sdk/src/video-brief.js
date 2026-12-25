@@ -7,7 +7,6 @@
    uploads, posts, downloads or predicts CTR/revenue.
    --------------------------------------------------------------------------- */
 
-import { createHash } from "node:crypto";
 import { frameTimeForClip, validatePlan } from "./edl.js";
 
 const CLICKBAIT_RE = /won'?t believe|shocking|guaranteed|free money|secret hack|you need to see|insane results|clickbait|miracle|will go viral/i;
@@ -476,7 +475,15 @@ function speechRecord(value, keys, field) {
 function speechRequire(ok, field) {
   if (!ok) throw new Error("brief: speech-lock " + field);
 }
-const speechDigest = value => createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
+// Keep the existing SDK/browser module graph free of Node-only imports.
+// Only an explicit local speech-lock invocation needs a synchronous SHA-256.
+function speechDigest(value) {
+  const runtime = globalThis.process;
+  const crypto = runtime?.versions?.node && typeof runtime.getBuiltinModule === "function"
+    ? runtime.getBuiltinModule("node:crypto") : null;
+  speechRequire(typeof crypto?.createHash === "function", "draft receipts require the Node 22+ local CLI runtime");
+  return crypto.createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
+}
 const speechMs = value => Number.isSafeInteger(value) && value >= 0 && value <= 86_400_000;
 const speechSpan = value => speechMs(value.startMs) && speechMs(value.endMs) && value.startMs < value.endMs;
 const captionLayoutText = text => text.replace(/[ \t\r\n]+/g, " ").replace(/^ | $/g, "");

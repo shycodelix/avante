@@ -1,7 +1,10 @@
 # Ava Clipfarm: opt-in speech-lock draft (R-494)
 
 Use the existing offline `node scripts/ava-video.mjs brief <brief.json>`
-entry point with `recipe: "speech-lock"`. This recipe is **a proposal only**,
+entry point with `recipe: "speech-lock"` on Node 22+ with built-in SHA-256.
+The ordinary SDK/browser brief entry remains synchronous and unchanged; the
+speech-lock recipe refuses runtimes without the local digest capability.
+There is no browser speech-lock rollout. This recipe is **a proposal only**,
 not an edit, a source-file reader, speech recognition, a rendering action or
 independent proof of audio equality. It requires the caller to supply the
 source SHA-256 and explicitly attest that the supplied transcript is reviewed
