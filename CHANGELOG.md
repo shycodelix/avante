@@ -194,6 +194,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- enforce source-bound speech-lock drafts (R-494) (360da69)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -384,6 +385,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (74edd3d)
 - rebuild the avante engine (0923018)
 - rebuild the avante engine (a49726f)
 - rebuild the avante engine (140577d)
@@ -1232,6 +1234,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- teach bounded speech-lock draft evidence (R-494) (4a4906a)
+- assign open Kanda rows to Claude for now, close R-483 (d80e247)
 - claim R-494 by hosanna (61e487d)
 - checkpoint R-339 local hosted proof and release hold (c8c84bd)
 - restore full history, add R-465 (471bf25)
@@ -1727,6 +1731,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce explicit speech-lock fallthrough (R-494) (58e448a)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -1930,4 +1935,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2582 commits scanned -->
+<!-- 2587 commits scanned -->
