@@ -13,9 +13,15 @@ every push.
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen 2026-12-25T06:30Z — R-491 technical pilot verified; pending release-only — last commit `e3739eda`
 
-## Release priority — Andy, 2026-12-23 18:24 Manila
+## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
-Avante Engine and Ava are primary through year-end (Dec 31 functional-bot target); Kanda is secondary. Prioritize verified user-entry functionality, free-only inference and honest recovery, durable tasks and permissions, actual editing/export inside Ava, package/worker diagnostics and release quality over routine intake of libraries or cosmetic increments. Keep already-owned Buffy scopes intact; after current claims finish, select eligible primary functionality items before secondary world/detail work. No paid lanes, workplace credits, new Codex runs, or bypassing CI/preview gates. Continue the existing shared claim protocol and report real user-path verification separately from mocks and production activation.
+Kanda Afterlight is the first priority for new development. The Dec 23 Ava-first ordering is superseded; Ava’s year-end functional-bot goal and Avante Engine maintenance remain open. Priority does not transfer existing claims. Use the live ledger for R-491 and Buffy’s independently owned work. Take only one eligible, unclaimed item after checking the ledger.
+
+1. Finish the playable character: verify the R-482 collar fix and matched frame pacing. Then polish the six-room penthouse in the PS2-era cinematic style, starting with the Room 03 studio. Preserve controls, collisions, physics and useful interactions; verify the actual desktop and touch paths before expanding outside.
+2. Expand into the central Seoul district only after character and penthouse polish: prove a walkable route from the lobby to a seeded establishment, an interaction inside, and a return route. Engine-only deterministic tests and asset preparation can proceed independently; a passing fixture is not a playable release.
+3. Treat the existing R-491 original radio pilot as gated on rights and listening review; a fixture does not clear it for release. Put music, interviews or ads in cars only after rights/asset checks and real driving-playback tests. No change to the driving simulation.
+
+Release gates stay in force. At the Dec 25 check, Shy PR [#93](https://github.com/shycodelix/shycodelix-site/pull/93) at `5c5a3ad7` still had a 24-hour free-preview rate-limit failure; a successful deployment of a different Shy commit (`8be2f08a`) does not verify that candidate. Keep the candidate on hold until its exact free preview passes. No paid fallback, workplace credits, quota bypass or change to the Codex hold.
 
 ## Codex allowance guard — shared coordination
 
