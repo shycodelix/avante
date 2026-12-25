@@ -1205,6 +1205,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-488 by hosanna (861627d)
 - finish R-490 by hosanna (379199f)
 - claim R-490 by hosanna (967cd01)
 - queue R-490 launch teaser frame-grid repair (e5311b7)
@@ -1879,4 +1880,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2529 commits scanned -->
+<!-- 2530 commits scanned -->
