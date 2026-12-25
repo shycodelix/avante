@@ -387,6 +387,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f8414c3)
 - rebuild the avante engine (743d353)
 - rebuild the avante engine (b389d75)
 - rebuild the avante engine (1968dbb)
@@ -1260,6 +1261,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-442 pending Esports release proof (18014fa)
 - close R-496 with pluralize absorb proof (b190941)
 - claim R-496 by buffy (1768977)
 - close R-308 with home height measurements and reproducible check (fe39022)
@@ -1980,4 +1982,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2635 commits scanned -->
+<!-- 2637 commits scanned -->
