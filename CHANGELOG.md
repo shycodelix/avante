@@ -384,6 +384,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7ed510c)
+- rebuild the avante engine (74edd3d)
 - rebuild the avante engine (0923018)
 - rebuild the avante engine (a49726f)
 - rebuild the avante engine (140577d)
@@ -1232,6 +1234,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-348 on production proof, claim R-464 (ff593c5)
 - assign open Kanda rows to Claude for now, close R-483 (d80e247)
 - claim R-494 by hosanna (61e487d)
 - checkpoint R-339 local hosted proof and release hold (c8c84bd)
@@ -1931,4 +1934,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2583 commits scanned -->
+<!-- 2586 commits scanned -->
