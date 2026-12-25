@@ -22,6 +22,10 @@ const SOURCE_PATH = /^scripts\/kanda-radio\/[a-z0-9_-]+\.py$/;
 const MAX_BYTES = 1_100_000;
 const MAX_DECODED = 13_100_000;
 const MAX_SECONDS = 34;
+// FFprobe 7 reports padded MPEG duration; 8 reports gapless duration.
+// Both report microsecond precision. Ten microseconds is less than one PCM
+// sample at either allowed sample rate; no broad duration tolerance.
+const DURATION_ROUNDING_SECONDS = .000010;
 const TOOL_NAMES = ["python", "numpy", "scipy", "ffmpeg", "lame"];
 const check = (ok, message) => {
   if (!ok) throw new Error("kanda-radio: " + message);
@@ -173,13 +177,17 @@ export function validateRadioCatalog(doc) {
 }
 
 function checkMedia(m) {
-  check(onlyKeys(m, ["path", "sourcePath", "sha256", "sourceSha256", "wavSha256", "format", "bytes", "encodedDuration", "sampleRate", "channels", "pcmFrames", "decodedBytes", "lufs", "truePeakDbtp", "clippedSamples", "sameEnvironmentExports", "tools", "toolLicenses", "playback", "provenanceDoc"]), "ambiguous fixture media");
+  check(onlyKeys(m, ["path", "sourcePath", "sha256", "sourceSha256", "wavSha256", "format", "bytes", "encodedDuration", "sampleRate", "channels", "pcmFrames", "decodedBytes", "encodedPacketCount", "samplesPerPacket", "trimmedSamples", "lufs", "truePeakDbtp", "clippedSamples", "sameEnvironmentExports", "tools", "toolLicenses", "playback", "provenanceDoc"]), "ambiguous fixture media");
   check(m && typeof m.path === "string" && MEDIA_PATH.test(m.path) && typeof m.sourcePath === "string" && SOURCE_PATH.test(m.sourcePath), "unsafe fixture or source path");
   check([m.sha256, m.sourceSha256, m.wavSha256].every(h => typeof h === "string" && HASH.test(h)), "missing or invalid source/asset digest");
   check(m.format === "mp3" && Number.isSafeInteger(m.bytes) && m.bytes > 0 && m.bytes <= MAX_BYTES
     && [44100, 48000].includes(m.sampleRate) && m.channels === 2 && Number.isSafeInteger(m.pcmFrames) && m.pcmFrames > 0
     && Number.isFinite(m.encodedDuration) && m.encodedDuration >= 25 && m.encodedDuration <= MAX_SECONDS
-    && m.pcmFrames / m.sampleRate <= MAX_SECONDS && Math.abs(m.encodedDuration - m.pcmFrames / m.sampleRate) <= .12
+    && Number.isSafeInteger(m.encodedPacketCount) && m.encodedPacketCount > 0 && m.encodedPacketCount <= 1500
+    && m.samplesPerPacket === 1152 && Number.isSafeInteger(m.trimmedSamples) && m.trimmedSamples >= 0 && m.trimmedSamples <= 2304
+    && m.pcmFrames + m.trimmedSamples === m.encodedPacketCount * m.samplesPerPacket
+    && m.pcmFrames / m.sampleRate <= MAX_SECONDS
+    && Math.abs(m.encodedDuration - m.encodedPacketCount * m.samplesPerPacket / m.sampleRate) <= DURATION_ROUNDING_SECONDS
     && m.decodedBytes === m.pcmFrames * m.channels * 4 && m.decodedBytes <= MAX_DECODED, "fixture media outside decode bounds");
   check(Number.isFinite(m.lufs) && m.lufs >= -16 && m.lufs <= -11 && Number.isFinite(m.truePeakDbtp)
     && m.truePeakDbtp <= -.5 && m.clippedSamples === 0 && Number.isSafeInteger(m.sameEnvironmentExports)
@@ -187,6 +195,17 @@ function checkMedia(m) {
     && onlyKeys(m.tools, TOOL_NAMES) && onlyKeys(m.toolLicenses, TOOL_NAMES)
     && TOOL_NAMES.every(k => text(m.tools?.[k]) && text(m.toolLicenses?.[k]))
     && m.provenanceDoc === "docs/KANDA-RADIO-PILOT.md", "missing or invalid audio proof");
+}
+
+// Recognize only the two equivalent, packet-bound observations, never any
+// intermediate value or an arbitrary tolerance around the encoded duration.
+export function mp3DurationConvention(m, observed) {
+  if (!Number.isFinite(observed)) return null;
+  const padded = m.encodedPacketCount * m.samplesPerPacket / m.sampleRate;
+  const gapless = m.pcmFrames / m.sampleRate;
+  if (Math.abs(observed - padded) <= DURATION_ROUNDING_SECONDS) return "encoded-with-padding";
+  if (Math.abs(observed - gapless) <= DURATION_ROUNDING_SECONDS) return "decoded-gapless";
+  return null;
 }
 
 function checkedFile(root, path, digest, max, bytes) {
@@ -224,15 +243,16 @@ export function decodeRadioFixture(doc, root) {
   const asset = verifyRadioFixture(doc, root);
   const m = doc.tracks.find(t => t.status === "fixture").media;
   const probeVersion = run("ffprobe", ["-version"], 64_000).stdout.toString("utf8").split(/\s+/).slice(0, 3).join(" ");
-  const probe = JSON.parse(run("ffprobe", ["-v", "error", "-protocol_whitelist", "file", "-f", "mp3", "-show_entries", "format=duration,size:stream=codec_name,sample_rate,channels", "-of", "json", asset.path], 64_000).stdout.toString("utf8"));
+  const probe = JSON.parse(run("ffprobe", ["-v", "error", "-protocol_whitelist", "file", "-f", "mp3", "-count_packets", "-show_entries", "format=duration,size:stream=codec_name,sample_rate,channels,nb_read_packets", "-of", "json", asset.path], 64_000).stdout.toString("utf8"));
   const s = probe.streams?.[0];
   const observed = { streams: probe.streams?.length, codec: s?.codec_name, sampleRate: Number(s?.sample_rate),
-    channels: s?.channels, bytes: Number(probe.format?.size), encodedDuration: Number(probe.format?.duration) };
-  const expected = { streams: 1, codec: m.format, sampleRate: m.sampleRate, channels: m.channels, bytes: m.bytes, encodedDuration: m.encodedDuration };
-  const mismatches = Object.keys(expected).filter(key => key === "encodedDuration"
-    ? !Number.isFinite(observed[key]) || Math.abs(observed[key] - expected[key]) > .02
-    : observed[key] !== expected[key]);
-  check(mismatches.length === 0, `actual audio probe mismatch (${probeVersion}): ${mismatches.join(", ")} observed=${JSON.stringify(observed)} expected=${JSON.stringify(expected)}`);
+    channels: s?.channels, bytes: Number(probe.format?.size), encodedPacketCount: Number(s?.nb_read_packets),
+    reportedDuration: Number(probe.format?.duration) };
+  const expected = { streams: 1, codec: m.format, sampleRate: m.sampleRate, channels: m.channels, bytes: m.bytes, encodedPacketCount: m.encodedPacketCount };
+  const mismatches = Object.keys(expected).filter(key => observed[key] !== expected[key]);
+  const durationConvention = mp3DurationConvention(m, observed.reportedDuration);
+  if (!durationConvention) mismatches.push("reportedDuration");
+  check(mismatches.length === 0, `actual audio probe mismatch (${probeVersion}): ${mismatches.join(", ")} observed=${JSON.stringify(observed)} expected=${JSON.stringify({ ...expected, paddedDuration: m.encodedDuration, gaplessDuration: m.pcmFrames / m.sampleRate })}`);
   const decoderVersion = run("ffmpeg", ["-version"], 64_000).stdout.toString("utf8").split(/\s+/).slice(0, 3).join(" ");
   const data = run("ffmpeg", ["-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mp3", "-i", asset.path, "-map", "0:a:0", "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1"], MAX_DECODED).stdout;
   check(data.length === m.decodedBytes, "actual decoded frames/bytes mismatch");
@@ -248,7 +268,8 @@ export function decodeRadioFixture(doc, root) {
   const lufs = Number(report.match(/I:\s*([-\d.]+) LUFS/)?.[1]), truePeakDbtp = Number(report.match(/Peak:\s*([-\d.]+) dBFS/)?.[1]);
   check(Number.isFinite(lufs) && Number.isFinite(truePeakDbtp) && Math.abs(lufs - m.lufs) <= .3
     && Math.abs(truePeakDbtp - m.truePeakDbtp) <= .3 && truePeakDbtp <= -.5, "actual loudness or true peak mismatch");
-  return { ...asset, probeVersion, decoderVersion, encodedDuration: observed.encodedDuration, sampleRate: m.sampleRate, channels: m.channels,
+  return { ...asset, probeVersion, decoderVersion, encodedDuration: m.encodedDuration, reportedDuration: observed.reportedDuration,
+    durationConvention, encodedPacketCount: observed.encodedPacketCount, trimmedSamples: m.trimmedSamples, sampleRate: m.sampleRate, channels: m.channels,
     pcmFrames: data.length / (m.channels * 4), decodedBytes: data.length, clippedSamples: clipped,
     decodedSamplePeak: peak, lufs, truePeakDbtp };
 }

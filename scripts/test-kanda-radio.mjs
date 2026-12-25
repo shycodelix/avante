@@ -6,7 +6,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateRadioCatalog, verifyRadioFixture, decodeRadioFixture } from "./lib/kanda-radio.mjs";
+import { validateRadioCatalog, verifyRadioFixture, decodeRadioFixture, mp3DurationConvention } from "./lib/kanda-radio.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const original = JSON.parse(readFileSync(join(root, "registry/kanda-radio.json"), "utf8"));
@@ -101,6 +101,9 @@ test("R-491: paths, hashes, duration, bytes and decoded memory are bounded", () 
   invalid(d => pilot(d).media.sampleRate = 96000, /bounds/i);
   invalid(d => pilot(d).media.pcmFrames = 2_000_000, /bounds/i);
   invalid(d => pilot(d).media.decodedBytes = 1, /bounds/i);
+  invalid(d => pilot(d).media.encodedPacketCount++, /bounds/i);
+  invalid(d => pilot(d).media.trimmedSamples++, /bounds/i);
+  invalid(d => pilot(d).media.encodedDuration += .005, /bounds/i);
   invalid(d => pilot(d).media.clippedSamples = 1, /audio proof/i);
 });
 test("R-491: actual fixture source and asset bytes match, and one-byte corruption is refused", t => {
@@ -143,9 +146,22 @@ test("R-491: actual forced MP3 rejects a hash-matched non-MP3 local descriptor",
 
 test("R-491: actual probe mismatch names the observed field, expected value and tool version", { skip: !probeAvailable }, () => {
   const doc = fresh();
-  // Preserve exact source and asset hashes, while changing only the declared
-  // encoded duration within the manifest's outer bound.
-  pilot(doc).media.encodedDuration += .06;
+  // Keep source/hash and decoded-frame relation, but lie about one encoded
+  // packet. A gapless duration alone cannot conceal the packet mismatch.
+  const media = pilot(doc).media;
+  media.encodedPacketCount--;
+  media.trimmedSamples -= media.samplesPerPacket;
+  media.encodedDuration = media.encodedPacketCount * media.samplesPerPacket / media.sampleRate;
   assert.equal(verifyRadioFixture(doc, root).sha256, pilot(doc).media.sha256);
-  assert.throws(() => decodeRadioFixture(doc, root), /actual audio probe mismatch \(ffprobe version[^)]+\): .*observed=.*expected=/i);
+  assert.throws(() => decodeRadioFixture(doc, root), /actual audio probe mismatch \(ffprobe version[^)]+\): encodedPacketCount.*observed=.*expected=/i);
+});
+
+test("R-491: MP3 padded and gapless duration conventions are exact, not a broad tolerance", () => {
+  const media = pilot(original).media;
+  assert.equal(mp3DurationConvention(media, 32.208980), "encoded-with-padding");
+  assert.equal(mp3DurationConvention(media, 32.176190), "decoded-gapless");
+  assert.equal(mp3DurationConvention(media, 32.192585), null);
+  assert.equal(mp3DurationConvention(media, 32.2089906), null);
+  assert.equal(mp3DurationConvention(media, 32.176201), null);
+  assert.equal(mp3DurationConvention(media, NaN), null);
 });
