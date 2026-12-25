@@ -1179,6 +1179,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-481 reference-only motion lifecycle evaluation by buffy (7bc2b57)
 - close R-479 and record R-486 site CI proof (ad89d68)
 - claim R-482 by hosanna (06372e9)
 - complete R-476 by hosanna (ac50ef2)
@@ -1827,4 +1828,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2477 commits scanned -->
+<!-- 2478 commits scanned -->
