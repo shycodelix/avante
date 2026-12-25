@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-25T03:11Z — R-472 routing verified complete — last commit `3f0be864`
+- `hosanna` — last seen 2026-12-25T03:12Z — R-384 historical installed proof reconciliation claimed — last commit `295e557e`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1783,7 +1783,9 @@ Primary year-end. At Shy 0837c757, router runAva returns generic unavailable wit
 Primary year-end Clipfarm/Ava. At 03b59551 actual source replay overlap [1000,5000] then [1500,2500] emits VTT starts descending; 1ms long segment yields zero-duration serialized cues. Fail-before/pass-after nondecreasing starts, positive representable durations, coalesce impossible splits without inventing time; preserve spoken-text source order, original valid timing, legacy seconds, SRT/VTT and embedded parity. No source/weights downloads, no live worker; actual caption playback proof separately from serialization. No speed target.
 
 
-## R-384 — Verify the installed native Ava video export path in clean Linux (done; Ava/Engine priority)
+## R-384 — Verify the installed native Ava video export path in clean Linux (historical proof reconciliation claimed by Hosanna; Ava/Engine priority)
+
+Reconciliation claim hosanna r384-proof-reconcile-20261225 2026-12-25T03:12Z. Existing historical implementation and prior notice preserved; audit test modality only.
 
 Claim `f282f593fea7caff1486df70bcebf1881f61dd28`. Engine PR #58 test-only red `15926294c6c7b5bdac0701425e93c651fd387f9f`, native Desktop51510027543 Rust159188952325/Linux build159188952605 green, actual clean 100510148-byte installed `.deb` smoke159191327747 failed missing `--smoke-export` after installed Whisper verified; genuine coverage gap. Exact final `1846c0a308c8d9b09704d2f1f8ae4ac238150840`, normal merge `97179bdd9a8e20335bc94df72a9f9a42c4dbdf38`, eight files +282/−4: `.github/workflows/ava-desktop.yml` +15/−2, desktop README +8, app.rs +3, cuts.rs +1/−1, main.rs +25/−1, smoke_export.rs +149, smoke-export-linux.sh +73, smoke-linux-container.sh +8. Exact full CI51511162234, Engine51511162286, Desktop51511162247, vendor51511155921 and push Engine51511155892 green; installed smoke159194996720 used 100534702-byte package. Exact postmerge CI51512277302/Engine51512277264 green, Desktop51512277251 Rust159196283247, Linux build159196283272 and actual clean installed smoke159199044628 success (100536126-byte .deb). Eight changed blobs match reviewed head. Original installed Whisper/doctor/chat/FCC health and zero outside-home writes preserved. Invariants: actual installed binary uses same headless egui cut controls and Worker, bundled FFmpeg with no system ffmpeg/ffprobe; local ephemeral second container `--network none` only loopback, isolated data/env. Actual staged active cancel publishes nothing, no stage residue; new process selected cut2 3400–5600ms via controller, stale stage recovered while unrelated part retained, path escape and overwrite rejected; independently decoded 55 blue 360x640 frames and 106496 silent AAC samples on both runs, source SHA256 `07c071fa8c40c396c3696539e3bc911195abad0c085b19fb020fcbe0bc9b9d52` unchanged, output `8de527d31b740b50596a9ed62b02277f961a83f55ac66e1d2fc395002d5283c1`. Silent track only, no audible content, real user media, model/provider call or paid service. Notify159199076358 Shy pin dispatched, Esports no engine change; no consumer/hosted activation claim. Linux x86_64 installed export scope only; postmerge macOS/Windows builds/smokes outside this feature scope, still in progress/queued at verification; no public installer release or full platform claim. No speed target; no needs Andy.
 
