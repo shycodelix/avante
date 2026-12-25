@@ -195,6 +195,9 @@ jobs:
       - name: Actual Ava selected-frame source fixture (FFmpeg, no audio)
         working-directory: .
         run: R411_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test scripts/test-video-source-native.mjs
+      - name: Actual original Kanda instrumental fixture (offline full decode)
+        working-directory: .
+        run: node scripts/check-kanda-radio.mjs --decode
       - name: clipfarm engine pin paperwork
         run: node scripts/sync-avante.mjs --verify
 

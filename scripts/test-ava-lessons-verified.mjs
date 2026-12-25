@@ -300,3 +300,32 @@ test("R-488: actual Ava CLI retrieves source-isolated series kit episode packagi
     assert.equal(unrelated.hits.some(hit=>hit.source.endsWith("#k-0039")),false);
   }
 });
+
+test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence, not a release claim", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ava-kanda-radio-lesson-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "knowledge"));
+  mkdirSync(join(root, "docs"));
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const entry = knowledgeDocsFromParts({ lessonsText }).find(doc => doc.source.endsWith("#k-0040"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /no consumer playback or public music release/i);
+  assert.match(entry.proof, /1418970/);
+  writeFileSync(join(root, "knowledge/LESSONS.md"), lessonsText);
+  writeFileSync(join(root, "docs/andrew-rules.md"), "# Offline fixture rules\nKeep local evidence scoped.\n");
+  const script = fileURLToPath(new URL("./ava-ask.mjs", import.meta.url));
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [script, ...args, "--root", root], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  assert.match(run("build"), /rules read: yes/);
+  for (const flags of [["--fresh"], []]) {
+    const answer = JSON.parse(run("ask", "Kanda radio original instrumental fixture source hash MP3 decoded rights", "--json", ...flags));
+    assert.equal(answer.cached, flags.length === 0);
+    assert.ok(answer.sources.some(source => source.source.endsWith("#k-0040")));
+    assert.match(answer.reply, /original Kanda radio fixture/i);
+    const other = JSON.parse(run("search", "sourdough bread recipe", "--json", ...flags));
+    assert.equal(other.hits.some(hit => hit.source.endsWith("#k-0040")), false);
+  }
+});
