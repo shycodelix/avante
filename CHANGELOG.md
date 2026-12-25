@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- record original radio fixture and fictional credit catalog (03f44b2)
 - add source-isolated creator series design kit (R-488) (592b582)
 - absorb vgpu 0.7.1 shader check with real Dawn pixel proof (R-485) (a6b3eb3)
 - add source-bound launch teaser drafts (R-487) (8d1ebfa)
@@ -381,6 +382,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e0c2f54)
 - rebuild the avante engine (d9bbe6f)
 - rebuild the avante engine (78306ed)
 - rebuild the avante engine (7016286)
@@ -1894,4 +1896,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2544 commits scanned -->
+<!-- 2546 commits scanned -->
