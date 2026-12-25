@@ -376,6 +376,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (eb2fab9)
 - rebuild the avante engine (bd62233)
 - rebuild the avante engine (d1c0bc7)
 - rebuild the avante engine (b213df5)
@@ -1185,6 +1186,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record pass 61 engine pin move and deploy proof (9b85ea7)
+- claim R-472 by hosanna (f2b333b)
 - return R-482 to pending release hold by hosanna (412db5f)
 - absorb Karel Hato skyline composition reference (50822b4)
 - absorb Lost Wifi PS2 transit art reference (27dee1b)
@@ -1840,4 +1843,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2490 commits scanned -->
+<!-- 2493 commits scanned -->
