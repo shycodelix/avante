@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- R-465 engine half, lift, lobby and first walkable block (e04d5fc)
 - scope Kanda playtest receipts to development questions (R-339) (989de0b)
 - verify original radio soundtrack pilot and fictional roster (R-491) (e3739ed)
 - add source-isolated creator series design kit (R-488) (592b582)
