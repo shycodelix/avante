@@ -213,6 +213,14 @@ function strictId(id) {
   return typeof id === "string" && id.length > 0 && id.length <= 128 && id.trim() === id;
 }
 
+function authorizedBriefAsset(media) {
+  const asset = media?.asset;
+  if (typeof asset !== "string" || asset.trim() !== asset) return false;
+  const local = /^(?:\/(?!\/)|[A-Za-z]:[\\\/])/.test(asset) && !/[\x00-\x1f]/.test(asset);
+  const fixture = /^fixture:\/\/[^\s]+$/.test(asset);
+  return local && media.authorization === "authorized-local" || fixture && media.authorization === "synthetic-fixture";
+}
+
 /** One already-selected contiguous cut, with caller-supplied original cues. */
 function buildLaunchTeaser(input, cut, overlay, lines) {
   const config = input.launchTeaser;
@@ -223,10 +231,7 @@ function buildLaunchTeaser(input, cut, overlay, lines) {
       Object.keys(input.cut).some(key => !["id", "start", "end"].includes(key))) {
     throw new Error("brief: launch teaser needs an explicit output fps and selected clip id");
   }
-  const local = /^(?:\/(?!\/)|[A-Za-z]:[\\\/])/.test(asset) && !/[\x00-\x1f]/.test(asset);
-  const fixture = /^fixture:\/\/[^\s]+$/.test(asset);
-  if (asset.trim() !== asset ||
-      !(local && input.media.authorization === "authorized-local" || fixture && input.media.authorization === "synthetic-fixture")) {
+  if (!authorizedBriefAsset(input.media)) {
     throw new Error("brief: launch teaser needs supplied authorized local media or a synthetic fixture; a reference URL is not source");
   }
   if (input.exportPath != null) throw new Error("brief: launch teaser proposal cannot select an export path");
@@ -319,6 +324,145 @@ function buildLaunchTeaser(input, cut, overlay, lines) {
   };
 }
 
+
+const SERIES_ROLES = ["episode", "hero", "headline", "context", "captions", "disclosure"];
+const SERIES_SAFE = { "9:16": [100, 80, 900, 840], "16:9": [80, 80, 920, 920] };
+const SERIES_LAYOUT = {
+  "9:16": [[100,80,800,60],[100,150,800,300],[100,465,800,120],[100,600,800,60],[100,675,800,75],[100,765,800,65]],
+  "16:9": [[80,80,840,80],[80,180,420,480],[520,180,400,200],[520,400,400,260],[80,680,840,100],[80,800,840,100]],
+};
+const SERIES_PALETTE = { foreground: "#f5f5f5", background: "#181a20", accent: "#687c8c" };
+function seriesRecord(value, keys, field) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some(key => !keys.includes(key))) throw new Error("brief: invalid series "+field);
+  return value;
+}
+function seriesId(value) {
+  return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(value);
+}
+function seriesText(value, max, field) {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > max || /[\x00-\x1f\x7f]/.test(value)) {
+    throw new Error("brief: invalid series "+field+" text");
+  }
+  return value;
+}
+function luminance(hex) {
+  const channels = [1,3,5].map(start => parseInt(hex.slice(start,start+2),16)/255)
+    .map(c => c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
+  return channels[0]*0.2126 + channels[1]*0.7152 + channels[2]*0.0722;
+}
+function seriesLayout(aspect, supplied) {
+  const defaults = Object.fromEntries(SERIES_ROLES.map((role,i) => {
+    const [x,y,w,h] = SERIES_LAYOUT[aspect][i];
+    return [role,{x,y,w,h}];
+  }));
+  const layout = supplied === undefined ? defaults : seriesRecord(supplied,SERIES_ROLES,"layout");
+  const [left,top,right,bottom] = SERIES_SAFE[aspect];
+  const result = {};
+  for (const role of SERIES_ROLES) {
+    const {x,y,w,h} = seriesRecord(layout[role],["x","y","w","h"],"layout slot");
+    if (![x,y,w,h].every(Number.isSafeInteger) || w < 120 || h < 40 || x < left || y < top || x+w > right || y+h > bottom) {
+      throw new Error("brief: series layout slot outside safe bounds or too small");
+    }
+    for (const other of Object.values(result)) {
+      if (x < other.x+other.w && x+w > other.x && y < other.y+other.h && y+h > other.y) throw new Error("brief: series layout slots overlap");
+    }
+    result[role] = {x,y,w,h};
+  }
+  return result;
+}
+function seriesTokens(input) {
+  const kit = seriesRecord(input,["seriesId","brandId","version","palette","typeFamily","layouts"],"kit");
+  if (!seriesId(kit.seriesId) || !seriesId(kit.brandId) || !Number.isSafeInteger(kit.version) || kit.version < 1 || kit.version > 9999) throw new Error("brief: invalid series/brand ID or version");
+  const palette = kit.palette === undefined ? SERIES_PALETTE : seriesRecord(kit.palette,["foreground","background","accent"],"palette");
+  if (!["foreground","background","accent"].every(key => typeof palette[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(palette[key]))) throw new Error("brief: series palette needs opaque hex colors");
+  const [light,dark] = [luminance(palette.foreground),luminance(palette.background)].sort((a,b)=>b-a);
+  const contrastRatio = (light+0.05)/(dark+0.05);
+  if (contrastRatio < 4.5) throw new Error("brief: series text panel contrast must be at least 4.5:1");
+  const family = kit.typeFamily === undefined ? "sans" : kit.typeFamily;
+  if (!["sans","serif","mono"].includes(family)) throw new Error("brief: invalid series type family token");
+  const layouts = kit.layouts === undefined ? {} : seriesRecord(kit.layouts,["9:16","16:9"],"layouts");
+  return {
+    seriesId:kit.seriesId,brandId:kit.brandId,version:kit.version,
+    palette:Object.fromEntries(["foreground","background","accent"].map(key=>[key,palette[key].toLowerCase()])),
+    typeFamily:family,typeScale:{episode:1,headline:1.5,context:1,captions:1,disclosure:1},
+    tokenStatus:kit.palette === undefined || kit.typeFamily === undefined ? "neutral-proposal" : "user-supplied-proposal",
+    contrastRatio, textPanel:"opaque-solid", accentRole:"decorative-only",
+    layouts:Object.fromEntries(Object.keys(SERIES_SAFE).map(aspect=>[aspect,seriesLayout(aspect,layouts[aspect])])),
+    layoutUnits:"normalized-0-1000", note:"Proposed geometric safe zones and text-panel contrast only; no rendered or platform-certified layout.",
+  };
+}
+function seriesSponsor(raw) {
+  const item = raw === undefined ? {status:"unknown"} : seriesRecord(raw,["status","name","disclosure"],"sponsor");
+  if (!["unknown","none","paid"].includes(item.status)) throw new Error("brief: invalid series sponsor status");
+  if (item.status === "paid") {
+    const name = seriesText(item.name,40,"sponsor name");
+    if (item.disclosure !== "Paid sponsorship: "+name) throw new Error("brief: paid series sponsor requires explicit matching disclosure");
+    return {status:"paid",name,disclosure:item.disclosure,evidenceStatus:"user-supplied-not-independently-verified"};
+  }
+  if (item.name !== undefined || item.disclosure !== undefined) throw new Error("brief: unknown or none series sponsor cannot assert a name or disclosure");
+  return {status:item.status,name:null,disclosure:null,evidenceStatus:item.status === "unknown" ? "unknown" : "user-supplied-not-independently-verified"};
+}
+function seriesField(text, input, cut, max, role) {
+  const value = seriesText(text,max,role);
+  const checked = validateTitleAgainstCut(value,{transcript:input.transcript,cut});
+  const lines = cutEvidence(input.transcript,cut);
+  const quotation = /^(?:"([\s\S]+)"|“([\s\S]+)”)$/.exec(value);
+  const fullKey = normalize(value);
+  const key = normalize(quotation ? quotation[1] ?? quotation[2] : value);
+  const angle = TITLE_ANGLES.find(({suffix})=>key.endsWith(suffix));
+  const cited = checked.evidenceStatus === "source-excerpt" ? lines.filter(line=>[fullKey,key].includes(normalize(line.text)))
+    : topicEvidence(key.slice(0,-angle.suffix.length).trim(),lines);
+  if (!cited.length) throw new Error("brief: series text lacks source evidence");
+  return {text:value,evidenceStatus:checked.evidenceStatus,status:"proposal",
+    evidence:cited.map(({start,end})=>({assetId:input.media.id,asset:input.media.asset,start,end}))};
+}
+function seriesCalendar(raw,input) {
+  if (raw === undefined) return null;
+  const draft = seriesRecord(raw,["day","topic","assetIds"],"calendar context");
+  if (!Number.isSafeInteger(draft.day) || draft.day < 1 || draft.day > 28 || draft.topic !== input.topic ||
+      !Array.isArray(draft.assetIds) || draft.assetIds.length !== 1 || draft.assetIds[0] !== input.media.id) {
+    throw new Error("brief: series calendar context must match its episode topic and asset");
+  }
+  return {day:draft.day,topic:draft.topic,assetIds:[...draft.assetIds],status:"supplied-draft-context-only"};
+}
+/** One bounded, explicitly supplied series batch; no saved state or media I/O. */
+function buildSeriesKit(input) {
+  seriesRecord(input,["recipe","seriesKit","episodes"],"request");
+  const kit = seriesTokens(input.seriesKit);
+  if (!Array.isArray(input.episodes) || input.episodes.length < 2 || input.episodes.length > 8) throw new Error("brief: series requires 2–8 episodes");
+  const episodeIds = new Set(), numbers = new Set(), assets = new Set(), mediaIds = new Set();
+  const episodes = input.episodes.map(raw => {
+    const episode = seriesRecord(raw,["episodeId","episodeNumber","aspect","brief","packaging","calendar"],"episode");
+    const {episodeId,episodeNumber,aspect,brief} = episode;
+    if (!seriesId(episodeId) || episodeIds.has(episodeId) || !Number.isSafeInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 9999 || numbers.has(episodeNumber)) throw new Error("brief: invalid or duplicate series episode ID/number");
+    if (!Object.hasOwn(SERIES_SAFE,aspect) || !["9:16","16:9"].includes(aspect)) throw new Error("brief: invalid series aspect");
+    if (!brief || typeof brief !== "object" || brief.recipe !== undefined || brief.seriesKit !== undefined || brief.launchTeaser !== undefined) throw new Error("brief: nested series episode recipe is not supported");
+    if (brief.exportPath != null) throw new Error("brief: series draft cannot select an export path");
+    seriesRecord(brief,["format","topic","sourceDuration","targetDurationSeconds","cut","media","transcript","thumbnail","titles","platform","sources","criteria","brand","exportPath"],"episode brief");
+    const media = seriesRecord(brief.media,["id","asset","authorization"],"media source");
+    if (!seriesId(media.id) || !authorizedBriefAsset(media) || /[\x00-\x1f\x7f]/.test(media.asset) || mediaIds.has(media.id) || assets.has(media.asset)) throw new Error("brief: series episodes need distinct authorized media IDs/assets");
+    if (!Array.isArray(brief.transcript) || brief.transcript.length === 0 || brief.transcript.length > 256 || brief.transcript.some(line=>line?.asset!==media.asset || line.assetId!==media.id || typeof line.text!=="string" || line.text.length>2000) || brief.thumbnail?.asset!==media.asset) throw new Error("brief: series episode evidence/thumbnail must match the supplied asset ID");
+    for (const field of ["titles","sources","criteria"]) {
+      if (brief[field] !== undefined && (!Array.isArray(brief[field]) || brief[field].length > 32)) throw new Error("brief: series episode "+field+" exceeds draft bounds");
+    }
+    const draft = buildCreatorBrief(brief);
+    const packaging = episode.packaging === undefined ? {} : seriesRecord(episode.packaging,["headline","context","sponsor"],"packaging");
+    const cut = draft.source.cut;
+    const headline = seriesField(packaging.headline ?? draft.titles[0].text,brief,cut,80,"headline");
+    const context = packaging.context === undefined ? null : seriesField(packaging.context,brief,cut,100,"context");
+    episodeIds.add(episodeId);numbers.add(episodeNumber);assets.add(media.asset);mediaIds.add(media.id);
+    return {episodeId,episodeNumber,aspect,brief:draft,layout:kit.layouts[aspect],
+      packaging:{headline,context,sponsor:seriesSponsor(packaging.sponsor),hero:{...draft.thumbnail.selectedFrame,assetId:media.id},
+        captions:{status:"reserved-slot-not-rendered"},status:"proposal"},
+      calendar:seriesCalendar(episode.calendar,brief)};
+  });
+  return {status:"draft",kind:"creator-series-brief",version:1,recipe:"series-kit",seriesKit:kit,
+    continuityScope:"this-request-only",episodes,predictions:[],queueEntries:0,rendered:false,uploaded:false,posted:false,
+    noNewChannel:true,noPaidProvider:true,noAutomaticPosting:true,trainingClaim:false,exportPath:null,
+    exportNote:"series draft only; no persistent episode registry, export requires an explicit authorized edit"};
+}
+
 /**
  * Turn one supplied creator brief and cut evidence into a grounded draft plan.
  * The result is always a draft: no queue entry, no render, no upload, no post.
@@ -327,6 +471,7 @@ export function buildCreatorBrief(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new Error("brief: a brief object is required");
   }
+  if (input.recipe === "series-kit") return buildSeriesKit(input);
   if (!["long-form", "shorts", "unknown"].includes(input.format)) {
     throw new Error("brief: explicit format is required (long-form, shorts or unknown)");
   }
