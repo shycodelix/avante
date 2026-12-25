@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- record original radio fixture and fictional credit catalog (03f44b2)
 - add source-isolated creator series design kit (R-488) (592b582)
 - absorb vgpu 0.7.1 shader check with real Dawn pixel proof (R-485) (a6b3eb3)
 - add source-bound launch teaser drafts (R-487) (8d1ebfa)
@@ -191,6 +192,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- verify MP3 duration by exact packet and decoded samples (7875050)
+- force local MP3 decoding and refine fictional roster (5d8ac57)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -381,6 +384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ed7e87c)
 - rebuild the avante engine (e0c2f54)
 - rebuild the avante engine (d9bbe6f)
 - rebuild the avante engine (78306ed)
@@ -1214,7 +1218,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate R491 duration correction notes (a5319cb)
 - queue Ava Clipfarm supplied speech-lock proof (af5bfb7)
+- record R491 probe diagnostics (dc29a94)
+- regenerate R491 decoder correction notes (8c1511b)
+- regenerate R491 release notes (822fd3b)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
 - claim R-491 by hosanna (18ab3e6)
 - expand Kanda fictional radio programming and music roster (0292e3f)
@@ -1693,6 +1701,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- expose exact fixture probe mismatch diagnostics (31328fe)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -1896,4 +1905,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2546 commits scanned -->
+<!-- 2556 commits scanned -->
