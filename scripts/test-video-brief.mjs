@@ -832,3 +832,167 @@ for (const [label, makeInput, expectedFrames] of [
   assert.deepEqual(readdirSync(home).sort(),["jobs.json","plan-history.json"]);
   assert.equal(digest(source),before);
 });
+
+function seriesInput() {
+  const episode = (id, episodeNumber, aspect, asset, topic, sourceLine, laterLine) => ({
+    episodeId:id, episodeNumber, aspect,
+    brief:{
+      format:aspect === "9:16" ? "shorts" : "long-form", topic,
+      sourceDuration:10, targetDurationSeconds:4, cut:{start:1,end:8},
+      media:{id:"media-"+id,asset,authorization:"synthetic-fixture"},
+      transcript:[{assetId:"media-"+id,asset,start:1,end:3,text:sourceLine},
+        {assetId:"media-"+id,asset,start:5,end:7,text:laterLine}],
+      thumbnail:{asset,sourceTime:2,timeAxis:"source"},
+      titles:[sourceLine]
+    },
+    packaging:{headline:sourceLine,context:topic+": a practical breakdown",sponsor:{status:"unknown"}},
+    calendar:{day:episodeNumber,topic,assetIds:["media-"+id]}
+  });
+  return {
+    recipe:"series-kit",seriesKit:{seriesId:"studio-notes",version:1,brandId:"original-studio",
+      palette:{foreground:"#f5f5f5",background:"#181a20",accent:"#f29b48"},typeFamily:"sans"},
+    episodes:[
+      episode("one",1,"9:16","fixture://original-orange-card.mp4","Color study","Color study uses one orange card","Unselected orange card measurement 99"),
+      episode("two",2,"16:9","fixture://original-blue-card.mp4","Shape study","Shape study uses one blue card","Unselected blue card measurement 88")
+    ],
+  };
+}
+const seriesModules = ["../packages/avante-engine-sdk/src/video-brief.js","../packages/avante-embedded/src/video-brief.js"];
+for (const path of seriesModules) {
+  test("R-488 "+path+": paired explicit episode package is deterministic and source-isolated", async () => {
+    const {buildCreatorBrief}=await import(path);
+    const input=seriesInput(), before=JSON.stringify(input);
+    const output=buildCreatorBrief(input);
+    assert.deepEqual(output,buildCreatorBrief(structuredClone(input)));
+    assert.equal(JSON.stringify(input),before);
+    assert.equal(output.recipe,"series-kit");
+    assert.equal(output.status,"draft");
+    assert.equal(output.seriesKit.seriesId,"studio-notes");
+    assert.equal(output.seriesKit.brandId,"original-studio");
+    assert.equal(output.seriesKit.version,1);
+    assert.equal(output.episodes.length,2);
+    assert.deepEqual(output.episodes.map(e=>[e.episodeId,e.episodeNumber,e.aspect]),[["one",1,"9:16"],["two",2,"16:9"]]);
+    for(const [i,episode] of output.episodes.entries()){
+      const source=input.episodes[i].brief.media;
+      assert.equal(episode.brief.source.asset,source.asset);
+      assert.deepEqual(episode.brief.source.cut,{start:1,end:5});
+      assert.equal(episode.packaging.headline.text,input.episodes[i].packaging.headline);
+      assert.equal(episode.packaging.headline.evidenceStatus,"source-excerpt");
+      assert.deepEqual(episode.packaging.headline.evidence,[{assetId:source.id,asset:source.asset,start:1,end:3}]);
+      assert.equal(episode.packaging.context.evidenceStatus,"editorial-hypothesis");
+      assert.equal(episode.packaging.sponsor.status,"unknown");
+      assert.equal(episode.packaging.sponsor.disclosure,null);
+      assert.deepEqual(episode.layout,output.seriesKit.layouts[episode.aspect]);
+      assert.equal(episode.brief.rendered,false);
+      assert.equal(episode.brief.thumbnail.selectedFrame.asset,source.asset);
+      assert.equal(episode.calendar.day,input.episodes[i].calendar.day);
+    }
+    assert.equal(output.seriesKit.contrastRatio>=4.5,true);
+    assert.deepEqual(output.predictions,[]);
+    assert.equal(output.queueEntries,0);
+    assert.equal(output.rendered,false);
+    assert.equal(output.uploaded,false);
+    assert.equal(output.posted,false);
+    assert.equal(output.exportPath,null);
+    assert.equal(output.continuityScope,"this-request-only");
+    const portrait=seriesInput();portrait.episodes[1].aspect="9:16";portrait.episodes[1].brief.format="shorts";
+    const same=buildCreatorBrief(portrait);
+    assert.deepEqual(same.episodes[0].layout,same.episodes[1].layout);
+    const ordinary=buildCreatorBrief(input.episodes[0].brief);
+    assert.equal(Object.hasOwn(ordinary,"seriesKit"),false);
+  });
+  test("R-488 "+path+": reject duplicate IDs/numbers, local cross-episode evidence and unsupported claims",async()=>{
+    const {buildCreatorBrief}=await import(path);
+    const cases=[
+      [x=>x.episodes[1].episodeId="one",/episode/i],
+      [x=>x.episodes[1].episodeNumber=1,/episode/i],
+      [x=>x.episodes[0].episodeId="bad id",/episode/i],
+      [x=>x.episodes[0].episodeNumber=0,/episode/i],
+      [x=>x.episodes=x.episodes.slice(0,1),/episode/i],
+      [x=>x.episodes.push(...Array.from({length:7},()=>structuredClone(x.episodes[0]))),/episode/i],
+      [x=>x.episodes[1].brief.media.id=x.episodes[0].brief.media.id,/source|asset|media/i],
+      [x=>x.episodes[1].brief.media.asset=x.episodes[0].brief.media.asset,/source|asset|media/i],
+      [x=>x.episodes[1].brief.transcript[0]={...x.episodes[0].brief.transcript[0]},/source|asset|evidence/i],
+      [x=>delete x.episodes[0].brief.transcript[0].assetId,/source|asset|evidence/i],
+      [x=>x.episodes[0].packaging.headline=x.episodes[1].packaging.headline,/title|evidence|mismatch/i],
+      [x=>x.episodes[0].packaging.context=x.episodes[0].brief.transcript[1].text,/title|evidence|mismatch/i],
+      [x=>x.episodes[0].packaging.headline="Color study uses 999 cards",/title|evidence|mismatch/i],
+      [x=>x.episodes[0].calendar.assetIds=["media-two"],/calendar|asset/i],
+      [x=>x.episodes[0].brief.media.asset="https://example.test/reference.mp4",/source|asset|media/i],
+      [x=>x.episodes[0].brief.exportPath="/tmp/forbidden.mp4",/export|draft/i],
+      [x=>x.episodes[0].brief.recipe="launch-teaser",/recipe|nested|draft/i],
+      [x=>x.episodes[0].brief.media.authorization="unknown",/source|asset|media/i],
+      [x=>x.episodes[0].brief.transcript=Array(257).fill(x.episodes[0].brief.transcript[0]),/source|asset|evidence/i],
+      [x=>x.episodes[0].brief.titles=Array(33).fill("Color study uses one orange card"),/draft bounds/i]
+    ];
+    for(const [change,error] of cases){const input=seriesInput();change(input);assert.throws(()=>buildCreatorBrief(input),error);}
+  });
+  test("R-488 "+path+": original neutral tokens, slot geometry, contrast, explicit sponsor",async()=>{
+    const {buildCreatorBrief}=await import(path);
+    const neutral=seriesInput();delete neutral.seriesKit.palette;delete neutral.seriesKit.typeFamily;
+    const n=buildCreatorBrief(neutral);
+    assert.equal(n.seriesKit.tokenStatus,"neutral-proposal");
+    assert.equal(n.seriesKit.contrastRatio>=4.5,true);
+    const paid=seriesInput();paid.episodes[0].packaging.sponsor={status:"paid",name:"Original Test Sponsor",disclosure:"Paid sponsorship: Original Test Sponsor"};
+    const p=buildCreatorBrief(paid).episodes[0].packaging.sponsor;
+    assert.deepEqual(p,{status:"paid",name:"Original Test Sponsor",disclosure:"Paid sponsorship: Original Test Sponsor",evidenceStatus:"user-supplied-not-independently-verified"});
+    assert.equal(buildCreatorBrief(seriesInput()).episodes[1].packaging.sponsor.status,"unknown");
+    const none=seriesInput();none.episodes[0].packaging.sponsor={status:"none"};
+    assert.equal(buildCreatorBrief(none).episodes[0].packaging.sponsor.status,"none");
+    const missing=seriesInput();delete missing.episodes[0].packaging.sponsor;
+    assert.equal(buildCreatorBrief(missing).episodes[0].packaging.sponsor.status,"unknown");
+    const defaults=buildCreatorBrief(seriesInput()).seriesKit.layouts;
+    const bad=[
+      [x=>x.seriesKit.palette.foreground="#191b21",/contrast/i],
+      [x=>x.seriesKit.palette.background="rgba(0,0,0,.5)",/palette|color/i],
+      [x=>x.seriesKit.typeFamily="external-font-url",/type|font/i],
+      [x=>x.seriesKit.typeFamily=null,/type|font/i],
+      [x=>x.seriesKit.version=0,/series|version/i],
+      [x=>x.seriesKit.brandId="",/brand|series/i],
+      [x=>x.episodes[0].aspect="4:3",/aspect/i],
+      [x=>x.episodes[0].packaging.sponsor={status:"paid",name:"Test"},/sponsor|disclosure/i],
+      [x=>x.episodes[0].packaging.sponsor={status:"unknown",name:"Test",disclosure:"Paid sponsorship: Test"},/sponsor/i],
+      [x=>x.episodes[0].packaging.sponsor={status:"paid",name:"Test",disclosure:"Guaranteed by Test"},/sponsor|disclosure/i],
+      [x=>{x.seriesKit.layouts=structuredClone(defaults);x.seriesKit.layouts["9:16"].headline.x=-1;},/slot|layout|bounds/i],
+      [x=>{x.seriesKit.layouts=structuredClone(defaults);x.seriesKit.layouts["9:16"].headline={...x.seriesKit.layouts["9:16"].hero};},/slot|layout|overlap/i]
+    ];
+    for(const [change,error]of bad){const input=seriesInput();change(input);assert.throws(()=>buildCreatorBrief(input),error);}
+  });
+}
+test("R-488 SDK/embedded exact same paired package",async()=>{
+  const [sdk,embedded]=await Promise.all(seriesModules.map(path=>import(path)));
+  assert.deepEqual(sdk.buildCreatorBrief(seriesInput()),embedded.buildCreatorBrief(seriesInput()));
+});
+test("R-488 actual CLI paired drafts and invalid input do not touch job store or source",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"r488-series-")),home=join(dir,"home"),file=join(dir,"series.json");
+  const input=seriesInput();
+  const sources=input.episodes.map((episode,index)=>{
+    const asset=join(dir,"owned-card-"+index+".mp4");
+    writeFileSync(asset,"synthetic original card descriptor "+index);
+    episode.brief.media={...episode.brief.media,asset,authorization:"authorized-local"};
+    episode.brief.thumbnail.asset=asset;
+    episode.brief.transcript.forEach(line=>line.asset=asset);
+    return asset;
+  });
+  writeFileSync(file,JSON.stringify(input));
+  const digest=p=>createHash("sha256").update(readFileSync(p)).digest("hex");
+  const hashes=[...sources,file].map(digest);
+  const env={...process.env,AVANTE_VIDEO_HOME:home};
+  const run=()=>spawnSync(process.execPath,["scripts/ava-video.mjs","brief",file],{encoding:"utf8",env});
+  const valid=run();assert.equal(valid.status,0,valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).episodes.length,2);
+  assert.equal(existsSync(home),false);
+  assert.deepEqual([...sources,file].map(digest),hashes);
+  mkdirSync(home);
+  const jobs=join(home,"jobs.json"),history=join(home,"plan-history.json");
+  writeFileSync(jobs,"{broken jobs");writeFileSync(history,"{broken history");
+  const before=[jobs,history].map(digest);
+  assert.equal(run().status,0);
+  input.episodes[1].episodeId="one";writeFileSync(file,JSON.stringify(input));
+  const invalidDigest=digest(file);const denied=run();assert.equal(denied.status,2);
+  assert.match(denied.stderr,/episode/i);
+  assert.deepEqual([jobs,history].map(digest),before);
+  assert.deepEqual(readdirSync(home).sort(),["jobs.json","plan-history.json"]);
+  assert.deepEqual(sources.map(digest),hashes.slice(0,2));
+  assert.equal(digest(file),invalidDigest);
+});
