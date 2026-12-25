@@ -3,7 +3,11 @@
    ignored, partial never reported as complete, relevant retrieval bounded. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import {
   answerQuestion,
   buildKnowledgeIndex,
@@ -199,4 +203,31 @@ test("R-481: Ava retrieves the reference-only Anime.js scoped motion evaluation"
   assert.ok(hits.some((hit) => hit.source.endsWith("#k-0035")));
   assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
     .some((hit) => hit.source.endsWith("#k-0035")), false);
+});
+
+test("R-472: actual Ava CLI retrieves canonical routing lesson fresh and cached, not unrelated", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ava-routing-lesson-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "knowledge"));
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "knowledge/LESSONS.md"), readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url)));
+  writeFileSync(join(root, "docs/andrew-rules.md"), "# Offline fixture rules\nKeep local evidence scoped.\n");
+  const script = fileURLToPath(new URL("./ava-ask.mjs", import.meta.url));
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [script, ...args, "--root", root], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  assert.match(run("build"), /rules read: yes/);
+  const query = "CLI skill routing automatic whole-keyword floor entry surface";
+  for (const flags of [["--fresh"], []]) {
+    const answer = JSON.parse(run("ask", query, "--json", ...flags));
+    assert.equal(answer.cached, flags.length === 0);
+    assert.equal(answer.rulesPresent, true);
+    const source = answer.sources.find(item => item.source.endsWith("#k-0036"));
+    assert.ok(source, "routing lesson not retrieved by actual CLI");
+    assert.match(answer.reply, /explicit --entry overrides --surface/i);
+    const other = JSON.parse(run("search", "sourdough bread recipe", "--json", ...flags));
+    assert.equal(other.hits.some(item => item.source.endsWith("#k-0036")), false);
+  }
 });
