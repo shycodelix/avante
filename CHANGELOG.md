@@ -189,7 +189,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- compare launch teaser coverage in integer frame domain (fb0708a)
+- compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
 - refuse public hosted schedule mutations without reading commands (deec0c8)
