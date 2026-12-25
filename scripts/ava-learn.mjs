@@ -36,6 +36,7 @@ import {
   searchSessions,
 } from "../packages/avante-engine-sdk/src/ava-learning.js";
 import { containsSecret } from "../packages/avante-engine-sdk/src/ava-secrets.js";
+import { countLabel } from "../packages/avante-engine-sdk/src/pluralize.js";
 import {
   LESSONS_JOURNAL_PATH,
   lessonBlock,
@@ -267,7 +268,7 @@ export function learnCli(argv = process.argv.slice(2), { root = ROOT, stdout = c
     const asOf = arg(argv, "as-of", new Date().toISOString().slice(0, 10));
     const candidates = reviewLessons(journal, { asOf, olderThanDays: days });
     if (!candidates.length) stdout(`no stale candidates (nothing older than ${days} days)`);
-    for (const lesson of candidates) stdout(`${lesson.id} · ${lesson.ageDays} day(s) old · ${lesson.task || lesson.appliesTo}: ${lesson.learned || lesson.rule || lesson.worked}`);
+    for (const lesson of candidates) stdout(`${lesson.id} · ${countLabel(lesson.ageDays, "day")} old · ${lesson.task || lesson.appliesTo}: ${lesson.learned || lesson.rule || lesson.worked}`);
     stdout("mark one stale with: ava-learn stale <id> [reason]");
     return 0;
   }

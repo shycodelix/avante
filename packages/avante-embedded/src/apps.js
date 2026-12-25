@@ -24,6 +24,7 @@
 
 import { authHeaders, buildRequest, normalizeResponse, writePreview } from "./apps-providers.js";
 import { stableStringify } from "./fast-json-stable-stringify.js";
+import { countLabel } from "./pluralize.js";
 import { cutTextAt } from "./text-cut.js";
 export { stableStringify };
 
@@ -105,7 +106,7 @@ export function findTool(doc, appId, toolId) {
 export function appStatus(app, { connected = false, expired = false } = {}) {
   const state = expired ? "token expired" : connected ? "connected" : "not connected";
   const writes = app.writeTools.length;
-  return `${app.id}: ${state}; ${app.readTools.length} read tool${app.readTools.length === 1 ? "" : "s"}, ${writes} write tool${writes === 1 ? "" : "s"}${writes ? "" : " (read-only)"}`;
+  return `${app.id}: ${state}; ${countLabel(app.readTools.length, "read tool")}, ${countLabel(writes, "write tool")}${writes ? "" : " (read-only)"}`;
 }
 
 export function connectStep(app) {
@@ -496,7 +497,7 @@ export function createApps({
         if (attempt > 0) { rateLimited = true; }
         break;
       }
-      const left = limit.remaining === null ? "remaining unknown" : `${limit.remaining} request${limit.remaining === 1 ? "" : "s"} left`;
+      const left = limit.remaining === null ? "remaining unknown" : `${countLabel(limit.remaining, "request")} left`;
       const reset = limit.resetAt ? `, reset at ${limit.resetAt}` : "";
       if (attempt === 0) {
         info.remaining = limit.remaining;
@@ -517,7 +518,7 @@ export function createApps({
       return { ok: false, error: await errorCodeFromStatus(app, response, secrets), rateLimit: finalLimit };
     }
     if (rateLimited) {
-      const left = info.remaining === null ? "remaining unknown" : `${info.remaining} request${info.remaining === 1 ? "" : "s"} left`;
+      const left = info.remaining === null ? "remaining unknown" : `${countLabel(info.remaining, "request")} left`;
       notice = `${app.name} was rate-limited (${left}${info.resetAt ? `, reset at ${info.resetAt}` : ""}); backed off ${Math.round(info.delayMs)} ms, retried once, and it succeeded.`;
     }
     return { ok: true, response, meta: { status: Number(response?.status) || 200, attempts, retried: attempts > 1, rateLimit: finalLimit }, notice };

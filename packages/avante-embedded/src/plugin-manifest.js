@@ -8,6 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { isPlainObject } from "./is-plain-obj.js";
+import { countLabel } from "./pluralize.js";
 
 export const PLUGIN_MANIFEST_PATHS = Object.freeze([
   ".codex-plugin/plugin.json",
@@ -117,5 +118,5 @@ export function manifestFromRuntimePlugin(descriptor) {
 
 export function manifestSummaryLine(manifest) {
   const checked = validatePluginManifest(manifest);
-  return `${checked.name} ${checked.version} — ${checked.license} — ${checked.commands?.length || 0} command(s) — ${checked.mcp ? "mcp" : "no mcp"}`;
+  return `${checked.name} ${checked.version} — ${checked.license} — ${countLabel(checked.commands?.length || 0, "command")} — ${checked.mcp ? "mcp" : "no mcp"}`;
 }

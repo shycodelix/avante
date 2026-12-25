@@ -1,4 +1,5 @@
 import { normalizeNewline } from "./normalize-newline.js";
+import { countLabel } from "./pluralize.js";
 /* ---------------------------------------------------------------------------
    Memory that lasts: facts kept word for word, found by meaning, forgotten on
    request.
@@ -430,7 +431,7 @@ export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
   const tail = `\n${NOTE_CLOSE}\n`;
   const render = (body) => {
     const dropped = total - body.length;
-    const note = dropped ? `\n(${dropped} older note${dropped === 1 ? "" : "s"} left out to keep this under ${cap} bytes)` : "";
+    const note = dropped ? `\n(${countLabel(dropped, "older note")} left out to keep this under ${cap} bytes)` : "";
     return `${head}${body.join("\n")}${note}${tail}`;
   };
   // Fit the newest notes first: the note just saved matters more than the one
@@ -479,7 +480,7 @@ export function notesForStatus(text = "", { limit = STATUS_NOTES } = {}) {
   if (total <= limit) return tail ? lines : lines.slice(-limit);
   const kept = (tail ? lines : lines.slice(-(limit - 1))).slice(-(limit - 1));
   const dropped = total - kept.length;
-  return [`(${dropped} older note${dropped === 1 ? "" : "s"} left out)`, ...kept];
+  return [`(${countLabel(dropped, "older note")} left out)`, ...kept];
 }
 
 /* -------------------------------------------------------------- passages --- */

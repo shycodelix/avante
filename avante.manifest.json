@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "c59258a9c6b4b97ad3a0fcf2553d0c469eefd011d0b7951d5d864128da94730a",
+    "sha256": "2354e6a1ca88f6a33d1fbb926162cab75e4493f20f7fd661369b1cead6240ca7",
     "modules": [
       "index",
       "absorb-ledger",
@@ -204,6 +204,7 @@
       "physics-input",
       "plan-files",
       "plugin-manifest",
+      "pluralize",
       "point-geometry",
       "policy",
       "polygon",

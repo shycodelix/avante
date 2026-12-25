@@ -18,6 +18,7 @@ import { appendRule } from "./rules-file.js";
 import { buildIndex, queryIndex, utf8Length } from "./recall.js";
 import { cutTextAt } from "./text-cut.js";
 import { normalizeNewline } from "./normalize-newline.js";
+import { countLabel } from "./pluralize.js";
 
 export const LESSONS_JOURNAL_PATH = "memory/lessons.jsonl";
 export const LESSON_FIELD_CAP = 240;
@@ -399,7 +400,7 @@ export function lessonCommand(input = "", {
     const days = Number(/^review(?:\s+(\d+))?$/i.exec(body)?.[1] || 90);
     const candidates = reviewLessons(journal, { asOf: date, olderThanDays: days });
     if (!candidates.length) return { ...base, handled: true, ok: true, reply: `no stale candidates (nothing older than ${days} days or unused)` };
-    return { ...base, handled: true, ok: true, reply: candidates.map((lesson) => `${lesson.id} · ${lesson.ageDays} day(s) old · ${lesson.task || lesson.appliesTo}: ${lesson.learned || lesson.rule || lesson.worked}`).join("\n") + `\nmark one stale with /lesson stale <id> [reason].` };
+    return { ...base, handled: true, ok: true, reply: candidates.map((lesson) => `${lesson.id} · ${countLabel(lesson.ageDays, "day")} old · ${lesson.task || lesson.appliesTo}: ${lesson.learned || lesson.rule || lesson.worked}`).join("\n") + `\nmark one stale with /lesson stale <id> [reason].` };
   }
   const staleMatch = /^stale\s+(\S+)(?:\s+([\s\S]*))?$/i.exec(body);
   if (staleMatch) {

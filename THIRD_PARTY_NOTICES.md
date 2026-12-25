@@ -1255,6 +1255,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped whole skill directory at commit c4f7d19c38c5459c7e37c4ac66399a403963338a in vendor/planning-with-files with MIT LICENSE and AVANTE-PROVENANCE.md. Adapted as a plan-file contract; no file copied into MIT source (R-227).
 
+### pluralize 8.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/plurals/pluralize/blob/1c42761e49f7a78b756841528d99dfbbca8d903c/LICENSE
+- Source: https://github.com/plurals/pluralize
+- Copyright: Blake Embrey
+- Modified: no
+- Added: 2026-12-25
+- Note: Whole MIT plurals/pluralize repository at version 8.0.0 commit 1c42761e49f7a78b756841528d99dfbbca8d903c in vendor/pluralize with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written count===1 pluralization in apps.js and recall.js and (s) placeholders in plugin-manifest.js and lessons.js (pass 67).
+
 ### point-geometry 1.1.0
 
 - Licence: ISC

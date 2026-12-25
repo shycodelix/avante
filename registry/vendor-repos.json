@@ -73624,6 +73624,35 @@
       },
       "count": 13,
       "bytes": 7117
+    },
+    {
+      "name": "pluralize",
+      "repo": "https://github.com/plurals/pluralize",
+      "branch": "master",
+      "commit": "1c42761e49f7a78b756841528d99dfbbca8d903c",
+      "version": "8.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5822e0d816e53e3537b306a4132cb7a70881897cf51bf483282148a602979076",
+      "folder": "vendor/pluralize",
+      "date": "2026-12-25",
+      "note": "Whole MIT plurals/pluralize repository at version 8.0.0 commit 1c42761e49f7a78b756841528d99dfbbca8d903c in vendor/pluralize with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written count===1 pluralization in apps.js and recall.js and (s) placeholders in plugin-manifest.js and lessons.js (pass 67).",
+      "files": {
+        ".github/FUNDING.yml": "d3af8d833d721738e5c9ee245c55e8c724b828287b6bb751917335ab79bbc10e",
+        ".gitignore": "bdefc8c5ce081be055015492065c28ff6ee9237fffdcca1a2f9fa4ecdd0d7f0b",
+        ".travis.yml": "a0437a429ed20d8fda1d973fe5e3f4ba034bf2d075ce47eba8fafcb0e86c7c1c",
+        "AVANTE-PROVENANCE.md": "7810583e7c77dcde83fd399ed8a8a21d6ea137ecd806c727454895dcd7689217",
+        "LICENSE": "5822e0d816e53e3537b306a4132cb7a70881897cf51bf483282148a602979076",
+        "Readme.md": "e0f59c6c4d49858c8e1b2636373687967ae2327ce8c76e1aa7e241033681ea71",
+        "SECURITY.md": "811e9de1281ced14e0f6c2abc03861f5c21531caf4cdd5e0100c0a85b7ee9bfd",
+        "bower.json": "9291797f4abc03078e432f396c69ad740c1515b57fb9ddd1888f6f54c7bf640f",
+        "package-lock.json": "d1e87f3e407f1e6bd0a81c305aed4f98cb8069440b2c8e509fbe85b39f9e0c4f",
+        "package.json": "0d1b2acb56d5281ac6d9a7a8098d214f9e03a8adb5b0a06d28f16e867cf7f3b8",
+        "pluralize.js": "23e100b090cd7e49579a34cd6e83e1bae0f03c81566db603d4ff84de50bdca0d",
+        "test.js": "da2ed3028fecbfc47203481333aa336039dbf7b7da1db5dbd74a70808161c9bc"
+      },
+      "count": 12,
+      "bytes": 115926
     }
   ]
 }
