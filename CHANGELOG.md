@@ -381,6 +381,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d9bbe6f)
 - rebuild the avante engine (78306ed)
 - rebuild the avante engine (7016286)
 - rebuild the avante engine (2008666)
@@ -1212,6 +1213,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-485 with vgpu pixel proof and pin sync (9c7d55d)
+- claim R-491 by hosanna (18ab3e6)
 - expand Kanda fictional radio programming and music roster (0292e3f)
 - expand Kanda fictional idol collective and solo catalog (43c4eb0)
 - finish R-488 by hosanna (4922041)
@@ -1891,4 +1894,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2541 commits scanned -->
+<!-- 2544 commits scanned -->
