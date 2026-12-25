@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-25T13:29Z — R-494 complete (local Ava Clipfarm speech-lock draft); last implementation commit `191228b1`
+- `hosanna` — last seen 2026-12-25T14:25Z — R-445 claim (private Linux FFmpeg source kit); last implementation commit `191228b1`
 
 ## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
@@ -2130,7 +2130,9 @@ Release-gate primary Engine. Exact R438 merge a2bd9db3084e37a85f4ffcbd216c24148d
 Esports-side follow-up, separate from R441 Engine sync shallow-history guard and R437 completed pin. Exact READY Esports `8b09ec32f0e18c847fa8258f2a7bd51687b90f70` `scripts/engine-revision.mjs` request clamps Retry-After to 15s: exact isolated fake responses/timer replay 429 Retry-After60 produces four requests with 15s waits; primary rate-limit403 remaining0/reset header ignored and retries after1.5/3/4.5s. GitHub official https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately. Honor retry-after or future reset, distinguish ordinary permission403, if wait exceeds bounded job budget defer unchanged rather than early retry/fallback or claim stale. Existing first-party GitHub token scoped to resolver only; avoid redundant same candidate/ref green lookups when verified evidence safely reusable, no new secrets or broad token propagation, no retry loops. Actual `check-engine-pin.mjs` exact tip path accepts branch head without successful run lookup; known green ancestor uses one lookup, unrelated branch rejected. Explicitly distinguish branch-current from upstream-green proof; require actual successful Engine run for release repins where promised, including manual tip, or keep branch-only diagnostic distinct. Do not bypass ancestry/drift/independent consumer CI; no unverified paid upgrade, no new account, no forced repin or Vercel rerun. Red-first actual stub tests Retry-After60, future reset, ordinary403, unverified tip, known green within limit, off-master/stale, changed ref; prove deferred lock unchanged, exact CI/READY only if actual release needed. Current READY pin includes R437 ancestry, not runtime use of rounding helper; no duplicate completion. No speed target. Independent eligible Esports owner after R441 root gate, Ava remains primary.
 
 
-## R-445 — Source-correspondent Linux FFmpeg build for public installer (private candidate merged; public installer integration pending)
+## R-445 — Source-correspondent Linux FFmpeg build for public installer (claimed by hosanna: private source kit; public installer still held)
+
+Hosanna resumed R-445 (r445-private-source-kit-20261225, 2026-12-25T14:25Z) for a private Linux source kit only. Preserve the installed-export proof from #63; do not switch the default FFmpeg binary. Keep the exact pinned FFmpeg and x264 archives with their checksums, notices, build recipe and recorded toolchain. Test the kit offline: an intact kit verifies, and missing or mismatched sources or recipe fail before build. Report a rebuild only if it actually runs from the kit. No publishing, upload, new host, paid resources or speed target; public release stays on hold pending the remaining distribution and compatibility checks.
 
 Claim hosanna r445-20261224 2026-12-24T09:50Z. Preserve existing verified binary and negative source hold pending separately verified candidate.
 
