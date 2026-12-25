@@ -386,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b389d75)
 - rebuild the avante engine (1968dbb)
 - rebuild the avante engine (acbc82c)
 - rebuild the avante engine (4e38566)
@@ -1257,6 +1258,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-496 by buffy (1768977)
 - close R-308 with home height measurements and reproducible check (fe39022)
 - claim R-442 by hosanna (fcbd904)
 - claim R-308 by buffy (508864e)
@@ -1975,4 +1977,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2630 commits scanned -->
+<!-- 2632 commits scanned -->
