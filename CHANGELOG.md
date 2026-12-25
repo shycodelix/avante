@@ -383,6 +383,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c8ae27)
 - rebuild the avante engine (3434a4b)
 - rebuild the avante engine (7b6544a)
 - rebuild the avante engine (21fec89)
@@ -1226,6 +1227,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-495, the room step's outside-corner hold (a90bc80)
+- release R-465, which is reserved for Hosanna (b980e3d)
 - claim the engine half of R-465, checkpoint R-483, add the penthouse audit (9035a64)
 - claim R-348 by claude (421a75c)
 - claim R-483 by claude (8a5b60a)
@@ -1916,4 +1919,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2566 commits scanned -->
+<!-- 2569 commits scanned -->
