@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
@@ -193,6 +193,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep Kanda travel verification out of playtest receipts (3e717f9)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
@@ -1223,6 +1224,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record scoped Kanda playtest guidance (47f5b53)
 - claim R-339 by hosanna (3fd1b53)
 - checkpoint R-473 local repair and release hold (#85) (2fe6d22)
 - claim R-473 by hosanna (2044f06)
@@ -1910,4 +1912,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2560 commits scanned -->
+<!-- 2562 commits scanned -->
