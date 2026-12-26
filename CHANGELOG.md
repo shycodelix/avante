@@ -392,6 +392,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bd51e9e)
 - rebuild the avante engine (daf2861)
 - rebuild the avante engine (616bf8b)
 - rebuild the avante engine (4d6f947)
@@ -1282,6 +1283,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-503 by buffy (cded56a)
 - correct R-501 code SHA to remote master commit (3f35683)
 - close R-502 with normalize-newline call sites and .consumers guard proof (75dbdf6)
 - claim R-502 by buffy (7afae05)
@@ -2018,4 +2020,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2673 commits scanned -->
+<!-- 2675 commits scanned -->
