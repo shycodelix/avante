@@ -124,6 +124,11 @@ test("R-506 property: generated edits keep diffCard counts equal to ordered jsdi
     assert.equal(card.deletions, expected.deletions, `round ${round} deletions`);
     assert.equal(lineDiff(before, after).additions, expected.additions);
     assert.equal(lineDiff(before, after).deletions, expected.deletions);
+    // The existing vendor diffLines oracle is valid for ordinary LF/CRLF only.
+    const crlfBefore = before.replaceAll("\n", "\r\n");
+    const crlfAfter = after.replaceAll("\n", "\r\n");
+    const crlf = diffCard({ path: "ordinary-crlf.txt", before: crlfBefore, after: crlfAfter });
+    assert.deepEqual({ additions: crlf.additions, deletions: crlf.deletions }, diffCounts(crlfBefore, crlfAfter));
   }
 });
 
@@ -159,4 +164,125 @@ test("R-506 property: fallback patch is hunk-only with context and counts that m
   assert.equal(scrubbed.additions, 1);
   assert.equal(scrubbed.deletions, 0);
   assert.equal(scrubbed.patch.includes(secret), false, "secrets never appear in the generated patch");
+});
+
+/** Independent LF-delimited hunk oracle: context/deletions must name the old
+ * source lines and context/additions the new source lines, without normalizing
+ * CRLF, lone CR or Unicode separators. EOF markers are not countable lines. */
+function assertMixedHunks(before, after, message = "") {
+  const path = "mixed.txt";
+  const card = diffCard({ path, before, after });
+  const rawLines = (text) => text === "" ? [] : text.split("\n").slice(0, text.endsWith("\n") ? -1 : undefined);
+  const oldLines = rawLines(before);
+  const newLines = rawLines(after);
+  let additions = 0;
+  let deletions = 0;
+  let hunk;
+  const finish = () => {
+    if (!hunk) return;
+    assert.equal(hunk.old.length, hunk.oldCount, message);
+    assert.equal(hunk.new.length, hunk.newCount, message);
+    assert.deepEqual(hunk.old, oldLines.slice(hunk.oldStart - 1, hunk.oldStart - 1 + hunk.oldCount), message);
+    assert.deepEqual(hunk.new, newLines.slice(hunk.newStart - 1, hunk.newStart - 1 + hunk.newCount), message);
+  };
+  for (const line of card.patch ? card.patch.split("\n") : []) {
+    if (line.startsWith("@@")) {
+      finish();
+      const header = /^@@ -(\d+),(\d+) \+(\d+),(\d+) @@$/.exec(line);
+      assert.ok(header, message);
+      hunk = {
+        oldStart: Number(header[1]), oldCount: Number(header[2]), old: [],
+        newStart: Number(header[3]), newCount: Number(header[4]), new: [],
+      };
+    } else if (line !== "\\ No newline at end of file") {
+      assert.ok(hunk && [" ", "-", "+"].includes(line[0]), message);
+      if (line[0] !== "+") hunk.old.push(line.slice(1));
+      if (line[0] !== "-") hunk.new.push(line.slice(1));
+      if (line[0] === "+") additions++;
+      if (line[0] === "-") deletions++;
+    }
+  }
+  finish();
+  assert.equal(card.patch, patchHunks(path, before, after), message);
+  assert.equal(card.patch === "", before === after, message);
+  assert.deepEqual({ additions: card.additions, deletions: card.deletions }, { additions, deletions }, message);
+  assert.equal(card.summary, "+" + additions + " −" + deletions, message);
+
+  const diff = lineDiff(before, after);
+  assert.deepEqual({ additions: diff.additions, deletions: diff.deletions }, { additions, deletions }, message);
+  assert.equal(diff.chunks.filter((chunk) => !chunk.added).map((chunk) => chunk.value).join(""), before, message);
+  assert.equal(diff.chunks.filter((chunk) => !chunk.removed).map((chunk) => chunk.value).join(""), after, message);
+  return { additions, deletions };
+}
+
+test("R-509 diffCard uses the actual unified-hunk boundaries for CR, LS, PS and LF", () => {
+  for (const [before, after, additions, deletions] of [
+    ["b", "a\rb", 1, 1],
+    ["b", "a\u2028b", 1, 1],
+    ["b", "a\u2029b", 1, 1],
+    ["a\n", "a\r", 1, 1],
+    ["a\r\n", "a\n", 1, 1],
+    ["a\r\nb\r\n", "a\r\nb\r\nc", 1, 0],
+    ["a\nb\n", "a\nb", 1, 1],
+    ["a\n", "a\n\n", 1, 0],
+    ["", "\r", 1, 0],
+    ["\u2028", "", 0, 1],
+    ["", "", 0, 0],
+    ["a\r\nb\rc\u2028d\u2029", "a\r\nb\rc\u2028d\u2029", 0, 0],
+  ]) {
+    assert.deepEqual(assertMixedHunks(before, after, JSON.stringify([before, after])), { additions, deletions });
+  }
+});
+
+test("R-509 property: 4000 seeded mixed-separator edits match the hunk signs, headers and raw lines", () => {
+  let seed = 0x5eed509;
+  const pick = (values) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return values[Math.floor(seed / 0x100000000 * values.length)];
+  };
+  const separators = ["\n", "\r\n", "\r", "\u2028", "\u2029"];
+  const words = ["alpha", "beta", "alpha", "", "café 😀", "+text", "-text", "@@ literal"];
+  const lengths = Array.from({ length: 20 }, (_, index) => index);
+  const sample = () => {
+    let text = pick(words);
+    const length = pick(lengths);
+    for (let i = 0; i < length; i++) text += pick(separators) + pick(words);
+    return text + pick(["", ...separators]);
+  };
+  for (let round = 0; round < 4000; round++) {
+    let before = sample();
+    let after = before;
+    switch (round % 8) {
+      case 0: after = sample(); break;
+      case 1: before = ""; break;
+      case 2: after = ""; break;
+      case 3: after = before + pick(separators) + sample(); break;
+      case 4: after = sample() + pick(separators) + before; break;
+      case 5: {
+        const chars = Array.from(before);
+        const start = pick(Array.from({ length: chars.length + 1 }, (_, i) => i));
+        chars.splice(start, pick([0, 1, 2, 3]), pick(separators) + pick(words));
+        after = chars.join("");
+        break;
+      }
+      case 6: after = before.split("\n").reverse().join("\n"); break;
+      // Case 7 deliberately exercises identity.
+    }
+    assertMixedHunks(before, after, "round " + round + ": " + JSON.stringify([before, after]));
+  }
+  const context = Array.from({ length: 12 }, (_, i) => "context " + i + "\n").join("");
+  assert.deepEqual(assertMixedHunks("first\r\n" + context + "last\u2028", "new\n" + context + "changed\u2029"), { additions: 2, deletions: 2 });
+});
+
+test("R-509 explicit patch override and secret scrubbing still use before/after counts", () => {
+  const secret = "sk-abcdefghijklmnop";
+  const before = "b";
+  const after = "a\rb";
+  const explicit = diffCard({ path: "explicit.txt", before, after, patch: "  @@ -1,2 +1,1 @@\n-old\n-older\n+" + secret + "\n  " });
+  assert.equal(explicit.summary, "+1 −1");
+  assert.equal(explicit.patch, "@@ -1,2 +1,1 @@\n-old\n-older\n+[redacted]");
+  const generated = diffCard({ path: "secret.txt", before, after: "a\u2028" + secret });
+  assert.equal(generated.summary, "+1 −1");
+  assert.ok(!generated.patch.includes(secret));
+  assert.match(generated.patch, /\[redacted\]/);
 });
