@@ -473,3 +473,33 @@ test("R-528 rejects Windows alternate data stream spelling before opening a name
     assert.deepEqual(fileSnapshot(path), before);
   });
 });
+
+for (const name of ["memory/settings.json", "memory/andy.md", "memory/rules.md", "memory/decisions.md",
+  "memory/lessons.md", ".internal/SCHEDULE.json", ".internal/SYNC_LEDGER.md", ".internal/BUDGET.md",
+  ".internal/AGENT_MEMORY.md", "plans/nightly-queue.md"]) {
+  test(`R-528 protects relocated known config ${name}`, t => withExportFixture(f => {
+    const external = join(f.scratch, "relocated-config"), path = join(f.root, name);
+    writeFileSync(external, "SYNTHETIC KEEP\n");
+    if (!tryLink(t, () => symlinkSync(external, path, "file"))) return;
+    const before = [fileSnapshot(external), fileSnapshot(path), fileSnapshot(f.journalPath)];
+    assertProtectedExport(exportCli(f.root, external, true), name);
+    assert.deepEqual([fileSnapshot(external), fileSnapshot(path), fileSnapshot(f.journalPath)], before);
+  }));
+}
+
+for (const name of ["memory/threads", "memory/sources", "memory/workspots", "memory/handoffs", "memory/reports", ".internal/TASKS", ".internal/ORDERS", ".internal/RECEIPTS"]) {
+  test(`R-528 protects relocated known state directory ${name}`, t => withExportFixture(f => {
+    const external = join(f.scratch, "relocated-store"), path = join(f.root, name);
+    mkdirSync(external);
+    const record = join(external, "record.jsonl"), absent = join(external, "not-yet-created.jsonl");
+    writeFileSync(record, "SYNTHETIC KEEP\n");
+    if (!tryLink(t, () => symlinkSync(external, path, "dir"))) return;
+    const before = [fileSnapshot(record), fileSnapshot(path), fileSnapshot(f.journalPath)];
+    const forced = exportCli(f.root, record, true);
+    const ordinary = exportCli(f.root, absent);
+    assertProtectedExport(forced, name);
+    assertProtectedExport(ordinary, name);
+    assert.deepEqual([fileSnapshot(record), fileSnapshot(path), fileSnapshot(f.journalPath)], before);
+    assert.equal(fileSnapshot(absent), null);
+  }));
+}
