@@ -74040,7 +74040,7 @@
       "licenseSha256": "1ce941682a96c7b898ecd125d0f2e22319758ea6f3adbf498a65d649b0f3f7dd",
       "folder": "vendor/rfdc",
       "date": "2026-12-27",
-      "note": "Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helpers in artifacts.js and edl.js with the adapter (pass 67).",
+      "note": "Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helper in artifacts.js with the adapter (pass 67); EDL keeps clonePlan because the browser module graph cannot link the CJS vendor file.",
       "files": {
         ".editorconfig": "f000102bd4c1a767896b393391d11934a6c1deba7d610c6d36c6686514d7222a",
         ".github/workflows/ci.yml": "980e730fddf1358d8db1b028972be91c2884a854daa4089b9eccb5cacbd305b9",

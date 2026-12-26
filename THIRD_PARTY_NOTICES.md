@@ -1403,7 +1403,7 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Copyright: David Mark Clements
 - Modified: no
 - Added: 2026-12-27
-- Note: Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helpers in artifacts.js and edl.js with the adapter (pass 67).
+- Note: Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helper in artifacts.js with the adapter (pass 67); EDL keeps clonePlan because the browser module graph cannot link the CJS vendor file.
 
 ### riffusion/riffusion-hobby
 

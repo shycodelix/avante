@@ -1,4 +1,4 @@
-/* R-539 (pass 67): the vendored MIT rfdc part backs the artifact and EDL deep clones. */
+/* R-539 (pass 67): the vendored MIT rfdc part backs the artifact deep clone. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
