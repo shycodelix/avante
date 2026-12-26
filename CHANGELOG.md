@@ -393,6 +393,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2e90146)
 - rebuild the avante engine (ca62088)
 - rebuild the avante engine (a4520e3)
 - rebuild the avante engine (68f8613)
@@ -1287,6 +1288,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- release R-445 claim after private Linux source-kit entry proof (5f48ebd)
 - hold R-465 release for its gates, claim R-482 (82b03d7)
 - close R-503 with dead-export gate proof (cf810ba)
 - claim R-503 by buffy (cded56a)
@@ -2026,4 +2028,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2681 commits scanned -->
+<!-- 2683 commits scanned -->
