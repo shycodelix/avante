@@ -166,6 +166,29 @@ export function decideApproval(inbox, id, decision, { by = "owner", now = Date.n
   return { items };
 }
 
+/**
+ * Undo an approved item marked undoable. It goes back to pending with no
+ * decision, so a fresh yes or no is needed. Other items refuse and leave the
+ * inbox unchanged.
+ */
+export function undoApproval(inbox, id) {
+  const at = (inbox?.items || []).findIndex((item) => item.id === id);
+  if (at < 0) throw new Error(`no approval ${id}`);
+  const current = inbox.items[at];
+  if (current.status !== "approved") throw new Error(`approval ${id} is ${current.status}, not approved`);
+  if (!current.undoable) throw new Error(`approval ${id} cannot be undone`);
+  const next = {
+    ...current,
+    status: "pending",
+    decision: null,
+    decidedAt: null,
+    decidedBy: "",
+  };
+  const items = [...inbox.items];
+  items[at] = next;
+  return { items };
+}
+
 /** Plain text for the Ava bot: each pending item asks one yes/no question. */
 export function approvalInboxText(inbox) {
   const pending = pendingApprovals(inbox);
@@ -185,9 +208,12 @@ export function renderApprovalInbox(inbox) {
   const pending = pendingApprovals(inbox);
   const decided = decidedApprovals(inbox);
   const itemHtml = (item) => {
+    const undo = item.status === "approved" && item.undoable
+      ? `<button type="button" class="av-approval-undo" data-decision="undo" data-approval-id="${escapeHtml(item.id)}">Undo</button>`
+      : "";
     const actions = item.status === "pending"
       ? `<div class="av-approval-actions"><button type="button" data-decision="yes" data-approval-id="${escapeHtml(item.id)}">Yes</button><button type="button" data-decision="no" data-approval-id="${escapeHtml(item.id)}">No</button></div>`
-      : `<p class="av-approval-result">${escapeHtml(item.status === "approved" ? "Approved" : "Denied")} · ${escapeHtml(item.decidedBy || "owner")}</p>`;
+      : `<p class="av-approval-result">${escapeHtml(item.status === "approved" ? "Approved" : "Denied")} · ${escapeHtml(item.decidedBy || "owner")}</p>${undo}`;
     return [
       `<li class="av-approval-item" data-approval-id="${escapeHtml(item.id)}" data-status="${escapeHtml(item.status)}">`,
       `<strong class="av-approval-title">${escapeHtml(item.title)}</strong>`,

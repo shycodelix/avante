@@ -7,7 +7,8 @@ fonts, icon sets and capture/generative tools that wait for a bundle-size check.
 ## What was built
 
 - **Panel model** — `packages/avante-engine-sdk/src/panel.js`: tool-call cards
-  (timer, status, escaped HTML) and a yes/no approval inbox. Modes follow
+  (timer, status, escaped HTML) and a yes/no approval inbox with undo for
+  approved items marked undoable. Modes follow
   openai/codex: `suggest`, `auto-edit`, `full-auto`. Site UI patch:
   `patches/absorb-repos/0001/`.
 - **Ava bot inbox** — `scripts/bot-task.mjs` adds an inbox item and bot text
