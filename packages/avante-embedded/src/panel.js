@@ -8,6 +8,9 @@
    --------------------------------------------------------------------------- */
 
 import { cutTextAt } from "./text-cut.js";
+import { escapeHtml } from "./escape-html.js";
+
+export { escapeHtml };
 
 export const TOOL_STATUSES = Object.freeze(["waiting", "running", "done", "failed"]);
 export const APPROVAL_MODES = Object.freeze(["suggest", "auto-edit", "full-auto"]);
@@ -89,15 +92,6 @@ function safeJson(value) {
   } catch {
     return "{}";
   }
-}
-
-export function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 /** The card the panel renders, with a timer and status the bot can read too. */

@@ -383,6 +383,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Refactors
 
+- use vendored escape-html in remaining renderers (R-501) (46ea0d5)
 - keep escape-html adapter compact (a907533)
 - the rules move out of the design lint and into the gate (69bc553)
 - read the shim list from the SDK's exports (89127f8)
@@ -390,6 +391,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7ac44b6)
+- rebuild the avante engine (aec015d)
+- rebuild the avante engine (bb85f8c)
 - rebuild the avante engine (024d105)
 - rebuild the avante engine (3fcff7c)
 - rebuild the avante engine (b10587b)
@@ -1273,6 +1277,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-500 and R-501 with pin and escape-html proof (eee382d)
+- claim R-501 by buffy (2481046)
 - claim R-500 by buffy (8532159)
 - close R-499 with consumer pin sync proof (7e8e3f7)
 - claim R-499 by buffy (3396952)
@@ -1885,6 +1891,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh SDK digest after R-501 and pin head (95b103d)
 - claim R-441 for pass 53 and queue R-442 audit (75fb540)
 - claim R-440 for pass 52 (9f56bd2)
 - take over stale p31 claims R-386 and R-389 (7fc69c3)
@@ -2003,4 +2010,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2658 commits scanned -->
+<!-- 2665 commits scanned -->

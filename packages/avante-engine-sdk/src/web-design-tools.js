@@ -12,6 +12,8 @@
    no off switch are emitted.
    --------------------------------------------------------------------------- */
 
+import { escapeHtml } from "./escape-html.js";
+
 export const MOTION_POLICY = "Motion stays on everywhere; no reduced-motion media query and no off switch.";
 export const NO_CODE_COMMIT = "0".repeat(40);
 
@@ -64,10 +66,6 @@ function finite(value) {
 
 function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 
 export function designSite(siteId) {
