@@ -45,8 +45,12 @@ node scripts/ava-remind.mjs --list
 node scripts/ava-remind.mjs --cancel r-000001
 node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
 node scripts/ava-remind.mjs --check
+node scripts/ava-remind.mjs --help
 node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
 ```
+
+`--help` and `-h` print usage, every command and examples, then exit 0. They
+read and write no journal and create no file when the journal is missing.
 
 `--due` prints one JSON line per due reminder and marks the slot fired in the
 same run. `--check` reads the journal and fails when a line is malformed or a
