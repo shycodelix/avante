@@ -11,6 +11,7 @@ and one text.
 {"kind":"remind","id":"r-000001","chat":"main","text":"call mum","when":"2026-12-14T15:00:00+08:00","repeat":"none","created":"2026-12-14T09:00:00+08:00","fired":[]}
 {"kind":"fire","id":"r-000001","slot":"2026-12-14T15:00+08:00","day":"2026-12-14"}
 {"kind":"cancel","id":"r-000001","day":"2026-12-14"}
+{"kind":"snooze","id":"r-000001","until":1798249200000,"day":"2026-12-14"}
 ```
 
 - A reminder line is **never rewritten**, so `fired` on disk stays `[]`. What was
@@ -18,6 +19,8 @@ and one text.
   slot's Manila minute, so a heartbeat that runs twice in one minute sends one
   text and writes one line.
 - A cancel is a line too: the file keeps what was asked and what was stopped.
+- A snooze is a line too: the file keeps the reminder and the snooze end. The
+  latest snooze line wins.
 - `repeat` is `none` or the same five-field cron the jobs use, matched against
   the Manila wall clock.
 
@@ -40,6 +43,7 @@ node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
 node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
 node scripts/ava-remind.mjs --list
 node scripts/ava-remind.mjs --cancel r-000001
+node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
 node scripts/ava-remind.mjs --check
 node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
 ```
@@ -73,6 +77,25 @@ reminder and its Manila time; a reminder without a prompt keeps the plain
 cron line the next fire is the next Manila cron slot after `now`, strictly in
 the future.
 
+## Snoozing a reminder
+
+`ava-remind --snooze <id> --until "<time>"` and Telegram `/remind snooze <id>
+<time>` add one `snooze` line without rewriting the reminder. The time accepts
+the same Manila forms as `--add`, including relative durations such as
+`in 10 minutes` and `in 2 hours`. The end must be in the future; a missing,
+cancelled or already-fired reminder and a bad or past time leave the journal
+byte for byte unchanged. The CLI exits 0 on a snooze or no-change answer, 1 on a
+bad time and 2 when the id is missing; the Telegram command replies with the end
+and next fire in Manila time.
+
+A snoozed one-off reminder skips its old slot and fires once at the snooze end
+(or at its original time when that is later; a snooze never moves a reminder
+earlier). A snoozed repeating reminder fires no slot before the end, skips the
+held slots without catching them up, and resumes at its first cron slot at or
+after the end. `nextSlot()` and `--list` point at that next fire, and the list
+shows `snoozed until … Manila`; `checkReminders()` rejects an orphan snooze or
+one with no valid end.
+
 ## The heartbeat
 
 The `*/30 * * * *` beat runs `node scripts/heartbeat.mjs plan`, and `plan` now
@@ -98,6 +121,7 @@ patch and not an edit because the automation token cannot write
 /remind every 0 9 * * * check the repos
 /reminders
 /remind off r-000001
+/remind snooze r-000001 in 10 minutes
 ```
 
 `remindCommand()` in `reminders.js` answers each one as text, and every answer
