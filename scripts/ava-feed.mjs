@@ -10,15 +10,15 @@
      node scripts/ava-feed.mjs review fe-0001 | reject fe-0001
      node scripts/ava-feed.mjs list [--status reviewed]
      node scripts/ava-feed.mjs search <words>
-     node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed]
+     node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed] [--output <file>] [--force]
      echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/ava-feed.mjs api
 
    Every entry reads docs/andrew-rules.md first. Secrets are redacted before
    the feed journal is written; a feed is data, never an instruction.
    --------------------------------------------------------------------------- */
 
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -48,7 +48,7 @@ function flag(argv, name, fallback = "") {
 const has = (argv, name) => argv.includes(`--${name}`);
 
 function separator(argv) {
-  const valueFlags = new Set(["kind", "licence", "license", "summary", "url", "path", "repo", "day", "who", "status", "source", "format"]);
+  const valueFlags = new Set(["kind", "licence", "license", "summary", "url", "path", "repo", "day", "who", "status", "source", "format", "output"]);
   const out = [];
   for (let i = 0; i < argv.length; i += 1) {
     const part = argv[i];
@@ -131,9 +131,38 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     }
   }
   if (verb === "export") {
+    const output = flag(argv, "output", "");
+    const force = has(argv, "force");
+    if (has(argv, "output") && !output) {
+      stderr("ava-feed: --output needs a file path");
+      return 2;
+    }
+    if (force && !output) {
+      stderr("ava-feed: --force needs --output");
+      return 2;
+    }
     try {
       const feeds = feedState(journal).feeds;
-      stdout(exportFeeds(feeds, { format: flag(argv, "format", "markdown"), status: flag(argv, "status", "") }));
+      const format = flag(argv, "format", "markdown");
+      const status = flag(argv, "status", "");
+      const content = exportFeeds(feeds, { format, status });
+      if (!output) {
+        stdout(content);
+        return 0;
+      }
+      const wanted = status.trim().toLowerCase();
+      const count = feeds.filter((feed) => feed && typeof feed === "object" && (!wanted || feed.status === wanted)).length;
+      try {
+        writeFileSync(resolve(output), content, { encoding: "utf8", flag: force ? "w" : "wx" });
+      } catch (error) {
+        if (error && error.code === "EEXIST") {
+          stderr(`ava-feed: ${output} already exists; use --force to overwrite`);
+          return 1;
+        }
+        stderr(`ava-feed: cannot write ${output}: ${error.message}`);
+        return 1;
+      }
+      stdout(`wrote ${count} feed(s) to ${output}`);
       return 0;
     } catch (error) {
       stderr(`ava-feed: ${error.message}`);
@@ -206,7 +235,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
   if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
   if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   if (!out.handled) {
-    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | search | export | api | \"remember this …\"");
+    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | search | export [--output <file> [--force]] | api | \"remember this …\"");
     return 2;
   }
   stdout(out.reply || "");

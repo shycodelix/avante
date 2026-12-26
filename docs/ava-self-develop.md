@@ -89,6 +89,11 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   status, source, date, licence and stored words; JSON is a complete backup of
   the live feed records (version 1, count and feeds with their data flags).
   Results keep saved order, and an invalid format or status is refused.
+- Add `--output <file>` to write the same Markdown or JSON bytes to a file and
+  print `wrote N feed(s) to <file>`. An existing target is refused unless
+  `--force` is also given, format and status are validated before the target is
+  touched, `--force` without `--output` and `--output` without a path are
+  refused, and the feed journal is never changed.
 - A feed starts `new`. `/feed review <id>` (or `ava-feed review <id>`, or
   `POST /api/feed/review`) marks it `reviewed`; `/feed reject <id>` marks it
   `rejected`. Only `reviewed` feeds enter the knowledge index. A verdict is
@@ -103,7 +108,7 @@ node scripts/ava-feed.mjs "remember this: the site deploys on Vercel"
 node scripts/ava-feed.mjs review fe-0001 | reject fe-0001
 node scripts/ava-feed.mjs list [--status reviewed]
 node scripts/ava-feed.mjs search <words>
-node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed]
+node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed] [--output <file>] [--force]
 echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/ava-feed.mjs api
 ```
 
