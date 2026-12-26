@@ -2165,6 +2165,21 @@
       "paths": [
         "vendor/jsdiff/"
       ]
+    },
+    {
+      "id": "is-path-inside",
+      "name": "is-path-inside 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-path-inside/blob/6dd8543476cd100488a3cd83887970a8a03504e7/license",
+      "source": "https://github.com/sindresorhus/is-path-inside",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-26",
+      "note": "Whole MIT sindresorhus/is-path-inside repository at version 4.0.0 commit 6dd8543476cd100488a3cd83887970a8a03504e7 in vendor/is-path-inside with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs Full Access path containment boundary checks (pass 77).",
+      "paths": [
+        "vendor/is-path-inside/"
+      ]
     }
   ]
 }

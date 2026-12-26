@@ -15,6 +15,7 @@
 
 import { STOPS } from "./ava-stops.js";
 import { scrubSecrets } from "./ava-secrets.js";
+import { isPathInside } from "./is-path-inside.js";
 
 export const FULL_ACCESS_DEFAULT = true;
 export const FULL_ACCESS_ENV = "AVANTE_FULL_ACCESS";
@@ -112,18 +113,17 @@ export function pathOutsideProject(target, projectRoot = "") {
   const raw = String(target ?? "").trim().replace(/^["']|["']$/g, "");
   if (!raw) return false;
   if (raw.startsWith("~")) return true;
+  const outside = (full, root) => full !== root && !isPathInside(full, root);
   if (/^[A-Za-z]:[\\/]/.test(raw)) {
     if (!projectRoot) return true;
-    return normalizePath(raw).toLowerCase().indexOf(normalizePath(projectRoot).toLowerCase()) !== 0;
+    return outside(normalizePath(raw).toLowerCase(), normalizePath(projectRoot).toLowerCase());
   }
   if (!raw.startsWith("/")) {
     if (!projectRoot) return false;
-    return !normalizePath(`${projectRoot}/${raw}`).startsWith(normalizePath(projectRoot));
+    return outside(normalizePath(`${projectRoot}/${raw}`), normalizePath(projectRoot));
   }
   if (!projectRoot) return true;
-  const full = normalizePath(raw);
-  const root = normalizePath(projectRoot);
-  return full !== root && !full.startsWith(`${root}/`);
+  return outside(normalizePath(raw), normalizePath(projectRoot));
 }
 
 const DESTRUCTIVE_RULES = [
