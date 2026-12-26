@@ -198,6 +198,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- restore dead-export check, delete 3 dead exports, name 18 consumer exports (R-503) (43cd35d)
 - verify full private FFmpeg source kit before extraction (29ac369)
 - package embedded vendor runtime inside the copied tree (R-498) (e94f9e0)
 - compare launch teaser coverage in integer frame domain (R-490) (2b9d376)
@@ -392,6 +393,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (68f8613)
 - rebuild the avante engine (bd51e9e)
 - rebuild the avante engine (daf2861)
 - rebuild the avante engine (616bf8b)
@@ -2020,4 +2022,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2675 commits scanned -->
+<!-- 2677 commits scanned -->
