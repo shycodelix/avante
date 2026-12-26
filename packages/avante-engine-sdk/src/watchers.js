@@ -34,6 +34,9 @@ export const WATCHERS_PATH = "memory/watchers.jsonl";
 /** The things that can wake a run. */
 export const WATCH_KINDS = ["order", "schedule", "command", "app", "job"];
 
+/** The lifecycle states shown by the watcher list and its filters. */
+export const WATCHER_STATUSES = Object.freeze(["active", "paused", "snoozed", "stopped"]);
+
 /** The app events a watcher can name. An unknown event never fires. */
 export const APP_WATCH_EVENTS = Object.freeze([
   "new-email", "new-event", "new-message", "new-issue", "new-commit", "new-pull", "new-run",
@@ -220,6 +223,28 @@ export function watcherState(text = "") {
 /** True when the watcher can still fire, after any pause and snooze end. */
 export function isLiveWatch(watcher, now = Date.now()) {
   return Boolean(watcher) && !watcher.cancelled && !watcher.paused && !(Number(watcher.snoozedUntil) > now);
+}
+
+/** One lifecycle status: stopped wins over paused, then snoozed, then active. */
+export function watcherStatus(watcher, now = Date.now()) {
+  if (!watcher || watcher.cancelled) return "stopped";
+  if (watcher.paused) return "paused";
+  if ((Number(watcher.snoozedUntil) || 0) > now) return "snoozed";
+  return "active";
+}
+
+/** Filter saved watchers by lifecycle status and/or kind, keeping saved order. */
+export function filterWatchers(watchers = [], { status = "", kind = "", now = Date.now() } = {}) {
+  const wantedStatus = String(status ?? "").trim().toLowerCase();
+  const wantedKind = String(kind ?? "").trim().toLowerCase();
+  if (wantedStatus && !WATCHER_STATUSES.includes(wantedStatus)) throw new Error("watchers: status must be active, paused, snoozed or stopped");
+  if (wantedKind && !WATCH_KINDS.includes(wantedKind)) throw new Error("watchers: kind must be order, schedule, command, app or job");
+  return (Array.isArray(watchers) ? watchers : []).filter((watcher) => {
+    if (!watcher || typeof watcher !== "object") return false;
+    if (wantedKind && String(watcher.watch || watcher.kind || "").toLowerCase() !== wantedKind) return false;
+    if (wantedStatus && watcherStatus(watcher, now) !== wantedStatus) return false;
+    return true;
+  });
 }
 
 /* ------------------------------------------------------------- the keys --- */
@@ -596,9 +621,9 @@ export function checkWatches(text = "") {
 
 /** A watcher as one line of a list. */
 export function describeWatcher(watcher, now = Date.now()) {
+  const status = watcherStatus(watcher, now);
   const hold = Number(watcher.snoozedUntil) || 0;
-  const snoozed = !watcher.cancelled && !watcher.paused && hold > now;
-  const state = watcher.cancelled ? "stopped" : watcher.paused ? "paused" : snoozed ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : watcher.once ? "once" : "repeating";
+  const state = status === "stopped" ? "stopped" : status === "paused" ? "paused" : status === "snoozed" ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : watcher.once ? "once" : "repeating";
   const fires = watcher.fired.length;
   return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
 }

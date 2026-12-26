@@ -5,7 +5,7 @@
      node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
      node scripts/ava-watch.mjs --add-schedule "every 30 minutes, 5 fields" --prompt "say what moved"
      node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
-     node scripts/ava-watch.mjs --list
+     node scripts/ava-watch.mjs --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]
      node scripts/ava-watch.mjs --stop w-000001
      node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
      node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   APP_WATCH_EVENTS, WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches,
-  finishedWatches, isLiveWatch, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, snoozeWatcher, stopWatcher, tuneWatcher, wakeText, watcherState,
+  filterWatchers, finishedWatches, isLiveWatch, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, snoozeWatcher, stopWatcher, tuneWatcher, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
 
@@ -43,7 +43,7 @@ function save(text, file = WATCHERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "snooze", "until", "finished", "job", "status", "question", "app-event", "id", "detail", "fields"]);
+const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "snooze", "until", "finished", "job", "status", "kind", "question", "app-event", "id", "detail", "fields"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -101,11 +101,35 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   const next = out.next ? `; next ${manilaStamp(out.next).slice(0, 16).replace("T", " ")} Manila` : "";
   console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}${next}`);
 } else if (has("list")) {
+  const status = arg("status").trim().toLowerCase();
+  const kind = arg("kind").trim().toLowerCase();
+  const usage = "usage: ava-watch --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]";
+  if (has("status") && !status) {
+    console.error(usage);
+    process.exit(2);
+  }
+  if (has("kind") && !kind) {
+    console.error(usage);
+    process.exit(2);
+  }
   const state = watcherState(journal);
+  let shown = state;
+  try {
+    shown = filterWatchers(state, { status, kind, now });
+  } catch (error) {
+    console.error(`ava-watch: ${error.message}`);
+    process.exit(2);
+  }
   if (!state.length) console.log("no watchers yet");
-  for (const watcher of state) {
+  for (const watcher of shown) {
     const next = nextWatchFire(watcher, now);
     console.log(`${describeWatcher(watcher, now)}${next ? ` · next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}`);
+  }
+  if (state.length && (status || kind)) {
+    const parts = [];
+    if (kind) parts.push(`kind ${kind}`);
+    if (status) parts.push(`status ${status}`);
+    console.log(`${shown.length} of ${state.length} watcher(s) match ${parts.join(" and ")}.`);
   }
 } else if (has("stop")) {
   const id = arg("stop");
