@@ -402,6 +402,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (107568c)
 - rebuild the avante engine (b829e7d)
 - rebuild the avante engine (fb830c3)
 - rebuild the avante engine (a68925b)
@@ -1331,6 +1332,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-514 approval inbox undo (fe3817d)
 - close R-513 saved-feed search (7b558ac)
 - claim R-513 saved-feed search (a61c3ee)
 - close R-512 tomorrow and weekday reminder times (2fce1a6)
@@ -2097,4 +2099,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2754 commits scanned -->
+<!-- 2756 commits scanned -->
