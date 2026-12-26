@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add tomorrow and weekday times to Ava reminders (312cb80)
 - absorb parse-duration and accept relative reminder times (a394524)
 - absorb path-is-absolute and reject Windows absolute paths (315e56d)
 - absorb normalize-path and fix skill checklist path escape (5a9cb35)
@@ -400,6 +401,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c7456e0)
 - rebuild the avante engine (80fbdf5)
 - rebuild the avante engine (701e6a4)
 - rebuild the avante engine (ad5d4ea)
@@ -2087,4 +2089,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2744 commits scanned -->
+<!-- 2746 commits scanned -->
