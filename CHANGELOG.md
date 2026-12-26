@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add append-only snooze across due logic and CLI (R-517) (18cb390)
 - add append-only snooze across wake paths and CLI (R-516) (0212503)
 - add Markdown and JSON export to feed CLI (R-515) (e910cd8)
 - add undo for approved undoable inbox items (R-514) (4b40458)
@@ -407,6 +408,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4d46ff7)
 - rebuild the avante engine (2dc9ff1)
 - rebuild the avante engine (9331589)
 - rebuild the avante engine (1933238)
@@ -2125,4 +2127,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2787 commits scanned -->
+<!-- 2789 commits scanned -->
