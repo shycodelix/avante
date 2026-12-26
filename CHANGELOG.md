@@ -410,6 +410,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fc2ddf8)
 - rebuild the avante engine (e2a6d8b)
 - rebuild the avante engine (90b5048)
 - rebuild the avante engine (2895081)
@@ -1388,6 +1389,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close pin rows R-286..R-380 with fresh drift proof (d88dde1)
 - close R-529 memory search budget (ff2efbf)
 - queue R-528 feed export destination protection (055b41d)
 - close R-518 by hosanna (09f37c2)
@@ -2172,4 +2174,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2861 commits scanned -->
+<!-- 2863 commits scanned -->
