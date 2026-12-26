@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1409,7 +1409,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-528 feed export protection (11fb4a7)
+- close R-528 feed export protection (#124) (267de37)
 - close R-533 cron budget and R-534 yocto-queue absorb (639f6be)
 - close R-531 typecheck and R-532 pretty-bytes absorb (464ccd9)
 - claim R-528 by hosanna (2a19b3d)
@@ -2204,4 +2204,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2894 commits scanned -->
+<!-- 2893 commits scanned -->
