@@ -211,6 +211,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep engine test suite free of tsc and allow @types/node (6faee10)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
@@ -412,6 +413,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (16b4143)
 - rebuild the avante engine (6c2998a)
 - rebuild the avante engine (b18698b)
 - rebuild the avante engine (49a92cb)
@@ -2188,4 +2190,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2877 commits scanned -->
+<!-- 2879 commits scanned -->
