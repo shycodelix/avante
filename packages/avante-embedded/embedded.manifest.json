@@ -60,7 +60,7 @@
     "src/ease.js": "962b42a97f62bbed86a7e0afc1f1f4d811364c5e170f6d9d9a0ac9fa423d5e5a",
     "src/editor-shortcuts.js": "f6ad177ce02bd0e1ce3fe8a7be5ffcba44b4b8269646db69b121ad01d55dd43d",
     "src/editor-tools.js": "25c56d65e0dfd3547c75e572f95edeaef7048ab0b976901f59c2ef4d6c24a25c",
-    "src/edl.js": "32463ea4809c7a6ac649cf3e6ff86d4069f7452d06c1406ce6270adbbc068ee9",
+    "src/edl.js": "41364af343f33ed4446a5fa3c6a32e5ad1ad3d0d10dc8b6cc9096103ca7267d1",
     "src/email-regex.js": "5170739f9ca84ae4420aa258bef4856096e2574a4b4694cfa90c78f2b3226b98",
     "src/engine.js": "ef7007304bb4ac2d8d36d409be3e305d14793eb8aba844bcd88eef3ec7f541aa",
     "src/escape-html.js": "33725c1942158e54216ab3ff6dc7706f29c801172bc8bd5762dc54ccd5b28881",

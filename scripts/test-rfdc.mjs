@@ -9,7 +9,6 @@ import { dirname, join } from "node:path";
 import rfdc from "../vendor/rfdc/index.js";
 import { deepClone } from "../packages/avante-engine-sdk/src/rfdc.js";
 import { normalizeArtifactData } from "../packages/avante-engine-sdk/src/artifacts.js";
-import { createEdlHistory } from "../packages/avante-engine-sdk/src/edl.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...parts) => readFileSync(join(root, ...parts), "utf8");
@@ -116,15 +115,14 @@ test("R-539 property: cloned nested data shares no reference with its source", (
   }
 });
 
-test("R-539 call sites: artifacts and EDL import the adapter and keep the old clone cases", () => {
-  for (const file of ["artifacts.js", "edl.js"]) {
-    const source = read("packages", "avante-engine-sdk", "src", file);
-    assert.match(source, /import \{ deepClone \} from "\.\/rfdc\.js";/, `${file} imports adapter`);
-    assert.match(source, /deepClone\(/, `${file} calls deepClone`);
-    assert.doesNotMatch(source, /JSON\.parse\(JSON\.stringify/, `${file} has no hand-written JSON clone`);
-    assert.doesNotMatch(source, /function clone\s*\(/, `${file} has no clone helper`);
-    assert.doesNotMatch(source, /clonePlan/, `${file} has no clonePlan helper`);
-  }
+test("R-539 call site: artifacts imports the adapter and keeps the old clone cases", () => {
+  const source = read("packages", "avante-engine-sdk", "src", "artifacts.js");
+  assert.match(source, /import \{ deepClone \} from "\.\/rfdc\.js";/, "artifacts imports the adapter");
+  assert.match(source, /deepClone\(/, "artifacts calls deepClone");
+  assert.doesNotMatch(source, /JSON\.parse\(JSON\.stringify/, "artifacts has no hand-written JSON clone");
+  assert.doesNotMatch(source, /function clone\s*\(/, "artifacts has no clone helper");
+  const edl = read("packages", "avante-engine-sdk", "src", "edl.js");
+  assert.doesNotMatch(edl, /from "\.\/rfdc\.js"/, "browser-linked EDL stays free of the CJS vendor file");
   const adapter = read("packages", "avante-engine-sdk", "src", "rfdc.js");
   assert.match(adapter, /import rfdc from "\.\.\/\.\.\/\.\.\/vendor\/rfdc\/index\.js";/);
 
@@ -134,12 +132,4 @@ test("R-539 call sites: artifacts and EDL import the adapter and keep the old cl
   assert.notEqual(normalized.pages[0], slideInput.pages[0]);
   normalized.pages[0].title = "changed";
   assert.equal(slideInput.pages[0].title, "One", "editing a normalized artifact does not touch the input");
-
-  const plan = { schema: "edit-plan-v1", shots: [{ id: "s1", startS: 0, endS: 1 }] };
-  const history = createEdlHistory({ limit: 2, initial: plan });
-  plan.shots[0].endS = 99;
-  assert.equal(history.current().shots[0].endS, 1, "EDL history keeps its own snapshot");
-  const current = history.current();
-  current.shots[0].endS = 5;
-  assert.equal(history.current().shots[0].endS, 1, "mutating the returned plan does not corrupt the snapshot");
 });

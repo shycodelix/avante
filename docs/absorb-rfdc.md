@@ -10,13 +10,12 @@
 
 `packages/avante-engine-sdk/src/rfdc.js` is the adapter. It imports the vendored `rfdc` and exposes `deepClone = rfdc()`.
 
-Two hand-written JSON deep-clone helpers are deleted:
+`packages/avante-engine-sdk/src/artifacts.js` had `function clone(value) { return JSON.parse(JSON.stringify(value)); }`; all six call sites now use `deepClone(...)`.
 
-- `packages/avante-engine-sdk/src/artifacts.js` had `function clone(value) { return JSON.parse(JSON.stringify(value)); }`; all six call sites now use `deepClone(...)`.
-- `packages/avante-engine-sdk/src/edl.js` had `function clonePlan(value) { if (value === null || value === undefined) return value; return JSON.parse(JSON.stringify(value)); }`; all snapshot and diff call sites now use `deepClone(...)`.
+`edl.js` keeps its hand-written `clonePlan` because the R-494 browser module graph links `video-brief.js` and `edl.js` as restricted browser modules, and that linker cannot import the CommonJS `vendor/rfdc/index.js` file. Do not add a CJS vendor import to that browser graph.
 
-Artifact data and EDL plans are JSON-shaped data. `rfdc` returns a detached deep copy, keeps `null` and `undefined` inputs as they are at the EDL call sites, and keeps the plan/artifact data equal to the old clone for JSON-safe values. No speed target.
+Artifact data is JSON-shaped. `rfdc` returns a detached deep copy and keeps artifact data equal to the old clone for JSON-safe values. No speed target.
 
 ## Tests
 
-`scripts/test-rfdc.mjs` checks the whole tree, licence, provenance, inventory and pinned hashes; proves the adapter equals direct vendored `rfdc` on 500 seeded JSON values and detaches nested references; checks both call sites import the adapter and have no old `clone`/`clonePlan` or `JSON.parse(JSON.stringify(...))` helpers; and checks old artifact/EDL clone cases. Invariants: vendor tree stays whole and unmodified; cloned artifact/EDL data shares no nested reference with its source; null/undefined plan inputs stay null/undefined; notices and licence entry match the registry.
+`scripts/test-rfdc.mjs` checks the whole tree, licence, provenance, inventory and pinned hashes; proves the adapter equals direct vendored `rfdc` on 500 seeded JSON values and detaches nested references; checks `artifacts.js` imports the adapter and has no old `clone` helper; checks browser-linked `edl.js` does not import the CJS vendor file; and checks the artifact clone case. Invariants: vendor tree stays whole and unmodified; cloned artifact data shares no nested reference with its source; notices and licence entry match the registry.
