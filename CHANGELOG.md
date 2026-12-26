@@ -396,6 +396,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e04d662)
 - rebuild the avante engine (e5ed7d7)
 - rebuild the avante engine (537fc37)
 - rebuild the avante engine (4714a22)
@@ -1931,6 +1932,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-507 is-path-inside absorb and Full Access path boundary fix (1ec67c4)
 - claim R-506 jsdiff absorb and diffCard line diff fix (1b48905)
 - claim R-504 restore pre-R502 text coercion (2eda880)
 - refresh SDK digest after R-501 and pin head (95b103d)
@@ -2052,4 +2054,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2709 commits scanned -->
+<!-- 2711 commits scanned -->
