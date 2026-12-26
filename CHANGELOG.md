@@ -397,6 +397,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6dae27a)
+- rebuild the avante engine (0066407)
+- rebuild the avante engine (eb554c8)
 - rebuild the avante engine (4909a9f)
 - rebuild the avante engine (e04d662)
 - rebuild the avante engine (e5ed7d7)
@@ -1305,6 +1308,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- note R-507 closure run rerun and final pin target (720cd6c)
+- close R-507 is-path-inside absorb and Full Access boundary fix (57346d8)
 - close R-506 jsdiff absorb and diffCard fix with proofs (76b8da9)
 - record R-505 no-copy guard fix (5e8101e)
 - claim R-505 by hosanna (4609f68)
@@ -2056,4 +2061,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2713 commits scanned -->
+<!-- 2718 commits scanned -->
