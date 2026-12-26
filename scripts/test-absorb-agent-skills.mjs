@@ -14,7 +14,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -249,5 +249,26 @@ test("the inventory documents cover all repos and the vendor registry check stay
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {
     assert.ok(doc.includes(repo), `inventory names ${repo}`);
+  }
+});
+
+test("R-502 no-copy guard skips the local ignored .consumers checkout but catches real copies", () => {
+  const root = mkdtempSync(join(tmpdir(), "avante-copy-skip-"));
+  try {
+    mkdirSync(join(root, "vendor", "demo"), { recursive: true });
+    mkdirSync(join(root, ".consumers", "site"), { recursive: true });
+    mkdirSync(join(root, "packages"), { recursive: true });
+    const body = "export const vendorPart = 1;\n";
+    writeFileSync(join(root, "vendor", "demo", "part.js"), body);
+    writeFileSync(join(root, ".consumers", "site", "part.js"), body);
+    writeFileSync(join(root, "packages", "copied.js"), body);
+    const faults = findVendorCopyFaults({ root, folders: ["vendor/demo"] });
+    assert.equal(faults.length, 1, faults.join("\n"));
+    assert.match(faults[0], /packages\/copied\.js is a copy of vendor\/demo\/part\.js/);
+    assert.ok(!faults.some((fault) => fault.includes(".consumers")), "ignored .consumers checkout is skipped");
+    writeFileSync(join(root, "packages", "copied.js"), "export const own = 1;\n");
+    assert.deepEqual(findVendorCopyFaults({ root, folders: ["vendor/demo"] }), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

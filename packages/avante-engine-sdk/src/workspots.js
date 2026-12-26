@@ -24,6 +24,7 @@
 
 import { scrubSecrets } from "./ava-secrets.js";
 import { cutTextAt } from "./text-cut.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const WORKSPOT_PLAN_DIR = "memory/workspots";
 export const PIECE_STATES = Object.freeze(["todo", "doing", "done", "blocked"]);
@@ -87,7 +88,7 @@ export function buildWorkspotPlan({ goal = "", pieces = [], created = "" } = {})
 
 /** Read a plan file back into its goal and ordered pieces. */
 export function parseWorkspotPlan(text = "") {
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   if (!lines.some((line) => line.trim() === "# Workspot handoff")) throw new Error("workspots: not a workspot handoff plan");
   let goal = "";
   let created = "";

@@ -27,6 +27,7 @@
    --------------------------------------------------------------------------- */
 
 import { buildIndex, queryIndex } from "./recall.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 /** Where the lesson base lives, relative to the repo root. */
 export const LESSONS_PATH = "knowledge/LESSONS.md";
@@ -48,7 +49,7 @@ export function lessonKey(entry = {}) {
 export function parseLessons(text = "") {
   const entries = [];
   let current = null;
-  for (const raw of String(text).replace(/\r\n/g, "\n").split("\n")) {
+  for (const raw of normalizeNewline(String(text)).split("\n")) {
     const head = raw.match(HEADER);
     if (head) {
       if (current) entries.push(current);
