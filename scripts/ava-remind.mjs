@@ -5,6 +5,8 @@
      node scripts/ava-remind.mjs --add "2026-12-14 15:00" "call mum"
      node scripts/ava-remind.mjs --add "8:00pm" "standup"
      node scripts/ava-remind.mjs --add "in 2h" "check the oven"
+     node scripts/ava-remind.mjs --add "tomorrow 9am" "water plants"
+     node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
      node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
      node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
      node scripts/ava-remind.mjs --list
@@ -28,7 +30,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
-  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText,
+  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, splitReminderTime,
 } from "../packages/avante-engine-sdk/src/reminders.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -103,15 +105,9 @@ if (has("add")) {
   const rest = packed ? parts.slice(1) : sparse ? parts.slice(6) : parts;
   // The time is the longest prefix that reads as a time; the words are the rest:
   // `--add "2026-12-14 15:00" "call mum"` and `--add 2026-12-14 15:00 call mum`.
-  let time = "";
-  let text = "";
-  for (let take = Math.min(rest.length - 1, 3); take >= 1; take -= 1) {
-    if (parseManila(rest.slice(0, take).join(" "), now)) {
-      time = rest.slice(0, take).join(" ");
-      text = rest.slice(take).join(" ");
-      break;
-    }
-  }
+  const picked = splitReminderTime(rest, { now });
+  const time = picked ? picked.time : "";
+  let text = picked ? picked.text : "";
   // A repeat has its time in the cron line, so every word left is the reminder.
   if (!text && repeat !== "none") text = rest.join(" ");
   if (!text) throw new Error('usage: ava-remind --add "<when>" "<text>"');

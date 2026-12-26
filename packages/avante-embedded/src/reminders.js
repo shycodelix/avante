@@ -76,6 +76,79 @@ export function minuteFloor(instant) {
 
 const CLOCK = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i;
 const RELATIVE = /^(?:in|after)\s+(.+)$/i;
+const WEEKDAYS = new Map([
+  ["sun", 0], ["sunday", 0], ["mon", 1], ["monday", 1], ["tue", 2], ["tues", 2], ["tuesday", 2],
+  ["wed", 3], ["wednesday", 3], ["thu", 4], ["thur", 4], ["thurs", 4], ["thursday", 4],
+  ["fri", 5], ["friday", 5], ["sat", 6], ["saturday", 6],
+]);
+const NAMED_DAY = /^(tomorrow|(?:next\s+)?([a-z]+))(?:\s+(.+))?$/i;
+
+function clockParts(clock) {
+  let hour = Number(clock[1]);
+  const minute = Number(clock[2] || 0);
+  const half = (clock[3] || "").toLowerCase();
+  if (minute > 59 || hour > 23) return null;
+  if (half) {
+    if (hour > 12) return null;
+    hour = (hour % 12) + (half === "pm" ? 12 : 0);
+  }
+  return { hour, minute };
+}
+
+function namedDayParts(text) {
+  const match = NAMED_DAY.exec(text);
+  if (!match) return null;
+  const head = match[1].toLowerCase();
+  const weekday = head === "tomorrow" ? null : WEEKDAYS.get((match[2] || head).toLowerCase());
+  if (head !== "tomorrow" && weekday === undefined) return null;
+  return { tomorrow: head === "tomorrow", weekday, rest: match[3] };
+}
+
+function isBareNamedDay(text) {
+  const named = namedDayParts(String(text ?? "").trim().replace(/\s+/g, " "));
+  return Boolean(named && !named.rest);
+}
+
+function looksLikeClockToken(token) {
+  return /[\d:]/.test(token) || /\b(?:am|pm)\b/i.test(token);
+}
+
+/** The longest leading words that parse as a Manila time, and the remaining text. */
+export function splitReminderTime(words, { now = Date.now(), max = 3 } = {}) {
+  const parts = Array.isArray(words) ? words : [];
+  for (let take = Math.min(parts.length - 1, max); take >= 1; take -= 1) {
+    const phrase = parts.slice(0, take).join(" ");
+    if (!phrase.trim()) continue;
+    const at = parseManila(phrase, now);
+    if (at) return { at, time: phrase, text: parts.slice(take).join(" ") };
+    if (take > 1) {
+      const prefix = parts.slice(0, take - 1).join(" ");
+      if (isBareNamedDay(prefix) && looksLikeClockToken(parts[take - 1])) return null;
+    }
+  }
+  return null;
+}
+
+/** A named Manila day (tomorrow or a weekday) as an instant, or null when not a named day. */
+function parseNamedDay(text, now) {
+  const named = namedDayParts(text);
+  if (!named) return null;
+  let hour = 9;
+  let minute = 0;
+  if (named.rest) {
+    const clock = CLOCK.exec(named.rest);
+    const parts = clock && clockParts(clock);
+    if (!parts) return 0;
+    ({ hour, minute } = parts);
+  }
+  const here = manilaFields(now);
+  const instant = fromManila(here.year, here.month, here.day, hour, minute);
+  if (named.tomorrow) return instant + DAY_MS;
+  if (named.weekday === here.weekday && instant > now) return instant;
+  let delta = (named.weekday - here.weekday + 7) % 7;
+  if (delta === 0) delta = 7;
+  return instant + delta * DAY_MS;
+}
 
 /** True when every word is a number, a known duration unit, or `and`. */
 function validRelative(raw) {
@@ -129,6 +202,8 @@ function utcWallClock(year, month, day, hour, minute, second) {
  *   `…+08:00` / `…Z`     an explicit offset is honoured as written
  *   `in 2 hours`         now plus that duration, Manila
  *   `2h 30m`             the same, without the word `in`
+ *   `tomorrow 9am`       the next Manila day at 09:00 when no clock is given
+ *   `friday 8:00pm`      the next matching Manila weekday after now
  *
  * Returns 0 when the text is not a time.
  */
@@ -157,20 +232,16 @@ export function parseManila(input, now = Date.now()) {
     if (!validWallClock(...parts)) return 0;
     return fromManila(...parts);
   }
+  const named = parseNamedDay(text, now);
+  if (named !== null) return named;
   const clock = CLOCK.exec(text);
   if (!clock) return parseRelative(text, now);
-  let hour = Number(clock[1]);
-  const minute = Number(clock[2] || 0);
-  const half = (clock[3] || "").toLowerCase();
-  if (minute > 59 || hour > 23) return 0;
-  if (half) {
-    if (hour > 12) return 0;
-    hour = (hour % 12) + (half === "pm" ? 12 : 0);
-  }
+  const parts = clockParts(clock);
+  if (!parts) return 0;
   // The next time that clock shows it: strictly after now, so "at 3pm" said at
   // 3pm sharp is tomorrow, not a fire in the past.
   const here = manilaFields(now);
-  let instant = fromManila(here.year, here.month, here.day, hour, minute);
+  let instant = fromManila(here.year, here.month, here.day, parts.hour, parts.minute);
   if (instant <= now) instant += DAY_MS;
   return instant;
 }
@@ -517,6 +588,8 @@ export function describeReminder(reminder, now = Date.now()) {
  *   /remind 2026-12-14 15:00 call mum
  *   /remind 8:00pm standup
  *   /remind in 2h check the oven
+ *   /remind tomorrow 9am water plants
+ *   /remind next friday 8:00pm call mum
  *   /remind every 0 9 * * * check the repos
  *   /reminders
  *   /remind off r-000001
@@ -536,7 +609,7 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   const command = /^\/remind\b\s*(.*)$/i.exec(line);
   if (!command) return { reply: "That was not a /remind command.", text };
   const rest = (command[1] || "").trim();
-  if (!rest) return { reply: "Say it like /remind 8:00pm standup, or /remind in 2h check the oven, or /reminders, or /remind off r-000001.", text };
+  if (!rest) return { reply: "Say it like /remind 8:00pm standup, /remind in 2h check the oven, /remind tomorrow 9am water plants, or /reminders.", text };
   const off = /^(?:off|stop|cancel)\s+(\S+)$/i.exec(rest);
   if (off) {
     const out = cancelReminder(text, off[1], now);
@@ -550,13 +623,8 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
     return { reply: `${out.id} set: ${repeat[2]}, ${repeat[1].trim()} Manila.${next ? ` Next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila.` : ""}`, text: out.text };
   }
   // The time is the longest prefix that reads as a time; the words are the rest.
-  const words = rest.split(" ");
-  for (let take = Math.min(words.length - 1, 3); take >= 1; take -= 1) {
-    const at = parseManila(words.slice(0, take).join(" "), now);
-    if (!at) continue;
-    const said = words.slice(take).join(" ");
-    const out = addReminder(text, { text: said, when: at, now, chat });
-    return { reply: `${out.id} set: ${said}, ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila.`, text: out.text };
-  }
-  return { reply: "I need a time first: /remind 8:00pm standup, /remind in 2h check the oven, or /remind 2026-12-14 15:00 call mum.", text };
+  const picked = splitReminderTime(rest.split(" "), { now });
+  if (!picked) return { reply: "I need a time first: /remind 8:00pm standup, /remind in 2h check the oven, or /remind tomorrow 9am water plants.", text };
+  const out = addReminder(text, { text: picked.text, when: picked.at, now, chat });
+  return { reply: `${out.id} set: ${picked.text}, ${manilaStamp(picked.at).slice(0, 16).replace("T", " ")} Manila.`, text: out.text };
 }

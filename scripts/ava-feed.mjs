@@ -9,6 +9,7 @@
      node scripts/ava-feed.mjs "remember this: the site deploys on Vercel"
      node scripts/ava-feed.mjs review fe-0001 | reject fe-0001
      node scripts/ava-feed.mjs list [--status reviewed]
+     node scripts/ava-feed.mjs search <words>
      echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/ava-feed.mjs api
 
    Every entry reads docs/andrew-rules.md first. Secrets are redacted before
@@ -28,6 +29,7 @@ import {
   feedState,
   feedTurn,
   reviewFeed,
+  searchFeeds,
 } from "../packages/avante-engine-sdk/src/feeds.js";
 import { LESSONS_JOURNAL_PATH } from "../packages/avante-engine-sdk/src/lessons.js";
 import { ANDREW_RULES_PATH } from "../packages/avante-engine-sdk/src/rules-file.js";
@@ -133,6 +135,18 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     stdout(`${feeds.length} feed(s); rules read: ${ctx.rulesPresent ? "yes" : "no"} (${ctx.rulesPath})`);
     return 0;
   }
+  if (verb === "search" || verb === "find") {
+    const query = rest.join(" ").trim();
+    if (!query) {
+      stderr("ava-feed: usage: ava-feed search <words>");
+      return 2;
+    }
+    const hits = searchFeeds(feedState(journal).feeds, query);
+    if (!hits.length) stdout("no matching feeds");
+    else for (const line of feedListLines(hits)) stdout(line);
+    stdout(`${hits.length} matching feed(s); rules read: ${ctx.rulesPresent ? "yes" : "no"} (${ctx.rulesPath})`);
+    return 0;
+  }
   const flagInput = {
     kind: flag(argv, "kind", ""),
     licence: flag(argv, "licence", flag(argv, "license", "")),
@@ -180,7 +194,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
   if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
   if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   if (!out.handled) {
-    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | api | \"remember this …\"");
+    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | search | api | \"remember this …\"");
     return 2;
   }
   stdout(out.reply || "");

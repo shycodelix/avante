@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add saved-feed search to handler and CLI (R-513) (b1ff390)
+- add tomorrow and weekday times to Ava reminders (312cb80)
 - absorb parse-duration and accept relative reminder times (a394524)
 - absorb path-is-absolute and reject Windows absolute paths (315e56d)
 - absorb normalize-path and fix skill checklist path escape (5a9cb35)
@@ -401,6 +403,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b829e7d)
+- rebuild the avante engine (fb830c3)
+- rebuild the avante engine (a68925b)
+- rebuild the avante engine (f8a3bfa)
+- rebuild the avante engine (c7456e0)
+- rebuild the avante engine (80fbdf5)
 - rebuild the avante engine (701e6a4)
 - rebuild the avante engine (ad5d4ea)
 - rebuild the avante engine (ce3c49e)
@@ -1324,6 +1332,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-513 saved-feed search (7b558ac)
+- claim R-513 saved-feed search (a61c3ee)
+- close R-512 tomorrow and weekday reminder times (2fce1a6)
 - close R-511 parse-duration absorb and relative reminder times (ff9bede)
 - claim R-509 by hosanna (7fd0250)
 - close R-510 path-is-absolute absorb and Windows absolute path fix (ca8d692)
@@ -1961,6 +1972,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-512 weekday and tomorrow reminder times (d1980e0)
 - claim R-511 parse-duration absorb and relative reminder times (c1e1e3c)
 - claim R-510 path-is-absolute absorb and shared relative path check (15c7359)
 - claim R-508 normalize-path absorb and skill checklist path escape (e010af5)
@@ -2086,4 +2098,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2742 commits scanned -->
+<!-- 2754 commits scanned -->

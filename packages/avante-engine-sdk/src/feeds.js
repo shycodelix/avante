@@ -271,6 +271,28 @@ export function feedListLines(feeds = [], { limit = 20 } = {}) {
   );
 }
 
+/**
+ * Search saved feeds without changing them. Every query term must appear in
+ * the feed's data (words, summary, id, kind, status, date, licence or source);
+ * matching is case-insensitive and results keep their saved order.
+ */
+export function searchFeeds(feeds = [], query = "") {
+  if (!Array.isArray(feeds)) return [];
+  const terms = collapseWhitespace(String(query ?? "")).toLowerCase().split(" ").filter(Boolean);
+  if (!terms.length) return [];
+  const hits = [];
+  for (const feed of feeds) {
+    if (!feed || typeof feed !== "object") continue;
+    const source = feed.source && typeof feed.source === "object" ? feed.source : {};
+    const haystack = [feed.id, feed.status, feed.kind, feed.day, feed.licence, source.surface, source.where, feed.summary, feed.text]
+      .filter((value) => value != null)
+      .join(" ")
+      .toLowerCase();
+    if (terms.every((term) => haystack.includes(term))) hits.push(feed);
+  }
+  return hits;
+}
+
 function replyForFeed(feed) {
   return `saved ${feed.id} as ${feed.kind} (${feed.status}), licence ${feed.licence}, from ${feed.source.surface}; only reviewed feeds feed answers.`;
 }
@@ -306,6 +328,15 @@ export function feedCommand(input = {}, {
   const parsed = parseFeedCommand(input);
   if (parsed) {
     const { command, arg } = parsed;
+    if (command === "feed" && /^(search|find)\b/i.test(arg)) {
+      const query = arg.replace(/^(?:search|find)\b/i, "").trim();
+      if (!query) return { ...base, handled: true, ok: false, command: "feed", reply: "usage: /feed search <words>" };
+      const hits = searchFeeds(feedState(journal).feeds, query);
+      const reply = hits.length
+        ? `${feedListLines(hits).join("\n")}\n${hits.length} matching feed(s)`
+        : "no feeds match that search.";
+      return { ...base, handled: true, ok: true, command: "feed", reply };
+    }
     if (command === "feed" && /^(list|ls)\b/i.test(arg)) {
       const state = feedState(journal);
       return { ...base, handled: true, ok: true, command: "feed", reply: feedListLines(state.feeds).join("\n") };
