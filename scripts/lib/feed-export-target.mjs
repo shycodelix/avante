@@ -4,7 +4,12 @@
 import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, openSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 
-const PRIVATE_DIRS = ["memory", "plans", ".internal", ".git"];
+const PRIVATE_DIRS = [
+  "memory", "plans", ".internal", ".git",
+  // These live subroots can be relocated independently of their parent.
+  "memory/threads", "memory/sources", "memory/workspots", "memory/handoffs", "memory/reports",
+  ".internal/TASKS", ".internal/ORDERS", ".internal/RECEIPTS",
+];
 const PRIVATE_FILES = [
   "docs/andrew-rules.md", "status.json", "avante.manifest.json", "package.json", "package-lock.json", ".env",
   // Known live files may themselves be relocated by symlinks. A write directly
@@ -12,7 +17,9 @@ const PRIVATE_FILES = [
   "memory/auth.jsonl", "memory/watchers.jsonl", "memory/knowledge-index.json", "memory/chats.jsonl",
   "memory/feeds.jsonl", "memory/facts.jsonl", "memory/shops.jsonl", "memory/self-improve.jsonl",
   "memory/improve-queue.jsonl", "memory/lessons.jsonl", "memory/reminders.jsonl", "memory/projects.jsonl",
-  "plans/jobs.json", "plans/orders.json",
+  "memory/settings.json", "memory/andy.md", "memory/rules.md", "memory/decisions.md", "memory/lessons.md",
+  "plans/jobs.json", "plans/orders.json", "plans/nightly-queue.md",
+  ".internal/SCHEDULE.json", ".internal/SYNC_LEDGER.md", ".internal/BUDGET.md", ".internal/AGENT_MEMORY.md",
 ];
 
 function inspect(path) {

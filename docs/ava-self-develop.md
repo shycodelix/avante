@@ -101,8 +101,8 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   Use a dedicated export path (absolute or relative to the working directory).
   Export refuses the effective Ava root's and default checkout's `memory/`,
   `plans/`, `.internal/`, `.git/`, rules and named root config paths, even
-  if absent. Existing parent aliases, relocated protected directory roots and
-  known journal/config referents are checked. Target symlinks, hardlinks and
+  if absent. Existing parent aliases, relocated protected directory roots,
+  source-known state subdirectories and known journal/config referents are checked. Target symlinks, hardlinks and
   nonregular files (including Windows alternate streams) are refused. If
   protected-path inspection cannot resolve existing metadata, export fails
   closed. These are stable-filesystem checks, not an OS sandbox or a recursive
