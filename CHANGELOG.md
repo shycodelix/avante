@@ -207,6 +207,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
 - keep consumer checkout no-copy exemption root-relative (R-505) (08ab85e)
 - restore pre-R502 String coercion before normalizeNewline (R-504) (8d07f6e)
@@ -405,6 +406,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a7fae21)
 - rebuild the avante engine (80c5f03)
 - rebuild the avante engine (09f8637)
 - rebuild the avante engine (3b8a377)
@@ -1348,6 +1350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - claim R-513 saved-feed search (a61c3ee)
 - close R-512 tomorrow and weekday reminder times (2fce1a6)
 - close R-511 parse-duration absorb and relative reminder times (ff9bede)
+- record R-509 unified-hunk count fix (388f5d3)
 - claim R-509 by hosanna (7fd0250)
 - close R-510 path-is-absolute absorb and Windows absolute path fix (ca8d692)
 - record R-509 mixed-separator diff counts (800fee2)
@@ -1898,6 +1901,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- cover internal LF and lone CR replacements (R-509) (6efa454)
+- reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
 - reproduce nested consumer copy exemption (R-505) (0aac75e)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
@@ -2110,4 +2115,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2766 commits scanned -->
+<!-- 2777 commits scanned -->
