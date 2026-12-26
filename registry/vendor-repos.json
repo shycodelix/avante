@@ -74028,6 +74028,40 @@
       },
       "count": 14,
       "bytes": 131806
+    },
+    {
+      "name": "rfdc",
+      "repo": "https://github.com/davidmarkclements/rfdc",
+      "branch": "main",
+      "commit": "4336f6a3ddeb8473c040a7bee516604a8fabf16f",
+      "version": "1.4.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "1ce941682a96c7b898ecd125d0f2e22319758ea6f3adbf498a65d649b0f3f7dd",
+      "folder": "vendor/rfdc",
+      "date": "2026-12-27",
+      "note": "Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helpers in artifacts.js and edl.js with the adapter (pass 67).",
+      "files": {
+        ".editorconfig": "f000102bd4c1a767896b393391d11934a6c1deba7d610c6d36c6686514d7222a",
+        ".github/workflows/ci.yml": "980e730fddf1358d8db1b028972be91c2884a854daa4089b9eccb5cacbd305b9",
+        ".gitignore": "04f933883520bf3ea6b12559187745765eb5b73fe278b9f0a9c9d01125e0840a",
+        ".npmignore": "19209e59d2e3174b6731dd149802b94d6b481bbbeaa8f4d761e0606dc3cb02c8",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "0c77c8553c39862ab11c068cfbf5302306518e061f304c0df0389fa72379b3f4",
+        "LICENSE": "1ce941682a96c7b898ecd125d0f2e22319758ea6f3adbf498a65d649b0f3f7dd",
+        "benchmark/fixture.json": "2ee501d0990939a9110f6def479552cce318ff1d2963053fdbdd842feda2e3f3",
+        "benchmark/index.js": "0370244796f640d6ac7162dc0408aab2ef7b8b97a8d39823c121528f79eae692",
+        "benchmark/shallow.js": "d7ab4c02c29593563998a541a84b76e8f3e412dbd169501641499d76218a087a",
+        "default.js": "d7f46114c176de337df05aef386228b8ee1cd60e93a7400ee4ac98b91651f35e",
+        "index.d.ts": "1e9c163d34dfec47f0cc38322bb35ae6e031fec7947bc739ed8e3f61c3b6ad54",
+        "index.js": "276defbca175e8293ccaa08fcf1de4d8071c096e606bd8e156976c7550bdb0b7",
+        "index.test-d.ts": "486cd27a91b82aa30c23988fa421bc2ee1f4a8f835e558e068d273410ff6566a",
+        "package.json": "81def9ecb2be8cdf1c4aaeff121d3c6bcebf66bab7d3f219b1a984a5efe413fb",
+        "readme.md": "4a67904203da148cfe4689491e397952e0ac45e763857520af3892d522044753",
+        "test/index.js": "451902829edd5ecb3d9369621af041e67365836fe8faa3fa2cd3116564b67458"
+      },
+      "count": 17,
+      "bytes": 36493
     }
   ]
 }

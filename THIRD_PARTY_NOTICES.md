@@ -1395,6 +1395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 89174b88275f271584e65c6ee121252de818e5a8 under vendor/refero-skill. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### rfdc 1.4.1
+
+- Licence: MIT
+- Licence text: https://github.com/davidmarkclements/rfdc/blob/4336f6a3ddeb8473c040a7bee516604a8fabf16f/LICENSE
+- Source: https://github.com/davidmarkclements/rfdc
+- Copyright: David Mark Clements
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helpers in artifacts.js and edl.js with the adapter (pass 67).
+
 ### riffusion/riffusion-hobby
 
 - Licence: MIT

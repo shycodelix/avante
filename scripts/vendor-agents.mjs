@@ -28,6 +28,11 @@ export const REGISTRY_PATH = "registry/vendor-repos.json";
 export const PROVENANCE_NAME = "AVANTE-PROVENANCE.md";
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
+// R-537: one stat-keyed digest cache per process. A file is read and hashed once
+// until its inode, size, mode, mtime or ctime changes; experiments and tamper
+// checks keep re-verifying every path and still see changed bytes.
+const digestCache = new Map();
+const statKey = (stat) => `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}:${stat.mode}`;
 
 export function readRegistry(root = ROOT) {
   return JSON.parse(readFileSync(join(root, REGISTRY_PATH), "utf8"));
@@ -49,15 +54,23 @@ export function walk(dir, base = dir) {
 
 /** Hash one vendored entry without following a symlink into a loop. */
 export function digestEntry(full) {
-  if (!lstatSync(full).isSymbolicLink()) return sha256(readFileSync(full));
-  const link = readlinkSync(full);
-  try {
-    // Keep the old manifest rule for a symlink to a real file: hash its bytes.
-    if (statSync(resolve(dirname(full), link)).isFile()) return sha256(readFileSync(full));
-  } catch {
-    // A dangling or looping target has no bytes; the link text is its identity.
+  const linkStat = lstatSync(full, { bigint: true });
+  if (linkStat.isSymbolicLink()) {
+    const link = readlinkSync(full);
+    try {
+      // Keep the old manifest rule for a symlink to a real file: hash its bytes.
+      if (statSync(resolve(dirname(full), link)).isFile()) return sha256(readFileSync(full));
+    } catch {
+      // A dangling or looping target has no bytes; the link text is its identity.
+    }
+    return sha256(Buffer.from(`symlink:${link}`, "utf8"));
   }
-  return sha256(Buffer.from(`symlink:${link}`, "utf8"));
+  const key = statKey(linkStat);
+  const hit = digestCache.get(full);
+  if (hit && hit.key === key) return hit.digest;
+  const digest = sha256(readFileSync(full));
+  digestCache.set(full, { key, digest });
+  return digest;
 }
 
 /** Digests of every file in a vendored folder, keyed from the repo root. */
@@ -67,14 +80,8 @@ export function digests(dir) {
   for (const path of walk(dir)) {
     const full = join(dir, path);
     const stat = lstatSync(full);
-    if (stat.isSymbolicLink()) {
-      files[path] = digestEntry(full);
-      bytes += stat.size;
-    } else {
-      const data = readFileSync(full);
-      bytes += data.length;
-      files[path] = sha256(data);
-    }
+    files[path] = digestEntry(full);
+    bytes += stat.size;
   }
   return { files, bytes };
 }

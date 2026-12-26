@@ -26,6 +26,7 @@
 import { cutTextAt } from "./text-cut.js";
 import { stripBom } from "./strip-bom.js";
 import { escapeHtml } from "./escape-html.js";
+import { deepClone } from "./rfdc.js";
 
 export { escapeHtml };
 
@@ -58,10 +59,6 @@ export function artifactTool(toolId) {
 }
 
 /* ------------------------------------------------------------------- text --- */
-
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
-}
 
 function textOf(value) {
   return String(value ?? "");
@@ -336,7 +333,7 @@ function nextId(prefix, list, key = "id") {
 
 export function normalizeArtifactData(kind, input) {
   if (!ARTIFACT_KINDS.includes(kind)) throw new Error(`unknown artifact kind ${kind}`);
-  const data = input && typeof input === "object" && !Array.isArray(input) ? clone(input) : {};
+  const data = input && typeof input === "object" && !Array.isArray(input) ? deepClone(input) : {};
   if (!Array.isArray(data.images)) data.images = [];
   if (kind === "doc") {
     data.body = textOf(data.body);
@@ -361,7 +358,7 @@ export function normalizeArtifactData(kind, input) {
       title: textOf(block?.title),
       source: {
         format: block?.source?.format === "json" ? "json" : "csv",
-        ...(Array.isArray(block?.source?.rows) ? { rows: clone(block.source.rows) } : { text: textOf(block?.source?.text) }),
+        ...(Array.isArray(block?.source?.rows) ? { rows: deepClone(block.source.rows) } : { text: textOf(block?.source?.text) }),
       },
       chart: {
         type: ["bar", "line", "pie"].includes(block?.chart?.type) ? block.chart.type : "bar",
@@ -385,7 +382,7 @@ export function normalizeArtifactData(kind, input) {
       fill: textOf(element?.fill) || "#ffffff",
       src: textOf(element?.src),
       alt: textOf(element?.alt),
-      points: Array.isArray(element?.points) ? clone(element.points) : [],
+      points: Array.isArray(element?.points) ? deepClone(element.points) : [],
     }));
   } else if (kind === "image") {
     // only images
@@ -478,8 +475,8 @@ export function applyArtifactOps(kind, inputData, ops) {
         const at = Number.isInteger(op.index) ? op.index : data.blocks.findIndex((block) => block.id === op.id);
         if (at < 0 || at >= data.blocks.length) throw new Error("update_block: no such block");
         if (op.title !== undefined) data.blocks[at].title = textOf(op.title);
-        if (op.source !== undefined) data.blocks[at].source = { format: op.source.format === "json" ? "json" : "csv", ...(Array.isArray(op.source.rows) ? { rows: clone(op.source.rows) } : { text: textOf(op.source.text) }) };
-        if (op.chart !== undefined) data.blocks[at].chart = { ...data.blocks[at].chart, ...clone(op.chart) };
+        if (op.source !== undefined) data.blocks[at].source = { format: op.source.format === "json" ? "json" : "csv", ...(Array.isArray(op.source.rows) ? { rows: deepClone(op.source.rows) } : { text: textOf(op.source.text) }) };
+        if (op.chart !== undefined) data.blocks[at].chart = { ...data.blocks[at].chart, ...deepClone(op.chart) };
       } else throw new Error(`dashboard has no edit op ${name}`);
     } else if (kind === "whiteboard" || kind === "design") {
       if (name === "add_element") {
@@ -501,7 +498,7 @@ export function applyArtifactOps(kind, inputData, ops) {
         const element = data.elements.find((entry) => entry.id === op.id);
         if (!element) throw new Error("update_element: no such element");
         for (const field of ["type", "shape", "text", "color", "fill", "src", "alt"]) {
-          if (op[field] !== undefined) element[field] = Array.isArray(op[field]) ? clone(op[field]) : textOf(op[field]);
+          if (op[field] !== undefined) element[field] = Array.isArray(op[field]) ? deepClone(op[field]) : textOf(op[field]);
         }
         for (const field of ["x", "y", "w", "h"]) if (Number.isFinite(Number(op[field]))) element[field] = Number(op[field]);
       } else throw new Error(`${kind} has no edit op ${name}`);

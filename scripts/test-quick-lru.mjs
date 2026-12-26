@@ -113,6 +113,20 @@ test("R-536 invariant: the bounded cache matches vendored QuickLRU and keeps eve
   assert.equal(nullCache.get("invalid"), null, "a cached null value is returned");
 });
 
+test("R-538 invariant: after 2000 inserts reported size stays <= 500, stored entries <= 999, and the newest key is present", () => {
+  const maxSize = 500;
+  const cache = createBoundedCache(maxSize);
+  for (let i = 0; i < 2000; i += 1) {
+    cache.set(`key-${i}`, i);
+    assert.ok(cache.size <= maxSize, `insert ${i}: reported size ${cache.size} stays <= ${maxSize}`);
+    assert.ok([...cache.keys()].length <= maxSize * 2 - 1, `insert ${i}: stored entries stay <= ${maxSize * 2 - 1}`);
+  }
+  assert.equal(cache.size, 500);
+  assert.equal([...cache.keys()].length <= 999, true);
+  assert.equal(cache.has("key-1999"), true, "the newest key is still present");
+  assert.equal(cache.get("key-1999"), 1999);
+});
+
 test("R-536 property: cronSets stays correct after 620 lines turn over the 500-entry cache", () => {
   const specs = Array.from({ length: 620 }, (_, i) => `${i % 60} ${Math.floor(i / 60) % 24} * * *`);
   for (const spec of specs) {

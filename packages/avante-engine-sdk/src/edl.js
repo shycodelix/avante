@@ -11,6 +11,8 @@
    Pure: no filesystem, no clock, no process. Snapshots are deep clones.
    --------------------------------------------------------------------------- */
 
+import { deepClone } from "./rfdc.js";
+
 export const EDL_UNDO_LIMIT = 20;
 
 const TIMING_KEYS = ["sourceIn", "sourceOut", "inS", "outS", "startS", "endS", "start", "end", "in", "out"];
@@ -18,11 +20,6 @@ const TEXT_KEYS = ["text", "title", "caption", "label"];
 const CLIPFARM_TOP_VOLATILE = new Set(["clips", "schema_version", "id", "created_at", "updated_at", "stages", "transcript", "media", "model_record"]);
 const CLIPFARM_CLIP_VOLATILE = new Set(["id", "start", "end", "exports", "qa", "thumbnail", "model", "camera_track", "reframe_reason"]);
 const EDIT_PLAN_TOP = new Set(["schema", "shots", "captions", "transcript"]);
-
-function clonePlan(value) {
-  if (value === null || value === undefined) return value;
-  return JSON.parse(JSON.stringify(value));
-}
 
 function stableStringify(value) {
   if (value === undefined) return "undefined";
@@ -177,10 +174,10 @@ function diffFields(before, after, prefix, lines, changes, actionLabel = "field"
       const inAfter = Object.prototype.hasOwnProperty.call(after, key);
       if (!inBefore) {
         lines.push(`${path} added: ${brief(after[key])}`);
-        changes.push({ kind: "field", action: "added", path, before: null, after: clonePlan(after[key]), line: lines[lines.length - 1] });
+        changes.push({ kind: "field", action: "added", path, before: null, after: deepClone(after[key]), line: lines[lines.length - 1] });
       } else if (!inAfter) {
         lines.push(`${path} removed`);
-        changes.push({ kind: "field", action: "removed", path, before: clonePlan(before[key]), after: null, line: lines[lines.length - 1] });
+        changes.push({ kind: "field", action: "removed", path, before: deepClone(before[key]), after: null, line: lines[lines.length - 1] });
       } else {
         diffFields(before[key], after[key], path, lines, changes, actionLabel);
       }
@@ -188,7 +185,7 @@ function diffFields(before, after, prefix, lines, changes, actionLabel = "field"
     return;
   }
   lines.push(`${prefix}: ${brief(before)} -> ${brief(after)}`);
-  changes.push({ kind: "field", action: "changed", path: prefix, before: clonePlan(before), after: clonePlan(after), line: lines[lines.length - 1] });
+  changes.push({ kind: "field", action: "changed", path: prefix, before: deepClone(before), after: deepClone(after), line: lines[lines.length - 1] });
 }
 
 function diffCaptions(before, after, lines, changes) {
@@ -214,12 +211,12 @@ function diffCaptions(before, after, lines, changes) {
     const n = index + 1;
     if (!b) {
       lines.push(`caption ${n} removed`);
-      changes.push({ kind: "caption", action: "removed", index: n, before: clonePlan(a), line: lines[lines.length - 1] });
+      changes.push({ kind: "caption", action: "removed", index: n, before: deepClone(a), line: lines[lines.length - 1] });
       continue;
     }
     if (!a) {
       lines.push(`caption ${n} added: ${b.range}${b.text ? ` ${brief(b.text)}` : ""}`);
-      changes.push({ kind: "caption", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
+      changes.push({ kind: "caption", action: "added", index: n, after: deepClone(b), line: lines[lines.length - 1] });
       continue;
     }
     if (a.range !== b.range) {
@@ -328,7 +325,7 @@ export function frameTimeForClip(project, { clipId, asset, sourceTime, timeAxis 
 export function setThumbnailSelection(plan, { clipId, asset, sourceTime, timeAxis } = {}) {
   if (typeof asset !== "string" || !asset) throw new Error("edl: thumbnail selection needs a source asset");
   frameTimeForClip(plan, { clipId, asset, sourceTime, timeAxis });
-  const next = clonePlan(plan);
+  const next = deepClone(plan);
   const existing = Array.isArray(next.creative?.thumbnailSelections) ? next.creative.thumbnailSelections : [];
   const selection = { clipId, asset, sourceTime, timeAxis };
   next.creative = { ...(next.creative || {}), thumbnailSelections: [...existing.filter((entry) => entry.clipId !== clipId), selection] };
@@ -351,12 +348,12 @@ export function diffPlans(beforePlan, afterPlan) {
     const n = index + 1;
     if (!b) {
       lines.push(`cut ${n} removed`);
-      changes.push({ kind: "cut", action: "removed", index: n, before: clonePlan(a), line: lines[lines.length - 1] });
+      changes.push({ kind: "cut", action: "removed", index: n, before: deepClone(a), line: lines[lines.length - 1] });
       continue;
     }
     if (!a) {
       lines.push(`cut ${n} added: ${b.range}${b.text ? ` ${brief(b.text)}` : ""}`);
-      changes.push({ kind: "cut", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
+      changes.push({ kind: "cut", action: "added", index: n, after: deepClone(b), line: lines[lines.length - 1] });
       continue;
     }
     if (a.range !== b.range) {
@@ -414,7 +411,7 @@ export function updateCutRange(plan, index, { start, end } = {}) {
   if (!Number.isInteger(cutIndex) || cutIndex < 1 || cutIndex > list.length) {
     throw new RangeError(`edl: cut ${index} is out of range 1..${list.length}`);
   }
-  const next = clonePlan(plan);
+  const next = deepClone(plan);
   const target = (kind === "edit-plan-v1" ? next.shots : kind === "clipfarm-project" ? next.clips : next.cuts)[cutIndex - 1];
   let keys = ["sourceIn", "sourceOut"];
   if (kind === "edit-plan-v1") keys = ["startS", "endS"];
@@ -475,7 +472,7 @@ function cleanLabel(label) {
 }
 
 function cloneEntry(entry) {
-  return { label: cleanLabel(entry?.label), plan: clonePlan(entry?.plan ?? null) };
+  return { label: cleanLabel(entry?.label), plan: deepClone(entry?.plan ?? null) };
 }
 
 /**
@@ -486,13 +483,13 @@ function cloneEntry(entry) {
 export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null, sourceDuration = null, timelineDuration = null, validate = null } = {}) {
   const check = (candidate) => { validatePlan(candidate, { sourceDuration, timelineDuration }); if (validate) validate(candidate); };
   const cap = Math.max(1, Math.trunc(Number(limit) || EDL_UNDO_LIMIT));
-  let present = initial === null || initial === undefined ? null : clonePlan(initial);
+  let present = initial === null || initial === undefined ? null : deepClone(initial);
   let undoStack = [];
   let redoStack = [];
 
   const history = {
     reset(plan, _label = "initial") {
-      present = plan === null || plan === undefined ? null : clonePlan(plan);
+      present = plan === null || plan === undefined ? null : deepClone(plan);
       undoStack = [];
       redoStack = [];
       return history;
@@ -500,7 +497,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
 
     restore(saved) {
       if (!saved || typeof saved !== "object") return history;
-      present = saved.present === null || saved.present === undefined ? null : clonePlan(saved.present);
+      present = saved.present === null || saved.present === undefined ? null : deepClone(saved.present);
       undoStack = (Array.isArray(saved.undo) ? saved.undo : []).slice(-cap).map(cloneEntry);
       redoStack = (Array.isArray(saved.redo) ? saved.redo : []).slice(-cap).map(cloneEntry);
       return history;
@@ -508,14 +505,14 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
 
     state() {
       return {
-        present: clonePlan(present),
+        present: deepClone(present),
         undo: undoStack.map(cloneEntry),
         redo: redoStack.map(cloneEntry),
       };
     },
 
     current() {
-      return clonePlan(present);
+      return deepClone(present);
     },
 
     canUndo() {
@@ -544,16 +541,16 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       }
       check(nextPlan);
       const name = cleanLabel(label);
-      const next = clonePlan(nextPlan);
+      const next = deepClone(nextPlan);
       if (present === null) {
         present = next;
-        return { changed: true, label: name, plan: clonePlan(present), diffLines: [], changes: [], summary: "initial plan", ...history.depth() };
+        return { changed: true, label: name, plan: deepClone(present), diffLines: [], changes: [], summary: "initial plan", ...history.depth() };
       }
       if (samePlan(present, next)) {
         // A no-op edit is not a history step and does not touch the stored plan.
-        return { changed: false, label: name, plan: clonePlan(present), diffLines: ["no changes"], changes: [], summary: "no changes", ...history.depth() };
+        return { changed: false, label: name, plan: deepClone(present), diffLines: ["no changes"], changes: [], summary: "no changes", ...history.depth() };
       }
-      const previous = clonePlan(present);
+      const previous = deepClone(present);
       undoStack.push({ label: name, plan: previous });
       while (undoStack.length > cap) undoStack.shift();
       redoStack = [];
@@ -562,7 +559,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       return {
         changed: true,
         label: name,
-        plan: clonePlan(present),
+        plan: deepClone(present),
         diffLines: diff.lines,
         changes: diff.changes,
         summary: diff.summary,
@@ -573,7 +570,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
     edit(label, mutate) {
       if (present === null) throw new Error("edl: no plan loaded to edit");
       if (typeof mutate !== "function") throw new Error("edl: an edit function is required");
-      const draft = clonePlan(present);
+      const draft = deepClone(present);
       const result = mutate(draft);
       const next = result && typeof result === "object" ? result : draft;
       check(next);
@@ -582,18 +579,18 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
 
     undo() {
       if (!undoStack.length) {
-        return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to undo", ...history.depth() };
+        return { ok: false, label: "", plan: deepClone(present), diffLines: [], changes: [], summary: "nothing to undo", ...history.depth() };
       }
       if (undoStack.at(-1).plan) check(undoStack.at(-1).plan);
       const entry = undoStack.pop();
-      const before = clonePlan(present);
+      const before = deepClone(present);
       redoStack.push({ label: entry.label, plan: before });
-      present = clonePlan(entry.plan);
+      present = deepClone(entry.plan);
       const diff = diffPlans(before, present);
       return {
         ok: true,
         label: entry.label,
-        plan: clonePlan(present),
+        plan: deepClone(present),
         diffLines: diff.lines,
         changes: diff.changes,
         summary: diff.summary,
@@ -603,19 +600,19 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
 
     redo() {
       if (!redoStack.length) {
-        return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to redo", ...history.depth() };
+        return { ok: false, label: "", plan: deepClone(present), diffLines: [], changes: [], summary: "nothing to redo", ...history.depth() };
       }
       if (redoStack.at(-1).plan) check(redoStack.at(-1).plan);
       const entry = redoStack.pop();
-      const before = clonePlan(present);
+      const before = deepClone(present);
       undoStack.push({ label: entry.label, plan: before });
       while (undoStack.length > cap) undoStack.shift();
-      present = clonePlan(entry.plan);
+      present = deepClone(entry.plan);
       const diff = diffPlans(before, present);
       return {
         ok: true,
         label: entry.label,
-        plan: clonePlan(present),
+        plan: deepClone(present),
         diffLines: diff.lines,
         changes: diff.changes,
         summary: diff.summary,

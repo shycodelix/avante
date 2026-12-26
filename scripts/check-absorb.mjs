@@ -14,7 +14,6 @@
         licence match the ledger row, and its licence is permissive.
    --------------------------------------------------------------------------- */
 
-import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,11 +32,10 @@ import {
 } from "../packages/avante-engine-sdk/src/plugin-manifest.js";
 import { PLUGINS } from "../packages/avante-engine-sdk/src/plugins/index.js";
 import { validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
-import { validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
+import { digestEntry, validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
-const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 // Root `.consumers` is a gitignored local checkout used to verify consumer pins; it is
 // not part of Avante source, so its copied site assets are not a vendor leak.
 const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences"]);
@@ -67,7 +65,7 @@ export function vendorDigests(root, folder) {
       else if (stat.isFile() && stat.size <= 5_000_000) {
         const rel = relative(base, full).split("\\").join("/");
         if (rel.startsWith(VENDOR_FONT_PATH)) continue;
-        const digest = sha256(readFileSync(full));
+        const digest = digestEntry(full);
         if (!out.has(digest)) out.set(digest, relative(root, full).split("\\").join("/"));
       }
     }
@@ -99,7 +97,7 @@ export function findVendorCopyFaults({ root = ROOT, folders = null } = {}) {
       else if (stat.isFile() && stat.size <= 5_000_000) {
         const rel = relative(root, full).split("\\").join("/");
         if (COPY_SKIP_FILES.has(rel)) continue;
-        const digest = sha256(readFileSync(full));
+        const digest = digestEntry(full);
         if (digests.has(digest)) {
           faults.push(`${rel} is a copy of ${digests.get(digest)[0]}; vendor files stay under vendor/`);
         }
