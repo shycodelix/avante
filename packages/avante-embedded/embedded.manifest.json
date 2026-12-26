@@ -30,7 +30,7 @@
     "src/artifacts.js": "184f50855d6a68162d3151610509af7858ae1431157c04c0b30de4a5db111e7c",
     "src/asset-maps.js": "c66208ae45ed0182c6f75e16ade57c8ac0b70822230abf65481ff1913b700d65",
     "src/assets.js": "32429a41965d1771a72850b4f3bd13367bebfdc2635ebb664a56c91a409a59d4",
-    "src/async-io.js": "bf9b91d94b149a0e7c9b6eb84688ac36e4eeed0f7af214dbeff9e50f7703f65a",
+    "src/async-io.js": "60035636ecf21b0d12e3f9117b3d8d093faaa6f4d55de04b7bfc9cef4f0e19cf",
     "src/authority.js": "390d65f7db0b11160d0106118fbd92a0fb0e24e8cd6539f0569ad3a2a4646590",
     "src/ava-agent.js": "849887ac681c7370c21133dcad5ec1461a88f40b626377c0b3ab1138e77de88c",
     "src/ava-browse.js": "2ca75372f3be245a6cac774b11312ea923cf5b482c3e5d8d10d2485262546853",
@@ -176,6 +176,7 @@
     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b",
     "src/workspots.js": "e6812d9bf8251b208e2c7cfc0978ccac5224d83c8960a9e0ef5c0708f07767c8",
     "src/world-absorb.js": "8ef867004624a3d3ecd6c87a416a10e9c7dd83cf69da3d79716ff97af7794c13",
+    "src/yocto-queue.js": "1fea715b1f69932cbdd7cabea308fb6c3d89e8c8763518f7dc8561eae88d46c2",
     "src/youtube-research.js": "513bc30c1615eade022cf700244d350886695231a9a0602523aac315b947522f",
     "vendor/agent-loop/AVANTE-PROVENANCE.md": "5c523bddebb1d084b6686831dd84cdbf5fb5941d46e68c6735f8d8244a023b3e",
     "vendor/agent-loop/LICENSE": "2f21c1a327c1bcf9d8e6ad9357516053cee2438b116cc96d62a38be3ac9ae50e",
@@ -482,6 +483,10 @@
     "vendor/word-wrap/AVANTE-PROVENANCE.md": "ca46a5cc0a7f97b33ee54bf3ce3c821e340285f24030bd6228fa1eeb87d87ed2",
     "vendor/word-wrap/LICENSE": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a",
     "vendor/word-wrap/index.js": "10fa705ebcff5c8e724c457f9a94eff8f795cf09938c941debdd18df5fcd0309",
-    "vendor/word-wrap/package.json": "917ace72e6293d7bc27ce908ed87f59526c05438930afcdf04462845e103fb94"
+    "vendor/word-wrap/package.json": "917ace72e6293d7bc27ce908ed87f59526c05438930afcdf04462845e103fb94",
+    "vendor/yocto-queue/AVANTE-PROVENANCE.md": "4c9463e2885ba36711d4934cbbad6e43a825814cec7af171f8b058f2a5c08d71",
+    "vendor/yocto-queue/index.js": "2eabf3096793c43934ef127fb50238dcba93074fb54f943fc62aeab616769dfc",
+    "vendor/yocto-queue/license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+    "vendor/yocto-queue/package.json": "d5de75fe154851539d0adeac9731773ac5b93281ec4019c355cb330d20b176a7"
   }
 }

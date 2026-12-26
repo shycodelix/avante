@@ -12,6 +12,8 @@
    start is worse than a surface on the fallback.
    --------------------------------------------------------------------------- */
 
+import { createQueue } from "./yocto-queue.js";
+
 const nowMs = () =>
   typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
 
@@ -220,7 +222,7 @@ export function createTelemetrySocket({
   let timer = null;
   let closed = false;
   let status = "idle";
-  const queue = [];
+  const queue = createQueue();
   // Outgoing frames waiting for the next animation frame when `coalesce` is on.
   let outbox = [];
   let flushScheduled = false;
@@ -288,7 +290,7 @@ export function createTelemetrySocket({
     socket.onopen = () => {
       attempt = 0;
       report("open");
-      while (queue.length) socket.send(queue.shift());
+      while (queue.size) socket.send(queue.dequeue());
     };
     socket.onmessage = (event) => {
       if (typeof onEvent !== "function") return;
@@ -320,7 +322,7 @@ export function createTelemetrySocket({
         return true;
       }
       // Bounded: a socket that never opens must not buffer forever.
-      if (queue.length < 64) queue.push(payload);
+      if (queue.size < 64) queue.enqueue(payload);
       return false;
     },
     /** Force the coalesced batch out now, e.g. before a route change. */
@@ -339,7 +341,7 @@ export function createTelemetrySocket({
       closed = true;
       if (timer) clearTimeout(timer);
       timer = null;
-      queue.length = 0;
+      queue.clear();
       outbox = [];
       if (socket) socket.close();
       socket = null;
@@ -349,7 +351,7 @@ export function createTelemetrySocket({
       return status;
     },
     get queued() {
-      return queue.length;
+      return queue.size;
     },
   };
 }

@@ -1545,6 +1545,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
 
+### yocto-queue 1.2.2
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/yocto-queue/blob/b07eac099753833b29d06c614149904445739776/license
+- Source: https://github.com/sindresorhus/yocto-queue
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT yocto-queue repository at version 1.2.2 commit b07eac099753833b29d06c614149904445739776 in vendor/yocto-queue with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written telemetry socket FIFO queue in async-io.js (pass 99).
+
 ### zwayth/pitchlab
 
 - Licence: MIT
