@@ -1005,6 +1005,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
 
+### is-path-inside 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-path-inside/blob/6dd8543476cd100488a3cd83887970a8a03504e7/license
+- Source: https://github.com/sindresorhus/is-path-inside
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-26
+- Note: Whole MIT sindresorhus/is-path-inside repository at version 4.0.0 commit 6dd8543476cd100488a3cd83887970a8a03504e7 in vendor/is-path-inside with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs Full Access path containment boundary checks (pass 77).
+
 ### is-plain-obj 4.1.0
 
 - Licence: MIT
