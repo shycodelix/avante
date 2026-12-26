@@ -390,6 +390,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bb85f8c)
 - rebuild the avante engine (024d105)
 - rebuild the avante engine (3fcff7c)
 - rebuild the avante engine (b10587b)
@@ -1273,6 +1274,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-501 by buffy (2481046)
 - claim R-500 by buffy (8532159)
 - close R-499 with consumer pin sync proof (7e8e3f7)
 - claim R-499 by buffy (3396952)
@@ -2003,4 +2005,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2658 commits scanned -->
+<!-- 2660 commits scanned -->
