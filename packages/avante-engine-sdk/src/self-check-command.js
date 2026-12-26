@@ -12,8 +12,6 @@ import { isAbsolute, relative, resolve } from "node:path";
 
 import { runSelfCheck, selfCheckLines } from "./self-check.js";
 
-export const SELF_CHECK_COMMAND = "selfcheck";
-
 /** Parse `/selfcheck <manifest.json> [--out <dir>]`; null for any other text. */
 export function parseSelfCheckCommand(text = "") {
   const raw = String(text ?? "").trim();

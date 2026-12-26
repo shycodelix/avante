@@ -22,6 +22,8 @@ const PARTS = [
   // The guards chain, split one script per part: a chain that fails in 0.2s
   // with inherited output names nothing; a named part names its script.
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
+  // R-503: every package export has a caller or a named consumer.
+  { id: "guards-dead-exports", command: "node", args: ["scripts/dead-export-sweep.mjs", "--check"] },
   // A handoff is the first thing a fresh agent reads, so its format is a guard.
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
   // One shared work tracker: every row has a valid lock or a proved done mark.
@@ -59,7 +61,7 @@ const PARTS = [
   // speak, and the tauri proof has to name each way out.
   { id: "guards-ci", command: "node", args: ["--test", "scripts/test-ci-diagnostics.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
-  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs", "scripts/test-ledger-append.mjs"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs", "scripts/test-ledger-append.mjs", "scripts/test-dead-export-sweep.mjs"] },
   { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
   { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
   { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },
