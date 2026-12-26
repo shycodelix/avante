@@ -13,6 +13,7 @@
      node scripts/ava-remind.mjs --cancel r-000001
      node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
      node scripts/ava-remind.mjs --check
+     node scripts/ava-remind.mjs --help
      node scripts/ava-remind.mjs "/remind 8:00pm standup"      the Telegram text
 
    `--due` prints one JSON line per due reminder and writes the slot as fired in
@@ -33,6 +34,7 @@ import {
   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
   nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, snoozeReminder, splitReminderTime,
 } from "../packages/avante-engine-sdk/src/reminders.js";
+import { cliHelpText, isHelpRequest } from "./lib/ava-cli-help.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const REMINDERS_FILE = join(ROOT, REMINDERS_PATH);
@@ -90,6 +92,11 @@ function freeArgs() {
     out.push(part);
   }
   return out;
+}
+
+if (isHelpRequest(process.argv.slice(2))) {
+  console.log(cliHelpText("remind"));
+  process.exit(0);
 }
 
 const file = arg("file", "") ? arg("file") : REMINDERS_FILE;

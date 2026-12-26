@@ -12,6 +12,7 @@
      node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
      node scripts/ava-watch.mjs --run        run the command watchers once
      node scripts/ava-watch.mjs --check
+     node scripts/ava-watch.mjs --help
 
    `--due` prints one JSON line per schedule wake and writes its slot. `--finished`
    prints one JSON line per order or command wake. Both write the fire, so a
@@ -29,6 +30,7 @@ import {
   filterWatchers, finishedWatches, isLiveWatch, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, snoozeWatcher, stopWatcher, tuneWatcher, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
+import { cliHelpText, isHelpRequest } from "./lib/ava-cli-help.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const WATCHERS_FILE = join(ROOT, WATCHERS_PATH);
@@ -62,6 +64,11 @@ function freeArgs() {
     out.push(part);
   }
   return out;
+}
+
+if (isHelpRequest(process.argv.slice(2))) {
+  console.log(cliHelpText("watch"));
+  process.exit(0);
 }
 
 const file = arg("file", "") || WATCHERS_FILE;

@@ -113,7 +113,11 @@ node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
 node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
 node scripts/ava-watch.mjs --run
 node scripts/ava-watch.mjs --check
+node scripts/ava-watch.mjs --help
 ```
+
+`--help` and `-h` print usage, every command and examples, then exit 0. They
+read and write no journal and create no file when the journal is missing.
 
 `--due` and `--finished` print one JSON line per wake, with the wake text, and
 write the fire in the same run. `--check` fails when a line is malformed, when a
