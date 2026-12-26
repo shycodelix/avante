@@ -73904,6 +73904,37 @@
       },
       "count": 30,
       "bytes": 64279
+    },
+    {
+      "name": "parse-ms",
+      "repo": "https://github.com/sindresorhus/parse-ms",
+      "branch": "main",
+      "commit": "c065907a36031d0ec5eadd99d93d5a4caf48c376",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/parse-ms",
+      "date": "2026-12-27",
+      "note": "Whole MIT parse-ms repository at version 5.0.0 commit c065907a36031d0ec5eadd99d93d5a4caf48c376 in vendor/parse-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written timer decomposition in panel.js formatTimer (pass 97).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "e242b2db5e8c7d290bdd5d5ff279d160f6d7ae71c45eea480c7207af8bbc9c62",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "15506795bebbb5a707acedc2925b300bf40e4db717e380b1f90ed288e9c3a89d",
+        "index.d.ts": "cb9a610a2d1ad99df936e52f2a1b722bdf577cc4304d2e06611f99b0db00eea5",
+        "index.js": "da981401ddaf32fcf1d8bb58a6076410197ced91f45d2d560921a447f04556e0",
+        "index.test-d.ts": "26793fcdf62bf3ed12e3debbd51a94b2c3fb1ed73ed864e21a6eb2030567c107",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "00fe569fb11bddbb87c4f23363e2781fea3cb8786cd0f5b2758ab2a642b12123",
+        "readme.md": "e46564eaaa539c7f468b47e9c0fd04bb10f3c3b5473dbe99f315fceb035b08a4",
+        "test.js": "2df020a4d6da15591f37db14de7f5a9da941a493bc04dadb1556ac5b0ba03f2c"
+      },
+      "count": 14,
+      "bytes": 14828
     }
   ]
 }

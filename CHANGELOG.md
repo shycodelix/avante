@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb parse-ms and fix timer minute carry (819b27e)
 - add append-only snooze across due logic and CLI (R-517) (18cb390)
 - add append-only snooze across wake paths and CLI (R-516) (0212503)
 - add Markdown and JSON export to feed CLI (R-515) (e910cd8)
@@ -410,6 +411,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e73b36e)
+- rebuild the avante engine (33de92a)
 - rebuild the avante engine (463827e)
 - rebuild the avante engine (593604c)
 - rebuild the avante engine (fc2ddf8)
@@ -1391,7 +1394,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-528 by hosanna (8c5d750)
+- reconcile R-528 claim with current master (f9d9a4a)
+- close R-530 parse-ms absorb and timer carry (0fcc320)
+- claim R-528 by hosanna (f550895)
 - close pin rows R-286..R-380 with fresh drift proof (d88dde1)
 - close R-529 memory search budget (ff2efbf)
 - queue R-528 feed export destination protection (055b41d)
@@ -2178,4 +2183,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2867 commits scanned -->
+<!-- 2872 commits scanned -->

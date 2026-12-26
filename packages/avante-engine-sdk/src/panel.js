@@ -9,8 +9,9 @@
 
 import { cutTextAt } from "./text-cut.js";
 import { escapeHtml } from "./escape-html.js";
+import { formatTimer } from "./parse-ms.js";
 
-export { escapeHtml };
+export { escapeHtml, formatTimer };
 
 export const TOOL_STATUSES = Object.freeze(["waiting", "running", "done", "failed"]);
 export const APPROVAL_MODES = Object.freeze(["suggest", "auto-edit", "full-auto"]);
@@ -30,16 +31,6 @@ export function cycleApprovalMode(mode) {
 function nonNegative(value, fallback = 0) {
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : fallback;
-}
-
-export function formatTimer(ms) {
-  const total = Math.max(0, Math.round(nonNegative(ms)));
-  if (total < 1000) return `${total}ms`;
-  const seconds = total / 1000;
-  if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 1 : 0)}s`;
-  const minutes = Math.floor(seconds / 60);
-  const rest = Math.round(seconds % 60);
-  return `${minutes}m ${String(rest).padStart(2, "0")}s`;
 }
 
 export function createToolCall({ id, name, args = {}, startedAt = Date.now(), status = "running", mode = "suggest" } = {}) {
