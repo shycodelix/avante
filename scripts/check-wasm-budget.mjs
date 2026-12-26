@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 /* ---------------------------------------------------------------------------
    check-wasm-budget — the module has a ceiling, and the ceiling is a file.
 
@@ -23,6 +24,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { hasWasmOpt, WASM_OPT, reportOptimized, optimizeTo } from "./optimize-wasm.mjs";
+import { formatBytes } from "./lib/pretty-bytes.mjs";
 
 const BUDGET = "crates/avante-engine/wasm-budget.json";
 const STAMP = "public/avante/build.json";
@@ -30,17 +32,27 @@ const RAW = "public/avante/avante_engine.wasm";
 const BIND = "public/avante/pkg/avante_engine_bg.wasm";
 const CRATE = "crates/avante-engine/Cargo.toml";
 
+/** @type {string[]} */
 const problems = [];
+/** @param {string} message */
 const fail = (message) => problems.push(message);
-const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 
 if (!existsSync(BUDGET)) {
   console.error(`check-wasm-budget — ${BUDGET} is missing`);
   process.exit(1);
 }
+/** @type {{ rawKb?: number, gzipKb?: number }} */
+const emptyCeiling = {};
+/** @type {{ raw?: { rawKb?: number, gzipKb?: number }, bindings?: { rawKb?: number, gzipKb?: number }, tiers?: string[] }} */
 const budget = JSON.parse(readFileSync(BUDGET, "utf8"));
 const stamp = existsSync(STAMP) ? JSON.parse(readFileSync(STAMP, "utf8")) : {};
 
+/**
+ * @param {string} label
+ * @param {string} file
+ * @param {{ rawKb?: number, gzipKb?: number }} ceiling
+ * @returns {{ bytes: number, gzip: number } | null}
+ */
 function measure(label, file, ceiling) {
   if (!existsSync(file)) {
     fail(`${label}: ${file} is missing`);
@@ -51,18 +63,18 @@ function measure(label, file, ceiling) {
   const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
   if (typeof ceiling.rawKb !== "number") fail(`${label}: no rawKb ceiling in ${BUDGET}`);
   if (typeof ceiling.gzipKb !== "number") fail(`${label}: no gzipKb ceiling in ${BUDGET}`);
-  if (bytes.length / 1024 > ceiling.rawKb) {
-    fail(`${label}: ${kb(bytes.length)} kB raw is over its ${ceiling.rawKb} kB ceiling`);
+  if (bytes.length / 1024 > Number(ceiling.rawKb)) {
+    fail(`${label}: ${formatBytes(bytes.length)} raw is over its ${ceiling.rawKb} KiB ceiling`);
   }
-  if (gzip / 1024 > ceiling.gzipKb) {
-    fail(`${label}: ${kb(gzip)} kB gzip is over its ${ceiling.gzipKb} kB ceiling`);
+  if (gzip / 1024 > Number(ceiling.gzipKb)) {
+    fail(`${label}: ${formatBytes(gzip)} gzip is over its ${ceiling.gzipKb} KiB ceiling`);
   }
-  console.log(`${label}: ${kb(bytes.length)} kB raw / ${kb(gzip)} kB gzip, ceilings ${ceiling.rawKb} / ${ceiling.gzipKb} kB, ${digest}`);
+  console.log(`${label}: ${formatBytes(bytes.length)} raw / ${formatBytes(gzip)} gzip, ceilings ${ceiling.rawKb} / ${ceiling.gzipKb} KiB, ${digest}`);
   return { bytes: bytes.length, gzip };
 }
 
-const raw = measure("raw module", RAW, budget.raw || {});
-const bindings = measure("bindings module", BIND, budget.bindings || {});
+const raw = measure("raw module", RAW, budget.raw || emptyCeiling);
+const bindings = measure("bindings module", BIND, budget.bindings || emptyCeiling);
 
 /* The stamp must agree with the file it stamps, or the ceiling guards a build
    that is no longer shipped. */
@@ -75,6 +87,7 @@ if (raw && typeof stamp.bytes === "number" && stamp.bytes !== raw.bytes) {
 const crate = readFileSync(CRATE, "utf8");
 // Line by line, because a Cargo.toml is comments and keys, and a multi-line
 // regex over it is a regex that will one day eat a comment.
+/** @type {string[]} */
 const declared = [];
 let inFeatures = false;
 let defaultLine = null;
@@ -89,7 +102,7 @@ for (const line of crate.split("\n")) {
   declared.push(name);
   if (name === "default") defaultLine = trimmed.slice(trimmed.indexOf("=") + 1).trim();
 }
-const wanted = ["bindings", ...(budget.tiers || []).map((tier) => `tier-${tier}`)];
+const wanted = ["bindings", ...(budget.tiers || []).map((/** @param {string} tier */ (tier) => `tier-${tier}`))];
 for (const name of wanted) {
   if (!declared.includes(name)) fail(`feature \`${name}\` is in the budget but not in ${CRATE}`);
 }
@@ -104,19 +117,19 @@ if (process.argv.includes("--wasm-opt")) {
   } else {
     const dir = mkdtempSync(join(tmpdir(), "avante-budget-opt-"));
     try {
-      for (const [label, file, measured, ceiling] of [
-        ["raw module", RAW, raw, budget.raw || {}],
-        ["bindings module", BIND, bindings, budget.bindings || {}],
-      ]) {
+      for (const [label, file, measured, ceiling] of /** @type {Array<[string, string, { bytes: number, gzip: number } | null, { rawKb?: number, gzipKb?: number }]>} */ ([
+        ["raw module", RAW, raw, budget.raw || emptyCeiling],
+        ["bindings module", BIND, bindings, budget.bindings || emptyCeiling],
+      ])) {
         if (!measured) continue;
         const out = join(dir, `${label.replace(/\s+/g, "-")}.wasm`);
         const after = optimizeTo(file, out);
         reportOptimized(label, measured, after);
-        if (after.bytes / 1024 > ceiling.rawKb) {
-          fail(`wasm-opt ${label}: ${kb(after.bytes)} kB raw is over the ${ceiling.rawKb} kB ceiling`);
+        if (after.bytes / 1024 > Number(ceiling.rawKb)) {
+          fail(`wasm-opt ${label}: ${formatBytes(after.bytes)} raw is over the ${ceiling.rawKb} KiB ceiling`);
         }
-        if (after.gzip / 1024 > ceiling.gzipKb) {
-          fail(`wasm-opt ${label}: ${kb(after.gzip)} kB gzip is over the ${ceiling.gzipKb} kB ceiling`);
+        if (after.gzip / 1024 > Number(ceiling.gzipKb)) {
+          fail(`wasm-opt ${label}: ${formatBytes(after.gzip)} gzip is over the ${ceiling.gzipKb} KiB ceiling`);
         }
       }
     } finally {

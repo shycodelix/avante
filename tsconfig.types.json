@@ -1,18 +1,36 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": false,
     "isolatedModules": true,
-    "types": [],
+    "allowJs": true,
+    "checkJs": false,
+    "types": [
+      "node"
+    ],
     "baseUrl": ".",
     "paths": {
-      "@avante/sdk": ["./packages/avante-engine-sdk/types/index.d.ts"]
+      "@avante/sdk": [
+        "./packages/avante-engine-sdk/types/index.d.ts"
+      ]
     }
   },
-  "include": ["types-fixture/**/*.ts"]
+  "include": [
+    "packages/avante-engine-sdk/types/**/*.d.ts",
+    "types-fixture/**/*.ts",
+    "scripts/check-avante.mjs",
+    "scripts/check-tracker.mjs",
+    "scripts/check-wasm-budget.mjs",
+    "scripts/optimize-wasm.mjs",
+    "scripts/lib/pretty-bytes.mjs"
+  ]
 }

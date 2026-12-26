@@ -73935,6 +73935,37 @@
       },
       "count": 14,
       "bytes": 14828
+    },
+    {
+      "name": "pretty-bytes",
+      "repo": "https://github.com/sindresorhus/pretty-bytes",
+      "branch": "main",
+      "commit": "a35ed21bb4169c0bf40942ffa2987a06b8cd2854",
+      "version": "7.2.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/pretty-bytes",
+      "date": "2026-12-27",
+      "note": "Whole MIT pretty-bytes repository at version 7.2.0 commit a35ed21bb4169c0bf40942ffa2987a06b8cd2854 in vendor/pretty-bytes with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the duplicate hand-written wasm size formatters in scripts/check-wasm-budget.mjs and scripts/optimize-wasm.mjs (pass 98).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cb26abdb0ba325ba880dc3f8222c298567c3bf244646b75074d6032abad0b395",
+        ".github/workflows/main.yml": "32f40e610a970e79f950320c2d51852dd907273ef4430e34bb4085a4fcd6bbac",
+        ".gitignore": "164a30c64e3ea5929d1eedae0403b66d20a6d959e209e822e47b9f3ee25b41e1",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "fda30059667ded24c96c724ec0f27a629a504f33a7769e72fd0ed9d377835ad0",
+        "index.d.ts": "fbb01b6041849592513c463b29c9646ee7a550f17f31613736ffc53d6a9e5e06",
+        "index.js": "1eae92a68664271534724f98f2502c8b5ac3a0ce9cfb3321202fa88f612af675",
+        "index.test-d.ts": "036c7a5df7fa241e4530bc7bcce28f9e2e04649cae687cb524e6be153aa8529f",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "fd05c309463b83172da76bdd000cd5e722bbae750dea7e1b4ba1ce4276f1e907",
+        "readme.md": "2c25296aac5d94225af1abaa54818944556a5a7ad5609bd7135a28267c2a68bc",
+        "test.js": "a0f1d2b4e86036c84407917269559b78ce26b2b6d1972a26f4df133f1fd12596"
+      },
+      "count": 14,
+      "bytes": 78494
     }
   ]
 }
