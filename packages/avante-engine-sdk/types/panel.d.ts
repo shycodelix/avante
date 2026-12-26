@@ -19,6 +19,8 @@ export declare function pendingApprovals(inbox: ApprovalInbox): ApprovalItem[];
 export declare function decidedApprovals(inbox: ApprovalInbox): ApprovalItem[];
 export declare function decideApproval(inbox: ApprovalInbox, id: string, decision: "yes" | "no", options?: { by?: string; now?: number }): ApprovalInbox;
 export declare function undoApproval(inbox: ApprovalInbox, id: string): ApprovalInbox;
+export declare function reopenApproval(inbox: ApprovalInbox, id: string): ApprovalInbox;
+export declare function approvalAction(inbox: ApprovalInbox, id: string, action: "yes" | "no" | "undo" | "reopen", options?: { by?: string; now?: number }): ApprovalInbox;
 export declare function approvalInboxText(inbox: ApprovalInbox): string;
 export declare function renderApprovalInbox(inbox: ApprovalInbox): string;
 export declare function parseApprovalReply(text: string): "yes" | "no" | null;

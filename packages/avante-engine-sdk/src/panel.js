@@ -189,6 +189,36 @@ export function undoApproval(inbox, id) {
   return { items };
 }
 
+/**
+ * Reopen a denied item so it can be decided again. It goes back to pending
+ * with no decision; pending, approved and missing items refuse unchanged.
+ */
+export function reopenApproval(inbox, id) {
+  const at = (inbox?.items || []).findIndex((item) => item.id === id);
+  if (at < 0) throw new Error(`no approval ${id}`);
+  const current = inbox.items[at];
+  if (current.status !== "denied") throw new Error(`approval ${id} is ${current.status}, not denied`);
+  const next = {
+    ...current,
+    status: "pending",
+    decision: null,
+    decidedAt: null,
+    decidedBy: "",
+  };
+  const items = [...inbox.items];
+  items[at] = next;
+  return { items };
+}
+
+/** Dispatch the action named by a rendered approval button. */
+export function approvalAction(inbox, id, action, options = {}) {
+  const verb = String(action || "").trim().toLowerCase();
+  if (verb === "yes" || verb === "no") return decideApproval(inbox, id, verb, options);
+  if (verb === "undo") return undoApproval(inbox, id);
+  if (verb === "reopen") return reopenApproval(inbox, id);
+  throw new Error("approval action must be yes, no, undo or reopen");
+}
+
 /** Plain text for the Ava bot: each pending item asks one yes/no question. */
 export function approvalInboxText(inbox) {
   const pending = pendingApprovals(inbox);
@@ -211,9 +241,12 @@ export function renderApprovalInbox(inbox) {
     const undo = item.status === "approved" && item.undoable
       ? `<button type="button" class="av-approval-undo" data-decision="undo" data-approval-id="${escapeHtml(item.id)}">Undo</button>`
       : "";
+    const reopen = item.status === "denied"
+      ? `<button type="button" class="av-approval-reopen" data-decision="reopen" data-approval-id="${escapeHtml(item.id)}">Reopen</button>`
+      : "";
     const actions = item.status === "pending"
       ? `<div class="av-approval-actions"><button type="button" data-decision="yes" data-approval-id="${escapeHtml(item.id)}">Yes</button><button type="button" data-decision="no" data-approval-id="${escapeHtml(item.id)}">No</button></div>`
-      : `<p class="av-approval-result">${escapeHtml(item.status === "approved" ? "Approved" : "Denied")} · ${escapeHtml(item.decidedBy || "owner")}</p>${undo}`;
+      : `<p class="av-approval-result">${escapeHtml(item.status === "approved" ? "Approved" : "Denied")} · ${escapeHtml(item.decidedBy || "owner")}</p>${undo}${reopen}`;
     return [
       `<li class="av-approval-item" data-approval-id="${escapeHtml(item.id)}" data-status="${escapeHtml(item.status)}">`,
       `<strong class="av-approval-title">${escapeHtml(item.title)}</strong>`,
