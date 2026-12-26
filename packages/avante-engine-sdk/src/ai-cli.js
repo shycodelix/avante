@@ -2169,7 +2169,10 @@ export function applyJobCommand(schedule, command) {
     if (!command.cron || !cronValid(command.cron)) {
       return { schedule: { jobs }, reply: "that cron line does not name a real minute. five fields, utc." };
     }
-    const id = String(jobs.length + 1);
+    const used = new Set(jobs.map((entry) => entry.id));
+    let nextId = 1;
+    while (used.has(String(nextId))) nextId += 1;
+    const id = String(nextId);
     const prompt = command.prompt || "a scheduled check";
     return { schedule: { jobs: [...jobs, { id, cron: command.cron, prompt, paused: false, lastRun: "" }] }, reply: `job ${id} set: ${command.cron} — ${prompt}` };
   }
