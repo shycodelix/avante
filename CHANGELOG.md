@@ -210,8 +210,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- protect known relocated state aliases for R-528 (074ce5a)
-- protect R-528 export destinations (503b1d8)
+- protect known relocated state aliases for R-528 (c907bf3)
+- protect R-528 export destinations (1c6b4fd)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
@@ -413,6 +413,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c2998a)
+- rebuild the avante engine (b18698b)
+- rebuild the avante engine (49a92cb)
 - rebuild the avante engine (e73b36e)
 - rebuild the avante engine (33de92a)
 - rebuild the avante engine (463827e)
@@ -1396,7 +1399,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-528 export protection (1ecf1b8)
+- record R-528 relocated state protection (861cb60)
+- record R-528 export protection (b8bc87f)
 - claim R-528 by hosanna (2a19b3d)
 - close R-530 parse-ms absorb and timer carry (0fcc320)
 - close pin rows R-286..R-380 with fresh drift proof (d88dde1)
@@ -1969,8 +1973,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
-- cover relocated known Ava state for R-528 (67ed811)
-- reproduce R-528 protected export corruption (f9acb1e)
+- cover relocated known Ava state for R-528 (8ba45c2)
+- reproduce R-528 protected export corruption (7ca6bd3)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
 - reproduce nested consumer copy exemption (R-505) (0aac75e)
@@ -2059,6 +2063,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-532 pretty-bytes absorb (00047e0)
+- claim R-531 real scoped typecheck (32261bf)
 - claim R-530 absorb parse-ms (20fa489)
 - claim R-529 memory search p95 (c5e3d32)
 - claim R-512 weekday and tomorrow reminder times (d1980e0)
@@ -2187,4 +2193,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2876 commits scanned -->
+<!-- 2883 commits scanned -->
