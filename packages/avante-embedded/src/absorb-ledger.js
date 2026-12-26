@@ -6,6 +6,8 @@
    capture tools that may not be adopted until a bundle-size check passes).
    --------------------------------------------------------------------------- */
 
+import { isSafeRelativePath } from "./path-boundary.js";
+
 export const ABSORB_LINK_COUNT = 111;
 
 /** Licences that may be copied or adapted into this MIT repository. */
@@ -75,7 +77,7 @@ export function validateAbsorbLedger(doc) {
         throw new Error(`${where} copies files without a pinned licence file and its SHA-256`);
       }
       for (const file of copied) {
-        if (!nonEmptyString(file) || file.startsWith("/") || file.includes("..")) throw new Error(`${where} has an unsafe copied path`);
+        if (!isSafeRelativePath(file)) throw new Error(`${where} has an unsafe copied path`);
         if (copiedByPath.has(file)) throw new Error(`${where} copies ${file}, already copied by link ${copiedByPath.get(file)}`);
         copiedByPath.set(file, row.link);
       }

@@ -114,7 +114,7 @@ export function validateRegistry(doc) {
     if (typeof skill.repo !== "string" || !skill.repo.trim()) throw new Error(`${where} has no repo`);
     if (typeof skill.licence !== "string" || !skill.licence.trim()) throw new Error(`${where} has no licence`);
     if (typeof skill.path !== "string" || !skill.path.trim()) throw new Error(`${where} has no path`);
-    if (skill.path.startsWith("/") || skill.path.includes("..")) throw new Error(`${where} has an unsafe path`);
+    if (!isSafeRelativePath(skill.path)) throw new Error(`${where} has an unsafe path`);
     if (skill.checklist !== undefined && !isSafeRelativePath(skill.checklist)) throw new Error(`${where} has an unsafe checklist path`);
     if (skill.aliases !== undefined) {
       if (!Array.isArray(skill.aliases) || skill.aliases.some((alias) => typeof alias !== "string" || !alias.trim())) {

@@ -73830,6 +73830,33 @@
       },
       "count": 32,
       "bytes": 24648
+    },
+    {
+      "name": "path-is-absolute",
+      "repo": "https://github.com/sindresorhus/path-is-absolute",
+      "branch": "main",
+      "commit": "339a65c0a372f5f669d23fa12a0f349caa3fbed5",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+      "folder": "vendor/path-is-absolute",
+      "date": "2026-12-26",
+      "note": "Whole MIT sindresorhus/path-is-absolute repository at version 2.0.0 tag v2.0.0 commit 339a65c0a372f5f669d23fa12a0f349caa3fbed5 in vendor/path-is-absolute with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Supplies posix and win32 absolute-path checks for the shared relative-path validation (pass 79).",
+      "files": {
+        ".editorconfig": "3651eedb9f659d440bfa565c0d5056aad0ee58bd352e25ada6ce100c12f63105",
+        ".gitattributes": "c84b6bab48cc9d31907f0452eaa5a6cc8e56f434adc28653a901260a7096aa94",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "f37d66cd06965205b05dff0fa7806bb8f6ce6d21acff60e19129e6bec399b7a6",
+        "AVANTE-PROVENANCE.md": "cde055ad3fa62a7e1dae063802f1a335e753a9fe027c31ee41a0b3d150aec6d0",
+        "index.js": "9d5de1bc10a5ccce4b133c70bc4717b370dcf0f2aa087c81e624b1f90cfe0e69",
+        "license": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+        "package.json": "42c26b2c4b0f081efefa4c84eacce14481ecb5fa5992e4fadb582e1bd814b734",
+        "readme.md": "676f561065926559ef6d9c9368fcb0c983a978e2054517d897b17f6c908c1473",
+        "test.js": "fa6b6cacaf48e2f76fe0c76c37bc41e803739bb76c0e96509c1e0c0cda409e02"
+      },
+      "count": 10,
+      "bytes": 5673
     }
   ]
 }

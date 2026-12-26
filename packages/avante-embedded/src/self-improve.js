@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { isSafeRelativePath } from "./path-boundary.js";
 import { digest } from "./recall.js";
 import { appendRule } from "./rules-file.js";
 import { slashPath } from "./slash.js";
@@ -98,7 +99,7 @@ export function isSecretPath(path = "") {
 
 export function isAllowedChangePath(path = "") {
   const clean = normChangePath(path);
-  if (!clean || clean.includes("..") || clean.startsWith("/")) return false;
+  if (!isSafeRelativePath(clean)) return false;
   if (isSecretPath(clean) || isLockfile(clean)) return false;
   if (ALLOWED_CHANGE_FILES.includes(clean)) return true;
   return ALLOWED_CHANGE_PREFIXES.some((prefix) => clean.startsWith(prefix));
@@ -144,7 +145,7 @@ export function changeViolations(change = {}, { repo = SAFE_REPO, secrets = [] }
   for (const raw of files) {
     const file = normalizeFile(raw);
     const path = file.path;
-    if (!path || path.includes("..") || path.startsWith("/")) {
+    if (!isSafeRelativePath(path)) {
       violations.push(`bad path: ${path || "(empty)"}`);
       continue;
     }
