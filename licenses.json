@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight • west kitchen and night interiors",
+      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Gaëtan Renaudeau",
+      "copyright": "Ga\u00ebtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -2179,6 +2179,21 @@
       "note": "Whole MIT sindresorhus/is-path-inside repository at version 4.0.0 commit 6dd8543476cd100488a3cd83887970a8a03504e7 in vendor/is-path-inside with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs Full Access path containment boundary checks (pass 77).",
       "paths": [
         "vendor/is-path-inside/"
+      ]
+    },
+    {
+      "id": "normalize-path",
+      "name": "normalize-path 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/normalize-path/blob/ea100bbecf851e2cc89e54e295e91af7b835fe63/LICENSE",
+      "source": "https://github.com/jonschlinkert/normalize-path",
+      "copyright": "Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-26",
+      "note": "Whole MIT jonschlinkert/normalize-path repository at version 3.0.0 tag 3.0.0 commit ea100bbecf851e2cc89e54e295e91af7b835fe63 in vendor/normalize-path with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Normalizes path separators before the shared skill root-boundary check (pass 78).",
+      "paths": [
+        "vendor/normalize-path/"
       ]
     }
   ]

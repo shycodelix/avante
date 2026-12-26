@@ -8,9 +8,10 @@
    --------------------------------------------------------------------------- */
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { resolveWithinRoot } from "./path-boundary.js";
 import { resolveSkill, skillPromptBlock, validateRegistry } from "./skills.js";
 import { researchPicks, researchReadyReply, researchUnavailableReply, youtubeDataSource } from "./youtube-research.js";
 
@@ -25,17 +26,16 @@ export function readSkillRegistry(root = DEFAULT_ROOT) {
 export function loadSkillMarkdown(registry, name, { root = DEFAULT_ROOT } = {}) {
   const skill = resolveSkill(registry, name);
   if (!skill) throw new Error(`skill ${name} is not registered`);
-  const path = resolve(root, skill.path);
-  if (!path.startsWith(resolve(root))) throw new Error(`skill ${name} path escapes the repository`);
+  const path = resolveWithinRoot(root, skill.path);
+  if (!path) throw new Error(`skill ${name} path escapes the repository`);
   if (!existsSync(path)) throw new Error(`skill ${name} file is missing at ${skill.path}`);
   return { skill, markdown: readFileSync(path, "utf8") };
 }
 
 /** Read a checklist file once for a picked skill; empty when it is missing. */
 function checklistBlock(root, path) {
-  if (!path) return "";
-  const full = resolve(root, path);
-  if (!full.startsWith(resolve(root)) || !existsSync(full)) return "";
+  const full = resolveWithinRoot(root, path);
+  if (!full || !existsSync(full)) return "";
   return `Design checklist (${path}) — read it while you build UI:\n${readFileSync(full, "utf8")}`;
 }
 
@@ -48,8 +48,8 @@ export function skillBlocksFor(root, registry, picks = []) {
     blocks.push(skillPromptBlock(skill, markdown));
     // Two picked design skills often share one checklist; read it once so the
     // prompt stays short and the same instructions are not repeated.
-    const checklistKey = skill.checklist ? resolve(root, skill.checklist) : null;
-    if (checklistKey && addedChecklists.has(checklistKey)) continue;
+    const checklistKey = resolveWithinRoot(root, skill.checklist);
+    if (!checklistKey || addedChecklists.has(checklistKey)) continue;
     const checklist = checklistBlock(root, skill.checklist);
     if (checklist) {
       addedChecklists.add(checklistKey);
