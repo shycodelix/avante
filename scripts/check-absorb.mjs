@@ -38,9 +38,9 @@ import { validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
-// `.consumers` is a gitignored local checkout used to verify consumer pins; it is
+// Root `.consumers` is a gitignored local checkout used to verify consumer pins; it is
 // not part of Avante source, so its copied site assets are not a vendor leak.
-const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences", ".consumers"]);
+const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences"]);
 // licences/ holds canonical licence texts (for example the CC0 1.0 text); an
 // identical public licence file is a licence record, not vendor code.
 // A one-line Python runtime pin that predates vendor/openprospect and is pinned
@@ -92,7 +92,7 @@ export function findVendorCopyFaults({ root = ROOT, folders = null } = {}) {
   }
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
-      if (COPY_SKIP_DIRS.has(name)) continue;
+      if (COPY_SKIP_DIRS.has(name) || (dir === root && name === ".consumers")) continue;
       const full = join(dir, name);
       const stat = statSync(full);
       if (stat.isDirectory()) walk(full);

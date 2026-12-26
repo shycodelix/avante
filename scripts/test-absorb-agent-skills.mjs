@@ -33,7 +33,7 @@ import {
 import { parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { desktopSkills } from "../packages/avante-engine-sdk/src/ava-desktop.js";
 import { loadSkillMarkdown, readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
-import { checkAbsorb, findVendorCopyFaults } from "./check-absorb.mjs";
+import { checkAbsorb, findVendorCopyFaults, vendorDigests } from "./check-absorb.mjs";
 import { readRegistry, validateVendorRegistry, verifyVendorRepos, PROVENANCE_NAME } from "./vendor-agents.mjs";
 import { telegramSkills, taskSkillPicks } from "./bot-task.mjs";
 import { pickForRow } from "./heartbeat.mjs";
@@ -252,21 +252,32 @@ test("the inventory documents cover all repos and the vendor registry check stay
   }
 });
 
-test("R-502 no-copy guard skips the local ignored .consumers checkout but catches real copies", () => {
+test("R-505 no-copy guard skips only the root .consumers checkout and catches nested copies", () => {
   const root = mkdtempSync(join(tmpdir(), "avante-copy-skip-"));
   try {
     mkdirSync(join(root, "vendor", "demo"), { recursive: true });
     mkdirSync(join(root, ".consumers", "site"), { recursive: true });
-    mkdirSync(join(root, "packages"), { recursive: true });
+    mkdirSync(join(root, "packages", ".consumers"), { recursive: true });
     const body = "export const vendorPart = 1;\n";
     writeFileSync(join(root, "vendor", "demo", "part.js"), body);
     writeFileSync(join(root, ".consumers", "site", "part.js"), body);
     writeFileSync(join(root, "packages", "copied.js"), body);
+    writeFileSync(join(root, "packages", ".consumers", "copied.js"), body);
+    writeFileSync(join(root, "packages", "own.js"), "export const own = 1;\n");
+    writeFileSync(join(root, "packages", ".consumers", "own.js"), "export const nestedOwn = 2;\n");
+    const digest = sha256(readFileSync(join(root, "vendor", "demo", "part.js")));
+    assert.deepEqual(vendorDigests(root, "vendor/demo"), new Map([[digest, "vendor/demo/part.js"]]));
+    for (const file of [".consumers/site/part.js", "packages/.consumers/copied.js", "packages/copied.js"]) {
+      assert.equal(sha256(readFileSync(join(root, file))), digest);
+    }
     const faults = findVendorCopyFaults({ root, folders: ["vendor/demo"] });
-    assert.equal(faults.length, 1, faults.join("\n"));
-    assert.match(faults[0], /packages\/copied\.js is a copy of vendor\/demo\/part\.js/);
-    assert.ok(!faults.some((fault) => fault.includes(".consumers")), "ignored .consumers checkout is skipped");
-    writeFileSync(join(root, "packages", "copied.js"), "export const own = 1;\n");
+    const suffix = " is a copy of vendor/demo/part.js; vendor files stay under vendor/";
+    assert.deepEqual(new Set(faults), new Set([
+      "packages/.consumers/copied.js" + suffix,
+      "packages/copied.js" + suffix,
+    ]));
+    writeFileSync(join(root, "packages", "copied.js"), "export const replacement = 1;\n");
+    writeFileSync(join(root, "packages", ".consumers", "copied.js"), "export const nestedReplacement = 2;\n");
     assert.deepEqual(findVendorCopyFaults({ root, folders: ["vendor/demo"] }), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
