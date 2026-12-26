@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-26T05:33Z — R-509 mixed-separator diff-count regression claimed; R-505 completed (#111), R-445 private source-kit proof retained and public installer remains pending — last roadmap commit `ca8d692e`
+- `hosanna` — last seen 2026-12-26T08:45Z — R-509 completed (#115); LF/CRLF/mixed diff counts and embedded parity verified, R-505 completed (#111), R-445 private proof retained and public installer remains pending — last roadmap/code commit `daab6534`
 
 ## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
@@ -2585,7 +2585,9 @@ Completed R-508. Code commit `5a9cb350fb51f2fac9f64b02194a31cd73f0ba7b`. Claim `
 
 Claim `buffy r510-absolute-path-20261226 2026-12-26T05:10Z`. Fresh live ledger read shows origin/master highest row R-508; the pending merge `fd6c190d` uses R-509 for Hosanna's diff row, so R-509 is not reused and this claim takes R-510. First rechecked R-507 and R-508: jsdiff, is-path-inside, path-boundary and agent-skills tests pass 24/24 and both consumer pins are in sync at `597874572c80`; no regression row is open. Vendor the whole MIT `sindresorhus/path-is-absolute` 2.0.0 repository at tag `v2.0.0` commit `339a65c0a372f5f669d23fa12a0f349caa3fbed5` in `vendor/path-is-absolute` with its `license` and `AVANTE-PROVENANCE.md`. Use the vendored `posix` and `win32` absolute checks in the shared `isSafeRelativePath`, then replace the string compares in `skills.js`, `absorb-ledger.js` and `self-improve.js`. The old checks accept Windows drive and UNC absolute paths on Linux and reject a safe relative name such as `app..v2`; the shared check must reject the absolute paths and accept the safe relative path. Add fail-before and pass-after property tests with Windows drive, UNC, equal-root, mixed-separator and generated cases. No speed target; no paid tools; no consumer deploy.
 
-## R-509 — Match diffCard line counts to generated hunks for non-LF separators (claimed by Hosanna)
+## R-509 — Match diffCard line counts to generated hunks for non-LF separators (completed)
+
+Completed 2026-12-26T08:45Z: [#115](https://github.com/shycodelix/avante/pull/115) merged `daab6534`. Diff-card counts now use the same LF line boundaries as the generated unified hunks without normalizing CRLF, lone CR, Unicode LS/PS, or original bytes. Actual test-only RED 4 pass/3 fail, GREEN 7/7; 4,000 independent mixed edits match hunk signs, ranges and raw context and reconstruct both original strings from ordered chunks. All pre-existing ordinary controls, explicit patch override, secret scrub and 22 pinned vendor files preserved; separate 4,000 SDK/embedded runtime pairs equal. Five files +144/−3; 465-file regenerated mirror check, targeted 33/33 and tracker 509/0; exact PR and postmerge general/Engine CI all required jobs green, integrated named regression proved twice. Consumer dispatch succeeded: Shy deferred for source-sync review, Esports dispatched only; no hosted release or consumer activation claimed. No speed target or Andy action. See ledger for exact commits, paths and proof.
 
 Claim hosanna r509-diff-line-counts-20261226 2026-12-26T05:33Z. Claimed only the documented R506 mixed-separator count regression. Keep raw inputs and vendor bytes, use the existing line-diff adapter with LF-terminated segmentation, and prove real fail-before/pass-after counts, raw chunks, hunks, explicit-patch and scrub behavior with embedded parity. No paid usage, speed target or hosted release.
 
