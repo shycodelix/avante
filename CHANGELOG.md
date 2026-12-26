@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
@@ -409,6 +409,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (267c0eb)
 - rebuild the avante engine (8b4c084)
 - rebuild the avante engine (e2a6a1c)
 - rebuild the avante engine (287c43b)
@@ -1383,6 +1384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-528 feed export destination protection (32a35c5)
 - close R-518 by hosanna (09f37c2)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
@@ -2164,4 +2166,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2853 commits scanned -->
+<!-- 2855 commits scanned -->
