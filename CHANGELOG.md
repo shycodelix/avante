@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- scope typecheck to typed gate scripts and absorb pretty-bytes (46320f9)
 - absorb parse-ms and fix timer minute carry (819b27e)
 - add append-only snooze across due logic and CLI (R-517) (18cb390)
 - add append-only snooze across wake paths and CLI (R-516) (0212503)
@@ -210,6 +211,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- stabilize cron speed budget and absorb yocto-queue (f9cf106)
+- keep engine test suite free of tsc and allow @types/node (6faee10)
 - protect known relocated state aliases for R-528 (c907bf3)
 - protect R-528 export destinations (1c6b4fd)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
@@ -413,6 +416,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4307608)
+- rebuild the avante engine (ee9a0eb)
+- rebuild the avante engine (9059fb3)
+- rebuild the avante engine (244234f)
+- rebuild the avante engine (16b4143)
 - rebuild the avante engine (6c2998a)
 - rebuild the avante engine (b18698b)
 - rebuild the avante engine (49a92cb)
@@ -1399,6 +1407,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-531 typecheck and R-532 pretty-bytes absorb (464ccd9)
 - record R-528 relocated state protection (861cb60)
 - record R-528 export protection (b8bc87f)
 - claim R-528 by hosanna (2a19b3d)
@@ -2063,6 +2072,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-533 cron budget and R-534 yocto-queue (281fa57)
 - claim R-532 pretty-bytes absorb (00047e0)
 - claim R-531 real scoped typecheck (32261bf)
 - claim R-530 absorb parse-ms (20fa489)
@@ -2193,4 +2203,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2883 commits scanned -->
+<!-- 2894 commits scanned -->

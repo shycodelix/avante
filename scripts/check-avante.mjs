@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 /* ---------------------------------------------------------------------------
    check:avante — the WASM module is a checked-in artifact, so it can drift from
    its Rust source without anything failing. This reads the committed bytes and
@@ -25,6 +26,7 @@ const SDK_PACKAGE = "packages/avante-engine-sdk/package.json";
 // kept here: a hand-kept copy is a second list to update, and the failure it
 // hides is the one this check exists for — a module published with no shim.
 // The root barrel is not a subpath: a surface imports a module, not everything.
+/** @type {string[]} */
 let MODULES = [];
 try {
   const sdk = JSON.parse(readFileSync(SDK_PACKAGE, "utf8"));
@@ -62,7 +64,14 @@ const ABI = [
   "av_sector_digest",
 ];
 
+/** @type {string[]} */
 const problems = [];
+/**
+ * @param {unknown} error
+ * @returns {string}
+ */
+const errorText = (error) => (error instanceof Error ? error.message : String(error));
+/** @param {string} message */
 const note = (message) => problems.push(message);
 
 let wasm;
@@ -79,11 +88,12 @@ else {
   if (version !== 1) note(`${WASM} is module version ${version}, expected 1`);
 }
 
+/** @type {string[]} */
 let exports = [];
 try {
   exports = WebAssembly.Module.exports(new WebAssembly.Module(wasm)).map((entry) => entry.name);
 } catch (error) {
-  note(`${WASM} does not compile: ${error.message}`);
+  note(`${WASM} does not compile: ${errorText(error)}`);
 }
 
 for (const name of ABI) {
@@ -103,7 +113,7 @@ try {
     if (!existsSync(file)) note(`SOURCES lists ${file}, which does not exist`);
   }
 } catch (error) {
-  note(`the source list could not be checked: ${error.message}`);
+  note(`the source list could not be checked: ${errorText(error)}`);
 }
 
 // The float block is a contract between two languages and both sides live in this
@@ -113,7 +123,9 @@ try {
 // blank canvas nowhere near the line that caused it.
 try {
   const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), {});
-  const length = instance.exports.av_state_len();
+  const stateLen = instance.exports.av_state_len;
+  if (typeof stateLen !== "function") throw new Error("module has no av_state_len export");
+  const length = stateLen();
   const block = readFileSync(SDK, "utf8").match(/export const STATE = \{([\s\S]*?)\};/);
   if (!block) {
     note(`${SDK} has no STATE table`);
@@ -131,7 +143,7 @@ try {
     }
   }
 } catch (error) {
-  note(`the raw module could not be instantiated: ${error.message}`);
+  note(`the raw module could not be instantiated: ${errorText(error)}`);
 }
 
 let stamp = null;
@@ -262,7 +274,7 @@ try {
     note(`${STAMP} does not describe the current bindings module — rerun scripts/build-avante.sh`);
   }
 } catch (error) {
-  note(`bindings artifact unreadable: ${error.message}`);
+  note(`bindings artifact unreadable: ${errorText(error)}`);
 }
 
 // Data packages (@avante/datasource, /feed, /esports): run the same validator

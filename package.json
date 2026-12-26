@@ -84,6 +84,7 @@
     "dead:check": "node scripts/dead-export-sweep.mjs --check"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "typescript": "^5.9.3"
   }
 }

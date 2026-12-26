@@ -51,7 +51,7 @@ Same commands as Linux. The WASM build is target-independent
 
 ```sh
 cargo test --workspace --locked
-npm run typecheck                                    # tsc over types-fixture + SDK declarations
+npm run typecheck                                    # tsc over SDK declarations, types-fixture and the typed gate scripts
 ```
 
 ## iOS

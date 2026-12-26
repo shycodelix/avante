@@ -1355,6 +1355,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 607944d4594112b339018805ebde073e2ed5be93 under vendor/presenton. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### pretty-bytes 7.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/pretty-bytes/blob/a35ed21bb4169c0bf40942ffa2987a06b8cd2854/license
+- Source: https://github.com/sindresorhus/pretty-bytes
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT pretty-bytes repository at version 7.2.0 commit a35ed21bb4169c0bf40942ffa2987a06b8cd2854 in vendor/pretty-bytes with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the duplicate hand-written wasm size formatters in scripts/check-wasm-budget.mjs and scripts/optimize-wasm.mjs (pass 98).
+
 ### quickselect 3.0.0
 
 - Licence: ISC
@@ -1534,6 +1544,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
+
+### yocto-queue 1.2.2
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/yocto-queue/blob/b07eac099753833b29d06c614149904445739776/license
+- Source: https://github.com/sindresorhus/yocto-queue
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT yocto-queue repository at version 1.2.2 commit b07eac099753833b29d06c614149904445739776 in vendor/yocto-queue with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written telemetry socket FIFO queue in async-io.js (pass 99).
 
 ### zwayth/pitchlab
 

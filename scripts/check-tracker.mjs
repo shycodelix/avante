@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 /* ---------------------------------------------------------------------------
    check-tracker — the shared work tracker guard.
 
@@ -26,8 +27,12 @@ const TOOLS = new Set(TOOL_NAMES);
 const SHA_RE = /^[0-9a-f]{7,40}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
 
+/** @typedef {{ id: string, status: string, proof: string, line: number }} TrackerRow */
+
+/** @param {unknown} value */
 const cleanCell = (value) => String(value ?? "").trim().replace(/^`+|`+$/g, "").trim();
 
+/** @param {string} value */
 function validTime(value) {
   if (!TIME_RE.test(value)) return false;
   const parsed = Date.parse(value);
@@ -41,13 +46,26 @@ function validTime(value) {
  * Check one ledger text and return every fault it has.
  * Pure: the same text always returns the same rows and faults.
  */
+/**
+ * @param {string} [text]
+ * @returns {{ ok: boolean, rows: TrackerRow[], faults: string[] }}
+ */
 export function checkTracker(text = "") {
   const lines = normalizeNewline(String(text ?? "")).split("\n");
+  /** @type {TrackerRow[]} */
   const rows = [];
+  /** @type {string[]} */
   const faults = [];
+  /** @type {Map<string, number>} */
   const lockedIds = new Map();
+  /** @type {Map<string, number>} */
   const seenIds = new Map();
 
+  /**
+   * @param {number} line
+   * @param {string} id
+   * @param {string} message
+   */
   const fail = (line, id, message) => faults.push(`${line}: ${id ? `${id}: ` : ""}${message}`);
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -115,6 +133,10 @@ export function checkTracker(text = "") {
   return { ok: faults.length === 0, rows, faults };
 }
 
+/**
+ * @param {string[]} [argv]
+ * @returns {number}
+ */
 function main(argv = process.argv.slice(2)) {
   const fileAt = argv.indexOf("--file");
   const file = fileAt >= 0 ? argv[fileAt + 1] : TRACKER_PATH;
