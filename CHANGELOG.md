@@ -410,6 +410,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (593604c)
 - rebuild the avante engine (fc2ddf8)
 - rebuild the avante engine (e2a6d8b)
 - rebuild the avante engine (90b5048)
@@ -2047,6 +2048,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-530 absorb parse-ms (20fa489)
 - claim R-529 memory search p95 (c5e3d32)
 - claim R-512 weekday and tomorrow reminder times (d1980e0)
 - claim R-511 parse-duration absorb and relative reminder times (c1e1e3c)
@@ -2174,4 +2176,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2863 commits scanned -->
+<!-- 2865 commits scanned -->
