@@ -79,6 +79,17 @@ Missing, stopped and paused watchers are refused without changing the journal;
 the latest snooze line wins. `describeWatcher()` and `--list` show
 `snoozed until … Manila`; `--run` does not start paused or snoozed commands.
 
+## Filtering the watcher list
+
+`--list` shows every watcher in saved order. Add `--status active`, `--status
+paused`, `--status snoozed` or `--status stopped`, and/or `--kind order|schedule|
+command|app|job`, to show only matching watchers. When a filter is used, one
+summary line says how many watchers matched out of the total, for example `4 of
+7 watcher(s) match status active.` The status precedence is stopped, then
+paused, then snoozed (until its Manila time passes), then active. Plain `--list`
+keeps its old output, and filtered `--list` never writes the journal. An
+unknown or missing filter value exits 2 and changes nothing.
+
 ## What a woken run gets
 
 `wakeText()` builds a real turn: the watcher's `prompt`, then what fired, then
@@ -95,7 +106,7 @@ words are kept, and a cut never splits a surrogate pair.
 node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
 node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" --once
 node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
-node scripts/ava-watch.mjs --list
+node scripts/ava-watch.mjs --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]
 node scripts/ava-watch.mjs --stop w-000001
 node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
 node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
