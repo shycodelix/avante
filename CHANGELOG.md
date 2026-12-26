@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1384,7 +1384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- queue R-528 feed export destination protection (32a35c5)
+- queue R-528 feed export destination protection (055b41d)
 - close R-518 by hosanna (09f37c2)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
