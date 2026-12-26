@@ -1365,6 +1365,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT pretty-bytes repository at version 7.2.0 commit a35ed21bb4169c0bf40942ffa2987a06b8cd2854 in vendor/pretty-bytes with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the duplicate hand-written wasm size formatters in scripts/check-wasm-budget.mjs and scripts/optimize-wasm.mjs (pass 98).
 
+### quick-lru 8.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/quick-lru/blob/651b51f02e3bae95918c51d8f4fd4fb5d8effda2/license
+- Source: https://github.com/sindresorhus/quick-lru
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT quick-lru repository at version 8.0.0 commit 651b51f02e3bae95918c51d8f4fd4fb5d8effda2 in vendor/quick-lru with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written Map cache with a 500-entry clear-all cap in reminders.js cronSets (pass 66).
+
 ### quickselect 3.0.0
 
 - Licence: ISC

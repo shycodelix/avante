@@ -22,6 +22,7 @@
 import { cronFieldMatches } from "./ai-cli.js";
 import { padStart } from "./pad-start.js";
 import { parseDuration } from "./parse-duration.js";
+import { createBoundedCache } from "./quick-lru.js";
 
 /** Where the reminders live, relative to the repo root. */
 export const REMINDERS_PATH = "memory/reminders.jsonl";
@@ -255,7 +256,7 @@ export function parseManila(input, now = Date.now()) {
  * 1 440 matches: parsing the fields with a regular expression on each one is what
  * made a 10 000-watcher beat crawl. The line is parsed once, then it is a lookup.
  */
-const CRON_SETS = new Map();
+const CRON_SETS = createBoundedCache(500);
 
 export function cronSets(expression) {
   const key = String(expression || "").trim().replace(/\s+/g, " ");
@@ -271,7 +272,6 @@ export function cronSets(expression) {
     });
     if (sets.some((set) => set.size === 0)) sets = null;
   }
-  if (CRON_SETS.size > 500) CRON_SETS.clear();
   CRON_SETS.set(key, sets);
   return sets;
 }

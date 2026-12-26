@@ -18,10 +18,12 @@
 const problems = [];
 const labels = [];
 let checks = 0;
-const check = (condition, message) => {
+let skipped = 0;
+const skipReasons = new Set();
+const check = (condition, message, detail = "") => {
   checks += 1;
   labels.push(message);
-  if (!condition) problems.push(message);
+  if (!condition) problems.push(detail ? `${message} — ${detail}` : message);
 };
 const equal = (actual, expected, message) => {
   checks += 1;
@@ -30,10 +32,26 @@ const equal = (actual, expected, message) => {
     problems.push(`${message} — got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
   }
 };
+const skip = (message, reason) => {
+  checks += 1;
+  labels.push(message);
+  skipped += 1;
+  skipReasons.add(reason);
+};
 
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const SDK = "../packages/avante-engine-sdk/src";
+
+/* The only external binary the smoke run needs is cargo; probe it once here. */
+const cargoProbe = spawnSync("cargo", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const hasCargo = !cargoProbe.error && cargoProbe.status === 0;
+const CARGO_SKIP_REASON = hasCargo
+  ? ""
+  : cargoProbe.error?.code === "ENOENT"
+    ? "cargo is not installed or not on PATH"
+    : `cargo is not usable (exit ${cargoProbe.status ?? "error"})`;
 
 const core = await import(`${SDK}/core.js`);
 const io = await import(`${SDK}/async-io.js`);
@@ -847,80 +865,140 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   engine.dispose();
 }
 
+/* ---------- Rust and JavaScript parity checks ---------- */
+
+/* Stable labels, so a missing cargo skips exactly the Rust golden labels and
+   a real Rust mismatch still fails one named check. */
+const RUST_LABEL = Object.freeze({
+  procgenDigest: "the Rust generator produces the SDK's sector digest",
+  procgenBiome: "both generators name the same biome",
+  procgenEnvelope: "the height envelope agrees",
+  procgenClimate: "the climate agrees",
+  procgenCounts: "the landmark and prop counts agree",
+  procgenHeights: "every Rust height sample is the JavaScript one",
+  procgenBiomeIndex: "the biome index agrees",
+  procgenNearest: "both sides find the same nearest prop",
+  procgenAabbsCount: "both sides box every prop in the pinned sector",
+  procgenAabbsBox: "every prop box agrees to the millimetre",
+  procgenDistribution: "the patch's biome distribution agrees",
+  mediaPeakCount: "both sides produce one peak per bucket",
+  mediaPeaks: "peaks agree with Rust",
+  mediaRms: "rms agrees with Rust",
+  mediaFoldCount: "both sides fold to the same frame count",
+  mediaDownmix: "downmix agrees with Rust",
+  mediaCuts: "scene cuts agree with Rust",
+});
+const RUST_PROCGEN_LABELS = Object.freeze([
+  RUST_LABEL.procgenDigest,
+  RUST_LABEL.procgenBiome,
+  RUST_LABEL.procgenEnvelope,
+  RUST_LABEL.procgenClimate,
+  RUST_LABEL.procgenCounts,
+  RUST_LABEL.procgenHeights,
+  RUST_LABEL.procgenBiomeIndex,
+  RUST_LABEL.procgenNearest,
+  RUST_LABEL.procgenAabbsCount,
+  RUST_LABEL.procgenAabbsBox,
+  RUST_LABEL.procgenDistribution,
+]);
+const RUST_MEDIA_LABELS = Object.freeze([
+  RUST_LABEL.mediaPeakCount,
+  RUST_LABEL.mediaPeaks,
+  RUST_LABEL.mediaRms,
+  RUST_LABEL.mediaFoldCount,
+  RUST_LABEL.mediaDownmix,
+  RUST_LABEL.mediaCuts,
+]);
+const skipBlock = (blockLabels, reason) => {
+  for (const label of blockLabels) skip(label, reason);
+};
+const failBlock = (blockLabels, reason) => {
+  for (const label of blockLabels) {
+    checks += 1;
+    labels.push(label);
+    problems.push(`${label} — ${reason}`);
+  }
+};
+
 /* ---------- Rust and JavaScript procedural worlds, compared ---------- */
 {
   const { execFileSync } = await import("node:child_process");
   const { fileURLToPath } = await import("node:url");
   const root = fileURLToPath(new URL("..", import.meta.url));
 
-  let rust = null;
-  try {
-    const output = execFileSync(
-      "cargo",
-      ["run", "--quiet", "-p", "avante-engine", "--example", "procgen_dump"],
-      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
-    );
-    rust = JSON.parse(output.trim());
-  } catch {
-    rust = null;
-  }
-
-  if (!rust) {
-    console.log("smoke-sdk — Rust procgen parity skipped: cargo or the example is unavailable");
+  if (!hasCargo) {
+    skipBlock(RUST_PROCGEN_LABELS, CARGO_SKIP_REASON);
   } else {
-    const plan = procgen.sectorPlan(7, 0, 0, 0);
-    equal(rust.sector.digest, plan.digest, "the Rust generator produces the SDK's sector digest");
-    equal(rust.sector.biome, plan.biome, "both generators name the same biome");
-    equal(
-      [rust.sector.minCm, rust.sector.maxCm, rust.sector.meanCm],
-      [plan.height.minCm, plan.height.maxCm, plan.height.meanCm],
-      "the height envelope agrees",
-    );
-    equal(
-      [rust.sector.temperatureC, rust.sector.humidity],
-      [plan.temperatureC, plan.humidity],
-      "the climate agrees",
-    );
-    equal(
-      [rust.sector.landmarks, rust.sector.props],
-      [plan.landmarks.length, plan.props.length],
-      "the landmark and prop counts agree",
-    );
-    equal(
-      rust.heights.map(([, , cm]) => cm),
-      rust.heights.map(([x, z]) => procgen.heightCm(7, Math.fround(x), Math.fround(z))),
-      "every Rust height sample is the JavaScript one",
-    );
-      equal(rust.sector.biomeIndex, procgen.BIOMES.indexOf(plan.biome), "the biome index agrees");
+    let rust = null;
+    let failure = "";
+    try {
+      const output = execFileSync(
+        "cargo",
+        ["run", "--quiet", "-p", "avante-engine", "--example", "procgen_dump"],
+        { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
+      );
+      rust = JSON.parse(output.trim());
+    } catch (error) {
+      failure = String(error?.message || error).split("\n")[0];
+    }
+
+    if (!rust) {
+      failBlock(RUST_PROCGEN_LABELS, `cargo procgen_dump could not run: ${failure || "no JSON output"}`);
+    } else {
+      const plan = procgen.sectorPlan(7, 0, 0, 0);
+      equal(rust.sector.digest, plan.digest, RUST_LABEL.procgenDigest);
+      equal(rust.sector.biome, plan.biome, RUST_LABEL.procgenBiome);
+      equal(
+        [rust.sector.minCm, rust.sector.maxCm, rust.sector.meanCm],
+        [plan.height.minCm, plan.height.maxCm, plan.height.meanCm],
+        RUST_LABEL.procgenEnvelope,
+      );
+      equal(
+        [rust.sector.temperatureC, rust.sector.humidity],
+        [plan.temperatureC, plan.humidity],
+        RUST_LABEL.procgenClimate,
+      );
+      equal(
+        [rust.sector.landmarks, rust.sector.props],
+        [plan.landmarks.length, plan.props.length],
+        RUST_LABEL.procgenCounts,
+      );
+      equal(
+        rust.heights.map(([, , cm]) => cm),
+        rust.heights.map(([x, z]) => procgen.heightCm(7, Math.fround(x), Math.fround(z))),
+        RUST_LABEL.procgenHeights,
+      );
+      equal(rust.sector.biomeIndex, procgen.BIOMES.indexOf(plan.biome), RUST_LABEL.procgenBiomeIndex);
       equal(
         rust.sector.nearest,
         (() => {
           const near = procgen.nearestProp(7, 0, 0, 0, 16, 16);
           return near ? [near[0], near[1].x, near[1].z] : null;
         })(),
-        "both sides find the same nearest prop",
+        RUST_LABEL.procgenNearest,
       );
       const rustPlan = procgen.sectorPlan(424242, 0, 0, 0);
-      equal(rust.aabbs.length, rustPlan.props.length, "both sides box every prop in the pinned sector");
+      equal(rust.aabbs.length, rustPlan.props.length, RUST_LABEL.procgenAabbsCount);
       check(
         rust.aabbs.every((box, index) => {
           const [min, max] = procgen.propAabb(rustPlan.props[index]);
           const expected = [min[0], min[1], min[2], max[0], max[1], max[2]];
           return expected.every((value, slot) => Math.abs(value - box[slot]) <= 0.002);
         }),
-        "every prop box agrees to the millimetre",
+        RUST_LABEL.procgenAabbsBox,
       );
       equal(
         rust.counts,
         procgen.BIOMES.map((biome) => {
-        let sectors = 0;
-        for (let sy = -4; sy <= 4; sy += 1) {
-          for (let sx = -4; sx <= 4; sx += 1) if (procgen.biomeAt(9719, sx, sy) === biome) sectors += 1;
-        }
-        return sectors;
-      }),
-      "the patch's biome distribution agrees",
-    );
+          let sectors = 0;
+          for (let sy = -4; sy <= 4; sy += 1) {
+            for (let sx = -4; sx <= 4; sx += 1) if (procgen.biomeAt(9719, sx, sy) === biome) sectors += 1;
+          }
+          return sectors;
+        }),
+        RUST_LABEL.procgenDistribution,
+      );
+    }
   }
 }
 
@@ -930,36 +1008,49 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const { fileURLToPath } = await import("node:url");
   const root = fileURLToPath(new URL("..", import.meta.url));
 
-  let rust = null;
-  try {
-    const output = execFileSync(
-      "cargo",
-      ["run", "--quiet", "-p", "avante-runtime", "--example", "media_dump"],
-      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
-    );
-    rust = JSON.parse(output.trim());
-  } catch {
-    rust = null;
-  }
-
-  if (!rust) {
-    console.log("smoke-sdk — Rust media parity skipped: cargo or the example is unavailable");
+  if (!hasCargo) {
+    skipBlock(RUST_MEDIA_LABELS, CARGO_SKIP_REASON);
   } else {
-    // The same formulas `crates/avante-runtime/examples/media_dump.rs` uses.
-    const samples = Array.from({ length: 64 }, (_, index) => ((((index * 37 + 11) % 101) - 50) / 50));
-    const luma = Array.from({ length: 48 }, (_, index) => (Math.floor(index / 16) % 2 === 0 ? 0.2 : 0.9));
-    const near = (a, b) => Math.abs(a - b) <= 1e-4;
+    let rust = null;
+    let failure = "";
+    try {
+      const output = execFileSync(
+        "cargo",
+        ["run", "--quiet", "-p", "avante-runtime", "--example", "media_dump"],
+        { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
+      );
+      rust = JSON.parse(output.trim());
+    } catch (error) {
+      failure = String(error?.message || error).split("\n")[0];
+    }
 
-    const jsPeaks = [...media.peaks(samples, 8)];
-    equal(jsPeaks.length, rust.peaks.length, "both sides produce one peak per bucket");
-    check(jsPeaks.every((value, index) => near(value, rust.peaks[index])), `peaks agree with Rust — js ${jsPeaks.join(",")} vs rust ${rust.peaks.join(",")}`);
-    check(near(media.rms(samples), rust.rms), `rms agrees with Rust — js ${media.rms(samples)} vs rust ${rust.rms}`);
+    if (!rust) {
+      failBlock(RUST_MEDIA_LABELS, `cargo media_dump could not run: ${failure || "no JSON output"}`);
+    } else {
+      // The same formulas `crates/avante-runtime/examples/media_dump.rs` uses.
+      const samples = Array.from({ length: 64 }, (_, index) => ((((index * 37 + 11) % 101) - 50) / 50));
+      const luma = Array.from({ length: 48 }, (_, index) => (Math.floor(index / 16) % 2 === 0 ? 0.2 : 0.9));
+      const near = (a, b) => Math.abs(a - b) <= 1e-4;
 
-    const jsFold = [...media.downmix(samples, 2)];
-    equal(jsFold.length, rust.downmix.length, "both sides fold to the same frame count");
-    check(jsFold.every((value, index) => near(value, rust.downmix[index])), "downmix agrees with Rust");
+      const jsPeaks = [...media.peaks(samples, 8)];
+      equal(jsPeaks.length, rust.peaks.length, RUST_LABEL.mediaPeakCount);
+      check(
+        jsPeaks.every((value, index) => near(value, rust.peaks[index])),
+        RUST_LABEL.mediaPeaks,
+        `js ${jsPeaks.join(",")} vs rust ${rust.peaks.join(",")}`,
+      );
+      check(
+        near(media.rms(samples), rust.rms),
+        RUST_LABEL.mediaRms,
+        `js ${media.rms(samples)} vs rust ${rust.rms}`,
+      );
 
-    equal(media.sceneCuts(luma, 0.2), rust.cuts.map(Number), "scene cuts agree with Rust");
+      const jsFold = [...media.downmix(samples, 2)];
+      equal(jsFold.length, rust.downmix.length, RUST_LABEL.mediaFoldCount);
+      check(jsFold.every((value, index) => near(value, rust.downmix[index])), RUST_LABEL.mediaDownmix);
+
+      equal(media.sceneCuts(luma, 0.2), rust.cuts.map(Number), RUST_LABEL.mediaCuts);
+    }
   }
 }
 
@@ -1841,13 +1932,21 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
 
 /* ---------- report ---------- */
 
+if (skipped > 0) {
+  for (const reason of skipReasons) {
+    console.log(`smoke-sdk — skipped ${skipped} Rust golden check(s): ${reason}`);
+  }
+}
+const checked = checks - skipped;
 if (problems.length) {
-  console.error(`smoke-sdk — ${problems.length} of ${checks} checks failed:`);
+  console.error(
+    `smoke-sdk — ${problems.length} of ${checks} checks failed (checked ${checked}, skipped ${skipped}, failed ${problems.length}):`,
+  );
   for (const problem of problems) console.error(`  ✖ ${problem}`);
   process.exit(1);
 }
 
 console.log(
-      `smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, ` +
-    `media-compute, procgen, assets, web, app, ui-rune`,
+  `smoke-sdk ok: checked ${checked}, skipped ${skipped}, failed 0 of ${checks} checks across core, async-io, ` +
+    `render, physics-input, media-compute, procgen, assets, web, app, ui-rune`,
 );
