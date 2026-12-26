@@ -20,7 +20,6 @@ export const SEOUL_CELL_CM = SECTOR_M * 100;
 export const SEOUL_DISTRICT_CM = SEOUL_DISTRICT_GRID * SEOUL_CELL_CM;
 export const SEOUL_DAY_TICKS = 5_184_000;
 export const SEOUL_PEDESTRIAN_EDGE_KINDS = Object.freeze(["sidewalk", "door", "crossing", "portal", "interior"]);
-export const SEOUL_VEHICLE_EDGE_KINDS = Object.freeze(["vehicle-lane"]);
 
 const UINT32 = 0xffffffff;
 const SALT_CELL = 0x5e01;

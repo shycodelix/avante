@@ -23,13 +23,58 @@ for (const d of ["packages", "scripts", "docs", "site-deploy/lib", "site-deploy/
 }
 const texts = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
 const sources = files.filter((f) => /^packages\/(?!avante-embedded\/)/.test(f) && /\/(src\/[^/]+|index)\.js$/.test(f));
-const PUBLIC_ONLY = new Set([
-  "BAR_BLEND", "researchRefusalLine", "FEED_STATUSES", "FEED_COMMANDS", "countFor", "promptLessons",
-  "LOCAL_LANES", "NIGHT_FORBIDDEN_ACTIONS", "EMPTY_INBOX", "PENTEST_TOOL_ID", "HOOKS", "parseJournal",
-  "RULES_SECTION", "PREFERENCES_SECTION", "foldsOf", "nextTurnId", "markPieceDoing",
-  "YOUTUBE_RESEARCH_FOLDER", "REVEAL_CSS", "sourceEnabled", "createSourceCache", "DESK_SHORTCUTS",
-  "CASE_ORDER", "SOURCE_CREDIT", "normaliseMatch", "resolveConflict", "dedupeFeed", "classifyFeedItem",
-  "creditLine", "revealOnView", "cursorFollower",
+const PUBLIC_ONLY = new Map([
+  // Public package exports with no in-repo caller: value names the consumer.
+  ["BAR_BLEND", "public package API kept for consumers"],
+  ["researchRefusalLine", "public package API kept for consumers"],
+  ["FEED_STATUSES", "public package API kept for consumers"],
+  ["FEED_COMMANDS", "public package API kept for consumers"],
+  ["countFor", "public package API kept for consumers"],
+  ["promptLessons", "public package API kept for consumers"],
+  ["LOCAL_LANES", "public package API kept for consumers"],
+  ["NIGHT_FORBIDDEN_ACTIONS", "public package API kept for consumers"],
+  ["EMPTY_INBOX", "public package API kept for consumers"],
+  ["PENTEST_TOOL_ID", "public package API kept for consumers"],
+  ["HOOKS", "public package API kept for consumers"],
+  ["parseJournal", "public package API kept for consumers"],
+  ["RULES_SECTION", "public package API kept for consumers"],
+  ["PREFERENCES_SECTION", "public package API kept for consumers"],
+  ["foldsOf", "public package API kept for consumers"],
+  ["nextTurnId", "public package API kept for consumers"],
+  ["markPieceDoing", "public package API kept for consumers"],
+  ["YOUTUBE_RESEARCH_FOLDER", "public package API kept for consumers"],
+  ["REVEAL_CSS", "public package API kept for consumers"],
+  ["sourceEnabled", "public package API kept for consumers"],
+  ["createSourceCache", "public package API kept for consumers"],
+  ["DESK_SHORTCUTS", "public package API kept for consumers"],
+  ["CASE_ORDER", "public package API kept for consumers"],
+  ["SOURCE_CREDIT", "public package API kept for consumers"],
+  ["normaliseMatch", "public package API kept for consumers"],
+  ["resolveConflict", "public package API kept for consumers"],
+  ["dedupeFeed", "public package API kept for consumers"],
+  ["classifyFeedItem", "public package API kept for consumers"],
+  ["creditLine", "public package API kept for consumers"],
+  ["revealOnView", "public package API kept for consumers"],
+  ["cursorFollower", "public package API kept for consumers"],
+  // Named site consumer imports that have no in-repo caller.
+  ["EMPTY_STATE", "shycodelix-site/components/LicencesPanel.js"],
+  ["badgeFor", "shycodelix-site/components/LicencesPanel.js, scripts/test-licences.mjs"],
+  ["filterLicences", "shycodelix-site/components/LicencesPanel.js, scripts/test-licences.mjs"],
+  ["KIT_KIT_REPO", "shycodelix-site/lib/penthouse/kanda-kit-props.js"],
+  ["KIT_KIT_COMMIT", "shycodelix-site/lib/penthouse/kanda-kit-props.js"],
+  ["KANDA_KIT_TRIS", "shycodelix-site/lib/penthouse/kanda-kit-props.js, scripts/test-kanda-merge.mjs"],
+  ["STREET_LIFE_REPO", "shycodelix-site/lib/penthouse/kanda-kit-props.js, scripts/test-kanda-merge.mjs"],
+  ["STREET_LIFE_COMMIT", "shycodelix-site/lib/penthouse/kanda-kit-props.js, scripts/test-kanda-merge.mjs"],
+  ["KANDA_STREET_LIFE_TRIS", "shycodelix-site/lib/penthouse/kanda-kit-props.js, scripts/test-kanda-merge.mjs"],
+  ["readDeskSettings", "shycodelix-site/scripts/test-desktop.mjs"],
+  ["writeDeskSettings", "shycodelix-site/scripts/test-desktop.mjs"],
+  ["rememberWindow", "shycodelix-site/components/desktop/DesktopShell.js, scripts/test-desktop.mjs"],
+  ["recalledWindow", "shycodelix-site/components/desktop/DesktopShell.js, scripts/test-desktop.mjs"],
+  ["snapRect", "shycodelix-site/components/desktop/DesktopShell.js, scripts/test-desktop.mjs"],
+  ["REFERENCE_FILES", "shycodelix-site/scripts/test-lab.mjs"],
+  ["heroRow", "shycodelix-site/scripts/test-desktop.mjs"],
+  ["numberedSection", "shycodelix-site/scripts/test-desktop.mjs"],
+  ["resolveScale", "shycodelix-site/components/desktop/DesktopShell.js, scripts/check-motion.mjs"],
 ]);
 
 const candidates = [];
@@ -53,5 +98,5 @@ if (candidates.length) {
   for (const c of candidates) console.error(`  ${c.file} :: ${c.name}`);
   if (process.argv.includes("--check")) process.exit(1);
 } else {
-  console.log(`dead-export-sweep ok: ${sources.length} package source files, 0 unreferenced internal exports (${PUBLIC_ONLY.size} public package exports with no in-repo caller kept)`);
+  console.log(`dead-export-sweep ok: ${sources.length} package source files, 0 unreferenced internal exports (${PUBLIC_ONLY.size} public package exports with no in-repo caller kept, each with a named consumer)`);
 }

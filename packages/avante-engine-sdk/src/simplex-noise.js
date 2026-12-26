@@ -7,7 +7,7 @@
    3D and fractal noise. No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { createNoise2D, createNoise3D, createNoise4D, buildPermutationTable } from "../../../vendor/simplex-noise/simplex-noise.ts";
+import { createNoise2D, createNoise3D, buildPermutationTable } from "../../../vendor/simplex-noise/simplex-noise.ts";
 
 export const SIMPLEX_NOISE = Object.freeze({
   repo: "https://github.com/jwagner/simplex-noise.js",
@@ -40,11 +40,6 @@ export function simplexNoise2D(seed = 1) {
 /** Deterministic 3D simplex noise in [-1, 1]. */
 export function simplexNoise3D(seed = 1) {
   return createNoise3D(seededRandom(seed));
-}
-
-/** Deterministic 4D simplex noise in [-1, 1]. */
-export function simplexNoise4D(seed = 1) {
-  return createNoise4D(seededRandom(seed));
 }
 
 /** Fractal 2D noise with 1..8 octaves, kept inside [-1, 1]. */
