@@ -393,6 +393,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (142a8d2)
 - rebuild the avante engine (fb4a04e)
 - rebuild the avante engine (e53a30d)
 - rebuild the avante engine (2e90146)
@@ -1290,6 +1291,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-482 second pass (99d297e)
 - record R-504 text coercion regression (eefc58c)
 - release R-445 claim after private Linux source-kit entry proof (5f48ebd)
 - hold R-465 release for its gates, claim R-482 (82b03d7)
@@ -2032,4 +2034,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2687 commits scanned -->
+<!-- 2689 commits scanned -->
