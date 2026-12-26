@@ -394,6 +394,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (abf3f19)
 - rebuild the avante engine (c9688b1)
 - rebuild the avante engine (2df51b1)
 - rebuild the avante engine (142a8d2)
@@ -1294,6 +1295,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-505 root-only no-copy exemption (26b6f0a)
 - close R-504 with text coercion proof (63d8f05)
 - checkpoint R-482 second pass (99d297e)
 - record R-504 text coercion regression (eefc58c)
@@ -2038,4 +2040,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2693 commits scanned -->
+<!-- 2695 commits scanned -->
