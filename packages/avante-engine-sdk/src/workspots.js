@@ -88,7 +88,7 @@ export function buildWorkspotPlan({ goal = "", pieces = [], created = "" } = {})
 
 /** Read a plan file back into its goal and ordered pieces. */
 export function parseWorkspotPlan(text = "") {
-  const lines = normalizeNewline(text ?? "").split("\n");
+  const lines = normalizeNewline(String(text ?? "")).split("\n");
   if (!lines.some((line) => line.trim() === "# Workspot handoff")) throw new Error("workspots: not a workspot handoff plan");
   let goal = "";
   let created = "";

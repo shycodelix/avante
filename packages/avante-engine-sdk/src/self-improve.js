@@ -171,7 +171,7 @@ const QUEUE_OPS = Object.freeze(["queue", "done"]);
 
 export function parseSelfLedger(text = "") {
   const records = [];
-  const lines = normalizeNewline(text ?? "").split("\n");
+  const lines = normalizeNewline(String(text ?? "")).split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -206,7 +206,7 @@ export function countLandedToday(ledgerText = "", day = "") {
 }
 
 const appendLine = (text, record) => {
-  const body = normalizeNewline(text ?? "");
+  const body = normalizeNewline(String(text ?? ""));
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };
@@ -331,7 +331,7 @@ export function appendSelfLedger(ledgerText = "", row = {}) {
 
 export function parseImproveQueue(text = "") {
   const records = [];
-  const lines = normalizeNewline(text ?? "").split("\n");
+  const lines = normalizeNewline(String(text ?? "")).split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;

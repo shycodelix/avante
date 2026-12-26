@@ -41,7 +41,7 @@ export function ocrImage({ path, bin = process.env.AVA_TESSERACT || "tesseract",
     const why = cutTextAt(String(result.stderr || "").trim().split("\n")[0], 160) || `exit ${result.status}`;
     return { ok: false, line: `OCR failed: ${why}` };
   }
-  const text = normalizeNewline(result.stdout || "").trim();
+  const text = normalizeNewline(String(result.stdout || "")).trim();
   if (!text) return { ok: false, line: "OCR found no text in the image." };
   return { ok: true, text };
 }

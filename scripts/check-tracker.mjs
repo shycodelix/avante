@@ -42,7 +42,7 @@ function validTime(value) {
  * Pure: the same text always returns the same rows and faults.
  */
 export function checkTracker(text = "") {
-  const lines = normalizeNewline(text ?? "").split("\n");
+  const lines = normalizeNewline(String(text ?? "")).split("\n");
   const rows = [];
   const faults = [];
   const lockedIds = new Map();
