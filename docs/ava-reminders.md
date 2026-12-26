@@ -33,6 +33,7 @@ same input gives the same next fire under `TZ=UTC`, `TZ=America/New_York` and
 ```
 node scripts/ava-remind.mjs --add "2026-12-14 15:00" "call mum"
 node scripts/ava-remind.mjs --add "8:00pm" "standup"
+node scripts/ava-remind.mjs --add "in 2h" "check the oven"
 node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
 node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
 node scripts/ava-remind.mjs --list
@@ -44,6 +45,13 @@ node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
 `--due` prints one JSON line per due reminder and marks the slot fired in the
 same run. `--check` reads the journal and fails when a line is malformed or a
 slot is fired twice. `--list` says the next slot in Manila time.
+
+Relative durations such as `in 2 hours`, `after 30 minutes`, `2h 30m` and
+`in 1 day 2 hours` mean Manila now plus that duration. They use the whole MIT
+`parse-duration` part in `vendor/parse-duration`; a duration must be positive
+and name a known unit, so `in 0 minutes`, `in -2h` and unknown units are refused
+without changing the journal. Explicit dates, clock times and their impossible
+date checks keep their existing behavior.
 
 A reminder may carry a `prompt` written when it was set (`--prompt "…"`). The
 reminder record keeps both: the short `text` a person reads and the `prompt`
@@ -73,6 +81,7 @@ patch and not an edit because the automation token cannot write
 
 ```
 /remind 8:00pm standup
+/remind in 2h check the oven
 /remind 2026-12-14 15:00 call mum
 /remind every 0 9 * * * check the repos
 /reminders
