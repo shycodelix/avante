@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add Markdown and JSON export to feed CLI (R-515) (e910cd8)
 - add undo for approved undoable inbox items (R-514) (4b40458)
 - add saved-feed search to handler and CLI (R-513) (b1ff390)
 - add tomorrow and weekday times to Ava reminders (312cb80)
@@ -403,6 +404,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (09f8637)
 - rebuild the avante engine (3b8a377)
 - rebuild the avante engine (b48be24)
 - rebuild the avante engine (294f353)
@@ -2105,4 +2107,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2762 commits scanned -->
+<!-- 2764 commits scanned -->
