@@ -393,6 +393,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fb4a04e)
 - rebuild the avante engine (e53a30d)
 - rebuild the avante engine (2e90146)
 - rebuild the avante engine (ca62088)
@@ -1911,6 +1912,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-504 restore pre-R502 text coercion (2eda880)
 - refresh SDK digest after R-501 and pin head (95b103d)
 - claim R-441 for pass 53 and queue R-442 audit (75fb540)
 - claim R-440 for pass 52 (9f56bd2)
@@ -2030,4 +2032,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2685 commits scanned -->
+<!-- 2687 commits scanned -->
