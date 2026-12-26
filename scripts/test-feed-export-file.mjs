@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -198,3 +198,255 @@ test("R-519 property: random feeds and every status/format give the exact export
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+/* R-528: exercise the real entrypoint, never the actual checkout's state. */
+function withExportFixture(run) {
+  const scratch = mkdtempSync(join(tmpdir(), "ava-feed-protected-"));
+  try {
+    const root = join(scratch, "effective");
+    for (const part of ["memory", "plans", ".internal", ".git", "docs", "exports"]) mkdirSync(join(root, part), { recursive: true });
+    const journal = sampleJournal().journal;
+    const journalPath = join(root, "memory", "feeds.jsonl");
+    writeFileSync(journalPath, journal);
+    writeFileSync(join(root, "docs", "andrew-rules.md"), "# Rules\n\n## Rules\n\n- synthetic only\n");
+    return run({ scratch, root, journal, journalPath });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function exportCli(root, output, force = false, { cli = CLI, cwd = root, format = "markdown", timeout = 10000 } = {}) {
+  const args = [cli, "export", "--root", root, "--format", format];
+  if (output !== undefined) args.push("--output", output);
+  if (force) args.push("--force");
+  return spawnSync(process.execPath, args, { cwd, encoding: "utf8", timeout });
+}
+
+function fileSnapshot(path) {
+  let st;
+  try { st = lstatSync(path); } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+  return { dev: st.dev, ino: st.ino, nlink: st.nlink, mode: st.mode,
+    bytes: st.isFile() ? readFileSync(path) : null,
+    link: st.isSymbolicLink() ? readlinkSync(path) : null };
+}
+
+function assertProtectedExport(run, context) {
+  assert.ifError(run.error); // a timeout/hang is not a successful refusal
+  assert.equal(run.status, 1, context);
+  assert.equal(run.stdout, "", context);
+  assert.match(run.stderr, /cannot write/, context);
+  assert.doesNotMatch(run.stderr, /use --force/, context);
+}
+
+function tryLink(t, create) {
+  try { create(); return true; } catch (error) {
+    if (!["EPERM", "EACCES", "ENOSYS", "ENOTSUP", "EOPNOTSUPP"].includes(error.code)) throw error;
+    t.skip(`host cannot create this link: ${error.code}`);
+    return false;
+  }
+}
+
+for (const [label, spelling] of [
+  ["absolute", f => f.journalPath], ["relative", () => "memory/feeds.jsonl"],
+  ["dot", () => "./memory/./feeds.jsonl"], ["parent", () => "exports/../memory/feeds.jsonl"],
+]) {
+  test(`R-528 refuses journal overwrite through ${label} path before truncation`, () => withExportFixture(f => {
+    const before = fileSnapshot(f.journalPath);
+    const ordinary = exportCli(f.root, spelling(f));
+    const forced = exportCli(f.root, spelling(f), true);
+    assertProtectedExport(forced, label);
+    assertProtectedExport(ordinary, label);
+    assert.deepEqual(fileSnapshot(f.journalPath), before, "live journal bytes and inode unchanged");
+  }));
+}
+
+for (const name of ["memory/lessons.jsonl", "plans/jobs.json", ".internal/state.json", ".git/config", "docs/andrew-rules.md", "status.json", "avante.manifest.json", "package.json", "package-lock.json", ".env", ".env.local"]) {
+  test(`R-528 refuses force and no-force export to protected ${name}`, () => withExportFixture(f => {
+    const path = join(f.root, name);
+    if (!existsSync(path)) writeFileSync(path, "SYNTHETIC KEEP\n");
+    const before = fileSnapshot(path), journalBefore = fileSnapshot(f.journalPath);
+    const ordinary = exportCli(f.root, name);
+    const forced = exportCli(f.root, name, true);
+    assertProtectedExport(forced, name);
+    assertProtectedExport(ordinary, name);
+    assert.deepEqual(fileSnapshot(path), before);
+    assert.deepEqual(fileSnapshot(f.journalPath), journalBefore);
+  }));
+}
+
+for (const name of ["memory/feeds.jsonl", "plans/jobs.json", ".internal/missing", ".git/missing", "docs/andrew-rules.md", "status.json", ".env.local"]) {
+  for (const force of [false, true]) test(`R-528 refuses ${force ? "force" : "ordinary"} creation of absent protected ${name}`, () => withExportFixture(f => {
+    const path = join(f.root, name);
+    rmSync(path, { force: true });
+    const before = fileSnapshot(path);
+    assert.equal(before, null);
+    assertProtectedExport(exportCli(f.root, name, force), name);
+    assert.equal(fileSnapshot(path), null, "protected path remains absent");
+  }));
+}
+
+test("R-528 rejects a target symlink before following it even to a legitimate ordinary file", t => withExportFixture(f => {
+  const referent = join(f.root, "exports", "target.md"), link = join(f.root, "exports", "alias.md");
+  writeFileSync(referent, "KEEP\n");
+  if (!tryLink(t, () => symlinkSync(referent, link, "file"))) return;
+  const before = [fileSnapshot(referent), fileSnapshot(link), fileSnapshot(f.journalPath)];
+  const ordinary = exportCli(f.root, link);
+  const forced = exportCli(f.root, link, true);
+  assertProtectedExport(forced, link);
+  assertProtectedExport(ordinary, link);
+  assert.deepEqual([fileSnapshot(referent), fileSnapshot(link), fileSnapshot(f.journalPath)], before);
+}));
+
+test("R-528 rejects dangling target symlinks without creating their referent", t => withExportFixture(f => {
+  const referent = join(f.root, "exports", "absent.md"), link = join(f.root, "exports", "dangling.md");
+  if (!tryLink(t, () => symlinkSync(referent, link, "file"))) return;
+  const before = fileSnapshot(link);
+  const ordinary = exportCli(f.root, link);
+  const forced = exportCli(f.root, link, true);
+  assertProtectedExport(forced, link);
+  assertProtectedExport(ordinary, link);
+  assert.equal(fileSnapshot(referent), null);
+  assert.deepEqual(fileSnapshot(link), before);
+}));
+
+test("R-528 refuses target hardlinks without corrupting journal or aliases", t => withExportFixture(f => {
+  const link = join(f.root, "exports", "hardlink.md");
+  if (!tryLink(t, () => linkSync(f.journalPath, link))) return;
+  const before = [fileSnapshot(f.journalPath), fileSnapshot(link)];
+  assert.equal(before[0].nlink, 2);
+  const ordinary = exportCli(f.root, link);
+  const forced = exportCli(f.root, link, true);
+  assertProtectedExport(forced, link);
+  assertProtectedExport(ordinary, link);
+  assert.deepEqual([fileSnapshot(f.journalPath), fileSnapshot(link)], before);
+}));
+
+test("R-528 refuses target symlink and symlinked-parent entry into protected memory", t => withExportFixture(f => {
+  const link = join(f.root, "exports", "journal-link.md"), directory = join(f.root, "exports", "parent-link");
+  if (!tryLink(t, () => symlinkSync(f.journalPath, link, "file"))) return;
+  if (!tryLink(t, () => symlinkSync(join(f.root, "memory"), directory, "dir"))) return;
+  const before = [fileSnapshot(f.journalPath), fileSnapshot(link), fileSnapshot(directory)];
+  const parent = exportCli(f.root, join(directory, "feeds.jsonl"), true);
+  const target = exportCli(f.root, link, true);
+  assertProtectedExport(parent, directory);
+  assertProtectedExport(target, link);
+  assert.deepEqual([fileSnapshot(f.journalPath), fileSnapshot(link), fileSnapshot(directory)], before);
+}));
+
+test("R-528 protects an effective root's canonical alias and relocated protected directory", t => withExportFixture(f => {
+  const alias = join(f.scratch, "effective-alias"), external = join(f.scratch, "relocated-memory");
+  mkdirSync(external);
+  const relocated = join(external, "feeds.jsonl"); writeFileSync(relocated, f.journal);
+  rmSync(join(f.root, "memory"), { recursive: true });
+  if (!tryLink(t, () => symlinkSync(external, join(f.root, "memory"), "dir"))) return;
+  if (!tryLink(t, () => symlinkSync(f.root, alias, "dir"))) return;
+  const before = [fileSnapshot(relocated), fileSnapshot(join(f.root, "memory")), fileSnapshot(alias)];
+  const canonical = exportCli(alias, relocated, true, { cwd: f.root });
+  const absent = join(external, "not-yet-created.jsonl");
+  const missing = exportCli(alias, absent, false, { cwd: f.root });
+  assertProtectedExport(canonical, relocated);
+  assertProtectedExport(missing, absent);
+  assert.deepEqual([fileSnapshot(relocated), fileSnapshot(join(f.root, "memory")), fileSnapshot(alias)], before);
+  assert.equal(fileSnapshot(absent), null);
+}));
+
+for (const name of ["memory/feeds.jsonl", "memory/lessons.jsonl", "plans/jobs.json", "status.json", ".env.local"]) {
+  test(`R-528 protects direct referent of relocated ${name}`, t => withExportFixture(f => {
+    const external = join(f.scratch, "relocated-file");
+    const path = join(f.root, name);
+    writeFileSync(external, name === "memory/feeds.jsonl" ? f.journal : "SYNTHETIC KEEP\n");
+    rmSync(path, { force: true });
+    if (!tryLink(t, () => symlinkSync(external, path, "file"))) return;
+    const before = [fileSnapshot(external), fileSnapshot(path)];
+    assertProtectedExport(exportCli(f.root, external, true), name);
+    assert.deepEqual([fileSnapshot(external), fileSnapshot(path)], before);
+  }));
+}
+
+test("R-528 protects absent rules file under a symlinked docs parent", t => withExportFixture(f => {
+  const external = join(f.scratch, "relocated-docs"), path = join(external, "andrew-rules.md");
+  mkdirSync(external);
+  rmSync(join(f.root, "docs"), { recursive: true });
+  if (!tryLink(t, () => symlinkSync(external, join(f.root, "docs"), "dir"))) return;
+  const before = fileSnapshot(join(f.root, "docs"));
+  assertProtectedExport(exportCli(f.root, path), path);
+  assert.equal(fileSnapshot(path), null);
+  assert.deepEqual(fileSnapshot(join(f.root, "docs")), before);
+}));
+
+test("R-528 rejects nonregular FIFO targets without attempting to open them", t => withExportFixture(f => {
+  const path = join(f.root, "exports", "fifo");
+  const made = spawnSync("mkfifo", [path], { encoding: "utf8" });
+  if (made.error?.code === "ENOENT" || /not supported|permission denied/i.test(made.stderr || "")) { t.skip("host cannot create FIFO"); return; }
+  assert.equal(made.status, 0, made.stderr);
+  assert.ok(lstatSync(path).isFIFO());
+  const before = fileSnapshot(path);
+  assertProtectedExport(exportCli(f.root, path, true, { timeout: 2500 }), path);
+  assert.deepEqual(fileSnapshot(path), before);
+}));
+
+function copyDisposableCli(scratch) {
+  // Copy code/dependencies only, with no actual memory, plans, config or .git.
+  // The entrypoint's import.meta.url now defines a distinct synthetic default root.
+  const defaultRoot = join(scratch, "default-checkout");
+  for (const part of ["scripts", "packages", "vendor", "memory", "docs"]) mkdirSync(join(defaultRoot, part), { recursive: true });
+  cpSync(CLI, join(defaultRoot, "scripts", "ava-feed.mjs"));
+  cpSync(join(ROOT, "scripts", "lib"), join(defaultRoot, "scripts", "lib"), { recursive: true });
+  const sdk = "packages/avante-engine-sdk";
+  mkdirSync(join(defaultRoot, sdk), { recursive: true });
+  cpSync(join(ROOT, sdk, "src"), join(defaultRoot, sdk, "src"), { recursive: true });
+  cpSync(join(ROOT, sdk, "package.json"), join(defaultRoot, sdk, "package.json"));
+  for (const dep of ["collapse-white-space", "email-regex", "normalize-newline", "pluralize", "slash", "slugify"]) {
+    cpSync(join(ROOT, "vendor", dep), join(defaultRoot, "vendor", dep), { recursive: true });
+  }
+  writeFileSync(join(defaultRoot, "package.json"), '{"type":"module","name":"synthetic-default"}\n');
+  return { defaultRoot, cli: join(defaultRoot, "scripts", "ava-feed.mjs") };
+}
+
+test("R-528 protects distinct default checkout even with explicit --root, using disposable actual CLI code", () => withExportFixture(f => {
+  const { defaultRoot, cli } = copyDisposableCli(f.scratch);
+  const journal = join(defaultRoot, "memory", "feeds.jsonl"), absent = join(defaultRoot, ".env.local");
+  writeFileSync(journal, "SYNTHETIC DEFAULT KEEP\n");
+  const before = [fileSnapshot(journal), fileSnapshot(f.journalPath)];
+  const force = exportCli(f.root, journal, true, { cli });
+  const create = exportCli(f.root, absent, false, { cli });
+  assertProtectedExport(force, "distinct default journal");
+  assertProtectedExport(create, "distinct default absent config");
+  assert.deepEqual([fileSnapshot(journal), fileSnapshot(f.journalPath)], before);
+  assert.equal(fileSnapshot(absent), null);
+}));
+
+test("R-528 preserves exact stdout/projected bytes, CWD-relative and absolute allowed output, exclusive create and safe force", () => withExportFixture(f => {
+  const backup = join(f.root, "memory-backup"), outside = join(f.scratch, "outside.json");
+  mkdirSync(backup);
+  const journalBefore = fileSnapshot(f.journalPath);
+  for (const output of ["memory-backup/dots..v2.md", "docs/andrew-rules.md.bak", "exports/.env.local", outside]) {
+    const format = output.endsWith(".json") ? "json" : "markdown";
+    const expected = feedLib.exportFeeds(feedState(f.journal).feeds, { format, status: "" });
+    const stdout = exportCli(f.root, undefined, false, { format });
+    assert.equal(stdout.status, 0, stdout.stderr);
+    assert.equal(stdout.stdout, expected + "\n");
+    const created = exportCli(f.root, output, false, { format });
+    assert.equal(created.status, 0, created.stderr);
+    const path = output === outside ? outside : join(f.root, output);
+    assert.equal(readFileSync(path, "utf8"), expected);
+    const before = fileSnapshot(path);
+    const refused = exportCli(f.root, output, false, { format });
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /already exists; use --force to overwrite/);
+    assert.deepEqual(fileSnapshot(path), before);
+    writeFileSync(path, "SYNTHETIC OLD OUTPUT\n");
+    const previous = fileSnapshot(path);
+    const forced = exportCli(f.root, output, true, { format });
+    assert.equal(forced.status, 0, forced.stderr);
+    const after = fileSnapshot(path);
+    assert.equal(after.ino, previous.ino);
+    assert.equal(after.mode, previous.mode);
+    assert.equal(after.nlink, 1);
+    assert.equal(after.bytes.toString("utf8"), expected);
+    assert.deepEqual(fileSnapshot(f.journalPath), journalBefore);
+  }
+}));
