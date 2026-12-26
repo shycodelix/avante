@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
+      "name": "Kanda Afterlight • west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Ga\u00ebtan Renaudeau",
+      "copyright": "Gaëtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -2209,6 +2209,21 @@
       "note": "Whole MIT sindresorhus/path-is-absolute repository at version 2.0.0 tag v2.0.0 commit 339a65c0a372f5f669d23fa12a0f349caa3fbed5 in vendor/path-is-absolute with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Supplies posix and win32 absolute-path checks for the shared relative-path validation (pass 79).",
       "paths": [
         "vendor/path-is-absolute/"
+      ]
+    },
+    {
+      "id": "parse-duration",
+      "name": "parse-duration 2.2.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jkroso/parse-duration/blob/94a09d1c951f75b29c99c9d9d7cca806cf3e292c/License",
+      "source": "https://github.com/jkroso/parse-duration",
+      "copyright": "Jake Rosoman",
+      "modified": false,
+      "added": "2026-12-26",
+      "note": "Whole MIT jkroso/parse-duration repository at version 2.2.1 tag v2.2.1 commit 94a09d1c951f75b29c99c9d9d7cca806cf3e292c in vendor/parse-duration with License and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Parses human duration strings for relative Manila reminder times (pass 80).",
+      "paths": [
+        "vendor/parse-duration/"
       ]
     }
   ]

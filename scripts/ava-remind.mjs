@@ -4,6 +4,7 @@
 
      node scripts/ava-remind.mjs --add "2026-12-14 15:00" "call mum"
      node scripts/ava-remind.mjs --add "8:00pm" "standup"
+     node scripts/ava-remind.mjs --add "in 2h" "check the oven"
      node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
      node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
      node scripts/ava-remind.mjs --list

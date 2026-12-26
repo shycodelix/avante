@@ -21,6 +21,7 @@
 
 import { cronFieldMatches } from "./ai-cli.js";
 import { padStart } from "./pad-start.js";
+import { parseDuration } from "./parse-duration.js";
 
 /** Where the reminders live, relative to the repo root. */
 export const REMINDERS_PATH = "memory/reminders.jsonl";
@@ -74,6 +75,32 @@ export function minuteFloor(instant) {
 }
 
 const CLOCK = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i;
+const RELATIVE = /^(?:in|after)\s+(.+)$/i;
+
+/** True when every word is a number, a known duration unit, or `and`. */
+function validRelative(raw) {
+  const parts = raw.split(/[\s,]+/).filter(Boolean);
+  if (!parts.length) return false;
+  for (const part of parts) {
+    if (/^and$/i.test(part) || /^\d+(?:\.\d+)?$/.test(part)) continue;
+    if (/\d/.test(part)) {
+      if (!(parseDuration(part) > 0)) return false;
+    } else if (!(parseDuration(`1 ${part}`) > 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** A relative duration as Manila now plus that duration, or 0. */
+function parseRelative(text, now) {
+  const raw = (RELATIVE.exec(text)?.[1] ?? text).trim();
+  if (!raw || raw.length > 100 || CLOCK.test(raw) || /\b(?:am|pm)\b/i.test(raw)) return 0;
+  if (!/\d/.test(raw) || !/\p{L}/u.test(raw) || !validRelative(raw)) return 0;
+  const ms = parseDuration(raw);
+  if (ms === null || ms <= 0) return 0;
+  return Math.round(now + ms);
+}
 
 /** True only when the written wall clock names a real calendar instant. */
 function validWallClock(year, month, day, hour = 0, minute = 0, second = 0) {
@@ -100,6 +127,8 @@ function utcWallClock(year, month, day, hour, minute, second) {
  *   `2026-12-14T15:00`   the same
  *   `15:00` / `8:00pm`   the next time that clock shows it, Manila
  *   `…+08:00` / `…Z`     an explicit offset is honoured as written
+ *   `in 2 hours`         now plus that duration, Manila
+ *   `2h 30m`             the same, without the word `in`
  *
  * Returns 0 when the text is not a time.
  */
@@ -129,7 +158,7 @@ export function parseManila(input, now = Date.now()) {
     return fromManila(...parts);
   }
   const clock = CLOCK.exec(text);
-  if (!clock) return 0;
+  if (!clock) return parseRelative(text, now);
   let hour = Number(clock[1]);
   const minute = Number(clock[2] || 0);
   const half = (clock[3] || "").toLowerCase();
@@ -487,6 +516,7 @@ export function describeReminder(reminder, now = Date.now()) {
  *
  *   /remind 2026-12-14 15:00 call mum
  *   /remind 8:00pm standup
+ *   /remind in 2h check the oven
  *   /remind every 0 9 * * * check the repos
  *   /reminders
  *   /remind off r-000001
@@ -506,7 +536,7 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   const command = /^\/remind\b\s*(.*)$/i.exec(line);
   if (!command) return { reply: "That was not a /remind command.", text };
   const rest = (command[1] || "").trim();
-  if (!rest) return { reply: "Say it like /remind 8:00pm standup, or /reminders, or /remind off r-000001.", text };
+  if (!rest) return { reply: "Say it like /remind 8:00pm standup, or /remind in 2h check the oven, or /reminders, or /remind off r-000001.", text };
   const off = /^(?:off|stop|cancel)\s+(\S+)$/i.exec(rest);
   if (off) {
     const out = cancelReminder(text, off[1], now);
@@ -528,5 +558,5 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
     const out = addReminder(text, { text: said, when: at, now, chat });
     return { reply: `${out.id} set: ${said}, ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila.`, text: out.text };
   }
-  return { reply: "I need a time first: /remind 8:00pm standup, or /remind 2026-12-14 15:00 call mum.", text };
+  return { reply: "I need a time first: /remind 8:00pm standup, /remind in 2h check the oven, or /remind 2026-12-14 15:00 call mum.", text };
 }

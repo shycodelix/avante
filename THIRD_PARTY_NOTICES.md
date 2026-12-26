@@ -1265,6 +1265,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).
 
+### parse-duration 2.2.1
+
+- Licence: MIT
+- Licence text: https://github.com/jkroso/parse-duration/blob/94a09d1c951f75b29c99c9d9d7cca806cf3e292c/License
+- Source: https://github.com/jkroso/parse-duration
+- Copyright: Jake Rosoman
+- Modified: no
+- Added: 2026-12-26
+- Note: Whole MIT jkroso/parse-duration repository at version 2.2.1 tag v2.2.1 commit 94a09d1c951f75b29c99c9d9d7cca806cf3e292c in vendor/parse-duration with License and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Parses human duration strings for relative Manila reminder times (pass 80).
+
 ### path-is-absolute 2.0.0
 
 - Licence: MIT
