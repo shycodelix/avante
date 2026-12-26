@@ -7,6 +7,7 @@
      node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
      node scripts/ava-watch.mjs --list
      node scripts/ava-watch.mjs --stop w-000001
+     node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
      node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
      node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
      node scripts/ava-watch.mjs --run        run the command watchers once
@@ -25,7 +26,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   APP_WATCH_EVENTS, WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches,
-  finishedWatches, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, stopWatcher, tuneWatcher, wakeText, watcherState,
+  finishedWatches, isLiveWatch, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, snoozeWatcher, stopWatcher, tuneWatcher, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
 
@@ -42,7 +43,7 @@ function save(text, file = WATCHERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "finished", "job", "status", "question", "app-event", "id", "detail", "fields"]);
+const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "snooze", "until", "finished", "job", "status", "question", "app-event", "id", "detail", "fields"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -104,7 +105,7 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   if (!state.length) console.log("no watchers yet");
   for (const watcher of state) {
     const next = nextWatchFire(watcher, now);
-    console.log(`${describeWatcher(watcher)}${next ? ` · next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}`);
+    console.log(`${describeWatcher(watcher, now)}${next ? ` · next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}`);
   }
 } else if (has("stop")) {
   const id = arg("stop");
@@ -121,6 +122,21 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   const out = resumeWatcher(journal, id, now);
   if (out.created) save(out.text, file);
   console.log(out.created ? `${id} is resumed.` : `No change: ${out.reason}.`);
+} else if (has("snooze")) {
+  const id = arg("snooze");
+  if (!id) {
+    console.error("usage: ava-watch --snooze <id> --until \"<Manila time or in 2 hours>\"");
+    process.exit(2);
+  }
+  const when = arg("until") || "in 1 hour";
+  try {
+    const out = snoozeWatcher(journal, id, when, now);
+    if (out.created) save(out.text, file);
+    console.log(out.created ? `${id} is snoozed until ${manilaStamp(out.until).slice(0, 16).replace("T", " ")} Manila.` : `No change: ${out.reason}.`);
+  } catch (error) {
+    console.error(`ava-watch: ${error.message}`);
+    process.exit(1);
+  }
 } else if (has("tune")) {
   const id = arg("tune");
   const patch = {};
@@ -155,7 +171,7 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   if (text !== journal) save(text, file);
   console.error(`ava-watch: ${wakes.length} wake(s) for order ${orderId || "(any)"} exit ${exitCode}`);
 } else if (has("run")) {
-  const commands = watcherState(journal).filter((watcher) => watcher.watch === "command" && !watcher.cancelled);
+  const commands = watcherState(journal).filter((watcher) => watcher.watch === "command" && isLiveWatch(watcher, now));
   let text = journal;
   for (const watcher of commands) {
     const result = runCommand(watcher.spec);
@@ -177,7 +193,7 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
 } else {
   const tail = freeArgs().join(" ");
   if (!tail) {
-    console.error('usage: ava-watch --add-order <id> --add-schedule "<5-field cron>" --add-command "<shell>" --prompt "..." | --list | --stop <id> | --due | --finished <order> <exit> "<tail>" | --run | --check');
+    console.error('usage: ava-watch --add-order <id> --add-schedule "<5-field cron>" --add-command "<shell>" --prompt "..." | --list | --stop <id> | --snooze <id> --until "<time>" | --due | --finished <order> <exit> "<tail>" | --run | --check');
     process.exit(2);
   }
   console.log(cutTail(tail));

@@ -12,6 +12,7 @@ Buffy could be woken by nothing at all. Ava can now too.
 {"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
 {"kind":"fire","id":"w-000001","slot":"order:101","detail":"exit 0","day":"2026-12-14"}
 {"kind":"stop","id":"w-000001","day":"2026-12-14"}
+{"kind":"snooze","id":"w-000002","until":1798248000000,"day":"2026-12-26"}
 ```
 
 - A watcher line is **never rewritten**, so `stopped` on disk stays `false`. The
@@ -54,17 +55,29 @@ Buffy could be woken by nothing at all. Ava can now too.
   matches. The wake key is `app:<app>:<event>:<id>`, so the same event id twice
   is one wake and a new id is a new wake.
 
-## Pausing, resuming and retuning a watcher
+## Pausing, resuming, retuning and snoozing a watcher
 
-A watcher line is never rewritten. `pauseWatcher`, `resumeWatcher` and
-`tuneWatcher` append one line each (`pause`, `resume`, `tune`); `tune` may
-change `prompt`, `filters`, `label` or `once`. A paused watcher is still listed,
-still readable and never fires until resumed; a stopped watcher cannot be
-resumed. The CLI has `--pause <id>`, `--resume <id>`, `--tune <id> [--filters
+A watcher line is never rewritten. `pauseWatcher`, `resumeWatcher`,
+`snoozeWatcher` and `tuneWatcher` append one line each (`pause`, `resume`,
+`snooze`, `tune`); `tune` may change `prompt`, `filters`, `label` or `once`.
+A paused watcher is still listed, still readable and never fires until resumed;
+a stopped watcher cannot be resumed. The CLI has `--pause <id>`, `--resume
+<id>`, `--snooze <id> [--until "in 2 hours"]`, `--tune <id> [--filters
 '{"from":"…"}'] [--prompt "…"]`, `--add-app`, `--add-job` and `--app-event
 <app:event> [--id <id>] [--fields '{"from":"…"}']`. Every append is checked by
-`checkWatches`: an orphan pause/resume/tune, a bad filter shape, a fire after
-stop and a duplicate slot all fail `--check`.
+`checkWatches`: an orphan pause/resume/snooze/tune, a bad filter shape, a fire
+after stop and a duplicate slot all fail `--check`.
+
+A snooze takes a Manila time or relative duration (the same parser as
+reminders, so `--until "in 2 hours"`, `15:00` or `tomorrow 9am` all work) and
+must end in the future. While `now < until`, no wake path fires: schedule,
+order, job, command and app watchers are all silent. `nextWatchFire()` points at
+the first schedule slot at or after `until`, and schedule slots before `until`
+are skipped rather than caught up when the snooze ends. Event wakes that arrive
+during the snooze are not queued; a new event after `until` wakes normally.
+Missing, stopped and paused watchers are refused without changing the journal;
+the latest snooze line wins. `describeWatcher()` and `--list` show
+`snoozed until … Manila`; `--run` does not start paused or snoozed commands.
 
 ## What a woken run gets
 
@@ -84,6 +97,7 @@ node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" 
 node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
 node scripts/ava-watch.mjs --list
 node scripts/ava-watch.mjs --stop w-000001
+node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
 node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
 node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
 node scripts/ava-watch.mjs --run

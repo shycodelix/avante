@@ -25,7 +25,7 @@
 
 import { spawnSync } from "node:child_process";
 
-import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot, parseManila } from "./reminders.js";
 import { cutTextAt } from "./text-cut.js";
 
 /** Where the watchers live, relative to the repo root. */
@@ -176,6 +176,7 @@ export function watcherState(text = "") {
   const firedBy = new Map();
   const stopped = new Set();
   const paused = new Set();
+  const snoozedUntil = new Map();
   const tunes = new Map();
   for (const line of body ? body.split("\n") : []) {
     if (!line) continue;
@@ -190,6 +191,9 @@ export function watcherState(text = "") {
       paused.add(peek(line, "id"));
     } else if (line.startsWith('{"kind":"resume"')) {
       paused.delete(peek(line, "id"));
+    } else if (line.startsWith('{"kind":"snooze"')) {
+      const record = JSON.parse(line);
+      snoozedUntil.set(record.id, Number(record.until) || 0);
     } else if (line.startsWith('{"kind":"tune"')) {
       const record = JSON.parse(line);
       tunes.set(record.id, { ...(tunes.get(record.id) || {}), ...(record.patch || {}) });
@@ -197,7 +201,7 @@ export function watcherState(text = "") {
       const record = JSON.parse(line);
       live.set(record.id, record);
     } else {
-      throw new Error("watchers: a line is not a watcher, a fire, a stop, a pause, a resume or a tune");
+      throw new Error("watchers: a line is not a watcher, a fire, a stop, a pause, a resume, a snooze or a tune");
     }
   }
   return [...live.values()].map((record) => {
@@ -208,13 +212,14 @@ export function watcherState(text = "") {
       fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
       cancelled: stopped.has(record.id),
       paused: paused.has(record.id) && !stopped.has(record.id),
+      snoozedUntil: snoozedUntil.get(record.id) || 0,
     };
   });
 }
 
-/** True when the watcher can still fire. */
-export function isLiveWatch(watcher) {
-  return Boolean(watcher) && !watcher.cancelled && !watcher.paused;
+/** True when the watcher can still fire, after any pause and snooze end. */
+export function isLiveWatch(watcher, now = Date.now()) {
+  return Boolean(watcher) && !watcher.cancelled && !watcher.paused && !(Number(watcher.snoozedUntil) > now);
 }
 
 /* ------------------------------------------------------------- the keys --- */
@@ -250,7 +255,9 @@ export function jobOutcome({ status = "", exitCode = 0, tail = "", question = ""
 /** When a watcher fires next: a schedule in Manila time, or 0 for an event. */
 export function nextWatchFire(watcher, now = Date.now()) {
   if (!watcher || watcher.kind !== "schedule" && watcher.watch !== "schedule") return 0;
-  if (!isLiveWatch(watcher)) return 0;
+  if (watcher.cancelled || watcher.paused) return 0;
+  const hold = Number(watcher.snoozedUntil) || 0;
+  if (hold > now) return nextCronSlot(watcher.spec, minuteFloor(hold));
   return nextCronSlot(watcher.spec, minuteFloor(now) + MINUTE_MS);
 }
 
@@ -295,6 +302,19 @@ export function resumeWatcher(text, id, now = Date.now()) {
   return { text: appendLine(body, JSON.stringify({ kind: "resume", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "resumed" };
 }
 
+/** Snooze a watcher until a Manila instant: one line, appended. */
+export function snoozeWatcher(text, id, until, now = Date.now()) {
+  const body = String(text ?? "");
+  const watcher = watcherState(body).find((entry) => entry.id === id);
+  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
+  if (watcher.cancelled) return { text: body, created: false, reason: "stopped" };
+  if (watcher.paused) return { text: body, created: false, reason: "paused" };
+  const target = typeof until === "number" ? until : parseManila(until, now);
+  if (!Number.isFinite(target) || !target) throw new Error("watchers: snooze needs a time such as 15:00 or in 2 hours");
+  if (target <= now) throw new Error("watchers: a snooze must end in the future");
+  return { text: appendLine(body, JSON.stringify({ kind: "snooze", id, until: target, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "snoozed", until: target };
+}
+
 /** Retune a watcher's prompt or narrow settings: one tune line, never a rewrite. */
 export function tuneWatcher(text, id, patch = {}, now = Date.now()) {
   const body = String(text ?? "");
@@ -334,6 +354,7 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
   const fired = new Set();
   const stopped = new Set();
   const paused = new Set();
+  const snoozedUntil = new Map();
   const rows = [];
   for (const line of body.split("\n")) {
     if (!line) continue;
@@ -346,6 +367,9 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
       paused.add(peek(line, "id"));
     } else if (line.startsWith('{"kind":"resume"')) {
       paused.delete(peek(line, "id"));
+    } else if (line.startsWith('{"kind":"snooze"')) {
+      const record = JSON.parse(line);
+      snoozedUntil.set(record.id, Number(record.until) || 0);
     } else if (line.startsWith('{"kind":"schedule"')) {
       rows.push(line);
     }
@@ -353,14 +377,15 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
   const due = [];
   for (const line of rows) {
     const id = peek(line, "id");
-    if (!id || stopped.has(id) || paused.has(id)) continue;
+    const hold = snoozedUntil.get(id) || 0;
+    if (!id || stopped.has(id) || paused.has(id) || hold > now) continue;
     const record = JSON.parse(line);
     const from = Math.max(minuteFloor(Date.parse(record.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
     let at = nextCronSlot(record.spec, from);
     let taken = 0;
     while (at && at <= now && taken < cap) {
       const slot = manilaMinute(at);
-      if (!fired.has(`${id}|${slot}`)) {
+      if (at >= hold && !fired.has(`${id}|${slot}`)) {
         due.push({ id, watcher: record, slot, at, now: nowMinute });
         taken += 1;
       }
@@ -382,6 +407,7 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
   const fired = new Set();
   const stopped = new Set();
   const paused = new Set();
+  const snoozedUntil = new Map();
   const rows = [];
   for (const line of body.split("\n")) {
     if (!line) continue;
@@ -394,6 +420,9 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
       paused.add(peek(line, "id"));
     } else if (line.startsWith('{"kind":"resume"')) {
       paused.delete(peek(line, "id"));
+    } else if (line.startsWith('{"kind":"snooze"')) {
+      const record = JSON.parse(line);
+      snoozedUntil.set(record.id, Number(record.until) || 0);
     } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"job"')) {
       rows.push(line);
     }
@@ -402,7 +431,7 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
   const wakes = [];
   for (const line of rows) {
     const id = peek(line, "id");
-    if (!id || stopped.has(id) || paused.has(id)) continue;
+    if (!id || stopped.has(id) || paused.has(id) || (snoozedUntil.get(id) || 0) > now) continue;
     const record = JSON.parse(line);
     const isOrder = line.startsWith('{"kind":"order"');
     const isJob = line.startsWith('{"kind":"job"');
@@ -432,7 +461,7 @@ export function appEventWatches(text, event = {}, now = Date.now()) {
   const slot = `app:${app}:${name}:${id}`;
   const wakes = [];
   for (const watcher of watcherState(body)) {
-    if (watcher.watch !== "app" || !isLiveWatch(watcher)) continue;
+    if (watcher.watch !== "app" || !isLiveWatch(watcher, now)) continue;
     const [watchApp, watchEvent] = String(watcher.spec || "").toLowerCase().split(":");
     if (watchApp !== "*" && watchApp !== app) continue;
     if (watchEvent !== "*" && watchEvent !== name) continue;
@@ -536,6 +565,11 @@ export function checkWatches(text = "") {
       if (!ids.has(record.id)) problems.push(`line ${at + 1} ${record.kind}s a watcher that has no line`);
       continue;
     }
+    if (record.kind === "snooze") {
+      if (!ids.has(record.id)) problems.push(`line ${at + 1} snoozes a watcher that has no line`);
+      if (!Number.isFinite(record.until) || record.until <= 0) problems.push(`line ${at + 1} snoozes with no valid until`);
+      continue;
+    }
     if (record.kind === "tune") {
       if (!ids.has(record.id)) problems.push(`line ${at + 1} tunes a watcher that has no line`);
       if (!record.patch || typeof record.patch !== "object") problems.push(`line ${at + 1} tunes with no patch`);
@@ -561,8 +595,10 @@ export function checkWatches(text = "") {
 }
 
 /** A watcher as one line of a list. */
-export function describeWatcher(watcher) {
-  const state = watcher.cancelled ? "stopped" : watcher.paused ? "paused" : watcher.once ? "once" : "repeating";
+export function describeWatcher(watcher, now = Date.now()) {
+  const hold = Number(watcher.snoozedUntil) || 0;
+  const snoozed = !watcher.cancelled && !watcher.paused && hold > now;
+  const state = watcher.cancelled ? "stopped" : watcher.paused ? "paused" : snoozed ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : watcher.once ? "once" : "repeating";
   const fires = watcher.fired.length;
   return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
 }
