@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add undo for approved undoable inbox items (R-514) (4b40458)
 - add saved-feed search to handler and CLI (R-513) (b1ff390)
 - add tomorrow and weekday times to Ava reminders (312cb80)
 - absorb parse-duration and accept relative reminder times (a394524)
@@ -402,6 +403,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (294f353)
 - rebuild the avante engine (107568c)
 - rebuild the avante engine (b829e7d)
 - rebuild the avante engine (fb830c3)
@@ -2099,4 +2101,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2756 commits scanned -->
+<!-- 2758 commits scanned -->
