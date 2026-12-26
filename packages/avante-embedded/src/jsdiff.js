@@ -1,9 +1,15 @@
 /* Adapter for the whole BSD-3-Clause jsdiff part in vendor/jsdiff. */
 import JsDiff from "../vendor/jsdiff/diff.js";
 
+// Unified hunks split only on LF (including the LF in CRLF). Keep all other
+// characters and the original terminators in each token instead of using
+// diffLines' JavaScript multiline boundaries.
+const hunkLineDiff = new JsDiff.Diff();
+hunkLineDiff.tokenize = (value) => value.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+
 /** Ordered line diff counts from the vendored Myers line diff. */
 export function lineDiff(before = "", after = "") {
-  const chunks = JsDiff.diffLines(String(before ?? ""), String(after ?? ""));
+  const chunks = hunkLineDiff.diff(String(before ?? ""), String(after ?? ""));
   let additions = 0;
   let deletions = 0;
   for (const chunk of chunks) {
