@@ -384,6 +384,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- cut query allocations and settle p95 budget (e339d12)
 - optimise wasm with Binaryen 134 and make bindings opt-in (4cf6572)
 - answer a window's speech from a prefix sum (197cc33)
 - a move that changes nothing indexes nothing, and a freshness check that reads both artifacts (6edf5d2)
@@ -409,6 +410,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (90b5048)
 - rebuild the avante engine (2895081)
 - rebuild the avante engine (267c0eb)
 - rebuild the avante engine (8b4c084)
@@ -2168,4 +2170,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2857 commits scanned -->
+<!-- 2859 commits scanned -->
