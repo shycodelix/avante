@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1383,7 +1383,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-518 by hosanna (36cffbb)
+- close R-518 by hosanna (09f37c2)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
 - close R-517 reminder snooze (774081e)
