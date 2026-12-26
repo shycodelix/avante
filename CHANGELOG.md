@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
@@ -209,6 +209,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- restore pure browser path guards and strict string types (R-518) (1c556a7)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
 - keep consumer checkout no-copy exemption root-relative (R-505) (08ab85e)
@@ -408,6 +409,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e2a6a1c)
 - rebuild the avante engine (287c43b)
 - rebuild the avante engine (86859ab)
 - rebuild the avante engine (af48ca8)
@@ -1380,6 +1382,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- reconcile R518 with current master before release (11bfb68)
+- regenerate release notes for R-518 (7dc8c56)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
 - close R-517 reminder snooze (774081e)
@@ -1946,6 +1950,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce browser graph and malformed path regressions (R-518) (6a1eac9)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
 - reproduce nested consumer copy exemption (R-505) (0aac75e)
@@ -2160,4 +2165,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2849 commits scanned -->
+<!-- 2859 commits scanned -->

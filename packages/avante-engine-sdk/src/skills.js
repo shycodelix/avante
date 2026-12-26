@@ -22,7 +22,7 @@
    --------------------------------------------------------------------------- */
 
 import { isPermissiveAbsorbLicence } from "./absorb-ledger.js";
-import { isSafeRelativePath } from "./path-boundary.js";
+import { isSafeRelativePath } from "./path-syntax.js";
 import { escapeStringRegexp } from "./escape-string-regexp.js";
 import { cutTextAt } from "./text-cut.js";
 

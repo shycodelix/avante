@@ -5,14 +5,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isSafeRelativePath, resolveWithinRoot } from "../packages/avante-engine-sdk/src/path-boundary.js";
 import { validateAbsorbLedger } from "../packages/avante-engine-sdk/src/absorb-ledger.js";
-import { changeViolations } from "../packages/avante-engine-sdk/src/self-improve.js";
+import { changeViolations, isAllowedChangePath } from "../packages/avante-engine-sdk/src/self-improve.js";
 import { validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
+import normalizePathBase from "../vendor/normalize-path/index.js";
+import pathIsAbsoluteBase from "../vendor/path-is-absolute/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
@@ -115,3 +118,82 @@ test("R-510 property: generated relative and Windows paths agree with a referenc
     assert.equal(isSafeRelativePath(value), reference(value), `round ${round}: ${JSON.stringify(value)}`);
   }
 });
+
+const malformed = [42, 0, {}, true, false, ["file.md"], null, undefined, "", " \t\n", new String("file.md")];
+
+test("R-518 lexical guard and actual absorb ledger reject malformed copied-file types", () => {
+  const ledger = JSON.parse(read("registry", "absorb-ledger.json"));
+  assert.equal(validateAbsorbLedger(ledger), ledger);
+  const rejected = malformed.map((value) => {
+    const copy = structuredClone(ledger);
+    copy.rows.find((row) => row.copied?.length).copied.push(value);
+    try { validateAbsorbLedger(copy); return false; }
+    catch (error) { assert.match(error.message, /unsafe copied path/); return true; }
+  });
+  assert.deepEqual(rejected, malformed.map(() => true));
+  for (const value of malformed) {
+    assert.equal(isSafeRelativePath(value), false, String(value));
+    assert.equal(resolveWithinRoot("/work/app", value), null, String(value));
+  }
+  const trap = { toString() { assert.fail("nonstring must not be coerced"); } };
+  assert.equal(isSafeRelativePath(trap), false);
+  assert.equal(resolveWithinRoot("/work/app", trap), null);
+});
+
+test("R-518 skill checklist and self-improve path callers cannot coerce malformed input", () => {
+  assert.equal(validateRegistry({ skills: [skillRow("good", { checklist: "docs/notes..v2.md" })] }).skills.length, 1);
+  for (const value of [42, 0, {}, true, false, ["docs/notes..v2.md"], null]) {
+    assert.throws(() => validateRegistry({ skills: [skillRow("bad path", { path: value })] }), /no path|unsafe path/);
+    assert.throws(() => validateRegistry({ skills: [skillRow("bad checklist", { checklist: value })] }), /unsafe checklist path/);
+    assert.equal(isAllowedChangePath(value), false);
+    assert.ok(changeViolations({ files: [{ path: value, name: "docs/allowed.md" }] }).some((line) => line.startsWith("bad path:")));
+  }
+  for (const path of ["docs/notes..v2.md", "docs\\notes..v2.md", "./docs/notes..v2.md"]) {
+    assert.equal(isAllowedChangePath(path), true);
+    assert.deepEqual(changeViolations({ files: [{ path }] }), []);
+  }
+  assert.deepEqual(changeViolations({ files: [{ name: "docs/notes.md" }] }), []);
+  assert.deepEqual(changeViolations({ files: [{ path: "", name: "docs/notes.md" }] }), []);
+});
+
+test("R-518 path syntax preserves original string controls and Node root boundary", () => {
+  const bad = ["", "  ", "/", "\\", "/tmp/file", "\\root", "C:relative.md", "z:", "C:/file",
+    "\\\\host\\share\\file", "//host/share/file", "\\\\?\\C:\\file", "\\\\.\\C:\\file",
+    "\\\\?\\UNC\\host\\share\\file", "  C:relative.md", "docs/../file", "docs\\..\\file",
+    "..", "..\\", "../file", "docs//../file", "docs/.. /"];
+  for (const value of bad) {
+    assert.equal(isSafeRelativePath(value), false, JSON.stringify(value));
+    assert.equal(resolveWithinRoot("/work/app", value), null, JSON.stringify(value));
+  }
+  for (const value of ["docs/notes..v2.md", "docs\\notes..v2.md", "./docs/a..b.js", "docs//file", "."]) {
+    assert.equal(isSafeRelativePath(value), true, value);
+  }
+  assert.equal(resolveWithinRoot("/work/app", "docs\\notes..v2.md"), "/work/app/docs/notes..v2.md");
+  assert.equal(resolveWithinRoot("/work/app", "."), null);
+  assert.equal(resolveWithinRoot("/work/app", "/work/app"), null);
+  let seed = 0x518ca5e;
+  const pick = (values) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return values[Math.floor(seed / 2 ** 32 * values.length)];
+  };
+  for (let i = 0; i < 512; i++) {
+    const path = pick(["", " ", "/", "\\", "C:", "c:"]) +
+      Array.from({ length: pick([1, 2, 3, 4]) }, () => pick(["a", "docs", "..", ".", "a..b", "file.md", ".. ", " ", ""])).join(pick(["/", "\\", "//", "/\\"])) +
+      pick(["", "/", "\\", " "]);
+    // The exact original R510 implementation was normalize-path + trim,
+    // then both vendor absolute checks, drive prefix and actual .. segments.
+    const old = normalizePathBase(path).trim();
+    const expected = !!old && !pathIsAbsoluteBase.posix(old) && !pathIsAbsoluteBase.win32(old) && !/^[A-Za-z]:/.test(old) && !old.split("/").includes("..");
+    assert.equal(isSafeRelativePath(path), expected, JSON.stringify(path));
+  }
+});
+
+for (const bundle of ["avante-engine-sdk", "avante-embedded"]) {
+  for (const entry of ["skills.js", "absorb-ledger.js", "self-improve.js", "index.js"]) {
+    test("R-518 actual browser graph " + bundle + "/" + entry, () => {
+      const child = spawnSync(process.execPath, ["--experimental-vm-modules", join(root, "scripts", "lib", "r518-browser-path-proof.mjs"), bundle, entry], { encoding: "utf8" });
+      assert.equal(child.status, 0, child.stdout + child.stderr);
+      assert.match(child.stdout, /passed|no Node path edge/);
+    });
+  }
+}

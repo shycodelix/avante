@@ -82,6 +82,6 @@ test("property: normChangePath matches the old backslash replace for ordinary pa
 test("self-improve.js uses the vendored slash through the adapter", () => {
   const source = readFileSync(new URL("../packages/avante-engine-sdk/src/self-improve.js", import.meta.url), "utf8");
   assert.match(source, /import \{ slashPath \} from "\.\/slash\.js";/);
-  assert.match(source, /export const normChangePath = \(path = ""\) => slashPath\(path\)/);
+  assert.match(source, /export const normChangePath = \(path = ""\) => typeof path === "string" \? slashPath\(path\)/);
   assert.doesNotMatch(source, /String\(path \?\? ""\)\.replace\(\/\\\\\/g/);
 });
