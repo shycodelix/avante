@@ -11,6 +11,7 @@
      node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
      node scripts/ava-remind.mjs --list
      node scripts/ava-remind.mjs --cancel r-000001
+     node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
      node scripts/ava-remind.mjs --check
      node scripts/ava-remind.mjs "/remind 8:00pm standup"      the Telegram text
 
@@ -21,7 +22,7 @@
    Nothing here reads the machine's zone: `--now` may be any ISO text with an
    offset, and a time with no offset is Manila.
 
-   `memory/reminders.jsonl` is append-only. A fire is a line; a cancel is a line.
+   `memory/reminders.jsonl` is append-only. A fire, a cancel and a snooze are lines.
    --------------------------------------------------------------------------- */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,7 +31,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
-  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, splitReminderTime,
+  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, snoozeReminder, splitReminderTime,
 } from "../packages/avante-engine-sdk/src/reminders.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -77,7 +78,7 @@ export function nowFrom(value) {
  * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
  * it, and the offset is not part of it.
  */
-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "prompt"]);
+const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt"]);
 function freeArgs() {
   const out = [];
   for (let i = 2; i < process.argv.length; i += 1) {
@@ -133,6 +134,27 @@ if (has("add")) {
   const out = cancelReminder(journal, arg("cancel"), now);
   if (out.created) save(out.text, file);
   console.log(out.created ? `${arg("cancel")} is off. It will not fire again.` : `No change: ${out.reason}.`);
+} else if (has("snooze")) {
+  const id = arg("snooze");
+  if (!id) {
+    console.error('usage: ava-remind --snooze <id> --until "<Manila time or in 10 minutes>"');
+    process.exit(2);
+  }
+  const when = arg("until") || "in 10 minutes";
+  try {
+    const out = snoozeReminder(journal, id, when, now);
+    if (out.created) save(out.text, file);
+    if (!out.created) {
+      console.log(`No change: ${out.reason}.`);
+    } else {
+      const reminder = reminderState(out.text).find((entry) => entry.id === id);
+      const next = nextSlot(reminder, now);
+      console.log(`${id} snoozed until ${manilaStamp(out.until).slice(0, 16).replace("T", " ")} Manila${next ? `; next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}.`);
+    }
+  } catch (error) {
+    console.error(`ava-remind: ${error.message}`);
+    process.exit(1);
+  }
 } else if (has("check")) {
   const problems = checkReminders(journal);
   if (problems.length) {
@@ -149,7 +171,7 @@ if (has("add")) {
 } else {
   const said = freeArgs().join(" ");
   if (!said) {
-    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list | --cancel <id> | --check');
+    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list | --cancel <id> | --snooze <id> --until "<time>" | --check');
     process.exit(2);
   }
   // The Telegram text, answered the way the site answers it.

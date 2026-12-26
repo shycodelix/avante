@@ -361,6 +361,7 @@ export function reminderState(text = "") {
   const live = new Map();
   const firedBy = new Map();
   const cancelled = new Set();
+  const snoozedUntil = new Map();
   for (const line of raw) {
     if (!line) continue;
     if (line.startsWith('{"kind":"fire"')) {
@@ -372,6 +373,9 @@ export function reminderState(text = "") {
       }
     } else if (line.startsWith('{"kind":"cancel"')) {
       cancelled.add(peek(line, "id"));
+    } else if (line.startsWith('{"kind":"snooze"')) {
+      const record = JSON.parse(line);
+      snoozedUntil.set(record.id, Number(record.until) || 0);
     } else if (line.startsWith('{"kind":"remind"')) {
       let record;
       try {
@@ -381,13 +385,14 @@ export function reminderState(text = "") {
       }
       live.set(record.id, record);
     } else {
-      throw new Error("reminders: a line is not a reminder, a fire or a cancel");
+      throw new Error("reminders: a line is not a reminder, a fire, a cancel or a snooze");
     }
   }
   return [...live.values()].map((record) => ({
     ...record,
     fired: firedBy.get(record.id) || [],
     cancelled: cancelled.has(record.id),
+    snoozedUntil: snoozedUntil.get(record.id) || 0,
   }));
 }
 
@@ -406,8 +411,9 @@ export function isLive(reminder) {
  */
 export function nextSlot(reminder, after = Date.now()) {
   if (!isLive(reminder)) return 0;
+  const hold = Number(reminder.snoozedUntil) || 0;
   if (reminder.repeat && reminder.repeat !== "none") {
-    let at = nextCronSlot(reminder.repeat, after + MINUTE_MS);
+    let at = nextCronSlot(reminder.repeat, hold > after ? minuteFloor(hold) : after + MINUTE_MS);
     for (let i = 0; i < 8 && at; i += 1) {
       if (!reminder.fired.includes(manilaMinute(at))) return at;
       at = nextCronSlot(reminder.repeat, at + MINUTE_MS);
@@ -416,8 +422,9 @@ export function nextSlot(reminder, after = Date.now()) {
   }
   const when = Date.parse(reminder.when);
   if (!Number.isFinite(when)) return 0;
-  if (when <= after) return 0;
-  return reminder.fired.includes(manilaMinute(when)) ? 0 : when;
+  const at = Math.max(when, hold);
+  if (at <= after) return 0;
+  return reminder.fired.includes(manilaMinute(at)) ? 0 : at;
 }
 
 /**
@@ -433,6 +440,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
   const nowMinute = manilaMinute(now);
   const fired = new Set();
   const cancelled = new Set();
+  const snoozedUntil = new Map();
   const flat = [];
   const repeats = [];
   // One pass, by prefix. A `when` in Manila text sorts as text, so a line that
@@ -445,6 +453,9 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
       if (id && slot) fired.add(`${id}|${slot}`);
     } else if (line.startsWith('{"kind":"cancel"')) {
       cancelled.add(peek(line, "id"));
+    } else if (line.startsWith('{"kind":"snooze"')) {
+      const record = JSON.parse(line);
+      snoozedUntil.set(record.id, Number(record.until) || 0);
     } else if (line.startsWith('{"kind":"remind"')) {
       const repeat = peek(line, "repeat");
       if (repeat && repeat !== "none") repeats.push(line);
@@ -455,20 +466,26 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
   for (const line of flat) {
     const when = peek(line, "when");
     if (!when) continue;
-    const slot = `${when.slice(0, 16)}+08:00`;
     if (when.slice(0, 16) > nowMinute.slice(0, 16)) continue;
     const id = peek(line, "id");
-    if (!id || cancelled.has(id) || fired.has(`${id}|${slot}`)) continue;
+    if (!id || cancelled.has(id)) continue;
     const record = JSON.parse(line);
-    due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at: Date.parse(when) });
+    const at = Math.max(Date.parse(when), snoozedUntil.get(id) || 0);
+    if (!Number.isFinite(at) || at > now) continue;
+    const slot = manilaMinute(at);
+    if (fired.has(`${id}|${slot}`)) continue;
+    due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at });
   }
   for (const line of repeats) {
     const id = peek(line, "id");
     if (!id || cancelled.has(id)) continue;
+    const hold = snoozedUntil.get(id) || 0;
+    if (hold > now) continue;
     const record = JSON.parse(line);
     const from = Math.max(
       minuteFloor(Date.parse(record.created) || 0),
       minuteFloor(now) - lookBackDays * DAY_MS,
+      hold > 0 ? minuteFloor(hold) : 0,
     );
     let at = nextCronSlot(record.repeat, from);
     let taken = 0;
@@ -541,6 +558,23 @@ export function cancelReminder(text, id, now = Date.now()) {
   return { text: appendLine(body, JSON.stringify({ kind: "cancel", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "cancelled" };
 }
 
+/** Snooze a reminder until a Manila instant: one line, appended. */
+export function snoozeReminder(text, id, until, now = Date.now()) {
+  const body = String(text ?? "");
+  const reminder = reminderState(body).find((entry) => entry.id === id);
+  if (!reminder) return { text: body, created: false, reason: "no such reminder" };
+  if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
+  const when = Date.parse(reminder.when);
+  if (reminder.repeat === "none" && Number.isFinite(when) && reminder.fired.includes(manilaMinute(when))) {
+    return { text: body, created: false, reason: "already fired" };
+  }
+  const target = typeof until === "number" ? until : parseManila(until, now);
+  if (!Number.isFinite(target) || !target) throw new Error("reminders: snooze needs a time such as 15:00 or in 10 minutes");
+  if (target <= now) throw new Error("reminders: a snooze must end in the future");
+  if ((Number(reminder.snoozedUntil) || 0) === target) return { text: body, created: false, reason: "already snoozed until then" };
+  return { text: appendLine(body, JSON.stringify({ kind: "snooze", id, until: target, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "snoozed", until: target };
+}
+
 /** Every problem with the journal, or none. `--check` is this function. */
 export function checkReminders(text = "") {
   const problems = [];
@@ -570,6 +604,11 @@ export function checkReminders(text = "") {
       seen.add(key);
       continue;
     }
+    if (record.kind === "snooze") {
+      if (!ids.has(record.id)) problems.push(`line ${at + 1} snoozes a reminder that has no line`);
+      if (!Number.isFinite(record.until) || record.until <= 0) problems.push(`line ${at + 1} snoozes with no valid until`);
+      continue;
+    }
     if (record.kind !== "cancel") problems.push(`line ${at + 1} has no known kind`);
   }
   return problems;
@@ -578,7 +617,9 @@ export function checkReminders(text = "") {
 /** A reminder as one line of a list: the next fire in Manila, said plainly. */
 export function describeReminder(reminder, now = Date.now()) {
   const at = nextSlot(reminder, now);
-  const state = reminder.cancelled ? "cancelled" : at ? `next ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila` : "done — no slot left";
+  const hold = Number(reminder.snoozedUntil) || 0;
+  const snoozed = !reminder.cancelled && hold > now;
+  const state = reminder.cancelled ? "cancelled" : snoozed ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : at ? `next ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila` : "done — no slot left";
   return `${reminder.id} · ${reminder.text} · ${reminder.repeat === "none" ? "once" : reminder.repeat} · ${state}`;
 }
 
@@ -593,6 +634,7 @@ export function describeReminder(reminder, now = Date.now()) {
  *   /remind every 0 9 * * * check the repos
  *   /reminders
  *   /remind off r-000001
+ *   /remind snooze r-000001 in 10 minutes
  *
  * The site calls this with the journal it holds; the reply already says the next
  * fire in Manila time.
@@ -614,6 +656,18 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   if (off) {
     const out = cancelReminder(text, off[1], now);
     return { reply: out.created ? `${off[1]} is off. It will not fire again.` : `No change: ${out.reason}.`, text: out.text };
+  }
+  const snooze = /^snooze\s+(\S+)\s+(.+)$/i.exec(rest);
+  if (snooze) {
+    try {
+      const out = snoozeReminder(text, snooze[1], snooze[2], now);
+      if (!out.created) return { reply: `No change: ${out.reason}.`, text: out.text };
+      const reminder = reminderState(out.text).find((entry) => entry.id === snooze[1]);
+      const next = nextSlot(reminder, now);
+      return { reply: `${snooze[1]} snoozed until ${manilaStamp(out.until).slice(0, 16).replace("T", " ")} Manila${next ? `; next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}.`, text: out.text };
+    } catch (error) {
+      return { reply: error.message.replace(/^reminders: /, ""), text };
+    }
   }
   const repeat = /^every\s+((?:\S+\s+){4}\S+)\s+(.+)$/i.exec(rest);
   if (repeat) {
