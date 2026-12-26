@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1394,9 +1394,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- reconcile R-528 claim with current master (f9d9a4a)
+- claim R-528 by hosanna (2a19b3d)
 - close R-530 parse-ms absorb and timer carry (0fcc320)
-- claim R-528 by hosanna (f550895)
 - close pin rows R-286..R-380 with fresh drift proof (d88dde1)
 - close R-529 memory search budget (ff2efbf)
 - queue R-528 feed export destination protection (055b41d)
@@ -2183,4 +2182,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2872 commits scanned -->
+<!-- 2871 commits scanned -->
