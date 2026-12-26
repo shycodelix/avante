@@ -409,6 +409,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (16e9a48)
 - rebuild the avante engine (18ec8ae)
 - rebuild the avante engine (22340ea)
 - rebuild the avante engine (758f889)
@@ -1358,6 +1359,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate release notes for R-518 (7dc8c56)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
 - close R-517 reminder snooze (774081e)
@@ -2139,4 +2141,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2805 commits scanned -->
+<!-- 2809 commits scanned -->
