@@ -16,7 +16,7 @@ function addCommand(prompt, now = NOW) {
 
 function fire(journal, detail, now = NOW) {
   const watcher = watcherState(journal)[0];
-  return markWatched(journal, { watcher, slot: `exit:0:${journal.length}`, detail, now }).text;
+  return markWatched(journal, { watcher, slot: `exit:0:${journal.length}`, detail }, now).text;
 }
 
 test("R-523 watcherState keeps the last fire day, slot and detail and describeWatcher shows it", () => {

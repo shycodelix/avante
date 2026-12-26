@@ -555,16 +555,24 @@ export function buildIndex(docs = []) {
     idf.set(word, Math.log(1 + (prepared.length - list.length + 0.5) / (list.length + 0.5)));
   }
   const n = prepared.length;
+  const avg = n ? total / n : 0;
+  const lens = Float64Array.from(prepared.map((entry) => entry.len));
+  const denoms = new Float64Array(n);
+  for (let at = 0; at < n; at += 1) denoms[at] = K1 * (1 - B + (B * lens[at]) / (avg || 1));
   return {
     docs: prepared,
     postings: flat,
     gramPost,
     idf,
-    lens: Float64Array.from(prepared.map((entry) => entry.len)),
+    lens,
+    denoms,
     scores: new Float64Array(n),
     stamp: new Int32Array(n),
+    candidates: new Int32Array(n),
+    shortlist: new Int32Array(64),
+    plans: new Map(),
     tick: 0,
-    avg: n ? total / n : 0,
+    avg,
     n,
   };
 }
@@ -573,11 +581,32 @@ export function buildIndex(docs = []) {
 function cosine(entry, queryGrams, queryNorm) {
   if (!entry.norm || !queryNorm) return 0;
   let dot = 0;
-  for (const [gram, count] of queryGrams) {
+  for (let i = 0; i < queryGrams.length; i += 1) {
+    const [gram, count] = queryGrams[i];
     const other = entry.grams.get(gram);
     if (other) dot += count * other;
   }
   return dot / (entry.norm * queryNorm);
+}
+
+/** A query's words and grams, computed once per index and capped at 64 plans. */
+function queryPlan(index, query) {
+  const cached = index.plans.get(query);
+  if (cached) return cached;
+  const words = [];
+  for (const word of tokens(query)) if (!words.includes(word)) words.push(word);
+  const grams = trigrams(query);
+  let norm = 0;
+  for (const count of grams.values()) norm += count * count;
+  const plan = {
+    words,
+    grams: [...grams],
+    norm: Math.sqrt(norm),
+    longest: [...grams.keys()].sort((a, b) => (grams.get(b) - grams.get(a)) || b.localeCompare(a)).slice(0, 2),
+  };
+  if (index.plans.size >= 64) index.plans.clear();
+  index.plans.set(query, plan);
+  return plan;
 }
 
 /**
@@ -588,18 +617,17 @@ function cosine(entry, queryGrams, queryNorm) {
  * document below `min` is not returned at all.
  */
 export function queryIndex(index, query = "", { limit = 8, min = MIN_SCORE } = {}) {
-  const words = tokens(query);
-  const queryGrams = trigrams(query);
-  let queryNorm = 0;
-  for (const count of queryGrams.values()) queryNorm += count * count;
-  queryNorm = Math.sqrt(queryNorm);
+  const plan = queryPlan(index, query);
+  const { words, grams: queryGrams, norm: queryNorm, longest } = plan;
   // No Map per query: a stamped score array, so a walk over the postings costs
   // no allocation and a document is stamped once however many words it shares.
-  const { scores, stamp, lens, avg, docs } = index;
+  const { scores, stamp, denoms, docs } = index;
   index.tick += 1;
   const tick = index.tick;
-  const candidates = [];
-  for (const word of new Set(words)) {
+  const candidates = index.candidates;
+  let count = 0;
+  for (let w = 0; w < words.length; w += 1) {
+    const word = words[w];
     const posting = index.postings.get(word);
     if (!posting) continue;
     const weight = index.idf.get(word) || 0;
@@ -609,41 +637,55 @@ export function queryIndex(index, query = "", { limit = 8, min = MIN_SCORE } = {
       if (stamp[at] !== tick) {
         stamp[at] = tick;
         scores[at] = 0;
-        candidates.push(at);
+        candidates[count] = at;
+        count += 1;
       }
       const tf = tfs[k];
-      scores[at] += (weight * tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * lens[at]) / (avg || 1)));
+      scores[at] += (weight * tf * (K1 + 1)) / (tf + denoms[at]);
     }
   }
-  if (candidates.length < 6) {
+  if (count < 6) {
     // Few shared words: let the letters find the rest. Two grams, intersected
     // when both exist, so a common trigram does not pull in every document.
-    const longest = [...queryGrams.keys()].sort((a, b) => (queryGrams.get(b) - queryGrams.get(a)) || b.localeCompare(a)).slice(0, 2);
     const lists = longest.map((gram) => index.gramPost.get(gram) || []);
-    const both = lists.length === 2 ? lists[0].filter((at) => lists[1].includes(at)) : [];
+    let both = [];
+    if (lists.length === 2) {
+      const second = new Set(lists[1]);
+      both = lists[0].filter((at) => second.has(at));
+    }
     const pool = both.length ? both : lists[0] || [];
-    for (const at of pool) {
+    for (let k = 0; k < pool.length; k += 1) {
+      const at = pool[k];
       if (stamp[at] !== tick) {
         stamp[at] = tick;
         scores[at] = 0;
-        candidates.push(at);
+        candidates[count] = at;
+        count += 1;
       }
     }
   }
-  if (!candidates.length) return [];
+  if (!count) return [];
   let top = 0;
-  for (const at of candidates) if (scores[at] > top) top = scores[at];
+  for (let k = 0; k < count; k += 1) if (scores[candidates[k]] > top) top = scores[candidates[k]];
   // The letters are a bonus on the documents the words already found, so only
   // the strongest 64 pay for a cosine. A tie at the end still uses the letters.
-  let shortlist = candidates;
-  if (candidates.length > 64) {
+  let short = candidates;
+  let shortCount = count;
+  if (count > 64) {
     const floor = top * 0.25;
-    shortlist = [];
-    for (const at of candidates) if (scores[at] >= floor) shortlist.push(at);
-    if (shortlist.length > 64) shortlist.length = 64;
+    short = index.shortlist;
+    shortCount = 0;
+    for (let k = 0; k < count && shortCount < 64; k += 1) {
+      const at = candidates[k];
+      if (scores[at] >= floor) {
+        short[shortCount] = at;
+        shortCount += 1;
+      }
+    }
   }
   const out = [];
-  for (const at of shortlist) {
+  for (let k = 0; k < shortCount; k += 1) {
+    const at = short[k];
     const entry = docs[at];
     const score = 0.65 * (top ? scores[at] / top : 0) + 0.35 * cosine(entry, queryGrams, queryNorm);
     if (score < min) continue;
