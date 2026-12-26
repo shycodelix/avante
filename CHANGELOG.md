@@ -211,6 +211,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- stabilize cron speed budget and absorb yocto-queue (f9cf106)
 - keep engine test suite free of tsc and allow @types/node (6faee10)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
@@ -413,6 +414,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ee9a0eb)
 - rebuild the avante engine (9059fb3)
 - rebuild the avante engine (244234f)
 - rebuild the avante engine (16b4143)
@@ -2194,4 +2196,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2883 commits scanned -->
+<!-- 2885 commits scanned -->
