@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- scope typecheck to typed gate scripts and absorb pretty-bytes (46320f9)
 - absorb parse-ms and fix timer minute carry (819b27e)
 - add append-only snooze across due logic and CLI (R-517) (18cb390)
 - add append-only snooze across wake paths and CLI (R-516) (0212503)
@@ -411,6 +412,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c2998a)
 - rebuild the avante engine (b18698b)
 - rebuild the avante engine (49a92cb)
 - rebuild the avante engine (e73b36e)
@@ -2186,4 +2188,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2875 commits scanned -->
+<!-- 2877 commits scanned -->
