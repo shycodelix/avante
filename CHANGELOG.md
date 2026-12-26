@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb path-is-absolute and reject Windows absolute paths (315e56d)
 - absorb normalize-path and fix skill checklist path escape (5a9cb35)
 - absorb is-path-inside and fix Full Access path boundaries (307d3b0)
 - absorb jsdiff 1.4.0 and fix ordered diffCard line counts and hunk patch (062b932)
@@ -398,6 +399,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dc22508)
 - rebuild the avante engine (419a4f1)
 - rebuild the avante engine (bdf2461)
 - rebuild the avante engine (c1f1ff9)
@@ -2071,4 +2073,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2728 commits scanned -->
+<!-- 2730 commits scanned -->
