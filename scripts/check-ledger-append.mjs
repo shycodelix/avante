@@ -22,7 +22,7 @@ const LEDGER_PATH = "ROADMAP_LEDGER.md";
 
 export function parseLedgerRows(text = "") {
   const rows = [];
-  for (const line of normalizeNewline(text ?? "").split("\n")) {
+  for (const line of normalizeNewline(String(text ?? "")).split("\n")) {
     if (!line.trim().startsWith("|")) continue;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     if (cells.length < 6) continue;

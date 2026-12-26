@@ -22,7 +22,7 @@ const OPEN = /^- (.*)$/;
 export function parseUnknowns(text = "") {
   const items = [];
   let current = null;
-  for (const raw of normalizeNewline(text ?? "").split("\n")) {
+  for (const raw of normalizeNewline(String(text ?? "")).split("\n")) {
     const closed = raw.match(CLOSED);
     if (closed) {
       if (current) items.push(current);
