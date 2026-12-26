@@ -395,6 +395,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4714a22)
 - rebuild the avante engine (6a3eda7)
 - rebuild the avante engine (49084ec)
 - rebuild the avante engine (abf3f19)
@@ -1298,6 +1299,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-505 no-copy guard fix (5e8101e)
 - claim R-505 by hosanna (4609f68)
 - record R-505 root-only no-copy exemption (26b6f0a)
 - close R-504 with text coercion proof (63d8f05)
@@ -1839,6 +1841,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce nested consumer copy exemption (R-505) (0aac75e)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -2045,4 +2048,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2699 commits scanned -->
+<!-- 2705 commits scanned -->
