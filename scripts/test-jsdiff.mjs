@@ -220,6 +220,8 @@ test("R-509 diffCard uses the actual unified-hunk boundaries for CR, LS, PS and 
     ["b", "a\rb", 1, 1],
     ["b", "a\u2028b", 1, 1],
     ["b", "a\u2029b", 1, 1],
+    ["a\nb", "a\rb", 1, 2],
+    ["a\rb", "a\nb", 2, 1],
     ["a\n", "a\r", 1, 1],
     ["a\r\n", "a\n", 1, 1],
     ["a\r\nb\r\n", "a\r\nb\r\nc", 1, 0],
