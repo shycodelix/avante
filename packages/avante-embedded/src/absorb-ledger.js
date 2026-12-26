@@ -6,7 +6,7 @@
    capture tools that may not be adopted until a bundle-size check passes).
    --------------------------------------------------------------------------- */
 
-import { isSafeRelativePath } from "./path-boundary.js";
+import { isSafeRelativePath } from "./path-syntax.js";
 
 export const ABSORB_LINK_COUNT = 111;
 

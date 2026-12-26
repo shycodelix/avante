@@ -16,7 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
-import { isSafeRelativePath } from "./path-boundary.js";
+import { isSafeRelativePath } from "./path-syntax.js";
 import { digest } from "./recall.js";
 import { appendRule } from "./rules-file.js";
 import { slashPath } from "./slash.js";
@@ -78,7 +78,7 @@ export function assertSelfImproveSafe(action) {
   return check;
 }
 
-export const normChangePath = (path = "") => slashPath(path).replace(/^\.\//, "").trim();
+export const normChangePath = (path = "") => typeof path === "string" ? slashPath(path).replace(/^\.\//, "").trim() : "";
 
 export function isTestPath(path = "") {
   return TEST_PATH.test(normChangePath(path));
@@ -109,8 +109,9 @@ function normalizeFile(file = {}) {
   if (typeof file === "string") {
     return { path: normChangePath(file), action: "edit", removedLines: 0, addedLines: 0, removedText: "", addedText: "", content: "" };
   }
+  const rawPath = file.path === undefined || file.path === "" ? (file.name ?? "") : file.path;
   return {
-    path: normChangePath(file.path || file.name || ""),
+    path: normChangePath(rawPath),
     action: String(file.action || "edit").toLowerCase(),
     removedLines: Number(file.removedLines || 0),
     addedLines: Number(file.addedLines || 0),

@@ -4,18 +4,15 @@ import normalizePathBase from "../../../vendor/normalize-path/index.js";
 import pathIsAbsoluteBase from "../../../vendor/path-is-absolute/index.js";
 import { isPathInside } from "./is-path-inside.js";
 
-/** True when a relative path is non-empty, not absolute and has no parent traversal segment. */
-export function isSafeRelativePath(value) {
-  const path = normalizePathBase(String(value ?? "")).trim();
-  if (!path) return false;
-  if (pathIsAbsoluteBase.posix(path) || pathIsAbsoluteBase.win32(path)) return false;
-  return !/^[A-Za-z]:/.test(path) && !path.split("/").includes("..");
-}
+import { isSafeRelativePath } from "./path-syntax.js";
+export { isSafeRelativePath };
 
 /** Resolve a relative path under root; null when it escapes, is absolute or equals the root. */
 export function resolveWithinRoot(root, target) {
   if (!isSafeRelativePath(target)) return null;
+  const path = normalizePathBase(target).trim();
+  if (pathIsAbsoluteBase.posix(path) || pathIsAbsoluteBase.win32(path)) return null;
   const base = resolve(String(root ?? ""));
-  const full = resolve(base, normalizePathBase(String(target ?? "")).trim());
+  const full = resolve(base, path);
   return full !== base && isPathInside(full, base) ? full : null;
 }
