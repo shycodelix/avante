@@ -404,6 +404,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (80c5f03)
 - rebuild the avante engine (09f8637)
 - rebuild the avante engine (3b8a377)
 - rebuild the avante engine (b48be24)
@@ -1338,6 +1339,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-515 feed export CLI (117e177)
 - claim R-515 feed export CLI (c765b18)
 - close R-514 approval inbox undo (8ecfc6a)
 - claim R-514 approval inbox undo (fe3817d)
@@ -2107,4 +2109,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2764 commits scanned -->
+<!-- 2766 commits scanned -->
