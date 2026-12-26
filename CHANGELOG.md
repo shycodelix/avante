@@ -209,6 +209,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- restore pure browser path guards and strict string types (R-518) (1c556a7)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
 - keep consumer checkout no-copy exemption root-relative (R-505) (08ab85e)
@@ -408,6 +409,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (18ec8ae)
 - rebuild the avante engine (22340ea)
 - rebuild the avante engine (758f889)
 - rebuild the avante engine (7d2b190)
@@ -1922,6 +1924,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce browser graph and malformed path regressions (R-518) (6a1eac9)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
 - reproduce nested consumer copy exemption (R-505) (0aac75e)
@@ -2136,4 +2139,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2801 commits scanned -->
+<!-- 2805 commits scanned -->
