@@ -1045,6 +1045,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at cb3eddeca28f1116dafeec4dab97700f37f13d07 under vendor/dialkit. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### jsdiff 1.4.0
+
+- Licence: BSD-3-Clause
+- Licence text: https://github.com/kpdecker/jsdiff/blob/27a750e9116e6ade6303bc24a9be72f6845e00ed/LICENSE
+- Source: https://github.com/kpdecker/jsdiff
+- Copyright: Kevin Decker
+- Modified: no
+- Added: 2026-12-26
+- Note: Whole BSD-3-Clause kpdecker/jsdiff repository at version 1.4.0 commit 27a750e9116e6ade6303bc24a9be72f6845e00ed in vendor/jsdiff with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs ordered line counts and hunk-only unified patches in diffCard (pass 76).
+
 ### jsonrepair 3.15.0
 
 - Licence: ISC

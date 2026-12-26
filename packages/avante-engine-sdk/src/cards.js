@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { lineDiff, patchHunks } from "./jsdiff.js";
 import { truncateText } from "./string-truncate.js";
 
 export const CARD_KINDS = Object.freeze(["document", "page", "picture", "chat", "signin", "approval", "shopping", "diff"]);
@@ -225,28 +226,8 @@ export function shoppingApprovalCard(request = {}, { confirmed = false } = {}) {
 export function diffCard({ path = "", before = "", after = "", patch = "" } = {}) {
   const name = oneLine(path, 400);
   if (!name) throw new Error("cards: a diff card needs a path");
-  const oldLines = String(before ?? "").split("\n");
-  const newLines = String(after ?? "").split("\n");
-  let additions = 0;
-  let deletions = 0;
-  if (String(before || "") || String(after || "")) {
-    const oldSet = new Map();
-    for (const line of oldLines) oldSet.set(line, (oldSet.get(line) || 0) + 1);
-    let kept = 0;
-    for (const line of newLines) {
-      const left = oldSet.get(line) || 0;
-      if (left > 0) {
-        kept += 1;
-        oldSet.set(line, left - 1);
-      }
-    }
-    additions = Math.max(0, newLines.length - kept);
-    deletions = Math.max(0, oldLines.length - kept);
-  }
-  const body = String(patch || "").trim() || [
-    ...oldLines.filter(Boolean).map((line) => `- ${line}`),
-    ...newLines.filter(Boolean).map((line) => `+ ${line}`),
-  ].join("\n");
+  const { additions, deletions } = lineDiff(before, after);
+  const body = String(patch || "").trim() || patchHunks(name, before, after);
   return base("diff", {
     title: name,
     path: name,

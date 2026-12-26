@@ -61,7 +61,7 @@ const PARTS = [
   // speak, and the tauri proof has to name each way out.
   { id: "guards-ci", command: "node", args: ["--test", "scripts/test-ci-diagnostics.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
-  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs", "scripts/test-ledger-append.mjs", "scripts/test-dead-export-sweep.mjs", "scripts/test-text-coercion.mjs"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs", "scripts/test-ledger-append.mjs", "scripts/test-dead-export-sweep.mjs", "scripts/test-text-coercion.mjs", "scripts/test-jsdiff.mjs"] },
   { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
   { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
   { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },

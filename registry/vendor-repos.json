@@ -73710,6 +73710,45 @@
       },
       "count": 40,
       "bytes": 529431
+    },
+    {
+      "name": "jsdiff",
+      "repo": "https://github.com/kpdecker/jsdiff",
+      "branch": "master",
+      "commit": "27a750e9116e6ade6303bc24a9be72f6845e00ed",
+      "version": "1.4.0",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "cfb53bdc2e2a6e9bc27b0556db7346077fa2c9e0c6ae78bf192cef8e453a2db5",
+      "folder": "vendor/jsdiff",
+      "date": "2026-12-26",
+      "note": "Whole BSD-3-Clause kpdecker/jsdiff repository at version 1.4.0 commit 27a750e9116e6ade6303bc24a9be72f6845e00ed in vendor/jsdiff with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs ordered line counts and hunk-only unified patches in diffCard (pass 76).",
+      "files": {
+        ".gitignore": "39f82d107e076606fbecdcd95e60552698f834d6ebc0435304bd5a89bfb32eab",
+        ".jshintrc": "02f13be227b3dda866d9cd541455ff37f7d953a602a145a45ee6f7b7947c3cc4",
+        ".travis.yml": "e36b9b52fccb8114b8b8b13bdfbaa87342b07bda069b517ca34db9f85adaa3e3",
+        "AVANTE-PROVENANCE.md": "00ba9923e5ffa4f5004c6598983978a9bfd5044e36c3776760185583891ed33f",
+        "LICENSE": "cfb53bdc2e2a6e9bc27b0556db7346077fa2c9e0c6ae78bf192cef8e453a2db5",
+        "README.md": "91498d596451e67648ae0bb0af13c3e3c8629c15ce73e2f9856e9e2ee468dcf6",
+        "bower.json": "45beb3d79df90d6939a56ba79552e29ad413f0063ecf1ee8a2f9f5f708972971",
+        "component.json": "c9139082793d489093af4707a09a811d0c7b1ba3565b08b0f794e2667b8dac36",
+        "diff.js": "5ce4ca56e00c7a912819273b5762f966d0b8052732019236370c2c8032241849",
+        "examples/node_example.js": "ca4ffd7b238c1acb3edee72308deea76d5b69ea51241866b13e020a31c454bb4",
+        "examples/web_example.html": "680bac2fb90a74a7c6cdb6b638b99886b57fcd5ece53cb1153d6247965af0ff2",
+        "images/node_example.png": "f8d45fa3ca8cbd6e226e9098d09f96bc235d46021f93c4a667dd3d97aecbbd19",
+        "images/web_example.png": "b6459370014c0ff116c74d3095e432bf88bec1ef804bf081c3044d8f5d79c6d2",
+        "index.html": "94198eef99d90325eb5ec18704fcc91f71c1bdd15b295bb7f7511a25ffc4c74e",
+        "package.json": "ea0d74d62b0f9be02001961753dd0080c768dfe0feb09403c067f88748ddb76c",
+        "release-notes.md": "2dec43c2cd652ea9e5279af62cbb680e68da7935e05b4b97d8e7cf9e88a406e7",
+        "style.css": "1f3f6124e285dfde957a73872ba6f9c5da3872d2c2534c81233b659fb2c6d779",
+        "test/applyPatch.js": "98ec2d887a93ddc5d79b45aeec1c2fa904e15d3b09be220cc3380f58ba7bc3d7",
+        "test/canonicalize.js": "cdbb968e12e73a9dc8d470c77b6b668de947acf37298e52bb47b95c2164ba7c1",
+        "test/createPatch.js": "b8541954f79830a798bdcefe720a8f790821ae691bc48979f02fd1b508924ba8",
+        "test/diffTest.js": "d125f55c8205fe50e1c4371836023d54de623abfe7ac476dd0309edac92878d8",
+        "test/mocha.opts": "d98ed20f64cd0c5c6989b680054358b2e80b7de8bbb666f33bec3ad97ff9725e"
+      },
+      "count": 22,
+      "bytes": 122374
     }
   ]
 }

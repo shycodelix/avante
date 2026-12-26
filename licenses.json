@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
+      "name": "Kanda Afterlight • west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Ga\u00ebtan Renaudeau",
+      "copyright": "Gaëtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -2149,6 +2149,21 @@
       "note": "Whole MIT mathiasbynens/he repository at version 2.0.0 commit ab02411089036b31ddc6ec20def9a8712be41622 in vendor/he with LICENSE-MIT.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the six-entity replace chain in packages/feed/index.js stripTags with full named and numeric HTML character reference decoding (pass 68).",
       "paths": [
         "vendor/he/"
+      ]
+    },
+    {
+      "id": "jsdiff",
+      "name": "jsdiff 1.4.0",
+      "kind": "code",
+      "licence": "BSD-3-Clause",
+      "licenceUrl": "https://github.com/kpdecker/jsdiff/blob/27a750e9116e6ade6303bc24a9be72f6845e00ed/LICENSE",
+      "source": "https://github.com/kpdecker/jsdiff",
+      "copyright": "Kevin Decker",
+      "modified": false,
+      "added": "2026-12-26",
+      "note": "Whole BSD-3-Clause kpdecker/jsdiff repository at version 1.4.0 commit 27a750e9116e6ade6303bc24a9be72f6845e00ed in vendor/jsdiff with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs ordered line counts and hunk-only unified patches in diffCard (pass 76).",
+      "paths": [
+        "vendor/jsdiff/"
       ]
     }
   ]
