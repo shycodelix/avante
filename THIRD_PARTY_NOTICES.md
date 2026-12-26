@@ -1275,6 +1275,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-26
 - Note: Whole MIT jkroso/parse-duration repository at version 2.2.1 tag v2.2.1 commit 94a09d1c951f75b29c99c9d9d7cca806cf3e292c in vendor/parse-duration with License and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Parses human duration strings for relative Manila reminder times (pass 80).
 
+### parse-ms 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/parse-ms/blob/c065907a36031d0ec5eadd99d93d5a4caf48c376/license
+- Source: https://github.com/sindresorhus/parse-ms
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT parse-ms repository at version 5.0.0 commit c065907a36031d0ec5eadd99d93d5a4caf48c376 in vendor/parse-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written timer decomposition in panel.js formatTimer (pass 97).
+
 ### path-is-absolute 2.0.0
 
 - Licence: MIT
