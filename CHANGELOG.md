@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
@@ -213,6 +213,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 - stabilize cron speed budget and absorb yocto-queue (f9cf106)
 - keep engine test suite free of tsc and allow @types/node (6faee10)
+- protect known relocated state aliases for R-528 (c907bf3)
+- protect R-528 export destinations (1c6b4fd)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
 - align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
@@ -414,6 +416,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (85cdcca)
 - rebuild the avante engine (4307608)
 - rebuild the avante engine (ee9a0eb)
 - rebuild the avante engine (9059fb3)
@@ -1407,6 +1410,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 - close R-533 cron budget and R-534 yocto-queue absorb (639f6be)
 - close R-531 typecheck and R-532 pretty-bytes absorb (464ccd9)
+- record R-528 relocated state protection (861cb60)
+- record R-528 export protection (b8bc87f)
 - claim R-528 by hosanna (2a19b3d)
 - close R-530 parse-ms absorb and timer carry (0fcc320)
 - close pin rows R-286..R-380 with fresh drift proof (d88dde1)
@@ -1979,6 +1984,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- cover relocated known Ava state for R-528 (8ba45c2)
+- reproduce R-528 protected export corruption (7ca6bd3)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
 - reproduce nested consumer copy exemption (R-505) (0aac75e)
@@ -2198,4 +2205,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2887 commits scanned -->
+<!-- 2897 commits scanned -->
