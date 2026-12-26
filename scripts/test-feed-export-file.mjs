@@ -224,7 +224,7 @@ function exportCli(root, output, force = false, { cli = CLI, cwd = root, format 
 
 function fileSnapshot(path) {
   let st;
-  try { st = lstatSync(path); } catch (error) {
+  try { st = lstatSync(path, { bigint: true }); } catch (error) {
     if (error.code === "ENOENT") return null;
     throw error;
   }
@@ -316,7 +316,7 @@ test("R-528 refuses target hardlinks without corrupting journal or aliases", t =
   const link = join(f.root, "exports", "hardlink.md");
   if (!tryLink(t, () => linkSync(f.journalPath, link))) return;
   const before = [fileSnapshot(f.journalPath), fileSnapshot(link)];
-  assert.equal(before[0].nlink, 2);
+  assert.equal(before[0].nlink, 2n);
   const ordinary = exportCli(f.root, link);
   const forced = exportCli(f.root, link, true);
   assertProtectedExport(forced, link);
@@ -445,8 +445,31 @@ test("R-528 preserves exact stdout/projected bytes, CWD-relative and absolute al
     const after = fileSnapshot(path);
     assert.equal(after.ino, previous.ino);
     assert.equal(after.mode, previous.mode);
-    assert.equal(after.nlink, 1);
+    assert.equal(after.nlink, 1n);
     assert.equal(after.bytes.toString("utf8"), expected);
     assert.deepEqual(fileSnapshot(f.journalPath), journalBefore);
   }
 }));
+
+// A protected path with unresolved existing metadata is not a safe exception.
+test("R-528 fails closed on a dangling protected metadata link", t => withExportFixture(f => {
+  const link = join(f.root, ".env.local"), referent = join(f.scratch, "unresolved-config"), output = join(f.scratch, "allowed.md");
+  if (!tryLink(t, () => symlinkSync(referent, link, "file"))) return;
+  const before = fileSnapshot(link), journalBefore = fileSnapshot(f.journalPath);
+  assertProtectedExport(exportCli(f.root, output), "unresolved protected metadata");
+  assert.equal(fileSnapshot(output), null);
+  assert.equal(fileSnapshot(referent), null);
+  assert.deepEqual(fileSnapshot(link), before);
+  assert.deepEqual(fileSnapshot(f.journalPath), journalBefore);
+}));
+
+test("R-528 rejects Windows alternate data stream spelling before opening a named config", t => {
+  if (process.platform !== "win32") { t.skip("Windows alternate data streams are unavailable on this host"); return; }
+  withExportFixture(f => {
+    const path = join(f.root, "status.json");
+    writeFileSync(path, "SYNTHETIC KEEP\n");
+    const before = fileSnapshot(path);
+    assertProtectedExport(exportCli(f.root, `${path}::$DATA`, true), "Windows default data stream alias");
+    assert.deepEqual(fileSnapshot(path), before);
+  });
+});

@@ -17,8 +17,8 @@
    the feed journal is written; a feed is data, never an instruction.
    --------------------------------------------------------------------------- */
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -36,6 +36,7 @@ import {
 import { LESSONS_JOURNAL_PATH } from "../packages/avante-engine-sdk/src/lessons.js";
 import { ANDREW_RULES_PATH } from "../packages/avante-engine-sdk/src/rules-file.js";
 import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
+import { writeFeedExport } from "./lib/feed-export-target.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -153,9 +154,9 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
       const wanted = status.trim().toLowerCase();
       const count = feeds.filter((feed) => feed && typeof feed === "object" && (!wanted || feed.status === wanted)).length;
       try {
-        writeFileSync(resolve(output), content, { encoding: "utf8", flag: force ? "w" : "wx" });
+        writeFeedExport(output, content, { root, defaultRoot: ROOT, force });
       } catch (error) {
-        if (error && error.code === "EEXIST") {
+        if (!force && error && error.code === "EEXIST") {
           stderr(`ava-feed: ${output} already exists; use --force to overwrite`);
           return 1;
         }

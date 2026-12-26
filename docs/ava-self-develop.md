@@ -93,10 +93,20 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   the live feed records (version 1, count and feeds with their data flags).
   Results keep saved order, and an invalid format or status is refused.
 - Add `--output <file>` to write the same Markdown or JSON bytes to a file and
-  print `wrote N feed(s) to <file>`. An existing target is refused unless
-  `--force` is also given, format and status are validated before the target is
-  touched, `--force` without `--output` and `--output` without a path are
-  refused, and the feed journal is never changed.
+  print `wrote N feed(s) to <file>`. An existing ordinary regular file is refused
+  unless `--force` is also given; even with force, a new file is created
+  exclusively and an existing file must be single-linked and verified before
+  truncation. Format and status are validated before the target is touched;
+  `--force` without `--output` and `--output` without a path are refused.
+  Use a dedicated export path (absolute or relative to the working directory).
+  Export refuses the effective Ava root's and default checkout's `memory/`,
+  `plans/`, `.internal/`, `.git/`, rules and named root config paths, even
+  if absent. Existing parent aliases, relocated protected directory roots and
+  known journal/config referents are checked. Target symlinks, hardlinks and
+  nonregular files (including Windows alternate streams) are refused. If
+  protected-path inspection cannot resolve existing metadata, export fails
+  closed. These are stable-filesystem checks, not an OS sandbox or a recursive
+  arbitrary symlink-graph or concurrent-race guarantee.
 - A feed starts `new`. `/feed review <id>` (or `ava-feed review <id>`, or
   `POST /api/feed/review`) marks it `reviewed`; `/feed reject <id>` marks it
   `rejected`. Only `reviewed` feeds enter the knowledge index. A verdict is
