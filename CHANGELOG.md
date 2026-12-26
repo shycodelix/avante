@@ -383,6 +383,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Refactors
 
+- route remaining CRLF readers through normalize-newline and skip .consumers in copy guard (efa0913)
 - use vendored escape-html in remaining renderers (R-501) (46ea0d5)
 - keep escape-html adapter compact (a907533)
 - the rules move out of the design lint and into the gate (69bc553)
@@ -391,6 +392,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4d6f947)
 - rebuild the avante engine (ee7e76c)
 - rebuild the avante engine (7ac44b6)
 - rebuild the avante engine (aec015d)
@@ -2012,4 +2014,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2667 commits scanned -->
+<!-- 2669 commits scanned -->
