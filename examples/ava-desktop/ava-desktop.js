@@ -2,7 +2,7 @@
    All data below is sample data; the layout and rules come from
    `packages/avante-engine-sdk/src/ava-desktop.js`. No network, no key. */
 
-import { DESKTOP_TABS, desktopView } from "../../packages/avante-engine-sdk/src/ava-desktop.js";
+import { DESKTOP_TABS, desktopView, toggleCronJob } from "../../packages/avante-engine-sdk/src/ava-desktop.js";
 import { VIDEO_SKILL_BOT } from "../../packages/avante-engine-sdk/src/video-edit.js";
 import { attachEditorKeys, createClipEditor, editorView } from "../../packages/avante-engine-sdk/src/editor-shortcuts.js";
 
@@ -17,7 +17,7 @@ const SESSIONS = [
   { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: NOW - 12 * 60000 },
 ];
 
-const JOBS = [
+let JOBS = [
   { id: "morning", title: "Morning look", schedule: "0 8 * * *", lastRun: "2026-12-16 08:00" },
   { id: "watch-tests", title: "Report a red test", schedule: "*/30 * * * *", paused: true },
 ];
@@ -303,7 +303,21 @@ function render() {
   const cron = $("cron");
   cron.replaceChildren(...view.cron.map((job) => {
     const li = document.createElement("li");
-    li.textContent = `${job.title} — ${job.schedule} — ${job.state}`;
+    li.className = "ava-cron-row";
+    const text = document.createElement("span");
+    text.textContent = job.line;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "ava-cron-toggle";
+    toggle.textContent = job.toggleLabel;
+    toggle.dataset.job = job.id;
+    toggle.setAttribute("aria-pressed", String(job.paused));
+    toggle.title = job.paused ? "Resume this cron job" : "Pause this cron job";
+    toggle.addEventListener("click", () => {
+      JOBS = toggleCronJob(JOBS, job.id);
+      render();
+    });
+    li.append(text, toggle);
     return li;
   }));
 

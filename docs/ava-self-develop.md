@@ -76,7 +76,10 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
 - Every feed is one line in `memory/feeds.jsonl` (append-only) with source
   surface and location, date, licence, a short summary, the redacted words and
   a digest. It is stored as data: `data: true`, `instruction: false`;
-  instruction-like text is flagged and never followed.
+  instruction-like text is flagged and never followed. A flagged feed says so:
+  the save or duplicate reply carries a warning, `/feed list` and
+  `feedListLines()` mark the row ` · flagged`, and `feedTurn()`, `feedCommand()`
+  and `POST /api/feed` return `flagged: true`; normal feeds return `flagged: false`.
 - Secrets are scrubbed before the line is written: keys, tokens, passwords,
   card-shaped numbers and emails. The original value is never stored or
   returned.

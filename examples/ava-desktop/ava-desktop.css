@@ -158,6 +158,12 @@ html, body {
 }
 .ava-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .ava-card li { border-bottom: 1px dashed var(--px-line); padding: 3px 0; font-size: 12px; }
+.ava-cron-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ava-cron-row span { flex: 1; }
+.ava-cron-toggle { border: 2px solid var(--px-ink); border-radius: 0; background: var(--px-face-2); color: var(--px-ink); padding: 2px 6px; font-family: var(--font-micro), monospace; font-size: 10px; cursor: pointer; }
+.ava-cron-toggle:hover { background: var(--px-tang); }
+.ava-cron-toggle:active { transform: translate(1px, 1px); }
+.ava-cron-toggle:focus-visible { outline: 2px solid var(--px-tang); outline-offset: 2px; }
 .ava-picker select {
   width: 100%;
   border: 2px solid var(--px-ink);

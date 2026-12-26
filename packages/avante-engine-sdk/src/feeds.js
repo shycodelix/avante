@@ -267,7 +267,7 @@ export function parsePlainFeedIntent(input = "") {
 export function feedListLines(feeds = [], { limit = 20 } = {}) {
   if (!Array.isArray(feeds) || !feeds.length) return ["no feeds yet"];
   return feeds.slice(0, Math.max(1, limit)).map((feed) =>
-    `${feed.id} · ${feed.status} · ${feed.kind} · ${feed.day || "no date"} · ${feed.licence} · ${feed.source.surface}:${feed.source.where} · ${feed.summary}`,
+    `${feed.id} · ${feed.status} · ${feed.kind}${feed.flagged ? " · flagged" : ""} · ${feed.day || "no date"} · ${feed.licence} · ${feed.source.surface}:${feed.source.where} · ${feed.summary}`,
   );
 }
 
@@ -321,8 +321,12 @@ export function exportFeeds(feeds = [], { format = "markdown", status = "" } = {
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
+function flaggedNote(feed) {
+  return feed && feed.flagged ? " Flagged as instruction-like data; it is never followed." : "";
+}
+
 function replyForFeed(feed) {
-  return `saved ${feed.id} as ${feed.kind} (${feed.status}), licence ${feed.licence}, from ${feed.source.surface}; only reviewed feeds feed answers.`;
+  return `saved ${feed.id} as ${feed.kind} (${feed.status}), licence ${feed.licence}, from ${feed.source.surface}; only reviewed feeds feed answers.${flaggedNote(feed)}`;
 }
 
 /**
@@ -341,7 +345,7 @@ export function feedCommand(input = {}, {
   meta = {},
 } = {}) {
   const rules = rulesBlock(rulesText);
-  const base = { handled: false, ok: false, command: "", reply: "", journal, lessonJournal: lessons, feed: null, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
+  const base = { handled: false, ok: false, command: "", reply: "", journal, lessonJournal: lessons, feed: null, flagged: false, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
   const rulesCmd = rulesCommand(input, { rulesText, secrets, day });
   if (rulesCmd.handled) {
     return {
@@ -382,7 +386,8 @@ export function feedCommand(input = {}, {
           command: "feed",
           journal: out.text,
           feed: out.feed,
-          reply: `${out.id} is ${out.status}${out.created ? "" : " (already marked)"}.`,
+          flagged: Boolean(out.feed?.flagged),
+          reply: `${out.id} is ${out.status}${out.created ? "" : " (already marked)"}.${flaggedNote(out.feed)}`,
         };
       } catch (error) {
         return { ...base, handled: true, ok: false, command: "feed", reply: String(error?.message || error) };
@@ -401,7 +406,8 @@ export function feedCommand(input = {}, {
         command,
         journal: out.text,
         feed: out.feed,
-        reply: out.duplicate ? `already saved as ${out.id}.` : replyForFeed(out.feed),
+        flagged: Boolean(out.feed?.flagged),
+        reply: out.duplicate ? `already saved as ${out.id}.${flaggedNote(out.feed)}` : replyForFeed(out.feed),
       };
     } catch (error) {
       return { ...base, handled: true, ok: false, command, reply: String(error?.message || error) };
@@ -419,7 +425,8 @@ export function feedCommand(input = {}, {
         command: "feed",
         journal: out.text,
         feed: out.feed,
-        reply: out.duplicate ? `already saved as ${out.id}.` : replyForFeed(out.feed),
+        flagged: Boolean(out.feed?.flagged),
+        reply: out.duplicate ? `already saved as ${out.id}.${flaggedNote(out.feed)}` : replyForFeed(out.feed),
       };
     } catch (error) {
       return { ...base, handled: true, ok: false, command: "feed", reply: String(error?.message || error) };
@@ -444,6 +451,7 @@ export function feedTurn({ surface = "cli", text = "", journal = "", lessons = "
       reply: "what should I feed you? add words, a link, a repo, a path or a summary.",
       journal,
       feed: null,
+      flagged: false,
       rulesRead: Boolean(String(rulesText || "").trim()),
       rulesBlock: rules,
       surface,
@@ -457,9 +465,10 @@ export function feedTurn({ surface = "cli", text = "", journal = "", lessons = "
       handled: true,
       ok: true,
       command: "feed",
-      reply: added.duplicate ? `already saved as ${added.id}.` : replyForFeed(added.feed),
+      reply: added.duplicate ? `already saved as ${added.id}.${flaggedNote(added.feed)}` : replyForFeed(added.feed),
       journal: added.text,
       feed: added.feed,
+      flagged: Boolean(added.feed?.flagged),
       rulesRead: Boolean(String(rulesText || "").trim()),
       rulesBlock: rules,
       surface,
@@ -474,6 +483,7 @@ export function feedTurn({ surface = "cli", text = "", journal = "", lessons = "
       reply: String(error?.message || error),
       journal,
       feed: null,
+      flagged: false,
       rulesRead: Boolean(String(rulesText || "").trim()),
       rulesBlock: rules,
       surface,
@@ -536,7 +546,7 @@ export function feedApiRequest(request = {}, { journal = "", lessons = "", day =
     if (!text) return envelope(400, { error: "a feed needs text, a url, a repo or a path" });
     try {
       const out = addFeed(journal, { ...body, text, surface: body.surface || "api" }, { day, surface: "api", secrets });
-      return envelope(out.created ? 201 : 200, { id: out.id, feed: out.feed, duplicate: out.duplicate, reply: out.duplicate ? `already saved as ${out.id}.` : replyForFeed(out.feed) }, out.text);
+      return envelope(out.created ? 201 : 200, { id: out.id, feed: out.feed, duplicate: out.duplicate, flagged: Boolean(out.feed?.flagged), reply: out.duplicate ? `already saved as ${out.id}.${flaggedNote(out.feed)}` : replyForFeed(out.feed) }, out.text);
     } catch (error) {
       return envelope(400, { error: String(error?.message || error) });
     }

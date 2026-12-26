@@ -86,9 +86,17 @@ paused`, `--status snoozed` or `--status stopped`, and/or `--kind order|schedule
 command|app|job`, to show only matching watchers. When a filter is used, one
 summary line says how many watchers matched out of the total, for example `4 of
 7 watcher(s) match status active.` The status precedence is stopped, then
-paused, then snoozed (until its Manila time passes), then active. Plain `--list`
-keeps its old output, and filtered `--list` never writes the journal. An
-unknown or missing filter value exits 2 and changes nothing.
+paused, then snoozed (until its Manila time passes), then active. Plain and
+filtered `--list` show the last fire when a watcher has one, and never write
+the journal. An unknown or missing filter value exits 2 and changes nothing.
+
+## Last fire in the watcher list
+
+`watcherState()` keeps `lastFire` on each watcher: the latest `fire` line's
+`day`, `slot` and `detail`, or `null` when it has never fired. `describeWatcher()`
+and `--list` show `last <day> — <detail>` before the prompt, cut to one short
+line. The full `fired` slot list and the stored fire lines are unchanged; a
+watcher with no fire has no last segment.
 
 ## What a woken run gets
 

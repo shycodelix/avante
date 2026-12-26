@@ -8,7 +8,8 @@ fonts, icon sets and capture/generative tools that wait for a bundle-size check.
 
 - **Panel model** — `packages/avante-engine-sdk/src/panel.js`: tool-call cards
   (timer, status, escaped HTML) and a yes/no approval inbox with undo for
-  approved items marked undoable. Modes follow
+  approved items marked undoable and reopen for denied items; `approvalAction`
+  dispatches every rendered button to its state transition. Modes follow
   openai/codex: `suggest`, `auto-edit`, `full-auto`. Site UI patch:
   `patches/absorb-repos/0001/`.
 - **Ava bot inbox** — `scripts/bot-task.mjs` adds an inbox item and bot text
@@ -76,7 +77,7 @@ or over-budget measurement, or a non-permissive licence.
    - `og-card.mjs` main guard compared `basename` to a full path so the CLI did
      nothing: fixed; CLI test fails on the old guard.
    - Also property-tested: candidates never adopt over budget / unmeasured /
-     restricted; timers never go backwards; approval decisions are final; cue
+     restricted; timers never go backwards; approval decisions change only by an explicit undo or reopen; cue
      splitting keeps words and monotonic times; high scores stay sorted/top 10;
      OG titles cannot inject markup.
 4. **Invariants.**

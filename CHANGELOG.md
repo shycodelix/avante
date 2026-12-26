@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
@@ -409,6 +409,24 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e2a6a1c)
+- rebuild the avante engine (287c43b)
+- rebuild the avante engine (86859ab)
+- rebuild the avante engine (af48ca8)
+- rebuild the avante engine (aa7e44d)
+- rebuild the avante engine (117fa6d)
+- rebuild the avante engine (cdbf29b)
+- rebuild the avante engine (835a1cf)
+- rebuild the avante engine (0eadc4a)
+- rebuild the avante engine (6e16bfc)
+- rebuild the avante engine (ee34af7)
+- rebuild the avante engine (7f9795e)
+- rebuild the avante engine (7865a87)
+- rebuild the avante engine (d9ca560)
+- rebuild the avante engine (7316c2f)
+- rebuild the avante engine (b3941ce)
+- rebuild the avante engine (f8811af)
+- rebuild the avante engine (3cbbb8d)
 - rebuild the avante engine (00bdf59)
 - rebuild the avante engine (1c3dc58)
 - rebuild the avante engine (5456e73)
@@ -1364,6 +1382,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- reconcile R518 with current master before release (11bfb68)
 - regenerate release notes for R-518 (7dc8c56)
 - claim R-518 by hosanna (0bb1e45)
 - queue R-518 browser-safe path validation (31a53c5)
@@ -2146,4 +2165,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2822 commits scanned -->
+<!-- 2859 commits scanned -->

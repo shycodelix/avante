@@ -184,10 +184,11 @@ export function watcherState(text = "") {
   for (const line of body ? body.split("\n") : []) {
     if (!line) continue;
     if (line.startsWith('{"kind":"fire"')) {
-      const id = peek(line, "id");
+      const record = JSON.parse(line);
+      const id = record.id;
       if (!id) continue;
       if (!firedBy.has(id)) firedBy.set(id, []);
-      firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
+      firedBy.get(id).push({ slot: String(record.slot ?? ""), detail: String(record.detail ?? ""), day: String(record.day ?? "") });
     } else if (line.startsWith('{"kind":"stop"')) {
       stopped.add(peek(line, "id"));
     } else if (line.startsWith('{"kind":"pause"')) {
@@ -209,10 +210,13 @@ export function watcherState(text = "") {
   }
   return [...live.values()].map((record) => {
     const tuned = { ...record, ...(tunes.get(record.id) || {}) };
+    const fires = firedBy.get(record.id) || [];
+    const last = fires[fires.length - 1];
     return {
       ...tuned,
       watch: tuned.kind,
-      fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
+      fired: fires.map((entry) => entry.slot),
+      lastFire: last ? { ...last } : null,
       cancelled: stopped.has(record.id),
       paused: paused.has(record.id) && !stopped.has(record.id),
       snoozedUntil: snoozedUntil.get(record.id) || 0,
@@ -625,7 +629,12 @@ export function describeWatcher(watcher, now = Date.now()) {
   const hold = Number(watcher.snoozedUntil) || 0;
   const state = status === "stopped" ? "stopped" : status === "paused" ? "paused" : status === "snoozed" ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : watcher.once ? "once" : "repeating";
   const fires = watcher.fired.length;
-  return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
+  const last = watcher.lastFire;
+  const lastSummary = last
+    ? [last.day || last.slot || "", String(last.detail ?? "")].map((part) => String(part).replace(/\s+/g, " ").trim()).filter(Boolean).join(" — ")
+    : "";
+  const lastText = lastSummary ? ` · last ${cutTextAt(lastSummary, 96)}` : "";
+  return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s)${lastText} · ${watcher.prompt}`;
 }
 
 /* ------------------------------------------------------------- the command --- */

@@ -296,15 +296,29 @@ export function nextCronSlot(expression, instant, limitDays = 400) {
     // A day the line does not name is skipped whole, an hour it does not name is
     // skipped whole: only the minutes inside a named hour are looked at one by one.
     if (!dayMatches) {
-      at += DAY_MS - (at % DAY_MS);
+      at += DAY_MS - ((at + OFFSET_MS) % DAY_MS);
       continue;
     }
     if (!sets[1].has(f.hour)) {
-      at += 3600000 - (at % 3600000);
+      let nextHour = -1;
+      for (let hour = f.hour + 1; hour < 24; hour += 1) {
+        if (sets[1].has(hour)) {
+          nextHour = hour;
+          break;
+        }
+      }
+      at += ((nextHour === -1 ? 24 : nextHour) - f.hour) * 3600000 - f.minute * MINUTE_MS;
       continue;
     }
     if (!sets[0].has(f.minute)) {
-      at += MINUTE_MS;
+      let nextMinute = -1;
+      for (let minute = f.minute + 1; minute < 60; minute += 1) {
+        if (sets[0].has(minute)) {
+          nextMinute = minute;
+          break;
+        }
+      }
+      at += ((nextMinute === -1 ? 60 : nextMinute) - f.minute) * MINUTE_MS;
       continue;
     }
     return at;

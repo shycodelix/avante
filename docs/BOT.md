@@ -43,7 +43,9 @@ not lose them and the public feed stays build metadata only.
 ## Jobs
 
 `/jobs` lists the schedule. `/jobs add <cron> <prompt>`, `/jobs pause <id>`,
-`/jobs resume <id>` and `/jobs rm <id>` change it. The schedule is
+`/jobs resume <id>` and `/jobs rm <id>` change it. Every job id is unique in the
+schedule; `/jobs add` picks the first unused positive id, so removing a job and
+adding another never reuses a live id. The schedule is
 `plans/jobs.json`, committed, because a serverless route cannot commit and a CI
 job cannot keep a gitignored file. The `Bot jobs` workflow applies a change.
 
