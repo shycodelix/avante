@@ -225,16 +225,33 @@ export function cronJobsList(jobs = [], now = Date.now()) {
     const paused = Boolean(job.paused || job.enabled === false);
     const nextAt = paused || !schedule ? 0 : nextCronSlot(schedule, Number(now) + 1000);
     const state = paused ? "paused" : nextAt ? `next ${manilaStamp(nextAt).slice(0, 16).replace("T", " ")} Manila` : "no next slot";
+    const title = clean(job.title || job.prompt || id, 120);
+    const lastRun = job.lastRun ? clean(job.lastRun, 40) : "";
+    const lastRunText = lastRun ? `last run ${lastRun}` : "never run";
     return {
       id,
-      title: clean(job.title || job.prompt || id, 120),
+      title,
       schedule,
       paused,
       nextAt,
       next: nextAt ? manilaStamp(nextAt) : "",
       state,
-      lastRun: job.lastRun ? clean(job.lastRun, 40) : "",
+      lastRun,
+      lastRunText,
+      toggleLabel: paused ? "Resume" : "Pause",
+      toggleAction: "toggle_cron",
+      line: `${title} — ${schedule} — ${state} — ${lastRunText}`,
     };
+  });
+}
+
+/** Flip one job between paused and running without mutating the input list. */
+export function toggleCronJob(jobs = [], id = "") {
+  const target = String(id ?? "");
+  return (Array.isArray(jobs) ? jobs : []).map((job) => {
+    if (!job || typeof job !== "object" || String(job.id ?? "") !== target) return job;
+    const paused = Boolean(job.paused || job.enabled === false);
+    return { ...job, paused: !paused, ...(job.enabled !== undefined ? { enabled: paused } : {}) };
   });
 }
 
