@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add saved-feed search to handler and CLI (R-513) (b1ff390)
 - add tomorrow and weekday times to Ava reminders (312cb80)
 - absorb parse-duration and accept relative reminder times (a394524)
 - absorb path-is-absolute and reject Windows absolute paths (315e56d)
@@ -401,6 +402,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fb830c3)
 - rebuild the avante engine (a68925b)
 - rebuild the avante engine (f8a3bfa)
 - rebuild the avante engine (c7456e0)
@@ -2093,4 +2095,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2750 commits scanned -->
+<!-- 2752 commits scanned -->
