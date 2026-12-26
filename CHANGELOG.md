@@ -210,6 +210,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- protect known relocated state aliases for R-528 (074ce5a)
 - protect R-528 export destinations (503b1d8)
 - restore pure browser path guards and strict string types (R-518) (6522b14)
 - align diffCard counts with LF-delimited unified hunks (R-509) (daab653)
@@ -1395,6 +1396,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-528 export protection (1ecf1b8)
 - claim R-528 by hosanna (2a19b3d)
 - close R-530 parse-ms absorb and timer carry (0fcc320)
 - close pin rows R-286..R-380 with fresh drift proof (d88dde1)
@@ -1967,6 +1969,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- cover relocated known Ava state for R-528 (67ed811)
 - reproduce R-528 protected export corruption (f9acb1e)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
@@ -2184,4 +2187,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2873 commits scanned -->
+<!-- 2876 commits scanned -->
