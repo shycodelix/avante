@@ -416,6 +416,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (85cdcca)
 - rebuild the avante engine (4307608)
 - rebuild the avante engine (ee9a0eb)
 - rebuild the avante engine (9059fb3)
@@ -1407,6 +1408,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-533 cron budget and R-534 yocto-queue absorb (639f6be)
 - close R-531 typecheck and R-532 pretty-bytes absorb (464ccd9)
 - record R-528 relocated state protection (861cb60)
 - record R-528 export protection (b8bc87f)
@@ -2203,4 +2205,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2894 commits scanned -->
+<!-- 2897 commits scanned -->
