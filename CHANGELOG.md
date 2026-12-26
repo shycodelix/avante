@@ -207,6 +207,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- align diffCard counts with LF-delimited unified hunks (R-509) (ef16b80)
 - keep consumer checkout no-copy exemption root-relative (R-505) (08ab85e)
 - restore pre-R502 String coercion before normalizeNewline (R-504) (8d07f6e)
 - restore dead-export check, delete 3 dead exports, name 18 consumer exports (R-503) (43cd35d)
