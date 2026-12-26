@@ -396,6 +396,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e5ed7d7)
 - rebuild the avante engine (537fc37)
 - rebuild the avante engine (4714a22)
 - rebuild the avante engine (6a3eda7)
@@ -1301,6 +1302,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-506 jsdiff absorb and diffCard fix with proofs (76b8da9)
 - record R-505 no-copy guard fix (5e8101e)
 - claim R-505 by hosanna (4609f68)
 - record R-505 root-only no-copy exemption (26b6f0a)
@@ -2050,4 +2052,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2707 commits scanned -->
+<!-- 2709 commits scanned -->
