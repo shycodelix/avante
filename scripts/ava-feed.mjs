@@ -10,6 +10,7 @@
      node scripts/ava-feed.mjs review fe-0001 | reject fe-0001
      node scripts/ava-feed.mjs list [--status reviewed]
      node scripts/ava-feed.mjs search <words>
+     node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed]
      echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/ava-feed.mjs api
 
    Every entry reads docs/andrew-rules.md first. Secrets are redacted before
@@ -27,6 +28,7 @@ import {
   feedApiRequest,
   feedListLines,
   feedState,
+  exportFeeds,
   feedTurn,
   reviewFeed,
   searchFeeds,
@@ -46,7 +48,7 @@ function flag(argv, name, fallback = "") {
 const has = (argv, name) => argv.includes(`--${name}`);
 
 function separator(argv) {
-  const valueFlags = new Set(["kind", "licence", "license", "summary", "url", "path", "repo", "day", "who", "status", "source"]);
+  const valueFlags = new Set(["kind", "licence", "license", "summary", "url", "path", "repo", "day", "who", "status", "source", "format"]);
   const out = [];
   for (let i = 0; i < argv.length; i += 1) {
     const part = argv[i];
@@ -128,6 +130,16 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
       return 1;
     }
   }
+  if (verb === "export") {
+    try {
+      const feeds = feedState(journal).feeds;
+      stdout(exportFeeds(feeds, { format: flag(argv, "format", "markdown"), status: flag(argv, "status", "") }));
+      return 0;
+    } catch (error) {
+      stderr(`ava-feed: ${error.message}`);
+      return 2;
+    }
+  }
   if (verb === "list") {
     const status = flag(argv, "status", "");
     const feeds = feedState(journal).feeds.filter((feed) => !status || feed.status === status);
@@ -194,7 +206,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
   if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
   if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   if (!out.handled) {
-    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | search | api | \"remember this …\"");
+    stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | search | export | api | \"remember this …\"");
     return 2;
   }
   stdout(out.reply || "");

@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add Markdown and JSON export to feed CLI (R-515) (e910cd8)
+- add undo for approved undoable inbox items (R-514) (4b40458)
 - add saved-feed search to handler and CLI (R-513) (b1ff390)
 - add tomorrow and weekday times to Ava reminders (312cb80)
 - absorb parse-duration and accept relative reminder times (a394524)
@@ -403,6 +405,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (80c5f03)
+- rebuild the avante engine (09f8637)
+- rebuild the avante engine (3b8a377)
+- rebuild the avante engine (b48be24)
+- rebuild the avante engine (294f353)
+- rebuild the avante engine (107568c)
 - rebuild the avante engine (b829e7d)
 - rebuild the avante engine (fb830c3)
 - rebuild the avante engine (a68925b)
@@ -1332,6 +1340,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-515 feed export CLI (117e177)
+- claim R-515 feed export CLI (c765b18)
+- close R-514 approval inbox undo (8ecfc6a)
+- claim R-514 approval inbox undo (fe3817d)
 - close R-513 saved-feed search (7b558ac)
 - claim R-513 saved-feed search (a61c3ee)
 - close R-512 tomorrow and weekday reminder times (2fce1a6)
@@ -2098,4 +2110,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2754 commits scanned -->
+<!-- 2766 commits scanned -->

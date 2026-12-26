@@ -293,6 +293,34 @@ export function searchFeeds(feeds = [], query = "") {
   return hits;
 }
 
+/**
+ * Export saved feeds as Markdown or JSON, optionally for one status. The
+ * input feeds are never changed and the result keeps their saved order.
+ */
+export function exportFeeds(feeds = [], { format = "markdown", status = "" } = {}) {
+  const kind = String(format ?? "markdown").trim().toLowerCase() || "markdown";
+  if (kind !== "markdown" && kind !== "json") throw new Error("feeds: format must be markdown or json");
+  const wanted = String(status ?? "").trim().toLowerCase();
+  if (wanted && !FEED_STATUSES.includes(wanted)) throw new Error("feeds: status must be new, reviewed or rejected");
+  const rows = (Array.isArray(feeds) ? feeds : []).filter(
+    (feed) => feed && typeof feed === "object" && (!wanted || feed.status === wanted),
+  );
+  if (kind === "json") return `${JSON.stringify({ version: 1, exported: rows.length, feeds: rows }, null, 2)}\n`;
+  if (!rows.length) return "# Ava feeds\n\nno feeds\n";
+  const lines = ["# Ava feeds", ""];
+  for (const feed of rows) {
+    const source = feed.source && typeof feed.source === "object" ? feed.source : {};
+    lines.push(`## ${feed.id} · ${feed.status} · ${feed.kind}`, "");
+    lines.push(`- Date: ${feed.day || "no date"}`);
+    lines.push(`- Licence: ${feed.licence || "unknown"}`);
+    lines.push(`- Source: ${source.surface || "unknown"}:${source.where || "message"}`);
+    lines.push("");
+    lines.push(feed.text || feed.summary || "");
+    lines.push("");
+  }
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
 function replyForFeed(feed) {
   return `saved ${feed.id} as ${feed.kind} (${feed.status}), licence ${feed.licence}, from ${feed.source.surface}; only reviewed feeds feed answers.`;
 }

@@ -84,6 +84,11 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   without writing to the journal. Every word in the query must match the saved
   feed data (words, summary, id, kind, status, date, licence or source),
   case-insensitively; results show their status and keep saved order.
+- `ava-feed export [--format markdown|json] [--status new|reviewed|rejected]`
+  prints saved feeds and writes nothing. Markdown is a readable listing with
+  status, source, date, licence and stored words; JSON is a complete backup of
+  the live feed records (version 1, count and feeds with their data flags).
+  Results keep saved order, and an invalid format or status is refused.
 - A feed starts `new`. `/feed review <id>` (or `ava-feed review <id>`, or
   `POST /api/feed/review`) marks it `reviewed`; `/feed reject <id>` marks it
   `rejected`. Only `reviewed` feeds enter the knowledge index. A verdict is
@@ -98,6 +103,7 @@ node scripts/ava-feed.mjs "remember this: the site deploys on Vercel"
 node scripts/ava-feed.mjs review fe-0001 | reject fe-0001
 node scripts/ava-feed.mjs list [--status reviewed]
 node scripts/ava-feed.mjs search <words>
+node scripts/ava-feed.mjs export [--format markdown|json] [--status reviewed]
 echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/ava-feed.mjs api
 ```
 
