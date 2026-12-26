@@ -120,7 +120,7 @@ test("the verifier catches a changed, missing or extra file", () => {
 test("no paid or licence-barred dependency enters the build", () => {
   const rootPackage = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   assert.equal(rootPackage.dependencies, undefined, "the engine has no runtime npm dependencies");
-  assert.deepEqual(Object.keys(rootPackage.devDependencies || {}), ["typescript"]);
+  assert.deepEqual(Object.keys(rootPackage.devDependencies || {}), ["@types/node", "typescript"]);
   assert.doesNotMatch(JSON.stringify(rootPackage), /remotion/i);
   const clipPackage = JSON.parse(readFileSync(join(ROOT, "vendor", "clipfarm", "package.json"), "utf8"));
   assert.equal(clipPackage.dependencies, undefined, "clipfarm's node tools are dependency-free");

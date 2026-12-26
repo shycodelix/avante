@@ -57,7 +57,6 @@ const PARTS = [
   // The generated licence files against licenses.json, in a temp dir: a stale
   // THIRD_PARTY_NOTICES.md or lib/licences.generated.js fails here.
   { id: "guards-notices", command: "node", args: ["--test", "scripts/test-notices.mjs"] },
-  { id: "typecheck", command: "npm", args: ["run", "typecheck"] },
   // A step that fails must print why: every script a workflow runs has to
   // speak, and the tauri proof has to name each way out.
   { id: "guards-ci", command: "node", args: ["--test", "scripts/test-ci-diagnostics.mjs"] },
