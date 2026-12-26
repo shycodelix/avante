@@ -399,6 +399,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4517a9b)
 - rebuild the avante engine (dc22508)
 - rebuild the avante engine (419a4f1)
 - rebuild the avante engine (bdf2461)
@@ -1316,6 +1317,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-509 mixed-separator diff counts (800fee2)
 - close R-508 normalize-path absorb and skill checklist path escape (5978745)
 - close R-505 local no-copy regression (5920927)
 - note R-507 closure run rerun and final pin target (720cd6c)
@@ -2073,4 +2075,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2730 commits scanned -->
+<!-- 2732 commits scanned -->
