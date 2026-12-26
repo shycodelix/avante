@@ -1185,6 +1185,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT normalize-newline repository at version 5.0.0 commit 407b4a94a1aa2f62c39ea3df15620c6063c39cc2 in vendor/normalize-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written CRLF replacements in ava-index.js, feeds.js, lessons.js and recall.js (pass 59).
 
+### normalize-path 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/normalize-path/blob/ea100bbecf851e2cc89e54e295e91af7b835fe63/LICENSE
+- Source: https://github.com/jonschlinkert/normalize-path
+- Copyright: Jon Schlinkert
+- Modified: no
+- Added: 2026-12-26
+- Note: Whole MIT jonschlinkert/normalize-path repository at version 3.0.0 tag 3.0.0 commit ea100bbecf851e2cc89e54e295e91af7b835fe63 in vendor/normalize-path with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Normalizes path separators before the shared skill root-boundary check (pass 78).
+
 ### Onda design studio template (vanilla HTML)
 
 - Licence: MIT
