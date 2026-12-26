@@ -22,6 +22,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { normalizeNewline } from "../packages/avante-engine-sdk/src/normalize-newline.js";
 
 import {
   FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, rememberFromText, saveFact, searchMemory,
@@ -55,7 +56,7 @@ export function render(root = ROOT) {
   for (const [path, title] of SOURCES) {
     const full = join(root, path);
     if (!existsSync(full)) throw new Error(`${path} is missing, so AVA_MEMORY.md cannot be built`);
-    const lines = readFileSync(full, "utf8").replace(/\r\n/g, "\n").split("\n");
+    const lines = normalizeNewline(readFileSync(full, "utf8")).split("\n");
     const body = lines[0].startsWith("# ") ? lines.slice(1) : lines;
     parts.push(`## ${title}`, "", body.join("\n").trim(), "");
   }

@@ -22,6 +22,7 @@ import { slashPath } from "./slash.js";
 import { nightActionAllowed } from "./night-runner.js";
 import { LESSONS_JOURNAL_PATH, lessonState, recordLesson } from "./lessons.js";
 import { cutTextAt } from "./text-cut.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const SELF_IMPROVE_PATH = "memory/self-improve.jsonl";
 export const IMPROVE_QUEUE_PATH = "memory/improve-queue.jsonl";
@@ -170,7 +171,7 @@ const QUEUE_OPS = Object.freeze(["queue", "done"]);
 
 export function parseSelfLedger(text = "") {
   const records = [];
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -205,7 +206,7 @@ export function countLandedToday(ledgerText = "", day = "") {
 }
 
 const appendLine = (text, record) => {
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text ?? "");
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };
@@ -330,7 +331,7 @@ export function appendSelfLedger(ledgerText = "", row = {}) {
 
 export function parseImproveQueue(text = "") {
   const records = [];
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;

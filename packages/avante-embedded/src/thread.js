@@ -24,6 +24,8 @@
    --------------------------------------------------------------------------- */
 
 /** Where the journals live, relative to the repo root. */
+import { normalizeNewline } from "./normalize-newline.js";
+
 export const THREAD_DIR = "memory/threads";
 
 /** How many turns the prompt keeps word for word. */
@@ -76,7 +78,7 @@ function parseLine(raw, at) {
 /** Every record in the journal, in file order. */
 export function parseThread(text = "") {
   const body = String(text);
-  const lines = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+  const lines = normalizeNewline(body).split("\n");
   const records = [];
   for (let at = 0; at < lines.length; at += 1) {
     if (!lines[at].trim()) continue;

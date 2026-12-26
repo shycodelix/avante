@@ -12,6 +12,8 @@
    Pure functions over text and card data. No model call, no file read here.
    --------------------------------------------------------------------------- */
 
+import { normalizeNewline } from "./normalize-newline.js";
+
 export const VOICE_RULES = Object.freeze([
   "Acknowledge first, then work. One short line before a tool call.",
   "Never narrate tools, files, branches or paths.",
@@ -97,7 +99,7 @@ const BRANCH_TOKEN = /\b(?:on|from|into|to)\s+branch\s+[A-Za-z0-9/_.-]+/gi;
  * "the file", so a reply talks about the result, not the harness.
  */
 export function stripNarration(text = "") {
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   const kept = [];
   for (const line of lines) {
     if (narratesWork(line)) continue;
@@ -181,7 +183,7 @@ export function guardClaims(text = "", evidence = []) {
 
 /** Short and plain: no catchphrase opener, no heading pile, no wall of text. */
 export function shapeReply(text = "", { prompt = "", maxWords = 160 } = {}) {
-  let out = cleanCatchphrases(String(text ?? "").replace(/\r\n/g, "\n"));
+  let out = cleanCatchphrases(normalizeNewline(text ?? ""));
   out = out.replace(/^#{1,6}\s+/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
   if (lowercaseStyle(prompt)) out = lowerFirst(out);
   const words = out.split(/\s+/).filter(Boolean);

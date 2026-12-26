@@ -38,7 +38,9 @@ import { validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
-const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences"]);
+// `.consumers` is a gitignored local checkout used to verify consumer pins; it is
+// not part of Avante source, so its copied site assets are not a vendor leak.
+const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents", "licences", ".consumers"]);
 // licences/ holds canonical licence texts (for example the CC0 1.0 text); an
 // identical public licence file is a licence record, not vendor code.
 // A one-line Python runtime pin that predates vendor/openprospect and is pinned

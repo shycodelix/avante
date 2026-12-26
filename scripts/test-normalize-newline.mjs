@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import normalizeNewlineBase from "../vendor/normalize-newline/index.js";
@@ -80,4 +80,37 @@ test("R-467 call sites: four SDK text readers import the adapter and keep no raw
   assert.equal(typeof feed.parseFeedJournal, "function");
   assert.equal(typeof lesson.parseLessonJournal, "function");
   assert.equal(typeof index.buildKnowledgeIndex, "function");
+});
+
+test("R-502 call sites: every SDK reader uses normalize-newline and none keeps a raw CRLF replace", async () => {
+  const walk = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    return entry.isDirectory() ? walk(full, base) : [join(full).slice(base.length + 1)];
+  });
+  const sdkFiles = walk(join(root, "packages", "avante-engine-sdk", "src")).filter((name) => name.endsWith(".js"));
+  const scriptFiles = walk(join(root, "scripts")).filter((name) => name.endsWith(".mjs") && name !== "test-normalize-newline.mjs");
+  const offenders = [];
+  for (const name of sdkFiles) {
+    if (name === "normalize-newline.js") continue;
+    const source = read("packages", "avante-engine-sdk", "src", name);
+    if (source.includes('.replace(/\\r\\n/g, "\\n")')) offenders.push(`packages/avante-engine-sdk/src/${name}`);
+  }
+  for (const name of scriptFiles) {
+    const source = read("scripts", name);
+    if (source.includes('.replace(/\\r\\n/g, "\\n")')) offenders.push(`scripts/${name}`);
+  }
+  assert.deepEqual(offenders, [], "no SDK or script file keeps a hand-rolled CRLF replace");
+  for (const name of ["self-improve.js", "knowledge.js", "ocr.js", "workspots.js", "rules-file.js", "unknowns.js", "ava-voice.js", "thread.js"]) {
+    const source = read("packages", "avante-engine-sdk", "src", name);
+    assert.match(source, /import \{ normalizeNewline \} from "\.\/normalize-newline\.js";/, `${name} imports the adapter`);
+    assert.match(source, /normalizeNewline\(/, `${name} calls the adapter`);
+  }
+  const { parseUnknowns } = await import("../packages/avante-engine-sdk/src/unknowns.js");
+  assert.deepEqual(parseUnknowns("- open item\r\ncontinued\r\n"), [{ text: "open item continued", closed: false, closedDay: "", proof: "" }]);
+  const { parseRulesFile } = await import("../packages/avante-engine-sdk/src/rules-file.js");
+  assert.equal(parseRulesFile("# rules\r\n## Rules\r\n- one\r\n- two\r\n").count, 2);
+  const { parseWorkspotPlan } = await import("../packages/avante-engine-sdk/src/workspots.js");
+  const plan = parseWorkspotPlan("# Workspot handoff\r\ngoal: ship\r\n\r\n## Goal\r\nship\r\n\r\n## Plan\r\n| # | Piece | Workspot | Where | Done |\r\n|---|---|---|---|---|\r\n| p1 | test | ava | x | [ ] |\r\n");
+  assert.equal(plan.goal, "ship");
+  assert.equal(plan.pieces.length, 1);
 });

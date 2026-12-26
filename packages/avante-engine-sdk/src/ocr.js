@@ -9,6 +9,7 @@
 
 import { spawnSync } from "node:child_process";
 import { cutTextAt } from "./text-cut.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const NO_OCR_LINE = "OCR is off: no local tesseract binary was found.";
 
@@ -40,7 +41,7 @@ export function ocrImage({ path, bin = process.env.AVA_TESSERACT || "tesseract",
     const why = cutTextAt(String(result.stderr || "").trim().split("\n")[0], 160) || `exit ${result.status}`;
     return { ok: false, line: `OCR failed: ${why}` };
   }
-  const text = String(result.stdout || "").replace(/\r\n/g, "\n").trim();
+  const text = normalizeNewline(result.stdout || "").trim();
   if (!text) return { ok: false, line: "OCR found no text in the image." };
   return { ok: true, text };
 }

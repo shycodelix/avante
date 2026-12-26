@@ -11,6 +11,7 @@
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { utf8Length } from "./recall.js";
 import { cutTextAt } from "./text-cut.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const ANDREW_RULES_PATH = "docs/andrew-rules.md";
 export const RULES_SECTION = "## Rules";
@@ -39,7 +40,7 @@ function bulletLines(body = "") {
 export function rulesSections(text = "") {
   const sections = {};
   let current = "";
-  for (const raw of String(text ?? "").replace(/\r\n/g, "\n").split("\n")) {
+  for (const raw of normalizeNewline(text ?? "").split("\n")) {
     const head = /^##\s+(.+)$/.exec(raw.trim());
     if (head) {
       current = head[1].trim();
@@ -56,7 +57,7 @@ export function rulesSections(text = "") {
 
 /** The rules, preferences and learned rules the file holds, plus every entry. */
 export function parseRulesFile(text = "") {
-  const raw = String(text ?? "").replace(/\r\n/g, "\n");
+  const raw = normalizeNewline(text ?? "");
   const sections = rulesSections(raw);
   const rules = bulletLines(sections.Rules || "");
   const preferences = bulletLines(sections.Preferences || "");
@@ -99,7 +100,7 @@ export function rulesBlock(text = "", { cap = RULES_BLOCK_CAP } = {}) {
 
 /** The rules text `status.json` publishes, scrubbed and bounded. */
 export function rulesForStatus(text = "", { cap = RULES_BLOCK_CAP } = {}) {
-  const raw = String(text ?? "").replace(/\r\n/g, "\n").trim();
+  const raw = normalizeNewline(text ?? "").trim();
   if (!raw) return "";
   return cutTextAt(scrubSecrets(raw, []), cap);
 }
@@ -125,7 +126,7 @@ export function appendRule(text = "", { rule = "", source = "", day = "" } = {})
   if (existing) return { text: String(text ?? ""), added: false, line: `- ${clean}`, rule: clean };
   const tail = source ? ` (${scrubSecrets(source, [])}${day ? `, ${day}` : ""})` : day ? ` (${day})` : "";
   const line = `- ${clean}${tail}`;
-  let raw = String(text ?? "").replace(/\r\n/g, "\n");
+  let raw = normalizeNewline(text ?? "");
   if (!raw.trim()) raw = "# Andrew's rules and preferences\n";
   const sectionRe = /^##\s+Learned rules\s*$/m;
   if (!sectionRe.test(raw)) {

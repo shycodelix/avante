@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { readFileSync } from "node:fs";
+import { normalizeNewline } from "../packages/avante-engine-sdk/src/normalize-newline.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,7 +42,7 @@ function validTime(value) {
  * Pure: the same text always returns the same rows and faults.
  */
 export function checkTracker(text = "") {
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   const rows = [];
   const faults = [];
   const lockedIds = new Map();

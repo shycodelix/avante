@@ -16,12 +16,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeNewline } from "../packages/avante-engine-sdk/src/normalize-newline.js";
 
 const LEDGER_PATH = "ROADMAP_LEDGER.md";
 
 export function parseLedgerRows(text = "") {
   const rows = [];
-  for (const line of String(text ?? "").replace(/\r\n/g, "\n").split("\n")) {
+  for (const line of normalizeNewline(text ?? "").split("\n")) {
     if (!line.trim().startsWith("|")) continue;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     if (cells.length < 6) continue;
