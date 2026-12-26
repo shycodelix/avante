@@ -399,6 +399,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0975d93)
 - rebuild the avante engine (4517a9b)
 - rebuild the avante engine (dc22508)
 - rebuild the avante engine (419a4f1)
@@ -1317,6 +1318,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-510 path-is-absolute absorb and Windows absolute path fix (ca8d692)
 - record R-509 mixed-separator diff counts (800fee2)
 - close R-508 normalize-path absorb and skill checklist path escape (5978745)
 - close R-505 local no-copy regression (5920927)
@@ -2075,4 +2077,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2732 commits scanned -->
+<!-- 2734 commits scanned -->
