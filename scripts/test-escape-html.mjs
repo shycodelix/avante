@@ -9,6 +9,9 @@ import { readFileSync } from "node:fs";
 
 import { escapeMarkup as cardEscape, renderOgHtml } from "../packages/avante-engine-sdk/src/og-cards.js";
 import { escapeHtml } from "../packages/avante-engine-sdk/src/escape-html.js";
+import { escapeHtml as panelEscape, renderToolCallCard } from "../packages/avante-engine-sdk/src/panel.js";
+import { escapeHtml as artifactEscape, renderArtifactHtml } from "../packages/avante-engine-sdk/src/artifacts.js";
+import { slidePatternHtml } from "../packages/avante-engine-sdk/src/web-design-tools.js";
 import { readRegistry, verifyRepo } from "./vendor-agents.mjs";
 
 const PIN = "7ac2ea3977fcac3d4c5be8d2a037812820c65f28";
@@ -81,4 +84,35 @@ test("escaping keeps every special character encoded across generated strings", 
     const escaped = escapeHtml(input);
     assert.equal(escaped.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ({ "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" })[entity]), input);
   }
+});
+
+test("R-501: remaining SDK renderers share the vendored escaper and remove duplicate helpers", () => {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const old = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => map[char]);
+  const values = ["", null, undefined, "plain", `<script>alert("x")</script> & 'y'`, "a & b < c > d \" e ' f", 0, false, "读帖 <b>tom & jerry's</b>"];
+  for (const value of values) {
+    assert.equal(panelEscape(value), old(value));
+    assert.equal(artifactEscape(value), old(value));
+    assert.equal(panelEscape(value), escapeHtml(value));
+    assert.equal(artifactEscape(value), escapeHtml(value));
+  }
+  assert.equal(panelEscape, escapeHtml, "panel uses the vendored adapter");
+  assert.equal(artifactEscape, escapeHtml, "artifacts use the vendored adapter");
+  for (const file of ["panel", "artifacts", "web-design-tools"]) {
+    const source = readFileSync(new URL(`../packages/avante-engine-sdk/src/${file}.js`, import.meta.url), "utf8");
+    assert.match(source, /import \{ escapeHtml \} from "\.\/escape-html\.js";/, `${file} imports the adapter`);
+    assert.doesNotMatch(source, /function escapeHtml\s*\(/, `${file} has no duplicate escaper`);
+  }
+  const card = renderToolCallCard({ id: "x", name: "<b>tool</b>", args: { q: "a&b" }, status: "done", mode: "suggest", startedAt: 0, endedAt: 1, result: "<script>" }, 2);
+  assert.ok(card.includes("&lt;b&gt;tool&lt;/b&gt;"));
+  assert.ok(!card.includes("<b>tool</b>"));
+  assert.ok(card.includes("&lt;script&gt;"));
+  const html = renderArtifactHtml("doc", { body: "<script>alert('x')</script> & ok" }, { title: "<img src=x>" });
+  assert.ok(html.includes("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; ok"));
+  assert.ok(!html.includes("<script>alert"));
+  assert.ok(html.includes("&lt;img src=x&gt;"));
+  const slide = slidePatternHtml("cover", { kicker: "<b>k</b>", title: "A & B", body: "<i>x</i>", meta: "'m'" });
+  assert.ok(slide.includes("&lt;b&gt;k&lt;/b&gt;"));
+  assert.ok(slide.includes("A &amp; B"));
+  assert.ok(!slide.includes("<b>k</b>"));
 });

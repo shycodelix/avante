@@ -25,6 +25,9 @@
 
 import { cutTextAt } from "./text-cut.js";
 import { stripBom } from "./strip-bom.js";
+import { escapeHtml } from "./escape-html.js";
+
+export { escapeHtml };
 
 export const ARTIFACT_KINDS = Object.freeze(["doc", "slides", "sheet", "dashboard", "whiteboard", "design", "image"]);
 export const ARTIFACT_FORMATS = Object.freeze({
@@ -55,15 +58,6 @@ export function artifactTool(toolId) {
 }
 
 /* ------------------------------------------------------------------- text --- */
-
-export function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
