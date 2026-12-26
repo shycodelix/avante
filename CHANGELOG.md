@@ -415,6 +415,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ac5bc32)
 - rebuild the avante engine (85cdcca)
 - rebuild the avante engine (4307608)
 - rebuild the avante engine (ee9a0eb)
@@ -2069,6 +2070,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-535 smoke cargo skip and R-536 quick-lru (4228353)
 - claim R-533 cron budget and R-534 yocto-queue (281fa57)
 - claim R-532 pretty-bytes absorb (00047e0)
 - claim R-531 real scoped typecheck (32261bf)
@@ -2200,4 +2202,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2889 commits scanned -->
+<!-- 2891 commits scanned -->
