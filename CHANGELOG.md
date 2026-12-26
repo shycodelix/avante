@@ -407,6 +407,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2dc9ff1)
 - rebuild the avante engine (9331589)
 - rebuild the avante engine (1933238)
 - rebuild the avante engine (d528f38)
@@ -1347,6 +1348,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-517 reminder snooze (fb2b52c)
 - close R-516 watcher snooze (ff98b95)
 - close R-509 mixed-separator diff counts (7b147ba)
 - claim R-516 watcher snooze (2009d07)
@@ -2123,4 +2125,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2785 commits scanned -->
+<!-- 2787 commits scanned -->
