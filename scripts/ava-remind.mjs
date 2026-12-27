@@ -12,6 +12,7 @@
      node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled]
      node scripts/ava-remind.mjs --cancel r-000001
      node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
+     node scripts/ava-remind.mjs --edit r-000001 [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]
      node scripts/ava-remind.mjs --check
      node scripts/ava-remind.mjs --help
      node scripts/ava-remind.mjs "/remind 8:00pm standup"      the Telegram text
@@ -23,7 +24,7 @@
    Nothing here reads the machine's zone: `--now` may be any ISO text with an
    offset, and a time with no offset is Manila.
 
-   `memory/reminders.jsonl` is append-only. A fire, a cancel and a snooze are lines.
+   `memory/reminders.jsonl` is append-only. A fire, a cancel, a snooze and an edit are lines.
    --------------------------------------------------------------------------- */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,7 +32,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  REMINDER_STATUSES, REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, filterReminders, manilaStamp, markFired,
+  REMINDER_STATUSES, REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, editReminder, filterReminders, manilaStamp, markFired,
   nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, snoozeReminder, splitReminderTime,
 } from "../packages/avante-engine-sdk/src/reminders.js";
 import { parseRemindFlags, flagValue, hasFlag } from "../packages/avante-engine-sdk/src/mri.js";
@@ -148,6 +149,35 @@ if (has("add")) {
     console.error(`ava-remind: ${error.message}`);
     process.exit(1);
   }
+} else if (has("edit")) {
+  const id = arg("edit");
+  if (!id) {
+    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]');
+    process.exit(2);
+  }
+  const changes = {};
+  if (has("text")) changes.text = arg("text");
+  if (has("prompt")) changes.prompt = arg("prompt");
+  if (has("at")) changes.when = arg("at");
+  if (has("repeat")) changes.repeat = arg("repeat");
+  if (!Object.keys(changes).length) {
+    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]');
+    process.exit(2);
+  }
+  try {
+    const out = editReminder(journal, id, changes, now);
+    if (out.created) save(out.text, file);
+    if (!out.created) {
+      console.log(`No change: ${out.reason}.`);
+    } else {
+      const reminder = reminderState(out.text).find((entry) => entry.id === id);
+      const next = out.next ? manilaStamp(out.next).slice(0, 16).replace("T", " ") : "";
+      console.log(`${id} edited: ${reminder.text}${next ? `, next ${next} Manila` : ""}`);
+    }
+  } catch (error) {
+    console.error(`ava-remind: ${error.message}`);
+    process.exit(1);
+  }
 } else if (has("check")) {
   const problems = checkReminders(journal);
   if (problems.length) {
@@ -164,7 +194,7 @@ if (has("add")) {
 } else {
   const said = freeArgs().join(" ");
   if (!said) {
-    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list [--status active|snoozed|done|cancelled] | --cancel <id> | --snooze <id> --until "<time>" | --check');
+    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list [--status active|snoozed|done|cancelled] | --cancel <id> | --snooze <id> --until "<time>" | --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"] | --check');
     process.exit(2);
   }
   // The Telegram text, answered the way the site answers it.

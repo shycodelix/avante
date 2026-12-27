@@ -10,7 +10,7 @@ const source = readFileSync(new URL("../vendor/mri/src/index.js", import.meta.ur
 const { default: mri } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 /** Flags whose next argument is their string value. */
-export const REMIND_VALUE_FLAGS = Object.freeze(["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt", "status", "next"]);
+export const REMIND_VALUE_FLAGS = Object.freeze(["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt", "status", "next", "edit", "text", "at"]);
 
 /** Flags that stand alone as booleans. */
 export const REMIND_BOOLEAN_FLAGS = Object.freeze(["due", "list", "check", "help"]);

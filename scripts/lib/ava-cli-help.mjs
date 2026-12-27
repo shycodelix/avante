@@ -59,6 +59,7 @@ Usage:
   node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled] [--now <ISO time>]
   node scripts/ava-remind.mjs --cancel <id>
   node scripts/ava-remind.mjs --snooze <id> --until "<Manila time or in 10 minutes>"
+  node scripts/ava-remind.mjs --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]
   node scripts/ava-remind.mjs --next <id> [--now <ISO time>]
   node scripts/ava-remind.mjs --check
   node scripts/ava-remind.mjs "/remind 8:00pm standup"
@@ -74,6 +75,11 @@ Commands:
   --list [--status ...]    list reminders in saved order with the next fire; filter by status
   --cancel <id>            stop one reminder; it will not fire again
   --snooze <id> --until    delay one reminder to a future Manila time or duration
+  --edit <id>              change one reminder; at least one of the flags below
+  --text "<text>"           replace the reminder words
+  --prompt "<text>"         replace the wake prompt (empty clears it)
+  --at "<when>"             reschedule with the same Manila time forms as --add
+  --repeat "<cron|none>"    change the five-field cron line, or none for once
   --next <id>              print the next fire for one reminder, or none
   --check                  verify the journal is well formed
   --file <path>            use another journal file (default memory/reminders.jsonl)
@@ -85,6 +91,7 @@ Examples:
   node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
   node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
   node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
+  node scripts/ava-remind.mjs --edit r-000001 --text "call dad" --at "15:30"
   node scripts/ava-remind.mjs --list --status snoozed
   node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
   node scripts/ava-remind.mjs "/remind 8:00pm standup"

@@ -1,0 +1,46 @@
+{
+	"name": "@sindresorhus/fnv1a",
+	"version": "4.0.0",
+	"description": "FNV-1a non-cryptographic hash function",
+	"license": "MIT",
+	"repository": "sindresorhus/fnv1a",
+	"funding": "https://github.com/sponsors/sindresorhus",
+	"author": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+	"type": "module",
+	"exports": {
+		"types": "./index.d.ts",
+		"default": "./index.js"
+	},
+	"sideEffects": false,
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"test": "xo && node --test"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts"
+	],
+	"keywords": [
+		"fnv1a",
+		"fnv-1a",
+		"fnv1",
+		"fnv-1",
+		"fnv",
+		"algorithm",
+		"hash",
+		"hashing",
+		"string",
+		"function",
+		"fowler–noll–vo",
+		"fowler",
+		"noll",
+		"vo",
+		"unicode",
+		"bigint"
+	],
+	"devDependencies": {
+		"xo": "^5.0.1"
+	}
+}

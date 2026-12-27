@@ -905,6 +905,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at cf389f8694b01e8d55350afb5497b1961283b5c7 under vendor/fluiddocs-deck-builder. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### fnv1a 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/fnv1a/blob/50f1bd936d744524fa912a1ee3dda9c9583e616f/license
+- Source: https://github.com/sindresorhus/fnv1a
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT @sindresorhus/fnv1a repository at version 4.0.0 commit 50f1bd936d744524fa912a1ee3dda9c9583e616f in vendor/fnv1a with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written FNV-1a checksum in packages/avante-engine-sdk/src/netcode.js with the adapter (pass 74).
+
 ### Free Claude Code
 
 - Licence: AGPL-3.0-only

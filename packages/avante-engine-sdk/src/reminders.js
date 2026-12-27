@@ -6,12 +6,15 @@
      {"kind":"remind","id":"r-000001","chat":"main","text":"call mum","when":"2026-12-14T15:00:00+08:00","repeat":"none","created":"2026-12-14T09:00:00+08:00","fired":[]}
      {"kind":"fire","id":"r-000001","slot":"2026-12-14T15:00+08:00","day":"2026-12-14"}
      {"kind":"cancel","id":"r-000001","day":"2026-12-14"}
+     {"kind":"edit","id":"r-000001","text":"call dad","when":"2026-12-14T16:00:00+08:00","day":"2026-12-14"}
 
    - A reminder line is never rewritten, so `fired` is always `[]` on disk. What
      was sent is the `fire` lines below it, one per slot, which is why a second
      fire of the same slot writes nothing: the slot key is already there.
    - A cancel is a line too, so the file keeps what was asked and what was
      stopped.
+   - An edit is a line too: it keeps the original reminder and previous edits,
+     and the latest field value wins.
    - Every time is Manila. `2026-12-14 15:00` is 15:00 in Asia/Manila, never
      15:00 UTC, and the answer does not move when the machine's `TZ` does:
      the wall clock is computed from the instant, not from the machine.
@@ -379,6 +382,7 @@ export function reminderState(text = "") {
   const firedBy = new Map();
   const cancelled = new Set();
   const snoozedUntil = new Map();
+  const edits = new Map();
   for (const line of raw) {
     if (!line) continue;
     if (line.startsWith('{"kind":"fire"')) {
@@ -393,6 +397,18 @@ export function reminderState(text = "") {
     } else if (line.startsWith('{"kind":"snooze"')) {
       const record = JSON.parse(line);
       snoozedUntil.set(record.id, Number(record.until) || 0);
+    } else if (line.startsWith('{"kind":"edit"')) {
+      let record;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        throw new Error("reminders: an edit line is not JSON");
+      }
+      const current = edits.get(record.id) || {};
+      for (const key of ["text", "prompt", "when", "repeat"]) {
+        if (Object.hasOwn(record, key)) current[key] = record[key];
+      }
+      edits.set(record.id, current);
     } else if (line.startsWith('{"kind":"remind"')) {
       let record;
       try {
@@ -402,11 +418,12 @@ export function reminderState(text = "") {
       }
       live.set(record.id, record);
     } else {
-      throw new Error("reminders: a line is not a reminder, a fire, a cancel or a snooze");
+      throw new Error("reminders: a line is not a reminder, a fire, a cancel, a snooze or an edit");
     }
   }
   return [...live.values()].map((record) => ({
     ...record,
+    ...(edits.get(record.id) || {}),
     fired: firedBy.get(record.id) || [],
     cancelled: cancelled.has(record.id),
     snoozedUntil: snoozedUntil.get(record.id) || 0,
@@ -458,8 +475,8 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
   const fired = new Set();
   const cancelled = new Set();
   const snoozedUntil = new Map();
-  const flat = [];
-  const repeats = [];
+  const edits = new Map();
+  const remindLines = [];
   // One pass, by prefix. A `when` in Manila text sorts as text, so a line that
   // cannot be due is skipped without a parse; only the due ones are read in full.
   for (const line of body.split("\n")) {
@@ -473,38 +490,53 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
     } else if (line.startsWith('{"kind":"snooze"')) {
       const record = JSON.parse(line);
       snoozedUntil.set(record.id, Number(record.until) || 0);
+    } else if (line.startsWith('{"kind":"edit"')) {
+      const record = JSON.parse(line);
+      const current = edits.get(record.id) || {};
+      for (const key of ["text", "prompt", "when", "repeat"]) {
+        if (Object.hasOwn(record, key)) current[key] = record[key];
+      }
+      edits.set(record.id, current);
     } else if (line.startsWith('{"kind":"remind"')) {
-      const repeat = peek(line, "repeat");
-      if (repeat && repeat !== "none") repeats.push(line);
-      else flat.push(line);
+      remindLines.push(line);
     }
   }
+  const flat = [];
+  const repeats = [];
+  for (const line of remindLines) {
+    const id = peek(line, "id");
+    const edit = (id && edits.get(id)) || {};
+    const repeat = Object.hasOwn(edit, "repeat") ? edit.repeat : peek(line, "repeat");
+    if (repeat && repeat !== "none") repeats.push({ line, id, edit });
+    else flat.push({ line, id, edit });
+  }
   const due = [];
-  for (const line of flat) {
-    const when = peek(line, "when");
+  for (const { line, id, edit } of flat) {
+    const when = Object.hasOwn(edit, "when") ? edit.when : peek(line, "when");
     if (!when) continue;
     if (when.slice(0, 16) > nowMinute.slice(0, 16)) continue;
-    const id = peek(line, "id");
     if (!id || cancelled.has(id)) continue;
-    const record = JSON.parse(line);
+    const record = { ...JSON.parse(line), ...edit };
     const at = Math.max(Date.parse(when), snoozedUntil.get(id) || 0);
     if (!Number.isFinite(at) || at > now) continue;
     const slot = manilaMinute(at);
     if (fired.has(`${id}|${slot}`)) continue;
     due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at });
   }
-  for (const line of repeats) {
-    const id = peek(line, "id");
+  for (const { line, id, edit } of repeats) {
     if (!id || cancelled.has(id)) continue;
     const hold = snoozedUntil.get(id) || 0;
     if (hold > now) continue;
-    const record = JSON.parse(line);
+    const base = JSON.parse(line);
+    const record = { ...base, ...edit };
+    const repeat = Object.hasOwn(edit, "repeat") ? edit.repeat : base.repeat;
+    if (!repeat || repeat === "none") continue;
     const from = Math.max(
-      minuteFloor(Date.parse(record.created) || 0),
+      minuteFloor(Date.parse(base.created) || 0),
       minuteFloor(now) - lookBackDays * DAY_MS,
       hold > 0 ? minuteFloor(hold) : 0,
     );
-    let at = nextCronSlot(record.repeat, from);
+    let at = nextCronSlot(repeat, from);
     let taken = 0;
     while (at && at <= now && taken < cap) {
       const slot = manilaMinute(at);
@@ -512,7 +544,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
         due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at });
         taken += 1;
       }
-      at = nextCronSlot(record.repeat, at + MINUTE_MS);
+      at = nextCronSlot(repeat, at + MINUTE_MS);
     }
   }
   return due.sort((a, b) => a.at - b.at);
@@ -592,6 +624,51 @@ export function snoozeReminder(text, id, until, now = Date.now()) {
   return { text: appendLine(body, JSON.stringify({ kind: "snooze", id, until: target, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "snoozed", until: target };
 }
 
+/** Edit a reminder's text, prompt, time or repeat: one line, appended. */
+export function editReminder(text, id, changes = {}, now = Date.now()) {
+  const body = String(text ?? "");
+  const reminder = reminderState(body).find((entry) => entry.id === id);
+  if (!reminder) return { text: body, created: false, reason: "no such reminder" };
+  if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
+  const when = Date.parse(reminder.when);
+  if (reminder.repeat === "none" && Number.isFinite(when) && reminder.fired.includes(manilaMinute(when))) {
+    return { text: body, created: false, reason: "already fired" };
+  }
+  if (!changes || typeof changes !== "object") throw new Error("reminders: edit needs a change");
+  const has = (key) => Object.hasOwn(changes, key) && changes[key] !== undefined;
+  const patch = {};
+  if (has("text")) {
+    const value = String(changes.text ?? "");
+    if (!value.trim()) throw new Error("reminders: a reminder needs words");
+    if (/[\r\n]/.test(value)) throw new Error("reminders: one reminder is one line");
+    patch.text = value;
+  }
+  if (has("prompt")) {
+    const value = String(changes.prompt ?? "");
+    if (/[\r\n]/.test(value)) throw new Error("reminders: the prompt is one line");
+    patch.prompt = value;
+  }
+  if (has("when")) {
+    const at = typeof changes.when === "number" ? changes.when : parseManila(changes.when, now);
+    if (!at) throw new Error("reminders: that time is not a time");
+    patch.when = manilaStamp(at);
+  }
+  if (has("repeat")) {
+    const value = String(changes.repeat ?? "").trim();
+    if (value && value !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(value)) {
+      throw new Error("reminders: a repeat is five cron fields");
+    }
+    patch.repeat = value || "none";
+  }
+  if (!Object.keys(patch).length) throw new Error("reminders: edit needs at least one of text, prompt, when or repeat");
+  const unchanged = Object.entries(patch).every(([key, value]) => String(reminder[key] ?? "") === String(value));
+  if (unchanged) return { text: body, created: false, reason: "no change" };
+  const line = JSON.stringify({ kind: "edit", id, ...patch, day: manilaMinute(now).slice(0, 10) });
+  const nextText = appendLine(body, line);
+  const updated = reminderState(nextText).find((entry) => entry.id === id);
+  return { text: nextText, id, created: true, reason: "edited", next: nextSlot(updated, now) };
+}
+
 /** Every problem with the journal, or none. `--check` is this function. */
 export function checkReminders(text = "") {
   const problems = [];
@@ -624,6 +701,15 @@ export function checkReminders(text = "") {
     if (record.kind === "snooze") {
       if (!ids.has(record.id)) problems.push(`line ${at + 1} snoozes a reminder that has no line`);
       if (!Number.isFinite(record.until) || record.until <= 0) problems.push(`line ${at + 1} snoozes with no valid until`);
+      continue;
+    }
+    if (record.kind === "edit") {
+      if (!record.id || !ids.has(record.id)) problems.push(`line ${at + 1} edits a reminder that has no line`);
+      if (!["text", "prompt", "when", "repeat"].some((key) => Object.hasOwn(record, key))) problems.push(`line ${at + 1} edits nothing`);
+      if (Object.hasOwn(record, "text") && (typeof record.text !== "string" || !record.text.trim() || /[\r\n]/.test(record.text))) problems.push(`line ${at + 1} edits with bad text`);
+      if (Object.hasOwn(record, "prompt") && (typeof record.prompt !== "string" || /[\r\n]/.test(record.prompt))) problems.push(`line ${at + 1} edits with bad prompt`);
+      if (Object.hasOwn(record, "when") && (typeof record.when !== "string" || Number.isNaN(Date.parse(record.when)))) problems.push(`line ${at + 1} edits with no readable when`);
+      if (Object.hasOwn(record, "repeat") && record.repeat !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(String(record.repeat))) problems.push(`line ${at + 1} edits with bad repeat`);
       continue;
     }
     if (record.kind !== "cancel") problems.push(`line ${at + 1} has no known kind`);
@@ -669,6 +755,10 @@ export function describeReminder(reminder, now = Date.now()) {
  *   /reminders snoozed
  *   /remind off r-000001
  *   /remind snooze r-000001 in 10 minutes
+ *   /remind edit r-000001 text call dad
+ *   /remind edit r-000001 at 15:30
+ *   /remind edit r-000001 repeat 0 9 * * *
+ *   /remind edit r-000001 prompt say happy birthday
  *
  * The site calls this with the journal it holds; the reply already says the next
  * fire in Manila time.
@@ -705,6 +795,30 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
       const reminder = reminderState(out.text).find((entry) => entry.id === snooze[1]);
       const next = nextSlot(reminder, now);
       return { reply: `${snooze[1]} snoozed until ${manilaStamp(out.until).slice(0, 16).replace("T", " ")} Manila${next ? `; next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}.`, text: out.text };
+    } catch (error) {
+      return { reply: error.message.replace(/^reminders: /, ""), text };
+    }
+  }
+  if (/^edit\b/i.test(rest)) {
+    const match = /^edit\s+(\S+)\s+(\S+)(?:\s+([\s\S]+))?$/i.exec(rest);
+    const usage = "Say it like /remind edit <id> text|at|prompt|repeat <value>.";
+    if (!match) return { reply: usage, text };
+    const [, id, rawField, rawValue = ""] = match;
+    const field = rawField.toLowerCase();
+    const value = rawValue.trim();
+    if (!value) return { reply: usage, text };
+    const changes = {};
+    if (field === "text") changes.text = value;
+    else if (field === "at" || field === "when") changes.when = value;
+    else if (field === "prompt") changes.prompt = value === "-" ? "" : value;
+    else if (field === "repeat") changes.repeat = value;
+    else return { reply: usage, text };
+    try {
+      const out = editReminder(text, id, changes, now);
+      if (!out.created) return { reply: `No change: ${out.reason}.`, text: out.text };
+      const reminder = reminderState(out.text).find((entry) => entry.id === id);
+      const next = nextSlot(reminder, now);
+      return { reply: `${id} edited: ${reminder.text}${next ? `; next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}.`, text: out.text };
     } catch (error) {
       return { reply: error.message.replace(/^reminders: /, ""), text };
     }

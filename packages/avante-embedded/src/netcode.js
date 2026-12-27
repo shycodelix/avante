@@ -22,6 +22,8 @@
    untouched. The Streamer Room never enables it.
    --------------------------------------------------------------------------- */
 
+import { fnv1a32 } from "./fnv1a.js";
+
 export const NETCODE_FLAG = "AVANTE_NETCODE";
 export const NETCODE_PROTOCOL = 1;
 export const MESSAGE_TYPES = Object.freeze(["input", "snapshot", "ping", "pong", "spawn", "despawn", "event"]);
@@ -49,15 +51,6 @@ export function isNetcodeEnabled(env = typeof process !== "undefined" ? process.
 }
 
 const isFiniteVec3 = (p) => p && [p.x, p.y, p.z].every((n) => typeof n === "number" && Number.isFinite(n));
-
-function fnv1a(bytes) {
-  let hash = 0x811c9dc5;
-  for (const byte of bytes) {
-    hash ^= byte;
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
-}
 
 function normalizeEntities(entities, maxEntities = NETCODE_LIMITS.maxEntityCount) {
   const map = new Map();
@@ -103,7 +96,7 @@ export function encodeMessage({ type, seq = 0, ack = 0, payload = {}, maxBytes =
   view.setUint32(4, seq, false);
   view.setUint32(8, ack, false);
   view.setUint16(12, body.length, false);
-  view.setUint32(14, fnv1a(body), false);
+  view.setUint32(14, fnv1a32(body), false);
   out.set(body, HEADER_BYTES);
   return out;
 }
@@ -124,7 +117,7 @@ export function decodeMessage(frame, { maxBytes = NETCODE_LIMITS.maxMessageBytes
   if (length > maxBytes) throw new RangeError(`netcode: payload is ${length} bytes, over ${maxBytes}`);
   if (bytes.length !== HEADER_BYTES + length) throw new Error("netcode: frame length does not match its header");
   const body = bytes.subarray(HEADER_BYTES);
-  if (fnv1a(body) !== checksum) throw new Error("netcode: frame checksum mismatch");
+  if (fnv1a32(body) !== checksum) throw new Error("netcode: frame checksum mismatch");
   let payload;
   try {
     payload = JSON.parse(decoder.decode(body));

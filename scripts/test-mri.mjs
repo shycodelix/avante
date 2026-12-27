@@ -26,7 +26,7 @@ const vendor = vendorSource
   ? await import(`data:text/javascript;base64,${Buffer.from(vendorSource).toString("base64")}`).catch(() => null)
   : null;
 
-const VALUE_FLAGS = ["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt", "status", "next"];
+const VALUE_FLAGS = ["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt", "status", "next", "edit", "text", "at"];
 const BOOLEAN_FLAGS = ["due", "list", "check", "help"];
 const oldHas = (argv, name) => argv.includes(`--${name}`);
 const oldArg = (argv, name, fallback = "") => {

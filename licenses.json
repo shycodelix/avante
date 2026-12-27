@@ -2345,6 +2345,21 @@
       "paths": [
         "vendor/mri/"
       ]
+    },
+    {
+      "id": "fnv1a",
+      "name": "fnv1a 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/fnv1a/blob/50f1bd936d744524fa912a1ee3dda9c9583e616f/license",
+      "source": "https://github.com/sindresorhus/fnv1a",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT @sindresorhus/fnv1a repository at version 4.0.0 commit 50f1bd936d744524fa912a1ee3dda9c9583e616f in vendor/fnv1a with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written FNV-1a checksum in packages/avante-engine-sdk/src/netcode.js with the adapter (pass 74).",
+      "paths": [
+        "vendor/fnv1a/"
+      ]
     }
   ]
 }

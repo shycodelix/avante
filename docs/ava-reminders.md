@@ -12,6 +12,7 @@ and one text.
 {"kind":"fire","id":"r-000001","slot":"2026-12-14T15:00+08:00","day":"2026-12-14"}
 {"kind":"cancel","id":"r-000001","day":"2026-12-14"}
 {"kind":"snooze","id":"r-000001","until":1798249200000,"day":"2026-12-14"}
+{"kind":"edit","id":"r-000001","text":"call dad","when":"2026-12-14T16:00:00+08:00","day":"2026-12-14"}
 ```
 
 - A reminder line is **never rewritten**, so `fired` on disk stays `[]`. What was
@@ -21,6 +22,9 @@ and one text.
 - A cancel is a line too: the file keeps what was asked and what was stopped.
 - A snooze is a line too: the file keeps the reminder and the snooze end. The
   latest snooze line wins.
+- An edit is a line too: the file keeps the original reminder and previous
+  edits. The latest value of each edited field wins; fields not named in an
+  edit stay as they were.
 - `repeat` is `none` or the same five-field cron the jobs use, matched against
   the Manila wall clock.
 
@@ -45,6 +49,7 @@ node scripts/ava-remind.mjs --list
 node scripts/ava-remind.mjs --list --status snoozed
 node scripts/ava-remind.mjs --cancel r-000001
 node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
+node scripts/ava-remind.mjs --edit r-000001 --text "call dad" --at "15:30"
 node scripts/ava-remind.mjs --check
 node scripts/ava-remind.mjs --help
 node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
@@ -114,6 +119,21 @@ after the end. `nextSlot()` and `--list` point at that next fire, and the list
 shows `snoozed until … Manila`; `checkReminders()` rejects an orphan snooze or
 one with no valid end.
 
+## Editing a reminder
+
+`ava-remind --edit <id>` and Telegram `/remind edit <id> <field> <value>`
+change a reminder without cancelling it or rewriting its line. The CLI accepts
+at least one of `--text "<text>"`, `--prompt "<text>"`, `--at "<when>"` and
+`--repeat "<cron|none>"`; `--at` takes the same Manila forms as `--add`, and an
+empty `--prompt ""` clears a prompt. Every change appends one `edit` line and
+keeps the earlier reminder, fire, snooze, cancel and edit lines. Missing,
+cancelled and already-fired one-off reminders, bad or empty text, bad times
+and bad cron lines are refused without changing the journal; the same value is
+reported as no change. The CLI exits 0 for an edit or no-change answer, 1 for a
+bad value, and 2 for a missing id or no fields to change. Telegram uses
+`<field>` as `text`, `at`, `prompt` (with `-` to clear) or `repeat`, and
+answers a bad or missing target without changing the journal.
+
 ## The heartbeat
 
 The `*/30 * * * *` beat runs `node scripts/heartbeat.mjs plan`, and `plan` now
@@ -140,6 +160,10 @@ patch and not an edit because the automation token cannot write
 /reminders
 /remind off r-000001
 /remind snooze r-000001 in 10 minutes
+/remind edit r-000001 text call dad
+/remind edit r-000001 at 15:30
+/remind edit r-000001 repeat 0 9 * * *
+/remind edit r-000001 prompt say happy birthday
 ```
 
 `remindCommand()` in `reminders.js` answers each one as text, and every answer
