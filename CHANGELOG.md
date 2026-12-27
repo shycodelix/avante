@@ -417,6 +417,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9120784)
 - rebuild the avante engine (b0b8de9)
 - rebuild the avante engine (20f4232)
 - rebuild the avante engine (2ca0279)
@@ -1429,6 +1430,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record final R-543 and R-544 SHAs [skip ci] (34fe069)
 - close R-543 pin-check flake and R-544 xml-escape absorb (853f2a9)
 - record final R-542 pin commits [skip ci] (3de36ee)
 - close R-423 hold and R-542 pin catch-up (86aa2f2)
@@ -2096,6 +2098,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
 - claim R-543 pin-check flake and R-544 xml-escape absorb (bba38d7)
 - claim R-535 smoke cargo skip and R-536 quick-lru (4228353)
 - claim R-533 cron budget and R-534 yocto-queue (281fa57)
@@ -2229,4 +2232,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2932 commits scanned -->
+<!-- 2935 commits scanned -->
