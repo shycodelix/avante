@@ -6,8 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- define private local run continuity contract (9cd0488)
 - add tune label and once and absorb pretty-ms (0e3fd0d)
-- define private local run continuity contract (dc1dc7e)
 - add --next and absorb hex-rgb (4b6232e)
 - add reminder edit and absorb fnv1a (c519885)
 - add list status filter and absorb mri (e2f1754)
@@ -2268,4 +2268,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2975 commits scanned -->
+<!-- 2974 commits scanned -->
