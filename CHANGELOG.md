@@ -427,6 +427,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1e5c046)
 - rebuild the avante engine (3194a6a)
 - rebuild the avante engine (26506ae)
 - rebuild the avante engine (69e3aaa)
@@ -1467,6 +1468,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-558 regex-escape absorb (e2daaac)
 - close R-557 watcher wake lifecycle correction (b0cef47)
 - add pending R-557 watcher lifecycle correction (7a0a3f2)
 - close R-555 and R-556 for pass 77 (29b05a4)
@@ -2285,4 +2287,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2994 commits scanned -->
+<!-- 2996 commits scanned -->
