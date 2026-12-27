@@ -7,6 +7,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Features
 
 - add tune label and once and absorb pretty-ms (0e3fd0d)
+- define private local run continuity contract (dc1dc7e)
 - add --next and absorb hex-rgb (4b6232e)
 - add reminder edit and absorb fnv1a (c519885)
 - add list status filter and absorb mri (e2f1754)
@@ -423,6 +424,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (71b293e)
 - rebuild the avante engine (b435a8c)
 - rebuild the avante engine (4aebe6f)
 - rebuild the avante engine (4cb3939)
@@ -2266,4 +2268,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2972 commits scanned -->
+<!-- 2975 commits scanned -->
