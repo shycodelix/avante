@@ -12,6 +12,7 @@
    --------------------------------------------------------------------------- */
 
 import { SECTOR_M, hash2, sectorKey } from "../../avante-engine-sdk/src/procgen.js";
+import { escapeXml } from "../../avante-engine-sdk/src/xml-escape.js";
 
 export const SEOUL_DISTRICT_VERSION = "seoul-district-v1";
 export const SEOUL_ACCESS_GRAPH_VERSION = "seoul-access-graph-v1";
@@ -896,10 +897,6 @@ export function assertSeoulDistrict(plan) {
 
 export function serializeSeoulDistrict(plan) {
   return JSON.stringify(plan);
-}
-
-function escapeXml(value) {
-  return String(value).replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" }[char]));
 }
 
 export function renderSeoulDistrictSvg(plan, { size = 800 } = {}) {

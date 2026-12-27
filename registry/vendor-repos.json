@@ -74062,6 +74062,30 @@
       },
       "count": 17,
       "bytes": 36493
+    },
+    {
+      "name": "xml-escape",
+      "repo": "https://github.com/miketheprogrammer/xml-escape",
+      "branch": "master",
+      "commit": "95f9b26b5146f6ef7f81b0cfe72392302ea65428",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "7768598d48a074aab4a48fe3c551e54d8804e1f9aa53e5b036e013285b055816",
+      "folder": "vendor/xml-escape",
+      "date": "2026-12-27",
+      "note": "Whole MIT xml-escape repository at version 1.1.0 commit 95f9b26b5146f6ef7f81b0cfe72392302ea65428 in vendor/xml-escape with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written XML escaper in packages/avante-engine/src/seoul-district.js SVG rendering with the adapter (pass 71).",
+      "files": {
+        ".gitignore": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+        "AVANTE-PROVENANCE.md": "d4182ef633bddf5f05655f58fb45fe20cb21b7cb5f76439dee76d6d7bf208925",
+        "LICENSE": "7768598d48a074aab4a48fe3c551e54d8804e1f9aa53e5b036e013285b055816",
+        "README.md": "e2ebeabbb169613bcae8f00aa2bcaad07032799d09b6ebdc880ffab1f1b5fbe3",
+        "index.js": "a02212b33770e7a33964077f1de606d4abd7ab920d8bb9a0a52763b6f8db7eaf",
+        "package.json": "b6bbb3ff90f287f5ed83e63d62881bbda41bae614bc8fb6892e2a82c9bcf5f4b",
+        "test.js": "342e6c744447b24a091012ec2987025c613a8a852e7333fb4fdc462cd3b09f5b"
+      },
+      "count": 7,
+      "bytes": 4794
     }
   ]
 }
