@@ -12,7 +12,7 @@
      node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled]
      node scripts/ava-remind.mjs --cancel r-000001
      node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
-     node scripts/ava-remind.mjs --edit r-000001 [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]
+     node scripts/ava-remind.mjs --edit r-000001 [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"] [--chat <chat>]
      node scripts/ava-remind.mjs --check
      node scripts/ava-remind.mjs --help
      node scripts/ava-remind.mjs "/remind 8:00pm standup"      the Telegram text
@@ -152,7 +152,7 @@ if (has("add")) {
 } else if (has("edit")) {
   const id = arg("edit");
   if (!id) {
-    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]');
+    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"] [--chat <chat>]');
     process.exit(2);
   }
   const changes = {};
@@ -160,8 +160,9 @@ if (has("add")) {
   if (has("prompt")) changes.prompt = arg("prompt");
   if (has("at")) changes.when = arg("at");
   if (has("repeat")) changes.repeat = arg("repeat");
+  if (has("chat")) changes.chat = arg("chat");
   if (!Object.keys(changes).length) {
-    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]');
+    console.error('usage: ava-remind --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"] [--chat <chat>]');
     process.exit(2);
   }
   try {

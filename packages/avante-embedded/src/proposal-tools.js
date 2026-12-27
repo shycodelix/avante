@@ -9,6 +9,7 @@
    --------------------------------------------------------------------------- */
 
 import { roundTo } from "./round-to.js";
+import { escapeHtmlText as esc } from "./html-escaper.js";
 
 export const GLITCH_STYLE = Object.freeze({
   name: "Glitch/Shy",
@@ -419,7 +420,6 @@ export function buildProposal({ brief, creators, tiers = null, now = null } = {}
 /** Escaped single-file HTML deck. No script, no external stylesheet or font. */
 export function renderProposalHtml(proposal) {
   if (!proposal || typeof proposal !== "object") throw new Error("proposal must be an object");
-  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const href = (value) => {
     const url = safeUrl(value);
     return url ? esc(url) : null;

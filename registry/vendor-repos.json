@@ -74243,6 +74243,38 @@
       },
       "count": 14,
       "bytes": 90666
+    },
+    {
+      "name": "html-escaper",
+      "repo": "https://github.com/WebReflection/html-escaper",
+      "branch": "master",
+      "commit": "c6e2b50d7b6f486afb3ddc92bfcfec89857b75d7",
+      "version": "3.0.3",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.txt",
+      "licenseSha256": "27d06bbb2eb031be8aa376868a2e1f11b6acba938d4cc8e1234b66b9739c54a3",
+      "folder": "vendor/html-escaper",
+      "date": "2026-12-27",
+      "note": "Whole MIT WebReflection/html-escaper repository at version 3.0.3 commit c6e2b50d7b6f486afb3ddc92bfcfec89857b75d7 in vendor/html-escaper with LICENSE.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written HTML escape map in packages/avante-engine-sdk/src/proposal-tools.js with the adapter (pass 77).",
+      "files": {
+        ".gitignore": "141292c0a730305591f6c9c4eaa3def9cfd1a52dcc43102002ef4babd68fe91c",
+        ".npmignore": "bfa179dca8c243dda41344f3874f5dad12134c3e2133c8db4a55ab9df8b39fa8",
+        ".travis.yml": "f48b8b223baf81095d91cff350e0b0e6a74adab31bb1e453014c26b09972f56c",
+        "AVANTE-PROVENANCE.md": "8663c83951d3ac1e6a78d221e70458b1703da2ecd780fa8833960ec137f74b95",
+        "LICENSE.txt": "27d06bbb2eb031be8aa376868a2e1f11b6acba938d4cc8e1234b66b9739c54a3",
+        "README.md": "c5b49f74696d4f11504915fa07fc5fd7d919da7dc81b4695eefe7b62c02905e6",
+        "cjs/index.js": "b8b2d3aa027c13d642eaeba900d9bc6926073c192cbf4c3e77d22e48ed657ce8",
+        "cjs/package.json": "fa6944a20ca5e6fbaf98fd202eb8c7004d5b4ab786e36b9ed02ee31dbe196c9f",
+        "esm/index.js": "62c0537baffe4646f482da7cb0711d873727a91eaa77ba4d540c3e8823315e63",
+        "index.js": "7d93fe0b1ee724163a897b8e9080426013b2edc4b7b40e1b876cca3f01149ca8",
+        "min.js": "4649a3849eb56fb51d2dde56f4c3fd9d28009d415ab184826a5bdb13b2ee9418",
+        "package.json": "d9417e798be1f2f1183ee86e7c32e144f531c373afb19002d4e2f2faeb4214ab",
+        "rollup.config.js": "4d58691314f162af6570a2f2d230720e0f43fb639a80156003e216c20a790e4f",
+        "test/index.js": "1c92da9944b7051aef21d6cb6294ae759443b431c7bb13c3f87972018d95b5ba",
+        "test/package.json": "fa6944a20ca5e6fbaf98fd202eb8c7004d5b4ab786e36b9ed02ee31dbe196c9f"
+      },
+      "count": 15,
+      "bytes": 16679
     }
   ]
 }

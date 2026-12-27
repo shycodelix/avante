@@ -64,7 +64,7 @@ Usage:
   node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled] [--now <ISO time>]
   node scripts/ava-remind.mjs --cancel <id>
   node scripts/ava-remind.mjs --snooze <id> --until "<Manila time or in 10 minutes>"
-  node scripts/ava-remind.mjs --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"]
+  node scripts/ava-remind.mjs --edit <id> [--text "<text>"] [--prompt "<text>"] [--at "<when>"] [--repeat "<cron|none>"] [--chat <chat>]
   node scripts/ava-remind.mjs --next <id> [--now <ISO time>]
   node scripts/ava-remind.mjs --check
   node scripts/ava-remind.mjs "/remind 8:00pm standup"
@@ -75,7 +75,7 @@ Commands:
                            relative durations, "tomorrow", weekdays and "every <cron>"
   --repeat "<cron>"        repeat the reminder with a five-field Manila cron line
   --prompt "<text>"        save the prompt Ava wakes with
-  --chat <chat>            send the reminder to a named chat (default main)
+  --chat <chat>            send the reminder to a named chat (default main); --edit retargets it
   --due                    print due reminders as JSON and mark each slot fired
   --list [--status ...]    list reminders in saved order with the next fire; filter by status
   --cancel <id>            stop one reminder; it will not fire again
@@ -97,6 +97,7 @@ Examples:
   node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
   node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
   node scripts/ava-remind.mjs --edit r-000001 --text "call dad" --at "15:30"
+  node scripts/ava-remind.mjs --edit r-000001 --chat work
   node scripts/ava-remind.mjs --list --status snoozed
   node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
   node scripts/ava-remind.mjs "/remind 8:00pm standup"

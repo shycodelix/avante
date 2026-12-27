@@ -985,6 +985,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT hex-rgb repository at version 5.0.0 commit 4d8758e16dad74874722a98752c13317cfb09b3e in vendor/hex-rgb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written hex channel parsing in packages/avante-engine-sdk/src/render.js and packages/avante-engine-sdk/src/video-brief.js with the adapter (pass 75).
 
+### html-escaper 3.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/WebReflection/html-escaper/blob/c6e2b50d7b6f486afb3ddc92bfcfec89857b75d7/LICENSE.txt
+- Source: https://github.com/WebReflection/html-escaper
+- Copyright: Andrea Giammarchi / WebReflection
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT WebReflection/html-escaper repository at version 3.0.3 commit c6e2b50d7b6f486afb3ddc92bfcfec89857b75d7 in vendor/html-escaper with LICENSE.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written HTML escape map in packages/avante-engine-sdk/src/proposal-tools.js with the adapter (pass 77).
+
 ### ideogram-oss/ideogram4
 
 - Licence: Apache-2.0

@@ -50,6 +50,7 @@ node scripts/ava-remind.mjs --list --status snoozed
 node scripts/ava-remind.mjs --cancel r-000001
 node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
 node scripts/ava-remind.mjs --edit r-000001 --text "call dad" --at "15:30"
+node scripts/ava-remind.mjs --edit r-000001 --chat work
 node scripts/ava-remind.mjs --check
 node scripts/ava-remind.mjs --help
 node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
@@ -123,15 +124,16 @@ one with no valid end.
 
 `ava-remind --edit <id>` and Telegram `/remind edit <id> <field> <value>`
 change a reminder without cancelling it or rewriting its line. The CLI accepts
-at least one of `--text "<text>"`, `--prompt "<text>"`, `--at "<when>"` and
-`--repeat "<cron|none>"`; `--at` takes the same Manila forms as `--add`, and an
-empty `--prompt ""` clears a prompt. Every change appends one `edit` line and
+at least one of `--text "<text>"`, `--prompt "<text>"`, `--at "<when>"`,
+`--repeat "<cron|none>"` and `--chat "<chat>"`; `--at` takes the same Manila
+forms as `--add`, an empty `--prompt ""` clears a prompt, and `--chat` trims the
+name but refuses an empty or multi-line value. `--due` sends the edited chat. Every change appends one `edit` line and
 keeps the earlier reminder, fire, snooze, cancel and edit lines. Missing,
 cancelled and already-fired one-off reminders, bad or empty text, bad times
 and bad cron lines are refused without changing the journal; the same value is
 reported as no change. The CLI exits 0 for an edit or no-change answer, 1 for a
 bad value, and 2 for a missing id or no fields to change. Telegram uses
-`<field>` as `text`, `at`, `prompt` (with `-` to clear) or `repeat`, and
+`<field>` as `text`, `at`, `prompt` (with `-` to clear), `repeat` or `chat`, and
 answers a bad or missing target without changing the journal.
 
 ## The heartbeat
