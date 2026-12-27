@@ -163,7 +163,7 @@
     "src/store.js": "25a61abb019e5d63ab0db1bff81bf151f210ba7493bc019b4cd449d224cd06c8",
     "src/string-truncate.js": "f4e6b3c087b23c7a6ecc6d699c0def7caa1bc71bf9df36b5e8765c1875b11d82",
     "src/strip-bom.js": "877f186a0779720ad35e904257d4fa113f515d75f4c96bc6a6a58e6134cd7898",
-    "src/strip-comments.js": "af55705dc56c0a58d477503f2e72eedf018b5d1ffa4b64931e13ac3cdc2c4116",
+    "src/strip-comments.js": "edecb1b3ebe8a7d68522bd82435593637cc1c6865b961667627d4ebc4e68c53a",
     "src/strip-final-newline.js": "2afb410d6087065c4175e0a20501bc0bb94c6efaec778da55821e1b96ce6e67a",
     "src/swarm-patterns.js": "10736efdc6e7cbcd589f5e062478e67546b321cd511a3148822bd1081221a853",
     "src/telegram-bot.js": "7dde0cfd5e78298a2266f436af480830276db47b455f47113e6e0e3630f67660",

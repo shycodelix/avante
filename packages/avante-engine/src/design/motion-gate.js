@@ -15,7 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { formatFindings } from "./lint.js";
-import { stripComments } from "../../../avante-engine-sdk/src/strip-comments.js";
+import { stripCommentsPreservingSource as stripComments } from "../../../avante-engine-sdk/src/strip-comments.js";
 import { cutTextAt } from "../../../avante-engine-sdk/src/text-cut.js";
 
 /**

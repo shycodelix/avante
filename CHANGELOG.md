@@ -223,6 +223,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve ordinary comment source and motion findings (66f0545)
 - restore bounded browser timeout compatibility (cc50934)
 - check wasm-bindgen pin and keep iOS on WebGL2 (R-572, R-573) (ecd1ecd)
 - correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
@@ -443,6 +444,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (20e507a)
 - rebuild the avante engine (f11e356)
 - rebuild the avante engine (b46e6f1)
 - rebuild the avante engine (e5702b0)
@@ -2390,4 +2392,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3118 commits scanned -->
+<!-- 3120 commits scanned -->
