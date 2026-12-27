@@ -74180,6 +74180,38 @@
       },
       "count": 13,
       "bytes": 24287
+    },
+    {
+      "name": "hex-rgb",
+      "repo": "https://github.com/sindresorhus/hex-rgb",
+      "branch": "main",
+      "commit": "4d8758e16dad74874722a98752c13317cfb09b3e",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/hex-rgb",
+      "date": "2026-12-27",
+      "note": "Whole MIT sindresorhus/hex-rgb repository at version 5.0.0 commit 4d8758e16dad74874722a98752c13317cfb09b3e in vendor/hex-rgb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written hex channel parsing in packages/avante-engine-sdk/src/render.js and packages/avante-engine-sdk/src/video-brief.js with the adapter (pass 75).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "63a783dffa4325a56c2d8e70ce62e5d02b77545de3127f6e8b8b46be0044e45c",
+        ".github/security.md": "dec70548106f3ba4118d36706851943f18d8d2fcd99ec47cabd0a821156776ae",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "509566124b46a831da39aa79b75fd181d31a883e105bdf883196b609fb41eb66",
+        "index.d.ts": "dcb485ff8a439e830b653e269a3c72577e0d907d7d6ff5de9720450be02e0a74",
+        "index.js": "a33f01d9e4788a3ddc630f85c080d7861b8522375ca26f17bbc7784b022d7e8d",
+        "index.test-d.ts": "6dbaab3c24b05cd9873ee6dfebb4b9d8fa890bd19cc921ebc0d76d3c8a5f9250",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "9ba3f8a34dcccdc253cbc27bf3544c5387fd86fc9c39bbaee1a87b418787d52f",
+        "readme.md": "84ab26d6c1b013abf99a44f6d6a6f12cf29bc0c5e15d31bae6922835dfa437b8",
+        "test.js": "a65100b3da6e5b5aeca7e06cf549cb7ded572bf2670f84d4ec89e58b57acf094"
+      },
+      "count": 15,
+      "bytes": 11566
     }
   ]
 }

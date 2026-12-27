@@ -8,6 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { frameTimeForClip, validatePlan } from "./edl.js";
+import { hexRgb } from "./hex-rgb.js";
 
 const CLICKBAIT_RE = /won'?t believe|shocking|guaranteed|free money|secret hack|you need to see|insane results|clickbait|miracle|will go viral/i;
 
@@ -347,7 +348,8 @@ function seriesText(value, max, field) {
   return value;
 }
 function luminance(hex) {
-  const channels = [1,3,5].map(start => parseInt(hex.slice(start,start+2),16)/255)
+  const { red, green, blue } = hexRgb(hex);
+  const channels = [red, green, blue].map((v) => v / 255)
     .map(c => c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
   return channels[0]*0.2126 + channels[1]*0.7152 + channels[2]*0.0722;
 }

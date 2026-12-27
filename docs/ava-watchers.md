@@ -79,6 +79,14 @@ Missing, stopped and paused watchers are refused without changing the journal;
 the latest snooze line wins. `describeWatcher()` and `--list` show
 `snoozed until … Manila`; `--run` does not start paused or snoozed commands.
 
+## The next fire of one watcher
+
+`ava-watch --next <id> [--now <ISO time>]` prints the next fire for one
+watcher in Manila time, or `none` when the watcher is not a live schedule or
+its snooze or pause holds it. It is the same answer `--list` shows beside a
+schedule watcher and the same `nextWatchFire()` used by the due pass; it reads
+the journal and never writes it. A missing id exits 2 with the usage line.
+
 ## Filtering the watcher list
 
 `--list` shows every watcher in saved order. Add `--status active`, `--status

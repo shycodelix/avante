@@ -975,6 +975,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-25
 - Note: Whole MIT mathiasbynens/he repository at version 2.0.0 commit ab02411089036b31ddc6ec20def9a8712be41622 in vendor/he with LICENSE-MIT.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the six-entity replace chain in packages/feed/index.js stripTags with full named and numeric HTML character reference decoding (pass 68).
 
+### hex-rgb 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/hex-rgb/blob/4d8758e16dad74874722a98752c13317cfb09b3e/license
+- Source: https://github.com/sindresorhus/hex-rgb
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT hex-rgb repository at version 5.0.0 commit 4d8758e16dad74874722a98752c13317cfb09b3e in vendor/hex-rgb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written hex channel parsing in packages/avante-engine-sdk/src/render.js and packages/avante-engine-sdk/src/video-brief.js with the adapter (pass 75).
+
 ### ideogram-oss/ideogram4
 
 - Licence: Apache-2.0
