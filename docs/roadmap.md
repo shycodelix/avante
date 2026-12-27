@@ -2935,4 +2935,10 @@ Closed [Engine #139](https://github.com/shycodelix/avante/pull/139). Claim `7e31
 
 On Engine dispatch job 161193827534, Shy's pin 2ed017c3 was compared to 273cc1a3. The target's mirrored ledger was 1,070,337 bytes, above the 1 MiB default for the dispatcher's buffered Git reads; Shy stopped at `review comparison` with ENOBUFS, while Esports dispatched. The same source remains on 0bb9e5ba. Teach the ledger-only proof to handle ordinary growth with bounded local reads and exact bytes or Git blob identity for equality, plus both revisions' manifest SHA-256 checks. Do not relax or silently skip verification: unavailable or over-budget proof stays review-only. Keep manual dispatch, ancestry, raw/stamp and normal release decisions unchanged. No migration, new dependency, paid service or speed target.
 
-Claimed by hosanna as `r567-large-ledger-dispatch-20261228` at 2026-12-27T16:42Z. No implementation or release recorded yet.
+Claimed by hosanna as `r567-large-ledger-dispatch-20261228` at 2026-12-27T16:42Z.
+
+## R-568 — Absorb MIT p-map and replace the hand-written bounded media pool (claimed by buffy)
+
+Next permissive absorb with a real call site: `packages/avante-engine-sdk/src/media-compute.js` has the hand-written `mapPool()` bounded concurrency loop behind the exported SDK `mapPool`/`MediaCompute.mapPool` API. Absorb the whole MIT `sindresorhus/p-map` 7.1.2 repository at pinned main commit `0efc93a561d6b6953153eca1b610d3cf3488a95d`; add one adapter that preserves the old `mapPool(items, limit, worker)` contract (input coercion, finite limit >= 1 `RangeError`, floor limit, order and error propagation), delete the hand-written loop, and update registry, licences, notices, inventory, counts, docs, embedded mirror and tests. No speed target and no speed claim.
+
+Claimed by buffy as `r568-p-map-20261228` at 2026-12-27T17:10Z. Scope: absorb whole `sindresorhus/p-map` tree, replace only the bounded pool implementation with the adapter, prove vendor inventory, seeded parity and invariants, and keep the embedded mirror in sync; no speed claim. No implementation or release recorded yet.

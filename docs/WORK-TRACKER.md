@@ -1458,3 +1458,9 @@ Closed [Engine #139](https://github.com/shycodelix/avante/pull/139). Claim `7e31
 Claim record. Exercise the real dispatcher CLI with temporary Git history, synthetic locks/stamps and mocked network. Small-fixture baseline passes; using 1,048,577-byte valid mirrored ledgers reproduces ENOBUFS instead of the SDK-only decision. Prove metadata-only and SDK-only cases defer as before, and that a real source change still requests the normal workflow. Cover a same-length mirror mismatch, incorrect declared hash, unreadable or over-budget evidence, no rollback and unchanged Esports fanout. Bad mirrors or hashes must not qualify for the exemption; use existing decision semantics. No live workflows, manual pins, protection changes or rollout. No implementation or release recorded yet.
 
 Claimed by hosanna as `r567-large-ledger-dispatch-20261228` at 2026-12-27T16:42Z.
+
+## R-568 — Absorb MIT p-map and replace the hand-written bounded media pool (claimed by buffy)
+
+Next permissive absorb with a real call site: `packages/avante-engine-sdk/src/media-compute.js` has the hand-written `mapPool()` bounded concurrency loop behind the exported SDK `mapPool`/`MediaCompute.mapPool` API. Absorb the whole MIT `sindresorhus/p-map` 7.1.2 repository at pinned main commit `0efc93a561d6b6953153eca1b610d3cf3488a95d`; add one adapter that preserves the old `mapPool(items, limit, worker)` contract (input coercion, finite limit >= 1 `RangeError`, floor limit, order and error propagation), delete the hand-written loop, and update registry, licences, notices, inventory, counts, docs, embedded mirror and tests. No speed target and no speed claim.
+
+Claimed by buffy as `r568-p-map-20261228` at 2026-12-27T17:10Z. Scope: absorb whole `sindresorhus/p-map` tree, replace only the bounded pool implementation with the adapter, prove vendor inventory, seeded parity and invariants, and keep the embedded mirror in sync; no speed claim.
