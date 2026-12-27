@@ -442,6 +442,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1446ade)
 - rebuild the avante engine (35dd8f1)
 - rebuild the avante engine (1925ce8)
 - rebuild the avante engine (0eba7d9)
@@ -1521,6 +1522,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-572 and R-573 by buffy (da512bc)
 - claim R-572 and R-573, queue R-574 by buffy (09b78d9)
 - claim R-571 by codex (14f738a)
 - close R-570 browse timeout cleanup by buffy (c251eca)
@@ -2375,4 +2377,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3101 commits scanned -->
+<!-- 3104 commits scanned -->
