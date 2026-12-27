@@ -2465,6 +2465,21 @@
       "paths": [
         "vendor/p-map/"
       ]
+    },
+    {
+      "id": "strip-comments",
+      "name": "strip-comments 2.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/strip-comments/blob/d225101be939ed9fbda3f3869855fc67f0309f85/LICENSE",
+      "source": "https://github.com/jonschlinkert/strip-comments",
+      "copyright": "Jon Schlinkert (https://github.com/jonschlinkert)",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT jonschlinkert/strip-comments repository at version 2.0.1 commit d225101be939ed9fbda3f3869855fc67f0309f85 in vendor/strip-comments with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stripComments helpers in packages/avante-engine/src/design/motion-gate.js and scripts/lib/datasource-gate.mjs with the adapter (pass 86).",
+      "paths": [
+        "vendor/strip-comments/"
+      ]
     }
   ]
 }

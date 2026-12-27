@@ -5,14 +5,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { stripComments } from "../../packages/avante-engine-sdk/src/strip-comments.js";
 
 const PACKAGES = ["datasource", "feed", "esports"];
-
-function stripComments(source) {
-  return String(source || "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/(^|[^:])\/\/.*$/gm, "$1");
-}
 
 async function importPackage(name, file, problems) {
   try {

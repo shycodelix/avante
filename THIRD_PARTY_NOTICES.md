@@ -1595,6 +1595,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT strip-bom repository at version 5.0.0 commit c691ec5724be8bb61e9df269a2577fcba41353f7 in vendor/strip-bom with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written CSV BOM strip helper in artifacts.js (pass 54).
 
+### strip-comments 2.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/strip-comments/blob/d225101be939ed9fbda3f3869855fc67f0309f85/LICENSE
+- Source: https://github.com/jonschlinkert/strip-comments
+- Copyright: Jon Schlinkert (https://github.com/jonschlinkert)
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT jonschlinkert/strip-comments repository at version 2.0.1 commit d225101be939ed9fbda3f3869855fc67f0309f85 in vendor/strip-comments with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stripComments helpers in packages/avante-engine/src/design/motion-gate.js and scripts/lib/datasource-gate.mjs with the adapter (pass 86).
+
 ### strip-final-newline 4.0.0
 
 - Licence: MIT

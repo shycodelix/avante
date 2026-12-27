@@ -15,6 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { formatFindings } from "./lint.js";
+import { stripComments } from "../../../avante-engine-sdk/src/strip-comments.js";
 import { cutTextAt } from "../../../avante-engine-sdk/src/text-cut.js";
 
 /**
@@ -36,60 +37,11 @@ export function isTokenSourceFile(file) {
 }
 
 /**
- * The `source` with comments blanked out (same length, line structure kept),
- * so a quoted anti-pattern in a doc comment is never read as a declaration.
- * Handles `//`, `/* … *\/` and CSS `/* … *\/`; string contents are left alone.
+ * The `source` with comments blanked out, line structure kept, so a quoted
+ * anti-pattern in a doc comment is never read as a declaration. The adapter
+ * calls the whole vendored strip-comments part with `preserveNewlines`.
  */
-export function stripComments(source) {
-  const text = String(source);
-  let out = "";
-  let i = 0;
-  let quote = null;
-  while (i < text.length) {
-    const ch = text[i];
-    const next = text[i + 1] ?? "";
-    if (quote) {
-      out += ch;
-      if (ch === "\\" && i + 1 < text.length) {
-        out += text[i + 1];
-        i += 2;
-        continue;
-      }
-      if (ch === quote) quote = null;
-      i += 1;
-      continue;
-    }
-    if (ch === "'" || ch === '"' || ch === "`") {
-      quote = ch;
-      out += ch;
-      i += 1;
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      while (i < text.length && text[i] !== "\n") {
-        out += " ";
-        i += 1;
-      }
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      out += "  ";
-      i += 2;
-      while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) {
-        out += text[i] === "\n" ? "\n" : " ";
-        i += 1;
-      }
-      if (i < text.length) {
-        out += "  ";
-        i += 2;
-      }
-      continue;
-    }
-    out += ch;
-    i += 1;
-  }
-  return out;
-}
+export { stripComments };
 
 /** The properties whose animation forces layout; the whole first rule. */
 const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-height|max-height|inline-size|block-size|inset(?:-[a-z]+)?|top|right|bottom|left|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap|font-size|line-height|border-width|grid-template(?:-[a-z]+)?|flex-basis)(?=$|[\s,;):])/i;
