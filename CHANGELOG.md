@@ -422,6 +422,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4d2ecd0)
 - rebuild the avante engine (d4306da)
 - rebuild the avante engine (d3326ab)
 - rebuild the avante engine (3bc61d2)
@@ -1446,6 +1447,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-442 verified Esports pin evidence (401c943)
 - close R-482 with live proof, claim R-477 for Room 03 (2a17530)
 - close R-551 watcher next and R-552 hex-rgb absorb (aa77b89)
 - close R-549 reminder edit and R-550 fnv1a absorb (a0353b4)
@@ -2257,4 +2259,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2962 commits scanned -->
+<!-- 2964 commits scanned -->
