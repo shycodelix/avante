@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT rgb-hex for night-street colour packing (eba0c89)
 - absorb MIT xml-escape for Seoul district SVG escaping (8acc52c)
 - scope typecheck to typed gate scripts and absorb pretty-bytes (46320f9)
 - absorb parse-ms and fix timer minute carry (819b27e)
@@ -417,6 +418,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2cc7298)
 - rebuild the avante engine (9120784)
 - rebuild the avante engine (b0b8de9)
 - rebuild the avante engine (20f4232)
@@ -1430,6 +1432,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- correct R-546 absorb commit SHA after rebase (2bc45c6)
+- close R-545 pin skip-CI guard and R-546 rgb-hex absorb (3265bd3)
 - record final R-543 and R-544 SHAs [skip ci] (34fe069)
 - close R-543 pin-check flake and R-544 xml-escape absorb (853f2a9)
 - record final R-542 pin commits [skip ci] (3de36ee)
@@ -2232,4 +2236,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2935 commits scanned -->
+<!-- 2939 commits scanned -->
