@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add tune label and once and absorb pretty-ms (0e3fd0d)
 - add --next and absorb hex-rgb (4b6232e)
 - add reminder edit and absorb fnv1a (c519885)
 - add list status filter and absorb mri (e2f1754)
@@ -422,6 +423,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4aebe6f)
 - rebuild the avante engine (4cb3939)
 - rebuild the avante engine (a7cd717)
 - rebuild the avante engine (4d2ecd0)
@@ -2262,4 +2264,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2968 commits scanned -->
+<!-- 2970 commits scanned -->
