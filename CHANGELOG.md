@@ -433,6 +433,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (094c856)
 - rebuild the avante engine (9c20455)
 - rebuild the avante engine (73cb341)
 - rebuild the avante engine (fa429a1)
@@ -1494,6 +1495,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-565 PandaScore fixture integrity (6497bcc)
 - close R-566 reminder conversion lifecycle (7457066)
 - refresh R-566 release note (046dd7b)
 - claim R-566 by hosanna (7e31078)
@@ -2323,4 +2325,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3038 commits scanned -->
+<!-- 3040 commits scanned -->
