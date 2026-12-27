@@ -418,6 +418,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c507339)
 - rebuild the avante engine (c57e9e7)
 - rebuild the avante engine (2cc7298)
 - rebuild the avante engine (9120784)
@@ -1433,6 +1434,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R435 blocked needs Andy (46ba6c8)
 - correct R-546 absorb commit SHA after rebase (2bc45c6)
 - close R-545 pin skip-CI guard and R-546 rgb-hex absorb (3265bd3)
 - record final R-543 and R-544 SHAs [skip ci] (34fe069)
@@ -2238,4 +2240,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2941 commits scanned -->
+<!-- 2943 commits scanned -->
