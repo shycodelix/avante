@@ -14,7 +14,7 @@
 
 `packages/avante-engine-sdk/src/telegram-bot.js` had a hand-written Bot API template `${root}/bot${key}/${method}` in `createTelegramBotTransport()`. It now imports `joinUrl` and uses `joinUrl(root, \`bot${key}\`, method)`, deleting the template.
 
-For the base URLs accepted by the local lane and Telegram transport (host, optional port, optional single-slash path, trailing slashes stripped), the joined URL is byte-for-byte identical to the old templates. The adapter normalizes repeated slashes and query/hash separators for callers that need that; the removed templates did not handle repeated slashes or query/hash joining. No speed target and no speed claim; this is a correctness-preserving replacement.
+For the base URLs accepted by the local lane and Telegram transport (host, optional port, optional single-slash path, trailing slashes stripped), the joined URL is byte-for-byte identical to the old templates. The adapter normalizes repeated slashes and query/hash separators for callers that need that; the removed templates did not handle repeated slashes or query/hash joining. R-562 adds a guard for literal `&` in the configured base: the adapter protects the first part's ampersands through the vendor normalization and restores them, so `/r&d/models` stays `/r&d/models` and an existing `%26` is not double-encoded. No speed target and no speed claim; this is a correctness-preserving replacement.
 
 ## Tests
 
