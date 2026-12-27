@@ -2330,6 +2330,21 @@
       "paths": [
         "vendor/rgb-hex/"
       ]
+    },
+    {
+      "id": "mri",
+      "name": "mri 1.2.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/lukeed/mri/blob/e73e9f9d5b02124d14ac17dac2c4801687d3e99a/license.md",
+      "source": "https://github.com/lukeed/mri",
+      "copyright": "Luke Edwards",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT mri repository at version 1.2.0 commit e73e9f9d5b02124d14ac17dac2c4801687d3e99a in vendor/mri with license.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written flag parser in scripts/ava-remind.mjs with the adapter (pass 73).",
+      "paths": [
+        "vendor/mri/"
+      ]
     }
   ]
 }

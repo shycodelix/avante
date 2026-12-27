@@ -1145,6 +1145,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at ff17fbdad17dd9229a9fb1e1ffd7ee58ce33e1f8 under vendor/mirror. Unity networking ideas are reimplemented independently in netcode.js; no vendor code is copied into Avante MIT source.
 
+### mri 1.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/lukeed/mri/blob/e73e9f9d5b02124d14ac17dac2c4801687d3e99a/license.md
+- Source: https://github.com/lukeed/mri
+- Copyright: Luke Edwards
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT mri repository at version 1.2.0 commit e73e9f9d5b02124d14ac17dac2c4801687d3e99a in vendor/mri with license.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written flag parser in scripts/ava-remind.mjs with the adapter (pass 73).
+
 ### NaimiAI/presentation-kit
 
 - Licence: MIT

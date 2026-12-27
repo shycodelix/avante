@@ -56,7 +56,7 @@ Examples:
 Usage:
   node scripts/ava-remind.mjs --add "<when>" "<text>" [--repeat "<5-field cron>"] [--prompt "<text>"] [--chat <chat>]
   node scripts/ava-remind.mjs --due [--now <ISO time>]
-  node scripts/ava-remind.mjs --list [--now <ISO time>]
+  node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled] [--now <ISO time>]
   node scripts/ava-remind.mjs --cancel <id>
   node scripts/ava-remind.mjs --snooze <id> --until "<Manila time or in 10 minutes>"
   node scripts/ava-remind.mjs --next <id> [--now <ISO time>]
@@ -71,7 +71,7 @@ Commands:
   --prompt "<text>"        save the prompt Ava wakes with
   --chat <chat>            send the reminder to a named chat (default main)
   --due                    print due reminders as JSON and mark each slot fired
-  --list                   list reminders in saved order with the next fire
+  --list [--status ...]    list reminders in saved order with the next fire; filter by status
   --cancel <id>            stop one reminder; it will not fire again
   --snooze <id> --until    delay one reminder to a future Manila time or duration
   --next <id>              print the next fire for one reminder, or none
@@ -85,6 +85,7 @@ Examples:
   node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
   node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
   node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
+  node scripts/ava-remind.mjs --list --status snoozed
   node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
   node scripts/ava-remind.mjs "/remind 8:00pm standup"
 `,

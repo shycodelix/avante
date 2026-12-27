@@ -42,6 +42,7 @@ node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
 node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
 node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
 node scripts/ava-remind.mjs --list
+node scripts/ava-remind.mjs --list --status snoozed
 node scripts/ava-remind.mjs --cancel r-000001
 node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
 node scripts/ava-remind.mjs --check
@@ -55,6 +56,19 @@ read and write no journal and create no file when the journal is missing.
 `--due` prints one JSON line per due reminder and marks the slot fired in the
 same run. `--check` reads the journal and fails when a line is malformed or a
 slot is fired twice. `--list` says the next slot in Manila time.
+
+`--list --status active|snoozed|done|cancelled` shows one lifecycle state; the
+last line reads `N of M reminder(s) match status …`. A reminder is `cancelled`
+first, then `snoozed` while its snooze end is in the future, then `active` while
+it has a next slot, else `done`. A blank or missing status keeps the plain list
+unchanged; an unknown or missing status value exits 2 and leaves the journal
+byte for byte unchanged. Telegram `/reminders` takes the same optional status,
+for example `/reminders snoozed`, and answers an unknown status without
+changing the journal.
+
+CLI flags are parsed by the whole MIT `mri` part in `vendor/mri` through
+`packages/avante-engine-sdk/src/mri.js`; the adapter keeps string value flags and
+free Telegram arguments in the same shape as the old local parser.
 
 Relative durations such as `in 2 hours`, `after 30 minutes`, `2h 30m` and
 `in 1 day 2 hours` mean Manila now plus that duration. They use the whole MIT

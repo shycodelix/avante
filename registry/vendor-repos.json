@@ -74118,6 +74118,38 @@
       },
       "count": 15,
       "bytes": 7812
+    },
+    {
+      "name": "mri",
+      "repo": "https://github.com/lukeed/mri",
+      "branch": "master",
+      "commit": "e73e9f9d5b02124d14ac17dac2c4801687d3e99a",
+      "version": "1.2.0",
+      "licence": "MIT",
+      "licenseFile": "license.md",
+      "licenseSha256": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae",
+      "folder": "vendor/mri",
+      "date": "2026-12-27",
+      "note": "Whole MIT mri repository at version 1.2.0 commit e73e9f9d5b02124d14ac17dac2c4801687d3e99a in vendor/mri with license.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written flag parser in scripts/ava-remind.mjs with the adapter (pass 73).",
+      "files": {
+        ".editorconfig": "b5433c588f16522ddcbb7dbae31a9302bc5714fb604eb5941acb88d0f76dc7ba",
+        ".github/FUNDING.yml": "56da9c22649c736c567d679699844e2530b2c8676b12c4c3ec3a77aec312162d",
+        ".github/workflows/ci.yml": "66187aa828a036661f24f3b673b88163e94ba126da6a1c72b86bcf84ae4317a7",
+        ".gitignore": "a4e18d5d98926c25cbd45c7ed949ddcc361b89b9b5106c318e7081e06c0b8b00",
+        "AVANTE-PROVENANCE.md": "d88a40065cd499a7a6c70ecdcf33e20c4f914fd5207531daabd68129d9de8125",
+        "bench/index.js": "56910130778af17c20b967bc640305dc891bb345ad476e1afbb3dd367f6d0117",
+        "bench/package.json": "70e08f3d949bc6ce7c16be9bd7621b12fc6b6cac443e3de1ba1276b5fc412e09",
+        "index.d.ts": "ef5e3835f50bd027c801f6e7c4769fdd06ff82b39bdfa1f9335daf9a63c84190",
+        "license.md": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae",
+        "package.json": "aa262c911b04e093f9293a3e01083d3e771e1253c1356a0dd2beee4159fb9e74",
+        "readme.md": "78379bee8e7c7ef1b4e4032212fc33a2b437058afa752103abfa07b820b17960",
+        "src/index.js": "dadfba4b762fae76a84250da2c772da6dd5a520afe65b97fcb6b19a6d9eea5c6",
+        "test/index.js": "06a11c2d26a3a838353208e082c903299334768a5977727b86f30bd45b34fd3b",
+        "test/num.js": "4ff34d603801ee8cbaaa52aa0ab34dd88490986df07ec185d0e2d66647898e75",
+        "test/unknown.js": "09aaf9a85b9fd1a32715347f17c45c5801a6b169e6bc518478316b5d2e7fa24a"
+      },
+      "count": 15,
+      "bytes": 22498
     }
   ]
 }

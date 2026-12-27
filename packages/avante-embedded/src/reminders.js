@@ -27,6 +27,9 @@ import { createBoundedCache } from "./quick-lru.js";
 /** Where the reminders live, relative to the repo root. */
 export const REMINDERS_PATH = "memory/reminders.jsonl";
 
+/** The lifecycle states a reminder list can filter by. */
+export const REMINDER_STATUSES = Object.freeze(["active", "snoozed", "done", "cancelled"]);
+
 /** Manila, for a name in a message. The offset is fixed: no daylight saving. */
 export const MANILA = "Asia/Manila";
 export const MANILA_OFFSET_MINUTES = 8 * 60;
@@ -628,12 +631,28 @@ export function checkReminders(text = "") {
   return problems;
 }
 
+/** One lifecycle state per reminder: cancelled, then snoozed (until > now), then active with a slot, else done. */
+export function reminderStatus(reminder, now = Date.now()) {
+  if (!reminder || reminder.cancelled) return "cancelled";
+  const hold = Number(reminder.snoozedUntil) || 0;
+  if (hold > now) return "snoozed";
+  return nextSlot(reminder, now) ? "active" : "done";
+}
+
+/** Filter reminders by one lifecycle status; blank keeps the list in saved order. */
+export function filterReminders(reminders, { status = "", now = Date.now() } = {}) {
+  const wanted = String(status ?? "").trim().toLowerCase();
+  if (!wanted) return [...(reminders || [])];
+  if (!REMINDER_STATUSES.includes(wanted)) throw new Error("status must be active, snoozed, done or cancelled");
+  return (reminders || []).filter((reminder) => reminderStatus(reminder, now) === wanted);
+}
+
 /** A reminder as one line of a list: the next fire in Manila, said plainly. */
 export function describeReminder(reminder, now = Date.now()) {
   const at = nextSlot(reminder, now);
   const hold = Number(reminder.snoozedUntil) || 0;
-  const snoozed = !reminder.cancelled && hold > now;
-  const state = reminder.cancelled ? "cancelled" : snoozed ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : at ? `next ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila` : "done — no slot left";
+  const status = reminderStatus(reminder, now);
+  const state = status === "cancelled" ? "cancelled" : status === "snoozed" ? `snoozed until ${manilaStamp(hold).slice(0, 16).replace("T", " ")} Manila` : status === "active" ? `next ${manilaStamp(at).slice(0, 16).replace("T", " ")} Manila` : "done — no slot left";
   return `${reminder.id} · ${reminder.text} · ${reminder.repeat === "none" ? "once" : reminder.repeat} · ${state}`;
 }
 
@@ -647,6 +666,7 @@ export function describeReminder(reminder, now = Date.now()) {
  *   /remind next friday 8:00pm call mum
  *   /remind every 0 9 * * * check the repos
  *   /reminders
+ *   /reminders snoozed
  *   /remind off r-000001
  *   /remind snooze r-000001 in 10 minutes
  *
@@ -659,8 +679,14 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   if (listed) {
     if (!text) return { reply: "No reminders yet. Add one like /remind 8:00pm standup.", text };
     const state = reminderState(text);
-    const lines = state.map((reminder) => describeReminder(reminder, now));
-    return { reply: [`${state.length} reminder(s), Manila time:`, ...lines].join("\n"), text };
+    const wanted = line.slice(listed[0].length).trim().toLowerCase();
+    if (wanted && !REMINDER_STATUSES.includes(wanted)) {
+      return { reply: "Unknown status. Say /reminders or /reminders active|snoozed|done|cancelled.", text };
+    }
+    const shown = wanted ? filterReminders(state, { status: wanted, now }) : state;
+    const lines = shown.map((reminder) => describeReminder(reminder, now));
+    const header = wanted ? `${shown.length} of ${state.length} reminder(s) match status ${wanted}, Manila time:` : `${state.length} reminder(s), Manila time:`;
+    return { reply: [header, ...lines].join("\n"), text };
   }
   const command = /^\/remind\b\s*(.*)$/i.exec(line);
   if (!command) return { reply: "That was not a /remind command.", text };

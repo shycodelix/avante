@@ -9,7 +9,7 @@
      node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
      node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
      node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
-     node scripts/ava-remind.mjs --list
+     node scripts/ava-remind.mjs --list [--status active|snoozed|done|cancelled]
      node scripts/ava-remind.mjs --cancel r-000001
      node scripts/ava-remind.mjs --snooze r-000001 --until "in 10 minutes"
      node scripts/ava-remind.mjs --check
@@ -31,9 +31,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
+  REMINDER_STATUSES, REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, filterReminders, manilaStamp, markFired,
   nextSlot, parseManila, remindCommand, reminderState, reminderWakeText, snoozeReminder, splitReminderTime,
 } from "../packages/avante-engine-sdk/src/reminders.js";
+import { parseRemindFlags, flagValue, hasFlag } from "../packages/avante-engine-sdk/src/mri.js";
 import { cliHelpText, isHelpRequest } from "./lib/ava-cli-help.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,15 +50,6 @@ function save(text, file = REMINDERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-/** `--name value`, or "" when the flag is not there. */
-function arg(name, fallback = "") {
-  const at = process.argv.indexOf(`--${name}`);
-  if (at < 0) return fallback;
-  const next = process.argv[at + 1];
-  return next && !next.startsWith("--") ? next : fallback;
-}
-
-const has = (name) => process.argv.includes(`--${name}`);
 const words = (from) => {
   const out = [];
   for (let i = from; i < process.argv.length; i += 1) {
@@ -74,30 +66,17 @@ export function nowFrom(value) {
   return at || Date.now();
 }
 
-/**
- * The arguments that are not flags or a flag's value.
- *
- * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
- * it, and the offset is not part of it.
- */
-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "snooze", "until", "prompt"]);
-function freeArgs() {
-  const out = [];
-  for (let i = 2; i < process.argv.length; i += 1) {
-    const part = process.argv[i];
-    if (part.startsWith("--")) {
-      if (VALUE_FLAGS.has(part.slice(2))) i += 1;
-      continue;
-    }
-    out.push(part);
-  }
-  return out;
-}
-
 if (isHelpRequest(process.argv.slice(2))) {
   console.log(cliHelpText("remind"));
   process.exit(0);
 }
+
+// The flags are parsed by the whole MIT mri part through the adapter; the
+// adapter keeps string values and free arguments in the old shape.
+const parsedFlags = parseRemindFlags(process.argv.slice(2));
+const has = (name) => hasFlag(parsedFlags, name);
+const arg = (name, fallback = "") => flagValue(parsedFlags, name, fallback);
+const freeArgs = () => parsedFlags._.map(String);
 
 const file = arg("file", "") ? arg("file") : REMINDERS_FILE;
 const journal = readReminders(file);
@@ -134,9 +113,16 @@ if (has("add")) {
   if (text !== journal) save(text, file);
   console.error(`ava-remind: ${due.length} due at ${manilaStamp(now)}`);
 } else if (has("list")) {
-  const state = reminderState(journal);
-  if (!state.length) console.log("no reminders yet");
-  for (const reminder of state) console.log(describeReminder(reminder, now));
+  const status = arg("status", "").trim().toLowerCase();
+  if (has("status") && !REMINDER_STATUSES.includes(status)) {
+    console.error("ava-remind: status must be active, snoozed, done or cancelled");
+    process.exit(2);
+  }
+  const total = reminderState(journal);
+  if (!total.length) console.log("no reminders yet");
+  const shown = status ? filterReminders(total, { status, now }) : total;
+  for (const reminder of shown) console.log(describeReminder(reminder, now));
+  if (status && total.length) console.log(`${shown.length} of ${total.length} reminder(s) match status ${status}.`);
 } else if (has("cancel")) {
   const out = cancelReminder(journal, arg("cancel"), now);
   if (out.created) save(out.text, file);
@@ -178,7 +164,7 @@ if (has("add")) {
 } else {
   const said = freeArgs().join(" ");
   if (!said) {
-    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list | --cancel <id> | --snooze <id> --until "<time>" | --check');
+    console.error('usage: ava-remind --add "<when>" "<text>" | --due | --list [--status active|snoozed|done|cancelled] | --cancel <id> | --snooze <id> --until "<time>" | --check');
     process.exit(2);
   }
   // The Telegram text, answered the way the site answers it.
