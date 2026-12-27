@@ -148,7 +148,7 @@ export function checkTracker(text = "") {
 export function checkRoadmapHeaders(ledgerText = "", roadmapText = "") {
   const tracker = checkTracker(ledgerText);
   const statusById = new Map(tracker.rows.map((row) => [row.id, row.status]));
-  const lines = normalizeNewline(String(roadmapText ?? "")).split("\n");
+  const lines = String(roadmapText ?? "").split(/\r?\n/);
   /** @type {{ line: number, id: string, status: string }[]} */
   const headings = [];
   const faults = [];
