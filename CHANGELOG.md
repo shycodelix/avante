@@ -1499,6 +1499,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-567 dispatch fix (7a5c9dc)
 - claim R-567 by hosanna (9c41b82)
 - queue R-567 large ledger dispatch proof (f9fa649)
 - close R-565 PandaScore fixture integrity (6497bcc)
@@ -2331,4 +2332,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3046 commits scanned -->
+<!-- 3048 commits scanned -->
