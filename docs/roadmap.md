@@ -2910,3 +2910,6 @@ Next permissive absorb with a real call site: `packages/avante-engine-sdk/src/lo
 
 Claimed by buffy as `r564-p-timeout-20261227` at 2026-12-27T13:23Z.
 
+## R-565 — Exclude canceled and postponed PandaScore matches from playable fixtures (pending; unclaimed)
+
+At Esports `348d23f60d124a923b1ba68f2efc7162103cd66a`, synthetic PandaScore `canceled` (with or without a forfeit) and `postponed` (old `scheduled_at` retained) rows incorrectly map to upcoming. [PandaScore match lifecycle](https://developers.pandascore.co/docs/matches-lifecycle) distinguishes these from confirmed fixtures. Filter only those two provider states at `mapPandaScoreMatch`, before dedupe, sort and truncation. In the existing mapper/board tests, require fail-before/pass-after evidence that these rows cannot enter upcoming/live/results or tournament match schedules, change played team records, or displace the 12th genuine upcoming match. On a confirmed reschedule, the same source ID must return once with its new confirmed time, never the stale one. Keep `not_started`, `running`, `finished`, all other existing behavior, and other providers unchanged. No new keys, provider calls, dependencies, UI, calendar edits, speed target or performance claim. Publish consumer proof only after normal exact CI, preview and production gates; no live impacted fixture is asserted.

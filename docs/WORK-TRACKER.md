@@ -1432,3 +1432,6 @@ Next permissive absorb with a real call site: `packages/avante-engine-sdk/src/lo
 
 Claimed by buffy as `r564-p-timeout-20261227` at 2026-12-27T13:23Z.
 
+## R-565 — Exclude canceled and postponed PandaScore matches from playable fixtures (pending; unclaimed)
+
+Intake only. Extend the existing `mapPandaScoreMatch` fixtures in `tests/competition.test.mjs` and the smallest existing board coverage needed. Reproduce with deterministic local fixtures; exercise the current PandaScore mapper and real board consumers without credentials. Check cancellation with/without forfeit, postponement with the old clock, positive status controls, a same-ID confirmed reschedule, unchanged played records/tournament schedules, and all 12 genuine upcoming slots. Keep R-475 route/filter work and R-435 calendar/preview work separate. No speed target; no implementation, release or claim recorded here.
