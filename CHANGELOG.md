@@ -223,7 +223,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- restore bounded browser timeout compatibility (fe641da)
+- restore bounded browser timeout compatibility (cc50934)
 - check wasm-bindgen pin and keep iOS on WebGL2 (R-572, R-573) (ecd1ecd)
 - correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
 - reuse p-timeout for browse timeout races (d268994)
