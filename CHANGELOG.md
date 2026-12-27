@@ -215,6 +215,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- serve vendor files in local example servers (92bb195)
 - stamp avante.manifest.json at the rebuilt head (ad22ec4)
 - protect R-528 feed export destinations (#123) (5b7901b)
 - stabilize cron speed budget and absorb yocto-queue (f9cf106)
@@ -420,6 +421,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b92374d)
 - rebuild the avante engine (7d6851c)
 - rebuild the avante engine (22a4ed4)
 - rebuild the avante engine (783c93d)
@@ -2249,4 +2251,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2953 commits scanned -->
+<!-- 2955 commits scanned -->
