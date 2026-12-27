@@ -330,3 +330,11 @@ check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scri
 proof: R494 red local 4f0ebaa1 (identical test blob in 58e448acb7be972d6ba0d48fe5e71b50abf14ae3): actual ordinary CLI succeeds, explicit incomplete speech-lock incorrectly succeeds instead of exit2. Fix local a86aa0544829eaf80a5bae584f37571232887c4a (identical feature/test blobs in 360da690e659433c19f1d34385ce533889e742c4): SDK/embedded and actual offline CLI 6 focused regressions plus 91 total creator/EDL/draft/video tests, synthetic colored-card source unchanged, no job/history or media writes. Browser import regression local red 22c865eb: restricted VM linker rejected static node:crypto import. Local fix 9219754f: no static Node import, ordinary/launch/series and SDK/embedded graph still browser-importable under restricted VM; unsupported speech-lock fails closed; 108 focused tests green. Real Chromium unavailable in executor, no browser speech-lock rollout. Local source/draft-contract evidence only, no actual speech/audio, hosted or public release proof.
 status: verified
 license: Original implementation and synthetic test fixtures; no reference media or music copied.
+
+## k-0044
+module: lib/penthouse/collar.js; lib/penthouse/avatar.js; lib/penthouse/portrait.js
+trap: A garment edge cut at a fixed height leaves torn triangles, and a collar parented to the head swings out of the shirt when the body leans. Measure the neckline from the licensed mesh, keep every face that touches cloth, draw their neck-side corners down to that line, and give the band the bone weights of the cloth under it. Blend the neck from shirt to head. Bind-space offsets need the inverse of both bind matrices; the wrong direction throws the mesh thousands of units away and still passes a triangle count.
+check: node --test scripts/test-skyhouse-portrait.mjs; node scripts/skyhouse-portrait.mjs <origin> <dir> [baseline origin]
+proof: shycodelix-site PR #109 merged as 55adb0e92e599e735307c6fcaff0795d645e003e; CI run 51880763049 passed with eight matched before and after pairs; 32 live production captures at 390 and 1440 reviewed 2026-12-27.
+status: verified
+license: MIT original geometry over the existing CC0 character; no new assets or dependencies
