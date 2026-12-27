@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT strip-comments and replace comment strippers (a1f35ce)
 - absorb MIT p-map and replace hand-written mapPool (09aba8d)
 - add MIT url-join and replace hand-written URL joining (05f8b4a)
 - add MIT regex-escape and replace hand-written regex escapes (2ed017c)
@@ -435,6 +436,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7392edd)
 - rebuild the avante engine (d8f0760)
 - rebuild the avante engine (8e8aee3)
 - rebuild the avante engine (ccd7a3a)
@@ -2340,4 +2342,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3056 commits scanned -->
+<!-- 3058 commits scanned -->
