@@ -376,6 +376,12 @@ function peek(line, key) {
  * when it can still matter. That is what keeps `--due` cheap at 10 000 lines.
  */
 export function reminderState(text = "") {
+  return foldReminderState(text);
+}
+
+// Mutations can request the receipt count at the latest actual repeat → once
+// transition without changing the public reminderState records or journal.
+function foldReminderState(text, beforeConversion) {
   const body = String(text ?? "");
   const raw = body ? body.split("\n") : [];
   const live = new Map();
@@ -405,6 +411,10 @@ export function reminderState(text = "") {
         throw new Error("reminders: an edit line is not JSON");
       }
       const current = edits.get(record.id) || {};
+      if (beforeConversion && record.repeat === "none") {
+        const prior = Object.hasOwn(current, "repeat") ? current.repeat : live.get(record.id)?.repeat;
+        if (prior && prior !== "none") beforeConversion.set(record.id, firedBy.get(record.id)?.length || 0);
+      }
       for (const key of ["text", "prompt", "when", "repeat", "chat"]) {
         if (Object.hasOwn(record, key)) current[key] = record[key];
       }
@@ -435,9 +445,14 @@ export function isLive(reminder) {
   return Boolean(reminder) && !reminder.cancelled;
 }
 
-/** True when a one-off already has a fire line; a repeating reminder never is done. */
-function oneOffFired(reminder) {
-  return reminder.repeat === "none" && Array.isArray(reminder.fired) && reminder.fired.length > 0;
+/** A one-off is terminal after its own fire, not an earlier recurring slot. */
+function oneOffFired(reminder, beforeConversion = 0) {
+  if (reminder.repeat !== "none" || !Array.isArray(reminder.fired) || !reminder.fired.length) return false;
+  if (reminder.fired.length > beforeConversion) return true;
+  // A previously receipted slot still cannot be reopened by reusing its time.
+  const when = Date.parse(reminder.when);
+  const effective = Math.max(when, Number(reminder.snoozedUntil) || 0);
+  return Number.isFinite(effective) && reminder.fired.includes(manilaMinute(effective));
 }
 
 /* ------------------------------------------------------------- the fire --- */
@@ -615,13 +630,14 @@ export function cancelReminder(text, id, now = Date.now()) {
 /** Snooze a reminder until a Manila instant: one line, appended. */
 export function snoozeReminder(text, id, until, now = Date.now()) {
   const body = String(text ?? "");
-  const reminder = reminderState(body).find((entry) => entry.id === id);
+  const beforeConversion = new Map();
+  const reminder = foldReminderState(body, beforeConversion).find((entry) => entry.id === id);
   if (!reminder) return { text: body, created: false, reason: "no such reminder" };
   if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
   const target = typeof until === "number" ? until : parseManila(until, now);
   if (!Number.isFinite(target) || !target) throw new Error("reminders: snooze needs a time such as 15:00 or in 10 minutes");
   if (target <= now) throw new Error("reminders: a snooze must end in the future");
-  if (oneOffFired(reminder)) {
+  if (oneOffFired(reminder, beforeConversion.get(id))) {
     return { text: body, created: false, reason: "already fired" };
   }
   if ((Number(reminder.snoozedUntil) || 0) === target) return { text: body, created: false, reason: "already snoozed until then" };
@@ -631,10 +647,11 @@ export function snoozeReminder(text, id, until, now = Date.now()) {
 /** Edit a reminder's text, prompt, time, repeat or chat: one line, appended. */
 export function editReminder(text, id, changes = {}, now = Date.now()) {
   const body = String(text ?? "");
-  const reminder = reminderState(body).find((entry) => entry.id === id);
+  const beforeConversion = new Map();
+  const reminder = foldReminderState(body, beforeConversion).find((entry) => entry.id === id);
   if (!reminder) return { text: body, created: false, reason: "no such reminder" };
   if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
-  if (oneOffFired(reminder)) {
+  if (oneOffFired(reminder, beforeConversion.get(id))) {
     return { text: body, created: false, reason: "already fired" };
   }
   if (!changes || typeof changes !== "object") throw new Error("reminders: edit needs a change");
