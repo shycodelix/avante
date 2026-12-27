@@ -221,6 +221,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve unfired one-off edits after recurrence conversion (93ba25a)
 - honor local completion timeout and absorb MIT p-timeout (137796c)
 - preserve literal ampersands in configured endpoint paths (bceb511)
 - refuse snooze and edit after a one-off fires at its snooze end (3aee9ab)
@@ -432,6 +433,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (73cb341)
 - rebuild the avante engine (fa429a1)
 - rebuild the avante engine (badd236)
 - rebuild the avante engine (610afb5)
@@ -2318,4 +2320,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3032 commits scanned -->
+<!-- 3034 commits scanned -->

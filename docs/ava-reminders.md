@@ -128,7 +128,11 @@ at least one of `--text "<text>"`, `--prompt "<text>"`, `--at "<when>"`,
 `--repeat "<cron|none>"` and `--chat "<chat>"`; `--at` takes the same Manila
 forms as `--add`, an empty `--prompt ""` clears a prompt, and `--chat` trims the
 name but refuses an empty or multi-line value. `--due` sends the edited chat. Every change appends one `edit` line and
-keeps the earlier reminder, fire, snooze, cancel and edit lines. Missing,
+keeps the earlier reminder, fire, snooze, cancel and edit lines. If a repeating
+reminder is changed to a future one-off, receipts from before that conversion
+are retained but do not lock edits or snoozes of its new unfired slot. An
+already-receipted effective slot cannot be reopened, and after the new one-off fires
+(including at its snooze end) it is terminal. Missing,
 cancelled and already-fired one-off reminders, including a one-off that fired
 at its snooze end, bad or empty text, bad times
 and bad cron lines are refused without changing the journal; the same value is

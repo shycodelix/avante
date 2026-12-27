@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as reminders from "../packages/avante-engine-sdk/src/reminders.js";
+import * as embedded from "../packages/avante-embedded/src/reminders.js";
 import { AVA_CLI_HELP, cliHelpText } from "./lib/ava-cli-help.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -184,4 +185,190 @@ test("R-561 help and docs name the already-fired guard for snooze and edit", () 
   const docs = readFileSync(join(ROOT, "docs", "ava-reminders.md"), "utf8");
   assert.match(docs, /already-fired reminder, including a one-off that fired\s+at its\s+snooze end/);
   assert.match(docs, /already-fired one-off reminders, including a one-off that fired\s+at its snooze end/);
+});
+
+function convertedOneOff(api) {
+  const at = (hour, minute = 0) => Date.parse(`2026-12-26T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00+08:00`);
+  const added = api.addReminder("", { text: "daily synthetic", when: at(9), repeat: "0 9 * * *", now: at(8, 50) });
+  const [due] = api.dueReminders(added.text, at(9));
+  const fired = api.markFired(added.text, added.id, due.slot, at(9));
+  const converted = api.editReminder(fired.text, added.id, { repeat: "none", when: at(12) }, at(10));
+  assert.equal(converted.created, true);
+  assert.deepEqual(api.reminderState(converted.text)[0].fired, ["2026-12-26T09:00+08:00"]);
+  assert.equal(api.reminderStatus(api.reminderState(converted.text)[0], at(10, 30)), "active");
+  assert.equal(api.nextSlot(api.reminderState(converted.text)[0], at(10, 30)), at(12));
+  assert.ok(converted.text.startsWith(fired.text));
+  return { id: added.id, journal: converted.text, previous: fired.text, at };
+}
+
+function assertTerminal(api, journal, id, at) {
+  for (const result of [
+    api.editReminder(journal, id, { text: "late change", chat: "later", when: at(17), repeat: "0 17 * * *" }, at(15, 1)),
+    api.snoozeReminder(journal, id, at(16), at(15, 1)),
+  ]) {
+    assert.equal(result.created, false);
+    assert.equal(result.reason, "already fired");
+    assert.equal(result.text, journal);
+  }
+  assert.deepEqual(api.dueReminders(journal, at(17)), []);
+  assert.deepEqual(api.checkReminders(journal), []);
+}
+
+for (const [label, api] of [["SDK", reminders], ["embedded", embedded]]) {
+  test(`R-566 ${label}: old repeat receipt does not prevent text/chat/time edits on the unfired converted one-off`, () => {
+    const { id, at, journal } = convertedOneOff(api);
+    const edited = api.editReminder(journal, id, { text: "new words", chat: "local-test", when: at(13) }, at(10, 30));
+    assert.equal(edited.created, true, edited.reason);
+    assert.ok(edited.text.startsWith(journal));
+    const state = api.reminderState(edited.text)[0];
+    assert.deepEqual(state.fired, ["2026-12-26T09:00+08:00"]);
+    assert.equal(state.chat, "local-test");
+    assert.equal(api.reminderStatus(state, at(10, 30)), "active");
+    assert.deepEqual(api.dueReminders(edited.text, at(12)), []);
+    const due = api.dueReminders(edited.text, at(13));
+    assert.deepEqual(due.map(x => [x.id, x.chat, x.text, x.slot]), [[id, "local-test", "new words", "2026-12-26T13:00+08:00"]]);
+    const marked = api.markFired(edited.text, id, due[0].slot, at(13));
+    assert.ok(marked.text.startsWith(edited.text));
+    assert.deepEqual(api.reminderState(marked.text)[0].fired, ["2026-12-26T09:00+08:00", due[0].slot]);
+    assert.equal(api.markFired(marked.text, id, due[0].slot, at(13)).text, marked.text);
+    assertTerminal(api, marked.text, id, at);
+  });
+
+  test(`R-566 ${label}: repeat-to-once can be snoozed again before its own snooze-end fire, then stays terminal`, () => {
+    const { id, at, journal } = convertedOneOff(api);
+    const first = api.snoozeReminder(journal, id, at(13), at(10, 30));
+    assert.equal(first.created, true, first.reason);
+    assert.ok(first.text.startsWith(journal));
+    const again = api.snoozeReminder(first.text, id, at(14), at(12, 30));
+    assert.equal(again.created, true, again.reason);
+    assert.ok(again.text.startsWith(first.text));
+    assert.equal(api.reminderStatus(api.reminderState(again.text)[0], at(12, 30)), "snoozed");
+    assert.deepEqual(api.dueReminders(again.text, at(13)), []);
+    const due = api.dueReminders(again.text, at(14));
+    assert.deepEqual(due.map(x => x.slot), ["2026-12-26T14:00+08:00"]);
+    const marked = api.markFired(again.text, id, due[0].slot, at(14));
+    assert.deepEqual(api.reminderState(marked.text)[0].fired, ["2026-12-26T09:00+08:00", due[0].slot]);
+    assertTerminal(api, marked.text, id, at);
+  });
+
+  test(`R-566 ${label}: a converted repeat with a future existing snooze is not locked by its old scheduled receipt`, () => {
+    const { id, at, previous } = convertedOneOff(api);
+    const held = api.snoozeReminder(previous, id, at(12), at(10));
+    assert.equal(held.created, true);
+    const converted = api.editReminder(held.text, id, { repeat: "none" }, at(10, 1));
+    assert.equal(converted.created, true);
+    const state = api.reminderState(converted.text)[0];
+    assert.equal(state.when, "2026-12-26T09:00:00+08:00");
+    assert.deepEqual(state.fired, ["2026-12-26T09:00+08:00"]);
+    assert.equal(api.reminderStatus(state, at(10, 30)), "snoozed");
+    assert.equal(api.nextSlot(state, at(10, 30)), at(12));
+    const edited = api.editReminder(converted.text, id, { text: "new words", chat: "local-test" }, at(10, 30));
+    assert.equal(edited.created, true, edited.reason);
+    const again = api.snoozeReminder(edited.text, id, at(14), at(10, 30));
+    assert.equal(again.created, true, again.reason);
+    assert.ok(again.text.startsWith(edited.text));
+    assert.deepEqual(api.dueReminders(again.text, at(12)), []);
+    const [due] = api.dueReminders(again.text, at(14));
+    assert.deepEqual([due.chat, due.text, due.slot], ["local-test", "new words", "2026-12-26T14:00+08:00"]);
+    const marked = api.markFired(again.text, id, due.slot, at(14));
+    assert.deepEqual(api.reminderState(marked.text)[0].fired, ["2026-12-26T09:00+08:00", due.slot]);
+    assertTerminal(api, marked.text, id, at);
+  });
+
+  test(`R-566 ${label}: repeated conversions keep old receipts and do not reset on same-mode edits`, () => {
+    const { id, at, journal } = convertedOneOff(api);
+    const repeatAgain = api.editReminder(journal, id, { repeat: "0 11 * * *", when: at(11) }, at(10, 30));
+    assert.equal(repeatAgain.created, true, repeatAgain.reason);
+    const due = api.dueReminders(repeatAgain.text, at(11));
+    assert.deepEqual(due.map(x => x.slot), ["2026-12-26T11:00+08:00"]);
+    const fired = api.markFired(repeatAgain.text, id, due[0].slot, at(11));
+    const onceAgain = api.editReminder(fired.text, id, { repeat: "none", when: at(13) }, at(11, 30));
+    assert.equal(onceAgain.created, true);
+    const redundant = api.editReminder(onceAgain.text, id, { repeat: "none", text: "still once" }, at(12));
+    assert.equal(redundant.created, true, redundant.reason);
+    assert.ok(redundant.text.startsWith(fired.text));
+    assert.deepEqual(api.reminderState(redundant.text)[0].fired, ["2026-12-26T09:00+08:00", "2026-12-26T11:00+08:00"]);
+    const after = api.dueReminders(redundant.text, at(13));
+    assert.deepEqual(after.map(x => x.slot), ["2026-12-26T13:00+08:00"]);
+    const marked = api.markFired(redundant.text, id, after[0].slot, at(13));
+    assertTerminal(api, marked.text, id, at);
+  });
+
+  test(`R-566 ${label}: cancelled, never-fired, repeating, and already-receipted same-slot controls`, () => {
+    const { id, at, previous, journal } = convertedOneOff(api);
+    assert.equal(api.editReminder(previous, id, { text: "still repeated" }, at(10)).created, true);
+    assert.equal(api.snoozeReminder(previous, id, at(13), at(10)).created, true);
+    const onceAtOldSlot = api.editReminder(previous, id, { repeat: "none", when: at(9) }, at(10));
+    assert.equal(onceAtOldSlot.created, true);
+    assert.deepEqual(api.dueReminders(onceAtOldSlot.text, at(10)), []);
+    assertTerminal(api, onceAtOldSlot.text, id, at);
+    const cancelled = api.cancelReminder(journal, id, at(10, 30));
+    for (const res of [api.editReminder(cancelled.text, id, { text: "no" }, at(11)), api.snoozeReminder(cancelled.text, id, at(14), at(11))]) {
+      assert.equal(res.reason, "cancelled");
+      assert.equal(res.text, cancelled.text);
+    }
+    const fresh = api.addReminder("", { text: "fresh", when: at(12), now: at(10) });
+    assert.equal(api.editReminder(fresh.text, fresh.id, { text: "yes" }, at(11)).created, true);
+    assert.equal(api.snoozeReminder(fresh.text, fresh.id, at(14), at(11)).created, true);
+  });
+}
+
+test("R-566 Telegram text parser: converted future one-off stays editable and snoozable; no real chat", () => {
+  for (const api of [reminders, embedded]) {
+    const { id, at, journal } = convertedOneOff(api);
+    let out = api.remindCommand(`/remind edit ${id} text new words`, { text: journal, now: at(10, 30) });
+    assert.match(out.reply, /edited: new words/);
+    assert.ok(out.text.startsWith(journal));
+    out = api.remindCommand(`/remind edit ${id} chat local-test`, { text: out.text, now: at(10, 30) });
+    assert.match(out.reply, /edited: new words/);
+    const snoozed = api.remindCommand(`/remind snooze ${id} 14:00`, { text: out.text, now: at(10, 30) });
+    assert.match(snoozed.reply, /snoozed until/);
+    assert.ok(snoozed.text.startsWith(out.text));
+    const [due] = api.dueReminders(snoozed.text, at(14));
+    assert.equal(due.chat, "local-test");
+    const marked = api.markFired(snoozed.text, id, due.slot, at(14));
+    for (const input of [`/remind edit ${id} text late`, `/remind snooze ${id} 16:00`]) {
+      const noChange = api.remindCommand(input, { text: marked.text, now: at(15) });
+      assert.match(noChange.reply, /No change: already fired\./);
+      assert.equal(noChange.text, marked.text);
+    }
+  }
+});
+
+test("R-566 CLI: converted future one-off edits/snoozes append, terminal refusal writes nothing", () => {
+  const root = mkdtempSync(join(tmpdir(), "ava-remind-conversion-"));
+  try {
+    const file = join(root, "reminders.jsonl");
+    const args = ["--file", file];
+    const run = (command, hour, minute = "00") => {
+      const result = runCli([...command, "--now", `2026-12-26T${hour}:${minute}:00+08:00`, ...args]);
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout;
+    };
+    run(["--add", "every 0 9 * * *", "daily synthetic"], "08", "50");
+    const first = JSON.parse(run(["--due"], "09").trim());
+    const id = first.id;
+    assert.equal(first.slot, "2026-12-26T09:00+08:00");
+    assert.match(run(["--edit", id, "--repeat", "none", "--at", "12:00"], "10"), /edited:/);
+    const converted = readFileSync(file, "utf8");
+    assert.match(run(["--edit", id, "--text", "new words", "--chat", "local-test"], "10", "30"), /edited: new words/);
+    const edited = readFileSync(file, "utf8");
+    assert.ok(edited.startsWith(converted));
+    assert.match(run(["--snooze", id, "--until", "14:00"], "10", "30"), /snoozed until/);
+    const snoozed = readFileSync(file, "utf8");
+    assert.ok(snoozed.startsWith(edited));
+    assert.equal(run(["--due"], "12").trim(), "");
+    const own = JSON.parse(run(["--due"], "14").trim());
+    assert.equal(own.chat, "local-test");
+    assert.equal(own.slot, "2026-12-26T14:00+08:00");
+    const fired = readFileSync(file, "utf8");
+    assert.deepEqual(reminders.reminderState(fired)[0].fired, [first.slot, own.slot]);
+    assert.match(run(["--edit", id, "--text", "late"], "15"), /No change: already fired\./);
+    assert.match(run(["--snooze", id, "--until", "16:00"], "15"), /No change: already fired\./);
+    assert.equal(run(["--due"], "16").trim(), "");
+    assert.equal(readFileSync(file, "utf8"), fired);
+    assert.match(run(["--check"], "16"), /well-formed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
