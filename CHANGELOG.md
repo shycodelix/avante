@@ -221,6 +221,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse snooze and edit after a one-off fires at its snooze end (3aee9ab)
 - package vendored MRI runtime for the reminder adapter (e6698e9)
 - apply tuned watcher state to schedule, order, job and command wakes (8344c8e)
 - serve vendor files in local example servers (92bb195)
@@ -429,6 +430,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ba7fd66)
 - rebuild the avante engine (16ee977)
 - rebuild the avante engine (c9aa415)
 - rebuild the avante engine (7566f4e)
@@ -2298,4 +2300,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3010 commits scanned -->
+<!-- 3012 commits scanned -->
