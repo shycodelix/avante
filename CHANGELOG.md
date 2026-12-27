@@ -442,6 +442,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d885c9c)
 - rebuild the avante engine (47ac6c9)
 - rebuild the avante engine (cf65684)
 - rebuild the avante engine (1446ade)
@@ -1524,6 +1525,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-575 by hosanna (6dfa821)
 - queue R-575 Ava timeout compatibility repair (6716787)
 - close R-572 and R-573 by buffy (da512bc)
 - claim R-572 and R-573, queue R-574 by buffy (09b78d9)
@@ -2380,4 +2382,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3108 commits scanned -->
+<!-- 3110 commits scanned -->
