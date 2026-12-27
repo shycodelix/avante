@@ -74212,6 +74212,37 @@
       },
       "count": 15,
       "bytes": 11566
+    },
+    {
+      "name": "pretty-ms",
+      "repo": "https://github.com/sindresorhus/pretty-ms",
+      "branch": "main",
+      "commit": "a0410bb189906b25000fc118ce06ba84c07971c6",
+      "version": "10.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/pretty-ms",
+      "date": "2026-12-27",
+      "note": "Whole MIT sindresorhus/pretty-ms repository at version 10.0.0 commit a0410bb189906b25000fc118ce06ba84c07971c6 in vendor/pretty-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written relative age unit formatting in packages/avante-engine-sdk/src/ai-cli.js with the adapter (pass 76).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "3f3de70cbd61a20f7f279ccb923bde33fbf69c614f264f41fd0578c9966bf760",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "42960240273e90643002c7292d7c991c723d9b0bf4f38e235a4274aeb75223ec",
+        "index.d.ts": "045ff7e9592b59817dd3a6beadd89e51411de5a7ec2b2e9d233419f3cacd7153",
+        "index.js": "d0fdc9905ad31370453d5b0895341c1383b27aba875b7efcb27ee31da32512e1",
+        "index.test-d.ts": "9ca6427f81b868d54cea1863910a2f8656dbc52b1c2e9cd45a3efda80770daa0",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "f04ea4f6a4364124b6432c4721aba5c5fb6882740bb4a73a27c72fae8d24e691",
+        "readme.md": "4b5cd59091107d55857a8c54989db2cc3447fec588d385c7c4a47cbe1e49a39b",
+        "test.js": "77905c4e92eb224c1209de3667c3d63114ded155000957fb434a7a5fa32d5134"
+      },
+      "count": 14,
+      "bytes": 90666
     }
   ]
 }

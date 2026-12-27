@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS clock_state (
 INSERT OR IGNORE INTO clock_state (singleton,observed_at) VALUES (1,0);
 CREATE TABLE IF NOT EXISTS runs (
   run_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, project_id TEXT NOT NULL,
-  request_id TEXT NOT NULL, intent TEXT NOT NULL, intent_hash TEXT NOT NULL, scope TEXT NOT NULL,
+  request_id TEXT NOT NULL, intent BLOB NOT NULL CHECK (typeof(intent)='blob'), intent_hash TEXT NOT NULL, scope TEXT NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('queued','leased','cancelled','succeeded','failed')),
   revision INTEGER NOT NULL CHECK (revision >= 1), fence INTEGER NOT NULL CHECK (fence >= 0),
   lease_hash TEXT, lease_until INTEGER, updated_at INTEGER NOT NULL,
@@ -213,8 +213,8 @@ export function openPrivateRunStore({ directory, now = Date.now } = {}) {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA trusted_schema=OFF");
     transaction(true, () => {
       const version = db.prepare("PRAGMA user_version").get().user_version;
-      if (version === 0) { db.exec(SCHEMA); db.exec("PRAGMA user_version=1"); }
-      else if (version !== 1) fail("STORE_UNAVAILABLE");
+      if (version === 0) { db.exec(SCHEMA); db.exec("PRAGMA user_version=2"); }
+      else if (version !== 2) fail("STORE_UNAVAILABLE");
     });
   } catch {
     if (db) db.close();
@@ -289,7 +289,7 @@ export function openPrivateRunStore({ directory, now = Date.now } = {}) {
         }
         const run = {
           run_id: opaque("run-"), owner_id: grant.ownerId, project_id: projectId, request_id: requestId,
-          intent: input.intent, intent_hash: intentHash, scope: JSON.stringify(requested),
+          intent: Buffer.from(input.intent, "utf8"), intent_hash: intentHash, scope: JSON.stringify(requested),
           state: "queued", revision: 1, fence: 0, lease_hash: null, lease_until: null, updated_at: timestamp(),
         };
         db.prepare(`
@@ -308,7 +308,13 @@ export function openPrivateRunStore({ directory, now = Date.now } = {}) {
     },
     intent(context, input) {
       fields(input, TARGET);
-      return transaction(false, () => get(context, input).intent);
+      // Node22 SQLite TEXT reads truncate at embedded NUL; BLOB preserves
+      // the validated UTF-8 bytes exactly across runtimes and restarts.
+      return transaction(false, () => {
+        const stored = get(context, input).intent;
+        if (!(stored instanceof Uint8Array)) fail("STORE_UNAVAILABLE");
+        return Buffer.from(stored).toString("utf8");
+      });
     },
     replay(context, input) {
       fields(input, [...TARGET, "afterRevision", "limit"], ["limit"]);

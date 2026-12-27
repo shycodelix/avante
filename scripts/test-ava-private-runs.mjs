@@ -326,11 +326,15 @@ test("R470: abrupt process loss after commit reconciles the same submit on reope
 
 test("R470: reject lossy Unicode intent and disguised oversized binary before persistence", async t => {
   const { open } = await fixture(t);
-  const a = open();
+  let a = open();
   assert.throws(() => a.submit(owner, { ...submit, intent: "a\ud800b" }), invalid);
   const validIntent = "한글 🌐 \u0000 exact";
   const run = a.submit(owner, { ...submit, intent: validIntent });
   assert.equal(a.intent(owner, target(run)), validIntent);
+  a.close();
+  a = open();
+  assert.equal(a.intent(owner, target(run)), validIntent);
+  assert.deepEqual(a.submit(owner, { ...submit, intent: validIntent }), run);
   const lease = a.claim(owner, { ...revision(run), leaseMs: 100 });
   const oversized = new Uint8Array(1024 * 1024 + 1);
   Object.defineProperty(oversized, "byteLength", { value: 1 });

@@ -115,6 +115,9 @@ proof with `node --test scripts/test-ava-private-runs.mjs`.
   deny replay; another owner, project or run cannot read or mutate the record.
 - `submit` atomically stores a private intent, its hash and normalized approved
   scope with a unique owner/project/request key and the first revision event.
+  Intent uses validated UTF-8 bytes, not SQLite TEXT, so embedded NUL and
+  multilingual text survive Node22 reads unchanged. The unshipped older fixture
+  schema is refused rather than migrated; use a fresh synthetic directory.
   A repeat of the same intent and scope returns the canonical current run;
   reusing a key for different content conflicts. No network or external side
   effect is performed. Reconnect with `status` and bounded `replay` from the

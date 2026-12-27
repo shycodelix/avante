@@ -183,7 +183,8 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   const patch = {};
   if (has("prompt")) patch.prompt = arg("prompt");
   if (has("filters")) patch.filters = jsonArg("filters");
-  if (has("once")) patch.once = true;
+  if (has("label")) patch.label = arg("label");
+  if (has("once")) patch.once = !["false", "0", "no", "off"].includes(arg("once", "").trim().toLowerCase());
   const out = tuneWatcher(journal, id, patch, now);
   if (out.created) save(out.text, file);
   console.log(out.created ? `${id} is retuned.` : `No change: ${out.reason}.`);

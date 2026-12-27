@@ -1395,6 +1395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT pretty-bytes repository at version 7.2.0 commit a35ed21bb4169c0bf40942ffa2987a06b8cd2854 in vendor/pretty-bytes with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the duplicate hand-written wasm size formatters in scripts/check-wasm-budget.mjs and scripts/optimize-wasm.mjs (pass 98).
 
+### pretty-ms 10.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/pretty-ms/blob/a0410bb189906b25000fc118ce06ba84c07971c6/license
+- Source: https://github.com/sindresorhus/pretty-ms
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT sindresorhus/pretty-ms repository at version 10.0.0 commit a0410bb189906b25000fc118ce06ba84c07971c6 in vendor/pretty-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written relative age unit formatting in packages/avante-engine-sdk/src/ai-cli.js with the adapter (pass 76).
+
 ### quick-lru 8.0.0
 
 - Licence: MIT

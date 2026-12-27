@@ -19,7 +19,7 @@ Usage:
   node scripts/ava-watch.mjs --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]
   node scripts/ava-watch.mjs --stop <id> | --pause <id> | --resume <id>
   node scripts/ava-watch.mjs --snooze <id> --until "<Manila time or in 2 hours>"
-  node scripts/ava-watch.mjs --tune <id> [--prompt "<text>"] [--filters '<json>'] [--once]
+  node scripts/ava-watch.mjs --tune <id> [--prompt "<text>"] [--filters '<json>'] [--label "<text>"] [--once [true|false]]
   node scripts/ava-watch.mjs --next <id> [--now <ISO time>]
   node scripts/ava-watch.mjs --due [--now <ISO time>]
   node scripts/ava-watch.mjs --finished [<order-id>] [<exit-code>] ["<tail>"] [--job <id>] [--status finished|failed|stopped|asking] [--question "<text>"]
@@ -36,7 +36,8 @@ Commands:
   --add-job <job-id>     watch a job id and wake on its outcome
   --list                 show watchers; filter with --status and/or --kind
   --stop/--pause/--resume/--snooze  change one watcher without rewriting its line
-  --tune                 change a watcher prompt, filters, label or once flag
+  --tune <id>            change a watcher prompt, filters, label or once flag;
+                          --label "" clears the label, --once false repeats again
   --next <id>            print the next fire for one watcher, or none
   --due/--finished/--app-event/--run  process wakes and write fire lines
   --check                verify the journal is well formed
@@ -48,6 +49,7 @@ Examples:
   node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" --once
   node scripts/ava-watch.mjs --list --status snoozed --kind schedule
   node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
+  node scripts/ava-watch.mjs --tune w-000001 --label "tests" --once false
   node scripts/ava-watch.mjs --next w-000001 --now 2026-12-14T09:00:30+08:00
   node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
   node scripts/ava-watch.mjs --check
