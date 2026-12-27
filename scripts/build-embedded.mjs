@@ -87,9 +87,10 @@ export function vendorFiles(root = ROOT) {
       queue.push(file);
     }
   };
+  const requireSpecifiers = (text) => [...text.matchAll(/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g)].map((match) => match[1]);
   const addVendorTargets = (file) => {
     const text = readFileSync(file, "utf8");
-    for (const spec of [...importSpecifiers(text), ...runtimeUrlSpecifiers(text)]) {
+    for (const spec of [...importSpecifiers(text), ...requireSpecifiers(text), ...runtimeUrlSpecifiers(text)]) {
       const target = resolveImport(file, spec);
       if (!target) continue;
       if (target.startsWith(`${vendorRoot}${sep}`)) add(target);
