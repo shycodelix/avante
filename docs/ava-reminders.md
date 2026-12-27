@@ -107,8 +107,8 @@ the future.
 <time>` add one `snooze` line without rewriting the reminder. The time accepts
 the same Manila forms as `--add`, including relative durations such as
 `in 10 minutes` and `in 2 hours`. The end must be in the future; a missing,
-cancelled or already-fired reminder and a bad or past time leave the journal
-byte for byte unchanged. The CLI exits 0 on a snooze or no-change answer, 1 on a
+cancelled or already-fired reminder, including a one-off that fired at its
+snooze end, and a bad or past time leave the journal byte for byte unchanged. The CLI exits 0 on a snooze or no-change answer, 1 on a
 bad time and 2 when the id is missing; the Telegram command replies with the end
 and next fire in Manila time.
 
@@ -129,7 +129,8 @@ at least one of `--text "<text>"`, `--prompt "<text>"`, `--at "<when>"`,
 forms as `--add`, an empty `--prompt ""` clears a prompt, and `--chat` trims the
 name but refuses an empty or multi-line value. `--due` sends the edited chat. Every change appends one `edit` line and
 keeps the earlier reminder, fire, snooze, cancel and edit lines. Missing,
-cancelled and already-fired one-off reminders, bad or empty text, bad times
+cancelled and already-fired one-off reminders, including a one-off that fired
+at its snooze end, bad or empty text, bad times
 and bad cron lines are refused without changing the journal; the same value is
 reported as no change. The CLI exits 0 for an edit or no-change answer, 1 for a
 bad value, and 2 for a missing id or no fields to change. Telegram uses

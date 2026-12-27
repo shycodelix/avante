@@ -435,6 +435,11 @@ export function isLive(reminder) {
   return Boolean(reminder) && !reminder.cancelled;
 }
 
+/** True when a one-off already has a fire line; a repeating reminder never is done. */
+function oneOffFired(reminder) {
+  return reminder.repeat === "none" && Array.isArray(reminder.fired) && reminder.fired.length > 0;
+}
+
 /* ------------------------------------------------------------- the fire --- */
 
 /**
@@ -613,13 +618,12 @@ export function snoozeReminder(text, id, until, now = Date.now()) {
   const reminder = reminderState(body).find((entry) => entry.id === id);
   if (!reminder) return { text: body, created: false, reason: "no such reminder" };
   if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
-  const when = Date.parse(reminder.when);
-  if (reminder.repeat === "none" && Number.isFinite(when) && reminder.fired.includes(manilaMinute(when))) {
-    return { text: body, created: false, reason: "already fired" };
-  }
   const target = typeof until === "number" ? until : parseManila(until, now);
   if (!Number.isFinite(target) || !target) throw new Error("reminders: snooze needs a time such as 15:00 or in 10 minutes");
   if (target <= now) throw new Error("reminders: a snooze must end in the future");
+  if (oneOffFired(reminder)) {
+    return { text: body, created: false, reason: "already fired" };
+  }
   if ((Number(reminder.snoozedUntil) || 0) === target) return { text: body, created: false, reason: "already snoozed until then" };
   return { text: appendLine(body, JSON.stringify({ kind: "snooze", id, until: target, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "snoozed", until: target };
 }
@@ -630,8 +634,7 @@ export function editReminder(text, id, changes = {}, now = Date.now()) {
   const reminder = reminderState(body).find((entry) => entry.id === id);
   if (!reminder) return { text: body, created: false, reason: "no such reminder" };
   if (reminder.cancelled) return { text: body, created: false, reason: "cancelled" };
-  const when = Date.parse(reminder.when);
-  if (reminder.repeat === "none" && Number.isFinite(when) && reminder.fired.includes(manilaMinute(when))) {
+  if (oneOffFired(reminder)) {
     return { text: body, created: false, reason: "already fired" };
   }
   if (!changes || typeof changes !== "object") throw new Error("reminders: edit needs a change");

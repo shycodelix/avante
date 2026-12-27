@@ -79,8 +79,8 @@ Commands:
   --due                    print due reminders as JSON and mark each slot fired
   --list [--status ...]    list reminders in saved order with the next fire; filter by status
   --cancel <id>            stop one reminder; it will not fire again
-  --snooze <id> --until    delay one reminder to a future Manila time or duration
-  --edit <id>              change one reminder; at least one of the flags below
+  --snooze <id> --until    delay one reminder to a future Manila time or duration (not after it fired)
+  --edit <id>              change one reminder; at least one of the flags below (not after it fired)
   --text "<text>"           replace the reminder words
   --prompt "<text>"         replace the wake prompt (empty clears it)
   --at "<when>"             reschedule with the same Manila time forms as --add
