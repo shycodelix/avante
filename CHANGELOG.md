@@ -223,8 +223,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
 - make dead:check pass and run it in npm test (R-178) (e6470bf)
+- correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
 - reuse p-timeout for browse timeout races (d268994)
 - bound mirrored roadmap ledger proof in consumer dispatch (c87c826)
 - preserve unfired one-off edits after recurrence conversion (93ba25a)
@@ -440,6 +440,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0eba7d9)
+- rebuild the avante engine (52956b6)
 - rebuild the avante engine (7b0aa4b)
 - rebuild the avante engine (4385c2b)
 - rebuild the avante engine (051b780)
@@ -2362,4 +2364,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3084 commits scanned -->
+<!-- 3087 commits scanned -->

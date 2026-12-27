@@ -1489,3 +1489,15 @@ Closed in pass 87 (R-570). Claim `48288ac107a93618b92ab6d31a881cf94133d1c0`; cla
 ## R-571 — Recover the Shy release after #66 and #64 without changing the PS2 art pass (claimed by codex)
 
 Claim codex r571-release-recovery 2026-12-27T20:03Z (28 Dec 04:03 Manila). Isolated branch `codex/r571-release-recovery` from Shy `184b9b982fe79f22489a9fa9c52e5bd00126ce09`. Restore exact CC0 lounge texture and provenance coverage, validate offline Blender and current baked lighting, and diagnose the #110 portrait capture timeout. Preserve all camera, gameplay, SDK, private-edit and asset boundaries. Require red/green tests, exact CI, free READY preview and integrated production proof. No speed target. R-477 stays with Claude. No R-165 or R-465 takeover.
+
+## R-572 — Fail the engine build on wasm-bindgen CLI drift and lock both cargo builds (claimed by buffy)
+
+Claimed by buffy as `r572-build-pin-20261228` at 2026-12-27T20:10Z. `scripts/build-avante.sh` compares the installed `wasm-bindgen` CLI version against the pinned `0.2.130` in `crates/avante-engine/Cargo.toml` and exits 1 with the exact install line on mismatch; both `cargo build` calls get `--locked`. Fail-before/pass-after property test `scripts/test-build-pin.mjs`. No wasm-bindgen bump, no size or speed claim.
+
+## R-573 — Keep iOS and iPadOS on WebGL2 and record wgpu 31 notes at the render bridge (claimed by buffy)
+
+Claimed by buffy as `r573-ios-webgl2-20261228` at 2026-12-27T20:10Z. Device-ladder rule: iOS and iPadOS stay on WebGL2 until a Safari 26 smoke run passes at 390. One guard test that the iOS profile maps to WebGL2, and a 6-line wgpu 31 breaking-change note next to the render bridge. No wgpu dependency work.
+
+## R-574 — Bump shycodelix-site three.js to ^0.188.0 for the 48-clone crowd (pending — queued behind the site pin)
+
+Queued from the 2026-12-28 engine review. Do not start until the site pin lock moves. Bump `three` `^0.187.0` to `^0.188.0`, run `npm run verify` and the crowd capture, record `characterMs` and crowd frame time before and after; revert and log the number on regression.
