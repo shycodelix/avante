@@ -49,6 +49,13 @@ function importSpecifiers(text) {
   return [...specs];
 }
 
+/** Relative file paths read at runtime through new URL("...", import.meta.url). */
+function runtimeUrlSpecifiers(text) {
+  const specs = new Set();
+  for (const match of text.matchAll(/\bnew\s+URL\s*\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) specs.add(match[1]);
+  return [...specs];
+}
+
 function resolveImport(baseFile, spec) {
   if (!spec.startsWith(".")) return null;
   const target = resolve(dirname(baseFile), spec);
@@ -80,22 +87,22 @@ export function vendorFiles(root = ROOT) {
       queue.push(file);
     }
   };
-  for (const rel of walk(source)) {
-    if (!/\.(?:js|mjs|cjs|ts)$/.test(rel)) continue;
-    const file = join(source, rel);
-    for (const spec of importSpecifiers(readFileSync(file, "utf8"))) {
-      const target = resolveImport(file, spec);
-      if (target && target.startsWith(`${vendorRoot}${sep}`)) add(target);
-    }
-  }
-  while (queue.length) {
-    const file = queue.pop();
-    if (!/\.(?:js|mjs|cjs|ts)$/.test(file)) continue;
-    for (const spec of importSpecifiers(readFileSync(file, "utf8"))) {
+  const addVendorTargets = (file) => {
+    const text = readFileSync(file, "utf8");
+    for (const spec of [...importSpecifiers(text), ...runtimeUrlSpecifiers(text)]) {
       const target = resolveImport(file, spec);
       if (!target) continue;
       if (target.startsWith(`${vendorRoot}${sep}`)) add(target);
     }
+  };
+  for (const rel of walk(source)) {
+    if (!/\.(?:js|mjs|cjs|ts)$/.test(rel)) continue;
+    addVendorTargets(join(source, rel));
+  }
+  while (queue.length) {
+    const file = queue.pop();
+    if (!/\.(?:js|mjs|cjs|ts)$/.test(file)) continue;
+    addVendorTargets(file);
   }
   const extras = new Set();
   const topDirs = new Set();

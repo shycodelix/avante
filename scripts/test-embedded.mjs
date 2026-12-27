@@ -9,14 +9,18 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { build, verify, digests, walk, DOCUMENTS } from "./build-embedded.mjs";
+import { parseRemindFlags as sdkParseRemindFlags, flagValue as sdkFlagValue, hasFlag as sdkHasFlag } from "../packages/avante-engine-sdk/src/mri.js";
 
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const out = mkdtempSync(join(tmpdir(), "avante-embedded-"));
 process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const manifest = build({ out, revision: "test-revision" });
@@ -105,4 +109,51 @@ test("a stale copy is a fault, and a good one is not", () => {
     writeFileSync(path, first);
   }
   assert.equal(verify(out).length, 0);
+});
+
+test("R-559 packaged MRI adapter imports from outside the repository without ENOENT and matches the SDK parse", async () => {
+  const before = process.cwd();
+  process.chdir(tmpdir());
+  try {
+    const mri = await import(pathToFileURL(join(out, "src", "mri.js")).href);
+    const cases = [
+      ["--list", "--status", "done"],
+      ["--add", "Buy milk", "--at", "2026-12-28T09:00", "--repeat", "daily"],
+      ["--due", "--now", "2026-12-27T11:40Z"],
+    ];
+    for (const argv of cases) {
+      assert.deepEqual(mri.parseRemindFlags(argv), sdkParseRemindFlags(argv), argv.join(" "));
+    }
+    assert.deepEqual(mri.parseRemindFlags(cases[0]), { _: [], list: true, status: "done" });
+    assert.equal(mri.flagValue({ status: "done" }, "status"), sdkFlagValue({ status: "done" }, "status"));
+    assert.equal(mri.hasFlag({ list: true }, "list"), sdkHasFlag({ list: true }, "list"));
+  } finally {
+    process.chdir(before);
+  }
+});
+
+test("R-559 packaged MRI runtime input and MIT licence/provenance records are exact copies", () => {
+  const files = [
+    "vendor/mri/src/index.js",
+    "vendor/mri/package.json",
+    "vendor/mri/license.md",
+    "vendor/mri/AVANTE-PROVENANCE.md",
+  ];
+  for (const rel of files) {
+    const source = readFileSync(join(REPO, rel));
+    const copy = join(out, rel);
+    assert.ok(existsSync(copy), `${rel} is packaged`);
+    assert.equal(readFileSync(copy).equals(source), true, `${rel} bytes match vendor`);
+    assert.equal(manifest.files[rel], sha256(source), `${rel} manifest digest matches`);
+  }
+  assert.deepEqual(verify(out), []);
+});
+
+test("R-559 both root export surfaces stay identical and do not gain the MRI adapter", async () => {
+  const sdk = await import(pathToFileURL(join(REPO, "packages", "avante-engine-sdk", "src", "index.js")).href);
+  const embedded = await import(pathToFileURL(join(out, "src", "index.js")).href);
+  assert.deepEqual(Object.keys(embedded).sort(), Object.keys(sdk).sort());
+  assert.equal("parseRemindFlags" in embedded, false);
+  assert.equal("flagValue" in embedded, false);
+  assert.equal("hasFlag" in embedded, false);
 });
