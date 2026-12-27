@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT xml-escape for Seoul district SVG escaping (8acc52c)
 - scope typecheck to typed gate scripts and absorb pretty-bytes (46320f9)
 - absorb parse-ms and fix timer minute carry (819b27e)
 - add append-only snooze across due logic and CLI (R-517) (18cb390)
@@ -415,6 +416,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (20f4232)
 - rebuild the avante engine (2ca0279)
 - rebuild the avante engine (b724f73)
 - rebuild the avante engine (5034c41)
@@ -1425,6 +1427,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-543 pin-check flake and R-544 xml-escape absorb (853f2a9)
 - record final R-542 pin commits [skip ci] (3de36ee)
 - close R-423 hold and R-542 pin catch-up (86aa2f2)
 - claim R-435 by hosanna (26fce3f)
@@ -2224,4 +2227,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2927 commits scanned -->
+<!-- 2930 commits scanned -->
