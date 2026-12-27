@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add MIT url-join and replace hand-written URL joining (05f8b4a)
 - add MIT regex-escape and replace hand-written regex escapes (2ed017c)
 - allow reminder chat edits and absorb html-escaper (21f3bb7)
 - define private local run continuity contract (9cd0488)
@@ -428,6 +429,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7566f4e)
+- rebuild the avante engine (4a3557d)
 - rebuild the avante engine (8b2e2fe)
 - rebuild the avante engine (e4580d8)
 - rebuild the avante engine (25e0e47)
@@ -2292,4 +2295,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3003 commits scanned -->
+<!-- 3006 commits scanned -->
