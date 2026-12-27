@@ -13,7 +13,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 
 createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(String(req.url || "/").split("?")[0]));
-  const candidates = path.startsWith("/packages/")
+  const candidates = path.startsWith("/packages/") || path.startsWith("/vendor/")
     ? [join(ROOT, path)]
     : [join(HERE, path === "/" ? "index.html" : path)];
   for (const candidate of candidates) {

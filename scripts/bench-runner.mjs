@@ -27,7 +27,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json"
 
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(String(req.url || "/").split("?")[0]));
-  const candidates = path.startsWith("/packages/") ? [join(ROOT, path)] : [join(SPACE, path === "/" ? "index.html" : path)];
+  const candidates = path.startsWith("/packages/") || path.startsWith("/vendor/") ? [join(ROOT, path)] : [join(SPACE, path === "/" ? "index.html" : path)];
   for (const candidate of candidates) {
     try {
       const body = await readFile(candidate);
