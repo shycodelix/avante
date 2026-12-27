@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add reminder edit and absorb fnv1a (c519885)
 - add list status filter and absorb mri (e2f1754)
 - absorb MIT rgb-hex for night-street colour packing (eba0c89)
 - absorb MIT xml-escape for Seoul district SVG escaping (8acc52c)
@@ -419,6 +420,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7d6851c)
 - rebuild the avante engine (22a4ed4)
 - rebuild the avante engine (783c93d)
 - rebuild the avante engine (117679f)
@@ -1438,6 +1440,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-549 reminder edit and R-550 fnv1a absorb (a0353b4)
 - claim R-442 by hosanna (a43ee02)
 - close R-547 reminder list filter and R-548 mri absorb (24124a1)
 - checkpoint R435 blocked needs Andy (46ba6c8)
@@ -2246,4 +2249,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2950 commits scanned -->
+<!-- 2953 commits scanned -->
