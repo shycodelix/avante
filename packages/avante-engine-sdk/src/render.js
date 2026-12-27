@@ -25,13 +25,37 @@ export function tierPreset(id) {
   return PRESETS[id] || PRESETS.high;
 }
 
+/* The device ladder: which backend rung each platform profile may try, best
+   first. iOS and iPadOS stay on WebGL2 until a Safari 26 smoke run passes at 390; any WebGPU path must pass the same smoke run before it is offered to phones.
+   Desktop keeps WebGPU first.
+   wgpu 31 breaking notes for a later WebGPU path (not a dependency today):
+   - `Queue::submit` returns `Option<SubmissionIndex>` (`None` on WebGPU)
+   - the `parking_lot` feature is gone (locks always on with `std`)
+   - `TextureViewDescriptor` gained `swizzle`; `Queue` gained `present_with_damage` */
+export const BACKEND_LADDER = {
+  desktop: ["webgpu", "webgl2", "webgl", "2d"],
+  ios: ["webgl2", "webgl", "2d"],
+  ipados: ["webgl2", "webgl", "2d"],
+};
+
+function platformProfile(nav) {
+  if (!nav) return "desktop";
+  const userAgent = String(nav.userAgent || "");
+  const platform = String(nav.platform || "");
+  if (/iphone|ipod/i.test(userAgent) || /iphone|ipod/i.test(platform)) return "ios";
+  if (/ipad/i.test(userAgent) || /ipad/i.test(platform)) return "ipados";
+  if (/macintosh/i.test(userAgent) && Number(nav.maxTouchPoints) > 1) return "ipados";
+  return "desktop";
+}
+
 /**
  * What this device can create. Pass an existing canvas only if you have not
  * already taken a context from it: a canvas is permanently bound to the first
  * context type it hands out, so a probe on a live canvas would lock it.
  */
-export function detectBackend(canvas) {
-  if (typeof navigator !== "undefined" && navigator.gpu) return "webgpu";
+export function detectBackend(canvas, nav = typeof navigator !== "undefined" ? navigator : null) {
+  const ladder = BACKEND_LADDER[platformProfile(nav)] || BACKEND_LADDER.desktop;
+  if (ladder.includes("webgpu") && nav && nav.gpu) return "webgpu";
 
   let target = canvas;
   if (!target && typeof document !== "undefined" && typeof document.createElement === "function") {
@@ -39,9 +63,11 @@ export function detectBackend(canvas) {
   }
   if (!target || typeof target.getContext !== "function") return "none";
 
-  for (const kind of ["webgl2", "webgl", "experimental-webgl", "2d"]) {
+  for (const kind of ladder) {
+    if (kind === "webgpu") continue;
     try {
-      if (target.getContext(kind)) return kind === "experimental-webgl" ? "webgl" : kind;
+      if (target.getContext(kind)) return kind;
+      if (kind === "webgl" && target.getContext("experimental-webgl")) return "webgl";
     } catch {
       // A blocked context is a rung to skip, not a failure.
     }

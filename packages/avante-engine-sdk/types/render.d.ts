@@ -20,7 +20,13 @@ export declare function tierPreset(id: string): Preset;
 
 export type RenderBackend = "webgpu" | "webgl2" | "webgl" | "2d" | "none";
 
-export declare function detectBackend(canvas?: unknown): RenderBackend;
+export declare const BACKEND_LADDER: {
+  desktop: string[];
+  ios: string[];
+  ipados: string[];
+};
+
+export declare function detectBackend(canvas?: unknown, navigator?: unknown): RenderBackend;
 
 export declare function resolutionScale(options?: {
   dpr?: number;
