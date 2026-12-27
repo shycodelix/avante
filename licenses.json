@@ -2360,6 +2360,21 @@
       "paths": [
         "vendor/fnv1a/"
       ]
+    },
+    {
+      "id": "hex-rgb",
+      "name": "hex-rgb 5.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/hex-rgb/blob/4d8758e16dad74874722a98752c13317cfb09b3e/license",
+      "source": "https://github.com/sindresorhus/hex-rgb",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT hex-rgb repository at version 5.0.0 commit 4d8758e16dad74874722a98752c13317cfb09b3e in vendor/hex-rgb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written hex channel parsing in packages/avante-engine-sdk/src/render.js and packages/avante-engine-sdk/src/video-brief.js with the adapter (pass 75).",
+      "paths": [
+        "vendor/hex-rgb/"
+      ]
     }
   ]
 }

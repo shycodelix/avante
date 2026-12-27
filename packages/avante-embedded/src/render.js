@@ -11,6 +11,8 @@
    low-poly look.
    --------------------------------------------------------------------------- */
 
+import { hexRgb } from "./hex-rgb.js";
+
 export const PRESETS = {
   ultra: { id: "ultra", label: "Ultra", scale: 1, maxDpr: 2, shadows: true, bloom: true, fog: true, drawDistance: 1 },
   high: { id: "high", label: "High", scale: 0.85, maxDpr: 1.75, shadows: true, bloom: false, fog: true, drawDistance: 0.85 },
@@ -311,11 +313,9 @@ function channelLuminance(value) {
 
 /** Relative luminance of a `#rrggbb` colour, per WCAG 2.x. */
 export function luminance(hex) {
-  const value = String(hex).replace("#", "");
-  if (value.length !== 6 || /[^0-9a-f]/i.test(value)) return null;
-  const red = parseInt(value.slice(0, 2), 16);
-  const green = parseInt(value.slice(2, 4), 16);
-  const blue = parseInt(value.slice(4, 6), 16);
+  const value = String(hex);
+  if (!/^#?[0-9a-f]{6}$/i.test(value)) return null;
+  const { red, green, blue } = hexRgb(value);
   return 0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue);
 }
 

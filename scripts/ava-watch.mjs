@@ -8,6 +8,7 @@
      node scripts/ava-watch.mjs --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]
      node scripts/ava-watch.mjs --stop w-000001
      node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
+     node scripts/ava-watch.mjs --next w-000001 [--now 2026-12-14T09:00:30+08:00]
      node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
      node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
      node scripts/ava-watch.mjs --run        run the command watchers once
@@ -45,7 +46,7 @@ function save(text, file = WATCHERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "snooze", "until", "finished", "job", "status", "kind", "question", "app-event", "id", "detail", "fields"]);
+const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "snooze", "until", "next", "finished", "job", "status", "kind", "question", "app-event", "id", "detail", "fields"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -138,6 +139,15 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
     if (status) parts.push(`status ${status}`);
     console.log(`${shown.length} of ${state.length} watcher(s) match ${parts.join(" and ")}.`);
   }
+} else if (has("next")) {
+  const id = arg("next");
+  if (!id) {
+    console.error("usage: ava-watch --next <id> [--now <ISO time>]");
+    process.exit(2);
+  }
+  const watcher = watcherState(journal).find((entry) => entry.id === id);
+  const at = watcher ? nextWatchFire(watcher, now) : 0;
+  console.log(at ? manilaStamp(at) : "none");
 } else if (has("stop")) {
   const id = arg("stop");
   const out = stopWatcher(journal, id, now);
