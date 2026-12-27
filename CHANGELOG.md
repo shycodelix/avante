@@ -221,6 +221,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve literal ampersands in configured endpoint paths (bceb511)
 - refuse snooze and edit after a one-off fires at its snooze end (3aee9ab)
 - package vendored MRI runtime for the reminder adapter (e6698e9)
 - apply tuned watcher state to schedule, order, job and command wakes (8344c8e)
@@ -430,6 +431,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8ac4570)
 - rebuild the avante engine (317eaf9)
 - rebuild the avante engine (5040c17)
 - rebuild the avante engine (ba7fd66)
@@ -2303,4 +2305,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3016 commits scanned -->
+<!-- 3018 commits scanned -->
