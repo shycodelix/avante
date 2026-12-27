@@ -74086,6 +74086,38 @@
       },
       "count": 7,
       "bytes": 4794
+    },
+    {
+      "name": "rgb-hex",
+      "repo": "https://github.com/sindresorhus/rgb-hex",
+      "branch": "main",
+      "commit": "49e46afac871cf2adde9b27bce4a6958deffffbd",
+      "version": "4.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/rgb-hex",
+      "date": "2026-12-27",
+      "note": "Whole MIT rgb-hex repository at version 4.1.0 commit 49e46afac871cf2adde9b27bce4a6958deffffbd in vendor/rgb-hex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RGB integer packing in packages/avante-engine/src/night-street.js with the adapter (pass 72).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "203f65e4de4efe60b38b1471101724ad7935d744e02b8668d1e3bc4deef8b44f",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "627e085ad9acef7b1dcabb4c7abecb5bf5f3d051f39d504f6e6110c5298edf9a",
+        "index.d.ts": "88685bc2eb79ba0ba198c10b125c27da49e09feea2b628ec2891f6d664952752",
+        "index.js": "295bd994c3431dcf4522c69bc88c8c07c62e087c356567d449534e6c8f945d61",
+        "index.test-d.ts": "631fdcd33fb3dbf0358b22dc97b50f975260a90f2429cac8340fb986ba37df5a",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "c3ba8496706578dd4b217793c074a8e86d8c6b917d926d628e35a939c97e28c1",
+        "readme.md": "9c661ed492650497f6958d40ccdcbd9fc886d1509d40ace95916d4498fd067b3",
+        "test.js": "5eda48af75effee00b66145150b4991425fad647fe83e26221c9d576606c4638"
+      },
+      "count": 15,
+      "bytes": 7812
     }
   ]
 }

@@ -2315,6 +2315,21 @@
       "paths": [
         "vendor/xml-escape/"
       ]
+    },
+    {
+      "id": "rgb-hex",
+      "name": "rgb-hex 4.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/rgb-hex/blob/49e46afac871cf2adde9b27bce4a6958deffffbd/license",
+      "source": "https://github.com/sindresorhus/rgb-hex",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT rgb-hex repository at version 4.1.0 commit 49e46afac871cf2adde9b27bce4a6958deffffbd in vendor/rgb-hex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RGB integer packing in packages/avante-engine/src/night-street.js with the adapter (pass 72).",
+      "paths": [
+        "vendor/rgb-hex/"
+      ]
     }
   ]
 }

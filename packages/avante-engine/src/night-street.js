@@ -13,6 +13,8 @@
    compact port with the source paths named.
    --------------------------------------------------------------------------- */
 
+import { toHex } from "../../avante-engine-sdk/src/rgb-hex.js";
+
 export const NIGHT_STREET = {
   repo: "https://github.com/StarKnightt/night-street",
   branch: "master",
@@ -67,11 +69,6 @@ export function hazeRadiance(dir, sun, halo = true) {
     }
     return c;
   });
-}
-
-function toHex(rgb) {
-  const clamped = rgb.map((c) => Math.max(0, Math.min(1, c)));
-  return (Math.round(clamped[0] * 255) << 16) | (Math.round(clamped[1] * 255) << 8) | Math.round(clamped[2] * 255);
 }
 
 /**

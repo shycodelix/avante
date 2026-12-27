@@ -1405,6 +1405,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT rfdc repository at version 1.4.1 commit 4336f6a3ddeb8473c040a7bee516604a8fabf16f in vendor/rfdc with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written JSON deep-clone helper in artifacts.js with the adapter (pass 67); EDL keeps clonePlan because the browser module graph cannot link the CJS vendor file.
 
+### rgb-hex 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/rgb-hex/blob/49e46afac871cf2adde9b27bce4a6958deffffbd/license
+- Source: https://github.com/sindresorhus/rgb-hex
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT rgb-hex repository at version 4.1.0 commit 49e46afac871cf2adde9b27bce4a6958deffffbd in vendor/rgb-hex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RGB integer packing in packages/avante-engine/src/night-street.js with the adapter (pass 72).
+
 ### riffusion/riffusion-hobby
 
 - Licence: MIT
