@@ -74332,6 +74332,37 @@
       },
       "count": 13,
       "bytes": 57024
+    },
+    {
+      "name": "p-timeout",
+      "repo": "https://github.com/sindresorhus/p-timeout",
+      "branch": "main",
+      "commit": "4a2445f4e9b7cc5b1902cbc54ef55e210acafd45",
+      "version": "8.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/p-timeout",
+      "date": "2026-12-27",
+      "note": "Whole MIT sindresorhus/p-timeout repository at version 8.1.0 commit 4a2445f4e9b7cc5b1902cbc54ef55e210acafd45 in vendor/p-timeout with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written withTimeout helper in packages/avante-engine-sdk/src/local-lane.js with the adapter (pass 82).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cbfbd65d8d660f67b546412c8840b3a0b4ec1c9c91543417ecb692aefb2426e9",
+        ".github/workflows/main.yml": "2b729c9e341fc1690f4e048e0bbeb336f1abf543805f3f41ba33a212d3f21e05",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "617bcf6076489fe388dd7a8b89a47dc6169bbe0569843d54e42a3c1dfc0bdb31",
+        "index.d.ts": "f8a5f04f2cabc50208775e66ba9668542eeda96314fc6c7b93332e5e1d44bb78",
+        "index.js": "3645492e93d50ac6b53d62c1171dc7bf459f904f1a6e69d996119de9d1b3f619",
+        "index.test-d.ts": "dc51e92f8777899378161c73725f96c51ab44d45fda5a3c95aa9d03d24adbb45",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "c8badd1fa71a80dbf042b27969ba1cacd198a6867bc6cadfe886ea95384badda",
+        "readme.md": "151466289f0d055df91045e6626fbf45e08a81fed6b375bf3f35eaef5f99b3f4",
+        "test.js": "6148b1148abfadcdfc48b95f736db93511a807bc1e4ee7c085d47ea7757a24fd"
+      },
+      "count": 14,
+      "bytes": 58941
     }
   ]
 }

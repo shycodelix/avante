@@ -1,0 +1,57 @@
+{
+	"name": "p-timeout",
+	"version": "8.1.0",
+	"description": "Timeout a promise after a specified amount of time",
+	"license": "MIT",
+	"repository": "sindresorhus/p-timeout",
+	"funding": "https://github.com/sponsors/sindresorhus",
+	"author": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		}
+	},
+	"sideEffects": false,
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"test": "xo && node --test && nz"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts"
+	],
+	"keywords": [
+		"promise",
+		"timeout",
+		"error",
+		"invalidate",
+		"async",
+		"await",
+		"promises",
+		"time",
+		"out",
+		"cancel",
+		"bluebird"
+	],
+	"devDependencies": {
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"delay": "^7.0.0",
+		"in-range": "^3.0.0",
+		"nz": "^0.1.0",
+		"p-cancelable": "^4.0.1",
+		"sinon": "^22.1.0",
+		"time-span": "^5.1.0",
+		"xo": "^5.0.1"
+	},
+	"xo": [
+		{
+			"rules": {
+				"node-test/prefer-test-context-assert": "off"
+			}
+		}
+	]
+}

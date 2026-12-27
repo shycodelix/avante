@@ -30,6 +30,7 @@
 
 import { replyText } from "./ai-cli.js";
 import { joinUrl } from "./url-join.js";
+import { withTimeout } from "./p-timeout.js";
 import { asArray } from "./arrify.js";
 import { classifyTask, namedFileCount } from "./policy.js";
 import { handleWhen, retry } from "../../../vendor/cockatiel/dist/index.js";
@@ -118,23 +119,10 @@ export function isTransientLocalFailure(error) {
 // caller still falls through to the free cloud lanes once.
 const TRANSIENT_LOCAL_RETRY = retry(handleWhen(isTransientLocalFailure), { maxAttempts: 1 });
 
-function withTimeout(promise, ms, label) {
-  let timer;
-  let settled = false;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => {
-      if (!settled) reject(new Error(`${label} timed out after ${ms}ms`));
-    }, ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => {
-    settled = true;
-    clearTimeout(timer);
-  });
-}
-
 function defaultTransport(timeoutMs) {
   return async (request) => {
-    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined;
+    const limit = Math.max(1, Number(request.timeoutMs) || Number(timeoutMs) || 1200);
+    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(limit) : undefined;
     const response = await fetch(request.url, {
       method: request.method || "GET",
       headers: request.headers,
@@ -163,6 +151,7 @@ export async function probeLocalLane(laneInput, { transport = null, timeoutMs = 
         method: "GET",
         url,
         headers: { accept: "application/json", authorization: `Bearer ${lane.apiKey}` },
+        timeoutMs: limit,
       })),
       limit,
       "local lane probe",
@@ -215,14 +204,16 @@ export function createLocalLaneClient({
       max_tokens: maxTokens,
       stream: false,
     });
+    const turnTimeout = Math.max(1, Number(timeout) || timeoutMs);
     const response = await withTimeout(
       Promise.resolve().then(() => send({
         method: "POST",
         url: joinUrl(lane.baseUrl, "chat/completions"),
         headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${lane.apiKey || LOCAL_ANY_KEY}` },
         body,
+        timeoutMs: turnTimeout,
       })),
-      Math.max(1, Number(timeout) || timeoutMs),
+      turnTimeout,
       "local lane turn",
     );
     const status = Number(response?.status || 0);
