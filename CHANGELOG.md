@@ -294,6 +294,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - steer while reversing (R-195) (561d266)
 - record the minisign licence entry and changelog note for R-182 (8a03bb1)
 - persist redacted rules replies as one line (3e0ea1f)
+- boot the raw wasm module from the instance result (R-174) (3833bba)
 - edit long Telegram continuation bubbles in place (23fe91e)
 - self-check empty replies once; record Kanda CC0 assets (fa5b77b)
 - keep invalid turn budgets bounded (2897f85)
@@ -1963,6 +1964,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - record Ava Desktop rules journal repair (dd6c9b3)
 - claim R-176 by hosanna (c27b28e)
 - queue Ava Desktop rules journal repair (58b3f73)
+- queue six research-pass rows R-177 to R-182 (ed9f7a9)
+- point R-176 at the site boot PR (2da836e)
+- point wasm boot test header at R-176 (3fb67c5)
+- mark R-174 done with boot proof and site fix (e3d06cd)
+- claim R-174 boot the raw wasm module for real (6284a90)
+- record R-165 lounge floor PR #66 and proof (1d8cfe4)
 - claim R-165 Kanda lounge floor (7051ba5)
 - record R-163 merged and site main at e99d9c0c (c47503d)
 - record R-164 and R-162 done in daily pass 2026-12-21 (4d334b5)
@@ -2215,6 +2222,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
 - claim R-543 pin-check flake and R-544 xml-escape absorb (bba38d7)
@@ -2350,4 +2358,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3066 commits scanned -->
+<!-- 3082 commits scanned -->
