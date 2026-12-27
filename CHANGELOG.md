@@ -223,6 +223,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reuse p-timeout for browse timeout races (d268994)
 - bound mirrored roadmap ledger proof in consumer dispatch (c87c826)
 - preserve unfired one-off edits after recurrence conversion (93ba25a)
 - honor local completion timeout and absorb MIT p-timeout (137796c)
@@ -436,6 +437,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4385c2b)
 - rebuild the avante engine (051b780)
 - rebuild the avante engine (a5ed50e)
 - rebuild the avante engine (eebdaaa)
@@ -2348,4 +2350,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3064 commits scanned -->
+<!-- 3066 commits scanned -->
