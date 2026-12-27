@@ -18,6 +18,15 @@ import { withTimeout } from "./p-timeout.js";
 export const BROWSER_HELPER_NAMES = Object.freeze(["goto", "click", "fill", "js", "screenshot", "state"]);
 export const BROWSER_PYTHON_TIMEOUT_MS = 30000;
 
+// Browser operation budgets must fit the runtime timer before any transport starts.
+function checkedTimeout(value) {
+  const ms = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isFinite(ms) || ms < 1 || ms > 2147483647) {
+    throw new RangeError("browser timeout must be between 1 and 2147483647ms");
+  }
+  return ms;
+}
+
 /** The Python helper module written into the run folder. */
 export const PYTHON_BROWSER_HELPERS = `"""Ava browser helpers over CDP.
 
@@ -174,7 +183,6 @@ export function createCdpBridge({ call, state = {}, savePng = null } = {}) {
  */
 export function createPythonBrowserTool({ worker, timeoutMs = BROWSER_PYTHON_TIMEOUT_MS, secrets = [] } = {}) {
   if (!worker || typeof worker.run !== "function") throw new Error("python browser tool: a worker is required");
-  const limit = Math.max(1, Number(timeoutMs) || BROWSER_PYTHON_TIMEOUT_MS);
   const scrub = (text) => scrubSecrets(String(text ?? ""), secrets);
   return {
     name: "browser",
@@ -183,6 +191,7 @@ export function createPythonBrowserTool({ worker, timeoutMs = BROWSER_PYTHON_TIM
       const source = String(code ?? "");
       if (!source.trim()) return { ok: false, error: "browser run needs Python code", output: "" };
       try {
+        const limit = checkedTimeout(timeoutMs);
         const result = await withTimeout(Promise.resolve().then(() => worker.run(source)), limit, "browser python");
         const stdout = scrub(result?.stdout ?? "");
         const stderr = scrub(result?.stderr ?? "");

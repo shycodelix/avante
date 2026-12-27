@@ -21,6 +21,26 @@ import { cutTextAt } from "./text-cut.js";
 export const BROWSE_DEFAULT_TIMEOUT_MS = 15000;
 export const BROWSE_DEFAULT_PAGE_BUDGET = 25;
 
+// Browser operation budgets must fit the runtime timer before any transport starts.
+function checkedTimeout(value) {
+  const ms = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isFinite(ms) || ms < 1 || ms > 2147483647) {
+    throw new RangeError("browser timeout must be between 1 and 2147483647ms");
+  }
+  return ms;
+}
+
+// The injected page may return a plain value or a promise. Keep an existing
+// thenable intact so the timeout adapter can still cancel it when supported.
+function timedPageCall(operation, ms, label) {
+  try {
+    const value = operation();
+    return withTimeout(typeof value?.then === "function" ? value : Promise.resolve(value), ms, label);
+  } catch (error) {
+    return Promise.reject(error);
+  }
+}
+
 /** URLs that look like payment, sign-in, or destructive actions. Read-only. */
 const BLOCKED_ACTION = /\b(checkout|pay|payment|billing|sign[-_]?in|log[-_]?in|login|password|reset|delete|destroy|remove|transfer|wire|purchase|buy)\b/i;
 
@@ -47,10 +67,47 @@ export function isReadOnlyPage({ url = "", title = "", text = "" } = {}) {
 export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_MS, pageBudget = BROWSE_DEFAULT_PAGE_BUDGET, ocr = ocrImage } = {}) {
   if (!pageLike) throw new Error("browse: a pageLike is required");
   let pagesRead = 0;
-  let lastReadOnly = false;
+  let lastReadOnly = true;
   let lastUrl = "";
+  let lastUrlKnown = false;
+  let classification = 0;
+  let pendingNavigations = 0;
+  let navigationRevision = 0;
+
+  // A deadline settles the caller, not necessarily the underlying navigation.
+  // Track actual settlement independently; a late navigation invalidates any
+  // previous page classification, even when its original call has timed out.
+  const navigate = (target, ms) => {
+    pendingNavigations += 1;
+    const settled = () => {
+      pendingNavigations -= 1;
+      navigationRevision += 1;
+      lastReadOnly = true;
+      lastUrlKnown = false;
+      return navigationRevision;
+    };
+    let value;
+    try {
+      value = pageLike.goto(target);
+    } catch (error) {
+      settled();
+      return Promise.reject(error);
+    }
+    const tracked = Promise.resolve(value).then(
+      () => settled(),
+      error => { settled(); throw error; },
+    );
+    // Preserve existing best-effort cancellation without treating a cancel
+    // request as evidence that the underlying operation actually stopped.
+    tracked.cancel = () => value?.cancel?.();
+    return withTimeout(tracked, ms, `browse open ${target}`);
+  };
+  const currentClassification = (pending, revision) =>
+    pending === classification && pendingNavigations === 0 && revision === navigationRevision;
 
   const budgetExceeded = () => pagesRead >= pageBudget;
+  const classify = (url, urlKnown, title, text) =>
+    !urlKnown || typeof title !== "string" || typeof text !== "string" || isReadOnlyPage({ url, title, text });
   const refuse = (verb) => {
     throw new Error(`browse: ${verb} refused on a payment, sign-in or destructive page — read-only there (Ava reads and reports, never acts)`);
   };
@@ -63,49 +120,72 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
       const target = String(url || "").trim();
       if (!target) throw new Error("browse open: a url is required");
       if (budgetExceeded()) throw new Error(`browse: page budget of ${pageBudget} reached — stop and report what was read`);
-      await withTimeout(pageLike.goto(target), timeout, `browse open ${target}`);
+      const ms = checkedTimeout(timeout);
+      const pending = ++classification;
+      lastReadOnly = true;
+      lastUrlKnown = false;
+      const revision = await navigate(target, ms);
       pagesRead += 1;
-      lastUrl = pageLike.url ? pageLike.url() : target;
-      const text = await withTimeout(pageLike.text(), timeout, "browse open text").catch(() => "");
-      const title = await withTimeout(pageLike.title(), timeout, "browse open title").catch(() => "");
-      lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, readOnly: lastReadOnly, pagesRead };
+      const actualUrl = pageLike.url ? pageLike.url() : null;
+      const urlKnown = typeof actualUrl === "string" && actualUrl.trim().length > 0;
+      const resolvedUrl = urlKnown ? actualUrl : target;
+      const text = await timedPageCall(() => pageLike.text(), ms, "browse open text").catch(() => null);
+      const title = await timedPageCall(() => pageLike.title(), ms, "browse open title").catch(() => null);
+      const current = currentClassification(pending, revision);
+      if (current) {
+        lastUrl = resolvedUrl;
+        lastUrlKnown = urlKnown;
+        lastReadOnly = classify(resolvedUrl, urlKnown, title, text);
+      }
+      return { url: resolvedUrl, title: title ?? "", readOnly: !current || lastReadOnly, pagesRead };
     },
 
     async read({ timeout = timeoutMs } = {}) {
+      const ms = checkedTimeout(timeout);
+      const pending = ++classification;
+      const revision = navigationRevision;
+      const startedStable = pendingNavigations === 0;
+      lastReadOnly = true;
+      const url = lastUrl;
+      const urlKnown = lastUrlKnown;
       const [title, text, links] = await Promise.all([
-        withTimeout(pageLike.title(), timeout, "browse read title"),
-        withTimeout(pageLike.text(), timeout, "browse read text"),
-        withTimeout(pageLike.links(), timeout, "browse read links"),
+        timedPageCall(() => pageLike.title(), ms, "browse read title"),
+        timedPageCall(() => pageLike.text(), ms, "browse read text"),
+        timedPageCall(() => pageLike.links(), ms, "browse read links"),
       ]);
-      lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, text: cutTextAt(String(text || ""), 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
+      const current = startedStable && currentClassification(pending, revision);
+      if (current) lastReadOnly = classify(url, urlKnown, title, text);
+      return { url, title, text: cutTextAt(String(text || ""), 20000), links: Array.isArray(links) ? links : [], readOnly: !current || lastReadOnly };
     },
 
     async click(selector, { timeout = timeoutMs } = {}) {
       if (lastReadOnly) refuse("click");
       if (!selector) throw new Error("browse click: a selector is required");
-      await withTimeout(pageLike.click(selector), timeout, `browse click ${selector}`);
+      const ms = checkedTimeout(timeout);
+      await timedPageCall(() => pageLike.click(selector), ms, `browse click ${selector}`);
       return { clicked: selector };
     },
 
     async type(selector, text, { timeout = timeoutMs } = {}) {
       if (lastReadOnly) refuse("type");
       if (!selector) throw new Error("browse type: a selector is required");
-      await withTimeout(pageLike.type(selector, String(text ?? "")), timeout, `browse type ${selector}`);
+      const ms = checkedTimeout(timeout);
+      await timedPageCall(() => pageLike.type(selector, String(text ?? "")), ms, `browse type ${selector}`);
       return { typed: selector };
     },
 
     async screenshot(path, { timeout = timeoutMs } = {}) {
       if (!path) throw new Error("browse screenshot: a path is required");
-      await withTimeout(pageLike.screenshot(path), timeout, "browse screenshot");
+      const ms = checkedTimeout(timeout);
+      await timedPageCall(() => pageLike.screenshot(path), ms, "browse screenshot");
       return { file: path };
     },
 
     /** Local OCR of a saved screenshot or image artifact; no network, no resize. */
     async ocr(path, opts = {}) {
       if (!path) throw new Error("browse ocr: a path is required");
-      const answer = await withTimeout(Promise.resolve(ocr({ ...opts, path })), timeoutMs, "browse ocr");
+      const ms = checkedTimeout(timeoutMs);
+      const answer = await withTimeout(Promise.resolve(ocr({ ...opts, path })), ms, "browse ocr");
       if (!answer.ok) return { file: path, ok: false, line: answer.line };
       return { file: path, ok: true, text: answer.text };
     },
@@ -118,7 +198,8 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
         throw new Error("browse eval is read-only page state: no clicks, submits, writes or navigation");
       }
       if (!code.trim()) throw new Error("browse eval: js is required");
-      const value = await withTimeout(pageLike.eval(code), timeout, "browse eval");
+      const ms = checkedTimeout(timeout);
+      const value = await timedPageCall(() => pageLike.eval(code), ms, "browse eval");
       return { value };
     },
   };
