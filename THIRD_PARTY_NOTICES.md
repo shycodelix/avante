@@ -1295,6 +1295,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### p-timeout 8.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/p-timeout/blob/4a2445f4e9b7cc5b1902cbc54ef55e210acafd45/license
+- Source: https://github.com/sindresorhus/p-timeout
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT sindresorhus/p-timeout repository at version 8.1.0 commit 4a2445f4e9b7cc5b1902cbc54ef55e210acafd45 in vendor/p-timeout with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written withTimeout helper in packages/avante-engine-sdk/src/local-lane.js with the adapter (pass 82).
+
 ### pad-start 1.0.2
 
 - Licence: MIT

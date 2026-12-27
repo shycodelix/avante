@@ -2435,6 +2435,21 @@
       "paths": [
         "vendor/url-join/"
       ]
+    },
+    {
+      "id": "p-timeout",
+      "name": "p-timeout 8.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/p-timeout/blob/4a2445f4e9b7cc5b1902cbc54ef55e210acafd45/license",
+      "source": "https://github.com/sindresorhus/p-timeout",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT sindresorhus/p-timeout repository at version 8.1.0 commit 4a2445f4e9b7cc5b1902cbc54ef55e210acafd45 in vendor/p-timeout with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written withTimeout helper in packages/avante-engine-sdk/src/local-lane.js with the adapter (pass 82).",
+      "paths": [
+        "vendor/p-timeout/"
+      ]
     }
   ]
 }
