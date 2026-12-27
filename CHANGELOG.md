@@ -1493,6 +1493,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-566 release note (046dd7b)
 - claim R-566 by hosanna (7e31078)
 - queue R-566 reminder conversion lifecycle (035d614)
 - claim R-565 PandaScore fixture integrity (e41f6b4)
@@ -2320,4 +2321,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3034 commits scanned -->
+<!-- 3036 commits scanned -->
