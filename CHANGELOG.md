@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- allow reminder chat edits and absorb html-escaper (21f3bb7)
 - define private local run continuity contract (9cd0488)
 - add tune label and once and absorb pretty-ms (0e3fd0d)
 - add --next and absorb hex-rgb (4b6232e)
@@ -424,6 +425,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a4ef414)
 - rebuild the avante engine (c6c943a)
 - rebuild the avante engine (0475516)
 - rebuild the avante engine (71b293e)
@@ -2271,4 +2273,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2978 commits scanned -->
+<!-- 2980 commits scanned -->
