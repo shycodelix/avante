@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add --next and absorb hex-rgb (4b6232e)
 - add reminder edit and absorb fnv1a (c519885)
 - add list status filter and absorb mri (e2f1754)
 - absorb MIT rgb-hex for night-street colour packing (eba0c89)
@@ -421,6 +422,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d3326ab)
 - rebuild the avante engine (3bc61d2)
 - rebuild the avante engine (b92374d)
 - rebuild the avante engine (7d6851c)
@@ -1443,6 +1445,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-551 watcher next and R-552 hex-rgb absorb (aa77b89)
 - close R-549 reminder edit and R-550 fnv1a absorb (a0353b4)
 - claim R-442 by hosanna (a43ee02)
 - close R-547 reminder list filter and R-548 mri absorb (24124a1)
@@ -2252,4 +2255,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2957 commits scanned -->
+<!-- 2960 commits scanned -->
