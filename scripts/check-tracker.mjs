@@ -22,6 +22,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TRACKER_PATH = "ROADMAP_LEDGER.md";
+export const ROADMAP_PATH = "docs/roadmap.md";
 export const TOOL_NAMES = Object.freeze(["buffy", "hosanna", "freebuff", "freemilk", "gemini", "ava", "avantev2bot", "codex", "claude"]);
 const TOOLS = new Set(TOOL_NAMES);
 const SHA_RE = /^[0-9a-f]{7,40}$/;
@@ -134,6 +135,45 @@ export function checkTracker(text = "") {
 }
 
 /**
+ * Cross-check roadmap doc headers against ledger closure status.
+ *
+ * Invariant: a ledger `[x]` row must not have a doc header that says pending
+ * or claimed, and a doc header that says closed must have a ledger `[x]` row.
+ * Pure: the same two texts always return the same headings and faults.
+ *
+ * @param {string} [ledgerText]
+ * @param {string} [roadmapText]
+ * @returns {{ ok: boolean, headings: { line: number, id: string, status: string }[], faults: string[] }}
+ */
+export function checkRoadmapHeaders(ledgerText = "", roadmapText = "") {
+  const tracker = checkTracker(ledgerText);
+  const statusById = new Map(tracker.rows.map((row) => [row.id, row.status]));
+  const lines = normalizeNewline(String(roadmapText ?? "")).split("\n");
+  /** @type {{ line: number, id: string, status: string }[]} */
+  const headings = [];
+  const faults = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = /^## (R-\d{3}) — .*?\(([^)]*)\)\s*$/.exec(lines[i]);
+    if (!match) continue;
+    const id = match[1];
+    const status = match[2].trim();
+    const kind = /^pending\b/i.test(status) ? "pending" : /^claimed\b/i.test(status) ? "claimed" : /^closed\b/i.test(status) ? "closed" : "";
+    if (!kind) continue;
+    const line = i + 1;
+    headings.push({ line, id, status });
+    const ledgerStatus = statusById.get(id);
+    const ledgerDone = typeof ledgerStatus === "string" && ledgerStatus.startsWith("[x]");
+    if (ledgerDone && (kind === "pending" || kind === "claimed")) {
+      faults.push(`${line}: ${id}: ledger is done but doc header says ${kind} (${status})`);
+    }
+    if (kind === "closed" && !ledgerDone) {
+      faults.push(`${line}: ${id}: doc header says closed but ledger has no closure (${ledgerStatus || "missing row"})`);
+    }
+  }
+  return { ok: faults.length === 0, headings, faults };
+}
+
+/**
  * @param {string[]} [argv]
  * @returns {number}
  */
@@ -144,11 +184,27 @@ function main(argv = process.argv.slice(2)) {
     console.error("check-tracker: --file needs a path");
     return 2;
   }
-  const result = checkTracker(readFileSync(resolve(file), "utf8"));
+  const roadmapAt = argv.indexOf("--roadmap");
+  const roadmap = roadmapAt >= 0 ? argv[roadmapAt + 1] : (fileAt >= 0 ? "" : ROADMAP_PATH);
+  if (roadmapAt >= 0 && !roadmap) {
+    console.error("check-tracker: --roadmap needs a path");
+    return 2;
+  }
+  const ledgerText = readFileSync(resolve(file), "utf8");
+  const result = checkTracker(ledgerText);
+  let headerCount = 0;
+  if (roadmap) {
+    const headers = checkRoadmapHeaders(ledgerText, readFileSync(resolve(roadmap), "utf8"));
+    headerCount = headers.headings.length;
+    for (const fault of headers.faults) result.faults.push(`roadmap: ${fault}`);
+    result.ok = result.faults.length === 0;
+  }
   if (argv.includes("--json")) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   } else if (result.ok) {
-    process.stdout.write(`tracker: ${result.rows.length} rows checked, 0 faults\n`);
+    process.stdout.write(roadmap
+      ? `tracker: ${result.rows.length} rows checked, ${headerCount} roadmap headers checked, 0 faults\n`
+      : `tracker: ${result.rows.length} rows checked, 0 faults\n`);
   } else {
     for (const fault of result.faults) console.error(`tracker: ${fault}`);
     process.stdout.write(`tracker: ${result.rows.length} rows checked, ${result.faults.length} fault(s)\n`);

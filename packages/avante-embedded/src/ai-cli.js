@@ -1810,7 +1810,7 @@ export function botSystemPrompt(context = {}) {
     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
     "If the roadmap facts say unavailable or stale, say plainly that you cannot read the current state; never guess from an older snapshot.",
     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
-    "Name the lane and the model that answered; the transport adds that line.",
+    "Ordinary chat carries no model-name or lane footer; keep truthful provenance internal and answer explicit /model or diagnostics questions accurately.",
     thread,
     memory,
     lessons,
@@ -1887,7 +1887,7 @@ export const VOICE_RULES = [
 
 /** 14.1a: one joke per reply, dry, and never about his money or his code. */
 export const PERSONALITY = [
-  "Original voice: quick-witted, irreverent, warm sarcasm, concise playful banter and an occasional small fourth-wall joke. Never cringe, never a wall of emoji.",
+  "Original voice: quick-witted, irreverent, warm sarcasm, concise playful banter, an occasional small fourth-wall joke and occasional mild language when it fits. Never cringe, never a wall of emoji.",
   "No copied character, catchphrase, dialogue or voice; Ava stays Ava. Original traits only, not an impression of anyone else.",
   "Never insult anyone, never sexual or cruel jokes, and never Andy's money, his code quality, a failed order or an urgent or serious failure.",
   "Banter stays out of code, patches, diffs, commit messages, financial work and quality-critical work. The answer comes first; humor is optional and brief.",
@@ -2015,7 +2015,8 @@ export function composeReply({ ack = "", body = "", quip = "", prompt = "", mode
   }
   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
   const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
-  if (quip && !task && !work && !already && !restates) lines.push(quip);
+  const serious = /\b(?:no model lane answered|no provider request was sent|no free lane|rate limit|credit limit|quota|outage|not configured|unavailable|failed|failure|serious failure)\b/i.test(clean);
+  if (quip && !task && !work && !already && !restates && !serious) lines.push(quip);
   return lines.filter(Boolean).join("\n\n");
 }
 

@@ -14,29 +14,81 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { TOOL_NAMES, TRACKER_PATH, checkTracker } from "./check-tracker.mjs";
+import { ROADMAP_PATH, TOOL_NAMES, TRACKER_PATH, checkRoadmapHeaders, checkTracker } from "./check-tracker.mjs";
 
 const row = (id, status, proof = "`node --test scripts/test-tracker.mjs` pass", needs = "—") =>
   `| ${id} | thing | shycodelix/avante | \`x.js\` | \`${status}\` | ${proof} | ${needs} |`;
 
 const ledger = (...rows) => ["| Item ID | Item | Repo | Target files | Status | Verification Proof | Needs |", "|---|---|---|---|---|---|---|", ...rows].join("\n");
 
-function cli(text) {
+function cli(text, roadmap = "") {
   const dir = mkdtempSync(join(tmpdir(), "tracker-check-"));
   const file = join(dir, "ROADMAP_LEDGER.md");
   writeFileSync(file, text);
+  const args = ["scripts/check-tracker.mjs", "--file", file];
+  if (roadmap) {
+    const doc = join(dir, "roadmap.md");
+    writeFileSync(doc, roadmap);
+    args.push("--roadmap", doc);
+  }
   try {
-    const out = execFileSync(process.execPath, ["scripts/check-tracker.mjs", "--file", file], { encoding: "utf8" });
+    const out = execFileSync(process.execPath, args, { encoding: "utf8" });
     return { status: 0, out };
   } catch (error) {
     return { status: error.status, out: `${error.stdout || ""}${error.stderr || ""}` };
   }
 }
+const heading = (id, status) => `## ${id} — thing (${status})`;
 
 test("the ledger on disk passes the tracker checker", () => {
   const result = checkTracker(readFileSync(TRACKER_PATH, "utf8"));
   assert.equal(result.ok, true, result.faults.join("\n"));
   assert.ok(result.rows.length >= 100);
+});
+
+test("the roadmap doc headers on disk agree with ledger closure", () => {
+  const result = checkRoadmapHeaders(readFileSync(TRACKER_PATH, "utf8"), readFileSync(ROADMAP_PATH, "utf8"));
+  assert.equal(result.ok, true, result.faults.join("\n"));
+  assert.ok(result.headings.length >= 50);
+});
+
+test("invariant: done ledger rows have closed doc headers and closed headers have done rows", () => {
+  const rows = ledger(
+    row("R-900", "[x] abc1234 2026-12-16T22:00Z freebuff"),
+    row("R-901", "[x] abc1234 2026-12-16T22:00Z freebuff"),
+    row("R-902", "[ ]"),
+    row("R-903", "[~] buffy run-1 2026-12-16T22:00Z"),
+    row("R-904", "[x] abc1234 2026-12-16T22:00Z freebuff"),
+    row("R-905", "[ ]"),
+  );
+  const doc = [
+    heading("R-900", "pending"),
+    heading("R-901", "claimed by buffy"),
+    heading("R-902", "closed"),
+    heading("R-903", "closed by buffy"),
+    heading("R-906", "closed"),
+    heading("R-904", "closed; Ava priority"),
+    heading("R-905", "pending; unclaimed"),
+  ].join("\n");
+  const result = checkRoadmapHeaders(rows, doc);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.faults.map((fault) => fault.split(":")[1].trim()), ["R-900", "R-901", "R-902", "R-903", "R-906"]);
+  assert.match(result.faults[0], /ledger is done but doc header says pending/);
+  assert.match(result.faults[1], /ledger is done but doc header says claimed/);
+  assert.match(result.faults[2], /doc header says closed but ledger has no closure \(\[ \]\)/);
+  assert.match(result.faults[4], /doc header says closed but ledger has no closure \(missing row\)/);
+  assert.equal(result.headings.length, 7);
+});
+
+test("fail-before/pass-after: a pending doc header on a done row fails and closed passes", () => {
+  const rows = ledger(row("R-900", "[x] abc1234 2026-12-16T22:00Z freebuff"));
+  const before = cli(rows, heading("R-900", "pending; Engine priority"));
+  assert.notEqual(before.status, 0, "the pending header must fail");
+  assert.match(before.out, /R-900: ledger is done but doc header says pending/);
+  assert.doesNotMatch(before.out, /0 faults/);
+  const after = cli(rows, heading("R-900", "closed; Engine priority"));
+  assert.equal(after.status, 0, after.out);
+  assert.match(after.out, /1 roadmap headers checked, 0 faults/);
 });
 
 test("fail-before/pass-after: a bad tracker fails and the fixed tracker passes", () => {

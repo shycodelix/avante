@@ -195,7 +195,7 @@ license: MIT
 
 ## k-0027
 module: packages/avante-engine-sdk/src/ai-cli.js; packages/avante-engine/src/agent.js; lib/llm/prompts.js
-trap: Ava's original irreverent voice needs strict limits: no copied character, insults, sexual or cruel jokes, or jokes on serious failures; banter stays out of code, patches, financial and quality-critical work. Task reports lead with outcome, commit SHA, resolved model and next checkbox when known. Never repeat or concatenate the user's message. Ordinary chat carries no visible model footer; /model and diagnostics stay explicit.
+trap: Ava's original irreverent voice needs strict limits: quick-witted, self-aware fourth-wall jokes, warm sarcasm, concise banter and occasional mild language; no copied character, insults, sexual or cruel jokes, or jokes on serious failures; banter stays out of code, patches, financial and quality-critical work. Keep one Ava voice instruction per route; the coding playbook does not repeat it. Task reports lead with outcome, commit SHA, resolved model and next checkbox when known. Never repeat or concatenate the user's message. Ordinary chat carries no model-name or lane footer; /model and diagnostics stay explicit and accurate. Facts and outages bypass the model and get plain facts.
 check: node --test scripts/test-bot.mjs; site node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs scripts/test-improve.mjs scripts/test-agent.mjs
 proof: engine and site R-387 commits; fail-before 2 engine + 1 site tests red, pass-after green
 status: live

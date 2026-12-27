@@ -538,10 +538,13 @@ test("R-387: Ava voice carries original irreverent banter with strict limits", (
   assert.match(rules, /code|patch/);
   assert.match(rules, /money|financial/);
   assert.match(rules, /quality|critical/i);
+  assert.match(rules, /mild language/i);
   assert.match(rules, /outcome/i);
   assert.match(rules, /commit/i);
   assert.match(rules, /resolved model/i);
   assert.match(rules, /next checkbox|next:/i);
+  const prompt = botSystemPrompt({});
+  assert.equal((prompt.match(/irreverent/gi) || []).length, 1, "engine prompt carries the Ava voice once");
 });
 
 test("R-387: task reports lead with outcome, skip banter on code or financial work, and never echo the ask", () => {
@@ -565,4 +568,28 @@ test("R-387: task reports lead with outcome, skip banter on code or financial wo
   const echo = composeReply({ ack: "on it", prompt: "fix the parser", body: "fix the parser fix the parser done", quip: "" });
   assert.doesNotMatch(echo, /fix the parser/i, "the user's words are never repeated or concatenated");
   assert.match(echo, /^done$/m);
+});
+
+test("R-387: ordinary chat keeps provenance internal, quips stay optional, and outages get facts only", () => {
+  const ordinary = composeReply({
+    ack: "on it", prompt: "what's the weather?", body: "Warm, light wind.", quip: "", model: "recursive/flint-v1.1:free",
+  });
+  assert.match(ordinary, /^on it/m);
+  assert.doesNotMatch(ordinary, /model:|recursive\/|OpenRouter|lane:/i, "ordinary chat has no model or lane footer");
+  assert.doesNotMatch(ordinary, /we are so back/);
+  const optional = composeReply({
+    ack: "on it", prompt: "what's the weather?", body: "Warm, light wind.", quip: "we are so back", model: "recursive/flint-v1.1:free",
+  });
+  assert.equal((optional.match(/we are so back/g) || []).length, 1, "one optional quip at most");
+  assert.doesNotMatch(optional, /recursive\/|model:/i);
+  const outage = composeReply({
+    ack: "on it", prompt: "what happened?",
+    body: "No model lane answered. No free lane is available: a provider hit its rate limit.",
+    quip: "we are so back", model: "recursive/flint-v1.1:free",
+  });
+  assert.match(outage, /No model lane answered/);
+  assert.doesNotMatch(outage, /we are so back|recursive\/flint|model:/i, "an outage gets plain facts, no joke or model footer");
+  const prompt = botSystemPrompt({});
+  assert.match(prompt, /no model-name or lane footer/i);
+  assert.doesNotMatch(prompt, /Name the lane and the model that answered/);
 });
