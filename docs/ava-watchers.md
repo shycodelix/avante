@@ -63,10 +63,14 @@ A watcher line is never rewritten. `pauseWatcher`, `resumeWatcher`,
 A paused watcher is still listed, still readable and never fires until resumed;
 a stopped watcher cannot be resumed. The CLI has `--pause <id>`, `--resume
 <id>`, `--snooze <id> [--until "in 2 hours"]`, `--tune <id> [--filters
-'{"from":"…"}'] [--prompt "…"]`, `--add-app`, `--add-job` and `--app-event
+'{"from":"…"}'] [--prompt "…"] [--label "<text>"] [--once [true|false]]`,
+`--add-app`, `--add-job` and `--app-event
 <app:event> [--id <id>] [--fields '{"from":"…"}']`. Every append is checked by
 `checkWatches`: an orphan pause/resume/snooze/tune, a bad filter shape, a fire
-after stop and a duplicate slot all fail `--check`.
+after stop and a duplicate slot all fail `--check`. `--tune <id> --label "<text>"`
+appends a label patch and `--label ""` clears it; `--once false` turns a one-shot
+watcher back into a repeating one, while bare `--once` and `--once true` keep the
+one-shot meaning. The watcher line itself is never rewritten.
 
 A snooze takes a Manila time or relative duration (the same parser as
 reminders, so `--until "in 2 hours"`, `15:00` or `tomorrow 9am` all work) and
@@ -125,6 +129,7 @@ node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
 node scripts/ava-watch.mjs --list [--status active|paused|snoozed|stopped] [--kind order|schedule|command|app|job]
 node scripts/ava-watch.mjs --stop w-000001
 node scripts/ava-watch.mjs --snooze w-000001 --until "in 2 hours"
+node scripts/ava-watch.mjs --tune w-000001 --label "tests" --once false
 node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
 node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
 node scripts/ava-watch.mjs --run

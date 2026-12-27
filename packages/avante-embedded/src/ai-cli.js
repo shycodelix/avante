@@ -28,6 +28,7 @@ import { parsePentestCommand } from "./pentest-builder.js";
 import { cutTextAt } from "./text-cut.js";
 import { isFiniteNumber } from "./is-finite.js";
 import { stripFinalNewline } from "./strip-final-newline.js";
+import { compactDuration } from "./pretty-ms.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -884,10 +885,10 @@ export function relativeAge(now, then) {
   const seconds = Math.max(0, Math.round(((Number.isFinite(now) ? now : 0) - (Number.isFinite(then) ? then : 0)) / 1000));
   if (seconds < 60) return "now";
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return compactDuration(minutes * 60000);
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  return `${Math.round(hours / 24)}d`;
+  if (hours < 24) return compactDuration(hours * 3600000);
+  return compactDuration(Math.round(hours / 24) * 86400000);
 }
 
 /**
