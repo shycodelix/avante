@@ -1490,14 +1490,19 @@ Closed in pass 87 (R-570). Claim `48288ac107a93618b92ab6d31a881cf94133d1c0`; cla
 
 Claim codex r571-release-recovery 2026-12-27T20:03Z (28 Dec 04:03 Manila). Isolated branch `codex/r571-release-recovery` from Shy `184b9b982fe79f22489a9fa9c52e5bd00126ce09`. Restore exact CC0 lounge texture and provenance coverage, validate offline Blender and current baked lighting, and diagnose the #110 portrait capture timeout. Preserve all camera, gameplay, SDK, private-edit and asset boundaries. Require red/green tests, exact CI, free READY preview and integrated production proof. No speed target. R-477 stays with Claude. No R-165 or R-465 takeover.
 
-## R-572 — Fail the engine build on wasm-bindgen CLI drift and lock both cargo builds (claimed by buffy)
+## R-572 — Fail the engine build on wasm-bindgen CLI drift and lock both cargo builds (closed by buffy)
 
 Claimed by buffy as `r572-build-pin-20261228` at 2026-12-27T20:10Z. `scripts/build-avante.sh` compares the installed `wasm-bindgen` CLI version against the pinned `0.2.130` in `crates/avante-engine/Cargo.toml` and exits 1 with the exact install line on mismatch; both `cargo build` calls get `--locked`. Fail-before/pass-after property test `scripts/test-build-pin.mjs`. No wasm-bindgen bump, no size or speed claim.
 
-## R-573 — Keep iOS and iPadOS on WebGL2 and record wgpu 31 notes at the render bridge (claimed by buffy)
+## R-573 — Keep iOS and iPadOS on WebGL2 and record wgpu 31 notes at the render bridge (closed by buffy)
 
 Claimed by buffy as `r573-ios-webgl2-20261228` at 2026-12-27T20:10Z. Device-ladder rule: iOS and iPadOS stay on WebGL2 until a Safari 26 smoke run passes at 390. One guard test that the iOS profile maps to WebGL2, and a 6-line wgpu 31 breaking-change note next to the render bridge. No wgpu dependency work.
 
 ## R-574 — Bump shycodelix-site three.js to ^0.188.0 for the 48-clone crowd (pending — queued behind the site pin)
 
 Queued from the 2026-12-28 engine review. Do not start until the site pin lock moves. Bump `three` `^0.187.0` to `^0.188.0`, run `npm run verify` and the crowd capture, record `characterMs` and crowd frame time before and after; revert and log the number on regression.
+
+
+Closed R-572 (engine review 2026-12-28): claim `09b78d97a`; code `ecd1ecdfc3cbd283bb3967bc6a5032054cfe1daf`. Fail-before `node --test scripts/test-build-pin.mjs scripts/test-render-ladder.mjs`: 7 tests, 2 pass, 5 fail, exit 1; pass-after 7/7 pass, exit 0. `check_wasm_bindgen_version` compares the installed CLI with the pinned 0.2.130 and exits 1 with `cargo install wasm-bindgen-cli --version 0.2.130 --locked`; both cargo builds pass `--locked`. Invariants: only the exact pinned version passes; both cargo builds are locked. No wasm-bindgen bump, no shipped wasm bytes changed, no speed target and no speed claim.
+
+Closed R-573 (engine review 2026-12-28): claim `09b78d97a`; code `ecd1ecdfc3cbd283bb3967bc6a5032054cfe1daf`. `BACKEND_LADDER` maps iOS and iPadOS to WebGL2 first, and `detectBackend()` reads the ladder so an iPhone or iPad that advertises `navigator.gpu` stays on WebGL2 until a Safari 26 smoke run passes at 390. Guard test `scripts/test-render-ladder.mjs` proves the table and the detector path; desktop keeps WebGPU first; wgpu 31 notes sit beside the ladder. Embedded mirror rebuilt at 550 files; `docs/API-TYPES.md` regenerated. Source delta +30/−4 per render mirror, types +7/−1, build script +32/−3, tests +86/+77. No wgpu dependency work, no speed target and no speed claim.
