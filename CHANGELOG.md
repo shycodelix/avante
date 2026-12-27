@@ -219,6 +219,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- apply tuned watcher state to schedule, order, job and command wakes (8344c8e)
 - serve vendor files in local example servers (92bb195)
 - stamp avante.manifest.json at the rebuilt head (ad22ec4)
 - protect R-528 feed export destinations (#123) (5b7901b)
@@ -425,6 +426,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e228e49)
 - rebuild the avante engine (f6d8d69)
 - rebuild the avante engine (ce745f4)
 - rebuild the avante engine (776a75e)
@@ -2278,4 +2280,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2986 commits scanned -->
+<!-- 2988 commits scanned -->
