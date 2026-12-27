@@ -14,7 +14,7 @@
   "files": {
     "docs/AVA_MEMORY.md": "77049efc7389117b81a49f330c4d073c77dfad3ffa7cfe5998fe0122686fb8c0",
     "docs/ENGINE_CONTRACT.md": "b09ecf0403d550268908d27537467a9db9fff8a897d54a12517dcb54a5196cae",
-    "docs/ROADMAP_LEDGER.md": "b9a90d408f43e53ce48e3c52c7ab99aa3c0a4d767329ceb8e3cb87b2a280214f",
+    "docs/ROADMAP_LEDGER.md": "abfc1b8b5f110c6ba921c83ad218e0ad1ba81407fd96a7f21e40716fb69d75b2",
     "docs/andrew-rules.md": "4000489741ddc4dcb26fcbfe8bbde038e1fff4d90ebe29adfd7f204b44b72505",
     "docs/design-taste-tobi.md": "6f6bc09eff1161a8d8d8a991e51c80533885552645d11b91a7b2411fe37f4116",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
@@ -59,7 +59,7 @@
     "src/earcut.js": "404d498b04317d6229b47865a8ceb33a0b5c8fe09b0d11bdccae79c0d77a988f",
     "src/ease.js": "962b42a97f62bbed86a7e0afc1f1f4d811364c5e170f6d9d9a0ac9fa423d5e5a",
     "src/editor-shortcuts.js": "f6ad177ce02bd0e1ce3fe8a7be5ffcba44b4b8269646db69b121ad01d55dd43d",
-    "src/editor-tools.js": "25c56d65e0dfd3547c75e572f95edeaef7048ab0b976901f59c2ef4d6c24a25c",
+    "src/editor-tools.js": "c36f8d8f65406a8e1ab0349cf9ce9eeb2e3db453555c822f616874ef692dc01f",
     "src/edl.js": "41364af343f33ed4446a5fa3c6a32e5ad1ad3d0d10dc8b6cc9096103ca7267d1",
     "src/email-regex.js": "5170739f9ca84ae4420aa258bef4856096e2574a4b4694cfa90c78f2b3226b98",
     "src/engine.js": "ef7007304bb4ac2d8d36d409be3e305d14793eb8aba844bcd88eef3ec7f541aa",
