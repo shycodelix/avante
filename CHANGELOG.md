@@ -431,6 +431,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8163e2e)
 - rebuild the avante engine (8ac4570)
 - rebuild the avante engine (317eaf9)
 - rebuild the avante engine (5040c17)
@@ -1483,6 +1484,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-562 literal ampersand endpoint path guard (d9c13e8)
 - close R-561 fired snoozed one-off reminder guard (1f56ded)
 - close R-560 url-join absorb (50b3e91)
 - close R-559 packaged MRI runtime fix (b1fb567)
@@ -2305,4 +2307,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3018 commits scanned -->
+<!-- 3020 commits scanned -->
