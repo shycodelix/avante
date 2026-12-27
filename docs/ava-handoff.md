@@ -99,6 +99,58 @@ the person. This is the counterpart of the chat handoff above: the Markdown
 brief is for a fresh agent to read, the workspot plan is a live checklist that
 survives the handoff and prepares the local completion message. No background worker is started.
 
+## Private run continuity contract (R470, local prototype)
+
+`scripts/lib/private-run-store.mjs` is a local Linux fixture adapter, not an
+authenticated service, deployed worker or public SDK API. It requires Node
+22.13+ and its built-in SQLite module; unsupported capability is unavailable,
+never a fallback to memory, another host or a paid model. Run the synthetic
+proof with `node --test scripts/test-ava-private-runs.mjs`.
+
+- A trusted caller must already have authenticated the owner and authorized the
+  exact project ID and scope. Every call takes that caller context separately
+  from the request. The fixture's immutable `inspect` and `verify` scope labels
+  grant neither OS execution nor publication. The local project-name search,
+  workspot Markdown and receipt IDs are not authorization. Revoked grants also
+  deny replay; another owner, project or run cannot read or mutate the record.
+- `submit` atomically stores a private intent, its hash and normalized approved
+  scope with a unique owner/project/request key and the first revision event.
+  A repeat of the same intent and scope returns the canonical current run;
+  reusing a key for different content conflicts. No network or external side
+  effect is performed. Reconnect with `status` and bounded `replay` from the
+  last seen revision; private `intent` is a separate authorized read.
+- The local state is queued, leased, cancelled, succeeded or failed. A lease
+  denotes a recorded claim, **not** an executing worker. Claim/renew/record/
+  finish use revision compare-and-swap and an opaque lease token plus fencing
+  number; expiry at the deadline is invalid and takeover increases the fence.
+  Any authorized mutation's observed clock is persisted even if the operation
+  is rejected, guarding against revival after an observed expiry and rollback.
+  This assumes a trusted local clock and cannot detect an unobserved clock jump
+  or establish a distributed time authority. A valid cancel is terminal and
+  retryable at an earlier revision; future revisions conflict. A failed or
+  uncertain operation is never automatically retried; reconnect to inspect
+  committed events. Synthetic success requires an actual recorded artifact
+  belonging to that run and current fence, not an accepted dispatch.
+- Private artifact and preview bytes (1 byte to 1 MiB) live in the same SQLite
+  store under opaque IDs; there are no filesystem paths, URL grants, share links
+  or arbitrary inputs to a worker. Status and events carry only scoped metadata,
+  never the intent, idempotency key, token or artifact contents. This does not
+  authorize publishing that metadata either.
+- The trusted setup supplies an existing owner-only directory outside the
+  checkout. The fixed database and existing SQLite sidecars must be regular,
+  owner-only single-link files. SQLite transactions use a bounded lock wait and
+  full synchronous durability. Directory checks assume a stable private local
+  filesystem; they are not an OS sandbox, protection against same-UID races,
+  encryption at rest, replicated durability, a backup or a remote access gate.
+  Only synthetic fixtures have been exercised.
+
+R390/R421 receipt isolation and the R423/R460/R461 hosted dispatch/schedule
+holds are unchanged. There is no actual authentication or cloud storage,
+worker execution, consumer/UI rollout, external notification, paid inference
+or public GitHub payload from this contract. Proving private hosted storage,
+worker acceptance and an authorized transport is a separate prerequisite before
+R471 or any actual cloud handoff. Do not enable those paths based on this proof.
+
 ## Numbers
 
 The thread is read from the end, like the prompt: at 10 000 turns the handoff is
