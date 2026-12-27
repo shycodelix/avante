@@ -430,6 +430,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5040c17)
 - rebuild the avante engine (ba7fd66)
 - rebuild the avante engine (16ee977)
 - rebuild the avante engine (c9aa415)
@@ -1479,6 +1480,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-561 fired snoozed one-off reminder guard (1f56ded)
 - close R-560 url-join absorb (50b3e91)
 - close R-559 packaged MRI runtime fix (b1fb567)
 - close R-558 regex-escape absorb (e2daaac)
@@ -2300,4 +2302,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3012 commits scanned -->
+<!-- 3014 commits scanned -->
