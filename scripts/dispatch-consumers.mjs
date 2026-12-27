@@ -202,14 +202,29 @@ function sameManifest(pin, target) {
   }
   return isDeepStrictEqual(stable(jsonAt(pin, "avante.manifest.json")), stable(jsonAt(target, "avante.manifest.json")));
 }
+// Roadmap history grows independently of executable inputs. Bound only these
+// exact blob reads; keep the default Git output limits for all other proofs.
+const LEDGER_READ_LIMIT = 8 * 1024 * 1024;
+function ledgerAt(revision, path) {
+  return execFileSync("git", ["show", `${revision}:${path}`], {
+    encoding: null, stdio: ["ignore", "pipe", "pipe"], maxBuffer: LEDGER_READ_LIMIT,
+  });
+}
 function ledgerMirrorEligible(pin, target) {
   const mirror = "packages/avante-embedded/docs/ROADMAP_LEDGER.md";
-  const exact = git(["show", `${target}:${mirror}`], null);
-  if (!exact.equals(git(["show", `${target}:ROADMAP_LEDGER.md`], null))) return false;
-  return [pin, target].every(rev => {
+  let eligible = true;
+  for (const rev of [pin, target]) {
     const expected = jsonAt(rev, "packages/avante-embedded/embedded.manifest.json").files?.["docs/ROADMAP_LEDGER.md"];
-    return expected === createHash("sha256").update(git(["show", `${rev}:${mirror}`], null)).digest("hex");
-  });
+    if (typeof expected !== "string" || !/^[0-9a-f]{64}$/.test(expected)) {
+      throw new Error("embedded manifest lacks a valid roadmap ledger digest");
+    }
+    const exact = ledgerAt(rev, mirror);
+    const canonical = ledgerAt(rev, "ROADMAP_LEDGER.md");
+    // A readable mismatch is not metadata-only. Still examine the other
+    // revision: missing, malformed or oversized proof must remain review-only.
+    if (!exact.equals(canonical) || expected !== createHash("sha256").update(exact).digest("hex")) eligible = false;
+  }
+  return eligible;
 }
 function sameEmbeddedManifest(pin, target, ledgerMirror) {
   const read = rev => jsonAt(rev, "packages/avante-embedded/embedded.manifest.json");
