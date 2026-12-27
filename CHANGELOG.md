@@ -212,6 +212,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- stamp avante.manifest.json at the rebuilt head (ad22ec4)
 - protect R-528 feed export destinations (#123) (5b7901b)
 - stabilize cron speed budget and absorb yocto-queue (f9cf106)
 - keep engine test suite free of tsc and allow @types/node (6faee10)
@@ -416,6 +417,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b0b8de9)
 - rebuild the avante engine (20f4232)
 - rebuild the avante engine (2ca0279)
 - rebuild the avante engine (b724f73)
@@ -2227,4 +2229,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2930 commits scanned -->
+<!-- 2932 commits scanned -->
