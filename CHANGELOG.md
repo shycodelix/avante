@@ -436,6 +436,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a5ed50e)
 - rebuild the avante engine (eebdaaa)
 - rebuild the avante engine (7392edd)
 - rebuild the avante engine (d8f0760)
@@ -1507,6 +1508,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-567 bounded ledger dispatch proof (398a121)
 - close R-569 strip-comments absorb by buffy (cbbc33b)
 - claim R-569 strip-comments absorb by buffy (f0e1595)
 - close R-568 p-map absorb by buffy (5fa9acc)
@@ -2344,4 +2346,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3060 commits scanned -->
+<!-- 3062 commits scanned -->
