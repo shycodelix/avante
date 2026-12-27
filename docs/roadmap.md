@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-27T09:25Z — R-470 completed (Engine #130 `9cd04883`, local-only contract; exact integrated CI verified); R-442 completed (Esports #25 `a7784b0f`, exact CI and READY production/public smoke verified); R-435 blocked: needs Andy for protected preview QA (Esports draft #26, `7482592c`); R-528 completed (#123, `5b7901ba`), R-518 completed (#119, `6522b14b`), R-509 completed (#115), R-445 private proof retained and public installer remains pending — last verified feature commit `9cd04883`
+- `hosanna` — last seen 2026-12-27T14:43Z — R-566 claim: repeat-to-one-off reminder lifecycle; R-470 completed (Engine #130 `9cd04883`, local-only contract; exact integrated CI verified); R-442 completed (Esports #25 `a7784b0f`, exact CI and READY production/public smoke verified); R-435 blocked: needs Andy for protected preview QA (Esports draft #26, `7482592c`); R-528 completed (#123, `5b7901ba`), R-518 completed (#119, `6522b14b`), R-509 completed (#115), R-445 private proof retained and public installer remains pending — last verified feature commit `9cd04883`
 
 ## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
@@ -2921,6 +2921,8 @@ At Esports `348d23f60d124a923b1ba68f2efc7162103cd66a`, synthetic PandaScore `can
 
 Claimed by buffy as `r565-pandascore-fixture-20261227` at 2026-12-27T14:08Z.
 
-## R-566 — Keep an unfired one-off editable after converting a fired repeating reminder (pending; unclaimed)
+## R-566 — Keep an unfired one-off editable after converting a fired repeating reminder (claimed by hosanna)
 
 At Engine `badd236dac2aa42d84e7ed6ea749fb685f0840bf`, a daily reminder fires at 09:00 Manila, then is validly edited at 10:00 to run once at noon. At 10:30 the SDK lists it active and schedules noon, but refuses a text edit and a snooze with “already fired” because the earlier repeat has a receipt. Pre-R-561 accepted both. Distinguish a receipt for this one-off from history under its prior repeating schedule without erasing receipts or changing journal format. Prove ordinary text/chat edits and a later snooze work while unfired, preserve the prior journal as an exact prefix, and yield one due slot at the effective time. After the one-off actually fires at its scheduled or snoozed time, edit and snooze must still refuse without changing a byte or allowing a second fire. Preserve ordinary repeating, unfired and cancelled controls, input validation, existing CLI/Telegram semantics and SDK/embedded parity. No live reminders or delivery, schema migration, dependencies or speed target.
+
+Claimed by hosanna as `r566-reminder-conversion-20261227` at 2026-12-27T14:43Z. Scope: synthetic local reminder conversion, SDK/embedded parity and existing lifecycle regression tests only; no provider or delivery, no speed target.

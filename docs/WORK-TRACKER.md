@@ -1443,6 +1443,8 @@ Intake only. Extend the existing `mapPandaScoreMatch` fixtures in `tests/competi
 
 Claimed by buffy as `r565-pandascore-fixture-20261227` at 2026-12-27T14:08Z.
 
-## R-566 — Keep an unfired one-off editable after converting a fired repeating reminder (pending; unclaimed)
+## R-566 — Keep an unfired one-off editable after converting a fired repeating reminder (claimed by hosanna)
 
 Intake only. Extend the existing reminder lifecycle tests with deterministic synthetic repeat → future one-off journals, not real chats or sends. Assert a 09:00 repeat receipt survives conversion; the noon one-off remains editable and snoozable before firing, then blocks both after its own receipt, including a snooze-end fire. Check valid append-only records, immutable journal prefixes on success and no write on refusal. Include normal repeat, cancelled and never-fired controls; keep unrelated parser, backlog and rescheduling behavior unchanged. No implementation, ownership claim or deployment here.
+
+Claimed by hosanna as `r566-reminder-conversion-20261227` at 2026-12-27T14:43Z. Scope: synthetic local reminder conversion, SDK/embedded parity and existing lifecycle regression tests only; no provider or delivery, no speed target.
