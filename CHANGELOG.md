@@ -415,6 +415,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b724f73)
 - rebuild the avante engine (5034c41)
 - rebuild the avante engine (90e846d)
 - rebuild the avante engine (147f095)
@@ -1423,6 +1424,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-423 hold and R-542 pin catch-up (86aa2f2)
 - claim R-435 by hosanna (26fce3f)
 - close R-528 feed export protection (#124) (267de37)
 - close R-533 cron budget and R-534 yocto-queue absorb (639f6be)
@@ -2219,4 +2221,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2922 commits scanned -->
+<!-- 2924 commits scanned -->
