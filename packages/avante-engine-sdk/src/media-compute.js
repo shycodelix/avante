@@ -8,6 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { clamp } from "./clamp.js";
+import { mapPool } from "./p-map.js";
 
 /** Peak amplitude per bucket, laid out proportionally over the signal. */
 export function peaks(samples, buckets) {
@@ -639,21 +640,7 @@ export function captionSrt(lines, offset = 0) {
  * The export queue is the one place a batch job must not become an unthrottled
  * fan-out: twenty clips each spawning a decoder is how a laptop starts swapping.
  */
-export async function mapPool(items, limit, worker) {
-  const list = Array.from(items);
-  if (!Number.isFinite(limit) || limit < 1) throw new RangeError("limit must be at least 1");
-  const results = new Array(list.length);
-  let next = 0;
-  const lanes = new Array(Math.min(Math.floor(limit), list.length)).fill(0).map(async () => {
-    while (next < list.length) {
-      const index = next;
-      next += 1;
-      results[index] = await worker(list[index], index);
-    }
-  });
-  await Promise.all(lanes);
-  return results;
-}
+export { mapPool };
 
 /**
  * One import for a Worker: `importScripts`-style consumers (and anyone tired of

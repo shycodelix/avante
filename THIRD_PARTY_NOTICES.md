@@ -1295,6 +1295,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### p-map 7.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/p-map/blob/0efc93a561d6b6953153eca1b610d3cf3488a95d/license
+- Source: https://github.com/sindresorhus/p-map
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT sindresorhus/p-map repository at version 7.1.2 commit 0efc93a561d6b6953153eca1b610d3cf3488a95d in vendor/p-map with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written mapPool helper in packages/avante-engine-sdk/src/media-compute.js with the adapter (pass 85).
+
 ### p-timeout 8.1.0
 
 - Licence: MIT

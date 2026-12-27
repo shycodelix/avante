@@ -2450,6 +2450,21 @@
       "paths": [
         "vendor/p-timeout/"
       ]
+    },
+    {
+      "id": "p-map",
+      "name": "p-map 7.1.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/p-map/blob/0efc93a561d6b6953153eca1b610d3cf3488a95d/license",
+      "source": "https://github.com/sindresorhus/p-map",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT sindresorhus/p-map repository at version 7.1.2 commit 0efc93a561d6b6953153eca1b610d3cf3488a95d in vendor/p-map with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written mapPool helper in packages/avante-engine-sdk/src/media-compute.js with the adapter (pass 85).",
+      "paths": [
+        "vendor/p-map/"
+      ]
     }
   ]
 }

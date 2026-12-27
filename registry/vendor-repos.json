@@ -74363,6 +74363,41 @@
       },
       "count": 14,
       "bytes": 58941
+    },
+    {
+      "name": "p-map",
+      "repo": "https://github.com/sindresorhus/p-map",
+      "branch": "main",
+      "commit": "0efc93a561d6b6953153eca1b610d3cf3488a95d",
+      "version": "7.1.2",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/p-map",
+      "date": "2026-12-27",
+      "note": "Whole MIT sindresorhus/p-map repository at version 7.1.2 commit 0efc93a561d6b6953153eca1b610d3cf3488a95d in vendor/p-map with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written mapPool helper in packages/avante-engine-sdk/src/media-compute.js with the adapter (pass 85).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "4c1cdddc1289f160e2fcaae502956242941c9e2bb46de1e35e8c187dedcd0f59",
+        ".github/workflows/main.yml": "2b729c9e341fc1690f4e048e0bbeb336f1abf543805f3f41ba33a212d3f21e05",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "c27841245be73d21773189f5abdf8e83e3e807ae3a520714af0c575d3007ee51",
+        "assert-in-range.js": "adf4ffd49bfb60aff20ec599a17d1172b547f67039d7bf39ff8763ec24432737",
+        "count-array-work.js": "193ab2bb592ce77eb64b2a20c3c709b7fbe66a7153fb3da6b00146e5baa85afc",
+        "index.d.ts": "c3cf144c319b4d7986d33bb59f0f70ee66dc8a4b2348f56da14fae4c2fd9ea97",
+        "index.js": "11ef62bcb561179af0d4eeb856ef2393b3dcc0fbf699c85b7df82664a0b8ffba",
+        "index.test-d.ts": "9f3aec7ce6d9bc08a42eca3d45d3e7e59c82e9b02c11e8611d0d150815637b3e",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "b4a7f82bcbd8326b894e20aae416a81601e6023d694b190cfc95a1f70a2840eb",
+        "readme.md": "cc85cade20457a26371b0aa155b541cc11d11b9969da34ce56535d0621ac3446",
+        "test-multiple-pmapskips-performance.js": "ee4f652d3478893e886cc6cde1fdca349fd4701f351f2a222fb8bd03e323cfd4",
+        "test-pmap-iterable-performance.js": "9ff152a00a0537f96b142475b6c294de6977f2ddfb6710f789b1c2f7cffd0390",
+        "test.js": "63862fc1b574bfa643069e031a6834e443830a471502f619e93420189e907946"
+      },
+      "count": 18,
+      "bytes": 381736
     }
   ]
 }
