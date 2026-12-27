@@ -223,7 +223,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- make dead:check pass and run it in npm test (R-178) (e6470bf)
 - correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
 - reuse p-timeout for browse timeout races (d268994)
 - bound mirrored roadmap ledger proof in consumer dispatch (c87c826)
@@ -296,6 +295,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - steer while reversing (R-195) (561d266)
 - record the minisign licence entry and changelog note for R-182 (8a03bb1)
 - persist redacted rules replies as one line (3e0ea1f)
+- make dead:check pass and run it in npm test (R-178) (e6470bf)
 - boot the raw wasm module from the instance result (R-174) (3833bba)
 - edit long Telegram continuation bubbles in place (23fe91e)
 - self-check empty replies once; record Kanda CC0 assets (fa5b77b)
@@ -434,12 +434,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - route remaining CRLF readers through normalize-newline and skip .consumers in copy guard (efa0913)
 - use vendored escape-html in remaining renderers (R-501) (46ea0d5)
 - keep escape-html adapter compact (a907533)
+- fold check-datasources into check-avante (R-179) (62a4eee)
 - the rules move out of the design lint and into the gate (69bc553)
 - read the shim list from the SDK's exports (89127f8)
 - route the host over the SDK's own bus, drop the offline manifest (3144b28)
 
 ### Build
 
+- rebuild the avante engine (1925ce8)
 - rebuild the avante engine (0eba7d9)
 - rebuild the avante engine (52956b6)
 - rebuild the avante engine (7b0aa4b)
@@ -1517,6 +1519,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-572 and R-573, queue R-574 by buffy (09b78d9)
+- claim R-571 by codex (14f738a)
 - close R-570 browse timeout cleanup by buffy (c251eca)
 - claim R-570 browse timeout cleanup by buffy (48288ac)
 - close R-567 bounded ledger dispatch proof (398a121)
@@ -1970,6 +1974,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - record Ava Desktop rules journal repair (dd6c9b3)
 - claim R-176 by hosanna (c27b28e)
 - queue Ava Desktop rules journal repair (58b3f73)
+- close R-177, R-178 and R-179 with proof (6e26423)
+- claim R-177 for buffy (ee706e4)
+- claim R-179 for buffy (6706250)
+- claim R-178 for buffy (0bc11fe)
 - queue six research-pass rows R-177 to R-182 (ed9f7a9)
 - point R-176 at the site boot PR (2da836e)
 - point wasm boot test header at R-176 (3fb67c5)
@@ -2188,6 +2196,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - update registry count to 62 for d3-path (5a2e465)
 - serialize export tests around the single-writer lock (6079556)
 - remove stale route guard import (d3a327c)
+- run orphaned tests and close the media licence gap (R-177) (092b80f)
 - scope removed-lane check to active source, not vendor, patches or dropped-lane docs (f766b23)
 - prove native wasm and JS mirrors agree on pinned seeds (R-013 #33) (17c54bd)
 - update the skill list count for video-editing (aa32593)
@@ -2364,4 +2373,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3087 commits scanned -->
+<!-- 3099 commits scanned -->
