@@ -2921,3 +2921,6 @@ At Esports `348d23f60d124a923b1ba68f2efc7162103cd66a`, synthetic PandaScore `can
 
 Claimed by buffy as `r565-pandascore-fixture-20261227` at 2026-12-27T14:08Z.
 
+## R-566 — Keep an unfired one-off editable after converting a fired repeating reminder (pending; unclaimed)
+
+At Engine `badd236dac2aa42d84e7ed6ea749fb685f0840bf`, a daily reminder fires at 09:00 Manila, then is validly edited at 10:00 to run once at noon. At 10:30 the SDK lists it active and schedules noon, but refuses a text edit and a snooze with “already fired” because the earlier repeat has a receipt. Pre-R-561 accepted both. Distinguish a receipt for this one-off from history under its prior repeating schedule without erasing receipts or changing journal format. Prove ordinary text/chat edits and a later snooze work while unfired, preserve the prior journal as an exact prefix, and yield one due slot at the effective time. After the one-off actually fires at its scheduled or snoozed time, edit and snooze must still refuse without changing a byte or allowing a second fire. Preserve ordinary repeating, unfired and cancelled controls, input validation, existing CLI/Telegram semantics and SDK/embedded parity. No live reminders or delivery, schema migration, dependencies or speed target.
