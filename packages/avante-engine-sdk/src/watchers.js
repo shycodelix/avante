@@ -172,6 +172,20 @@ function peek(line, key) {
   return to < 0 ? "" : line.slice(from, to);
 }
 
+/** Merge one tune line into the fold, latest patch field winning. */
+function foldTune(tunes, line) {
+  const record = JSON.parse(line);
+  if (!record || !record.id) return;
+  const patch = record.patch && typeof record.patch === "object" && !Array.isArray(record.patch) ? record.patch : {};
+  tunes.set(record.id, { ...(tunes.get(record.id) || {}), ...patch });
+}
+
+/** Apply the folded tune patch to a raw watcher record. */
+function applyTune(record, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return record;
+  return { ...record, ...patch, watch: record.kind };
+}
+
 /** The watchers in the journal, oldest first, each with what fired and the stop. */
 export function watcherState(text = "") {
   const body = String(text ?? "");
@@ -384,6 +398,7 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
   const stopped = new Set();
   const paused = new Set();
   const snoozedUntil = new Map();
+  const tunes = new Map();
   const rows = [];
   for (const line of body.split("\n")) {
     if (!line) continue;
@@ -399,6 +414,8 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
     } else if (line.startsWith('{"kind":"snooze"')) {
       const record = JSON.parse(line);
       snoozedUntil.set(record.id, Number(record.until) || 0);
+    } else if (line.startsWith('{"kind":"tune"')) {
+      foldTune(tunes, line);
     } else if (line.startsWith('{"kind":"schedule"')) {
       rows.push(line);
     }
@@ -409,16 +426,18 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
     const hold = snoozedUntil.get(id) || 0;
     if (!id || stopped.has(id) || paused.has(id) || hold > now) continue;
     const record = JSON.parse(line);
-    const from = Math.max(minuteFloor(Date.parse(record.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
-    let at = nextCronSlot(record.spec, from);
+    const watcher = applyTune(record, tunes.get(id));
+    const from = Math.max(minuteFloor(Date.parse(watcher.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
+    let at = nextCronSlot(watcher.spec, from);
     let taken = 0;
     while (at && at <= now && taken < cap) {
       const slot = manilaMinute(at);
       if (at >= hold && !fired.has(`${id}|${slot}`)) {
-        due.push({ id, watcher: record, slot, at, now: nowMinute });
+        due.push({ id, watcher, slot, at, now: nowMinute });
         taken += 1;
+        if (watcher.once) break;
       }
-      at = nextCronSlot(record.spec, at + MINUTE_MS);
+      at = nextCronSlot(watcher.spec, at + MINUTE_MS);
     }
   }
   return due.sort((a, b) => a.at - b.at);
@@ -437,6 +456,7 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
   const stopped = new Set();
   const paused = new Set();
   const snoozedUntil = new Map();
+  const tunes = new Map();
   const rows = [];
   for (const line of body.split("\n")) {
     if (!line) continue;
@@ -452,6 +472,8 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
     } else if (line.startsWith('{"kind":"snooze"')) {
       const record = JSON.parse(line);
       snoozedUntil.set(record.id, Number(record.until) || 0);
+    } else if (line.startsWith('{"kind":"tune"')) {
+      foldTune(tunes, line);
     } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"job"')) {
       rows.push(line);
     }
@@ -462,10 +484,11 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
     const id = peek(line, "id");
     if (!id || stopped.has(id) || paused.has(id) || (snoozedUntil.get(id) || 0) > now) continue;
     const record = JSON.parse(line);
+    const watcher = applyTune(record, tunes.get(id));
     const isOrder = line.startsWith('{"kind":"order"');
     const isJob = line.startsWith('{"kind":"job"');
-    if (isOrder && String(record.spec) !== String(orderId)) continue;
-    if (isJob && (String(record.spec) !== String(jobId) || !jobId)) continue;
+    if (isOrder && String(watcher.spec) !== String(orderId)) continue;
+    if (isJob && (String(watcher.spec) !== String(jobId) || !jobId)) continue;
     const key = isOrder ? `order:${orderId}` : isJob ? `job:${jobId}:${outcome}` : `cmd:${Number(exitCode)}:${shortHash(cutTail(tail, TAIL_CAP))}`;
     if (fired.has(`${id}|${key}`)) continue;
     const event = isJob
@@ -473,7 +496,7 @@ export function finishedWatches(text, { orderId = "", jobId = "", status = "", q
       : isOrder
         ? { orderId, exitCode, tail, status: outcome, question }
         : { orderId: "", exitCode, tail, status: outcome, question };
-    wakes.push({ id, watcher: record, slot: key, at: now, event });
+    wakes.push({ id, watcher, slot: key, at: now, event });
   }
   return wakes;
 }

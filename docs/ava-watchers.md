@@ -70,7 +70,11 @@ a stopped watcher cannot be resumed. The CLI has `--pause <id>`, `--resume
 after stop and a duplicate slot all fail `--check`. `--tune <id> --label "<text>"`
 appends a label patch and `--label ""` clears it; `--once false` turns a one-shot
 watcher back into a repeating one, while bare `--once` and `--once true` keep the
-one-shot meaning. The watcher line itself is never rewritten.
+one-shot meaning. The watcher line itself is never rewritten. Wake selectors use
+the folded state: the latest tune prompt, label, filters and once apply to
+actual schedule, order, job, command and app wakes. A schedule tuned to `once`
+catches up at most one eligible slot and writes one fire and one stop; a watcher
+tuned back to repeating stays live after a fire.
 
 A snooze takes a Manila time or relative duration (the same parser as
 reminders, so `--until "in 2 hours"`, `15:00` or `tomorrow 9am` all work) and
