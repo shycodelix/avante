@@ -2292,4 +2292,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3002 commits scanned -->
+<!-- 3003 commits scanned -->
