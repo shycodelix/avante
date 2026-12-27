@@ -29,6 +29,7 @@
    --------------------------------------------------------------------------- */
 
 import { replyText } from "./ai-cli.js";
+import { joinUrl } from "./url-join.js";
 import { asArray } from "./arrify.js";
 import { classifyTask, namedFileCount } from "./policy.js";
 import { handleWhen, retry } from "../../../vendor/cockatiel/dist/index.js";
@@ -155,7 +156,7 @@ export async function probeLocalLane(laneInput, { transport = null, timeoutMs = 
   const lane = localLaneFrom(laneInput);
   const limit = Math.max(1, Number(timeoutMs) || 1200);
   const send = transport || fetch || defaultTransport(limit);
-  const url = `${lane.baseUrl}/models`;
+  const url = joinUrl(lane.baseUrl, "models");
   try {
     const response = await withTimeout(
       Promise.resolve().then(() => send({
@@ -217,7 +218,7 @@ export function createLocalLaneClient({
     const response = await withTimeout(
       Promise.resolve().then(() => send({
         method: "POST",
-        url: `${lane.baseUrl}/chat/completions`,
+        url: joinUrl(lane.baseUrl, "chat/completions"),
         headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${lane.apiKey || LOCAL_ANY_KEY}` },
         body,
       })),

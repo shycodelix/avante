@@ -74302,6 +74302,36 @@
       },
       "count": 10,
       "bytes": 10205
+    },
+    {
+      "name": "url-join",
+      "repo": "https://github.com/jfromaniello/url-join",
+      "branch": "main",
+      "commit": "55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a",
+      "version": "6.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "08e017f066892c56857a93c2168b37222091ad080ca9384972fd5040daf174f4",
+      "folder": "vendor/url-join",
+      "date": "2026-12-27",
+      "note": "Whole MIT jfromaniello/url-join repository at version 6.0.1 commit 55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a in vendor/url-join with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written local lane and Telegram URL joining in packages/avante-engine-sdk/src/local-lane.js and packages/avante-engine-sdk/src/telegram-bot.js with the adapter (pass 79).",
+      "files": {
+        ".github/dependabot.yml": "24eb42252f67aaa9bcd78803f16ef6fcce47c26beb1599eab336e51952c5c3de",
+        ".github/workflows/main.yml": "809c9ad37cf4b937cb9e4a513ba65a683496ccc825afd0f8fa6b06a7383a48c0",
+        ".gitignore": "989455fdc81a4124b743976561bec8d7721ea334c4af19a6bee7c998dc6aa7f6",
+        "AVANTE-PROVENANCE.md": "bf275e5a567ea1eaca83fa84679c9e855455482b2992ec475e9db054853f8785",
+        "CHANGELOG.md": "bac60666cc36dfad2af39891ba12a4c701a45184a57520a1d72c52450d5abe01",
+        "LICENSE": "08e017f066892c56857a93c2168b37222091ad080ca9384972fd5040daf174f4",
+        "README.md": "2b6c748fc0c0bdaac079aed8308c533f789b0314c23be824397f9062b39cee8b",
+        "bin/changelog.js": "1d3345b6fbfa50a82d1f35b24c11eb0206c9a4620cfeca0550cf56d1e2f5fc46",
+        "lib/url-join.d.ts": "e1aac8c3da819e00be84ea1735952966d524a9f35db3725409b80831ad746a01",
+        "lib/url-join.js": "22d0958e293aa09678715811c015c0417bc9c7976557b14822e34ca3d0a791e9",
+        "package-lock.json": "7178f8bd0886c78459f6178ef9886f1b343fb28b5993c647440245372435065b",
+        "package.json": "601e6ddb83222e70b969b2555d0813945ad71fecfb85299c9eb698fa4cc4e5c8",
+        "test/tests.js": "5279aa5d38c9f0612c2e84a6c4d9d243c67519d1e2b68ed23c03428e5f9154d4"
+      },
+      "count": 13,
+      "bytes": 57024
     }
   ]
 }

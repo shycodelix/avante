@@ -2420,6 +2420,21 @@
       "paths": [
         "vendor/regex-escape/"
       ]
+    },
+    {
+      "id": "url-join",
+      "name": "url-join 6.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jfromaniello/url-join/blob/55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a/LICENSE",
+      "source": "https://github.com/jfromaniello/url-join",
+      "copyright": "José F. Romaniello",
+      "modified": false,
+      "added": "2026-12-27",
+      "note": "Whole MIT jfromaniello/url-join repository at version 6.0.1 commit 55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a in vendor/url-join with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written local lane and Telegram URL joining in packages/avante-engine-sdk/src/local-lane.js and packages/avante-engine-sdk/src/telegram-bot.js with the adapter (pass 79).",
+      "paths": [
+        "vendor/url-join/"
+      ]
     }
   ]
 }

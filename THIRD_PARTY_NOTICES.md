@@ -1625,6 +1625,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
 
+### url-join 6.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/jfromaniello/url-join/blob/55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a/LICENSE
+- Source: https://github.com/jfromaniello/url-join
+- Copyright: José F. Romaniello
+- Modified: no
+- Added: 2026-12-27
+- Note: Whole MIT jfromaniello/url-join repository at version 6.0.1 commit 55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a in vendor/url-join with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written local lane and Telegram URL joining in packages/avante-engine-sdk/src/local-lane.js and packages/avante-engine-sdk/src/telegram-bot.js with the adapter (pass 79).
+
 ### word-wrap 1.2.5
 
 - Licence: MIT

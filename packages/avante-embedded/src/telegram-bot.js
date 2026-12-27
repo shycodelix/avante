@@ -13,6 +13,7 @@ import { resolveTurnCap, runAgentTurn } from "./ava-agent.js";
 import { scrubSecrets } from "./ava-secrets.js";
 import { createTelegramTurn, intentLine, turnCapFromConfig } from "./telegram-turn.js";
 import { cutTextAt } from "./text-cut.js";
+import { joinUrl } from "./url-join.js";
 
 export const BOT_HANDLE = "@avanteenginebot";
 export const TELEGRAM_API_BASE = "https://api.telegram.org";
@@ -30,7 +31,7 @@ export function createTelegramBotTransport({
   if (typeof fetchImpl !== "function") throw new Error("telegram transport: fetch is required");
   const root = String(base || TELEGRAM_API_BASE).replace(/\/+$/, "");
   const call = async (method, payload) => {
-    const url = `${root}/bot${key}/${method}`;
+    const url = joinUrl(root, `bot${key}`, method);
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), Math.max(1, Number(timeoutMs) || 30000)) : null;
     let response;
