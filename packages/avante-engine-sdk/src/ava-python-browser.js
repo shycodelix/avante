@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { withTimeout } from "./p-timeout.js";
 
 export const BROWSER_HELPER_NAMES = Object.freeze(["goto", "click", "fill", "js", "screenshot", "state"]);
 export const BROWSER_PYTHON_TIMEOUT_MS = 30000;
@@ -92,20 +93,6 @@ export function browserToolPrompt() {
     "Pre-imported on every call: goto(url), click(selector), fill(selector, text), js(code), screenshot(path), state(key=None, value=None).",
     "state(...) persists across calls. Return values with print(...).",
   ].join(" ");
-}
-
-function withTimeout(promise, ms, label) {
-  let timer;
-  let settled = false;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => {
-      if (!settled) reject(new Error(`browser ${label} timed out after ${ms}ms`));
-    }, ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => {
-    settled = true;
-    clearTimeout(timer);
-  });
 }
 
 /**
@@ -196,7 +183,7 @@ export function createPythonBrowserTool({ worker, timeoutMs = BROWSER_PYTHON_TIM
       const source = String(code ?? "");
       if (!source.trim()) return { ok: false, error: "browser run needs Python code", output: "" };
       try {
-        const result = await withTimeout(Promise.resolve().then(() => worker.run(source)), limit, "python");
+        const result = await withTimeout(Promise.resolve().then(() => worker.run(source)), limit, "browser python");
         const stdout = scrub(result?.stdout ?? "");
         const stderr = scrub(result?.stderr ?? "");
         const ok = result?.ok !== false && !result?.error;
