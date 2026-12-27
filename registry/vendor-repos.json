@@ -74275,6 +74275,33 @@
       },
       "count": 15,
       "bytes": 16679
+    },
+    {
+      "name": "regex-escape",
+      "repo": "https://github.com/IonicaBizau/regex-escape.js",
+      "branch": "master",
+      "commit": "87eb8e3a16ae2f931638c701596404fd82fd9b21",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "09451ac317211f2aa5bc2a555afb9e76272c9af574efc6a3de9997f200e6b584",
+      "folder": "vendor/regex-escape",
+      "date": "2026-12-27",
+      "note": "Whole MIT Ionică Bizău/regex-escape.js repository at version 5.0.0 commit 87eb8e3a16ae2f931638c701596404fd82fd9b21 in vendor/regex-escape with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written regex escape maps in packages/avante-engine-sdk/src/ai-cli.js and packages/avante-engine-sdk/src/ava-voice.js with the adapter (pass 78).",
+      "files": {
+        ".github/FUNDING.yml": "5cf7e77e17a0357fbda265a0f5434b4d1a99a4f2d0e47aace1ea7b10bef4601e",
+        ".gitignore": "f92e9f7d68404fb10dee298a8e44feb35893e660d11d210f70c53da4b2989b9b",
+        "AVANTE-PROVENANCE.md": "9051da4626f7b2e34e6952a119c008b5dab47a0ae533dd9a349c0a12f1f24fd0",
+        "CONTRIBUTING.md": "12f6ad2abc02be0c6a295def5e4b75457459d86f2199ee1fa32cb60e94138bee",
+        "DOCUMENTATION.md": "b1f7bb7e8743771eb88c83bd670b33ad6b431a3033d5874f262611a52ba836bf",
+        "LICENSE": "09451ac317211f2aa5bc2a555afb9e76272c9af574efc6a3de9997f200e6b584",
+        "README.md": "b236278512aeddbd9fa02a36bd04541621d5ec47369045fff913eefcb331cfd3",
+        "example/index.js": "49f8364adf410e2a7f0fce2206159fdae2fea741fcd63cf3fc51872c0fa32f93",
+        "lib/index.js": "149170a253b3f693d0d01ecacfb13670f9cd0eae0f0def2a8dfcdbdba4fe8e7d",
+        "package.json": "55a2afefbffa0952b99ba0f78b86b547684dc3151ee6e9340a46cac1e265d595"
+      },
+      "count": 10,
+      "bytes": 10205
     }
   ]
 }

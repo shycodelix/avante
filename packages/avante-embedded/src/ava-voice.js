@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 
 import { normalizeNewline } from "./normalize-newline.js";
+import { escapeRegexText } from "./regex-escape.js";
 
 export const VOICE_RULES = Object.freeze([
   "Acknowledge first, then work. One short line before a tool call.",
@@ -67,7 +68,7 @@ export function cleanCatchphrases(text = "") {
   while (changed) {
     changed = false;
     for (const phrase of CATCHPHRASES) {
-      const re = new RegExp(`^\\s*${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[!,.:;-]*\\s*`, "i");
+      const re = new RegExp(`^\\s*${escapeRegexText(phrase)}\\s*[!,.:;-]*\\s*`, "i");
       if (re.test(out)) {
         out = out.replace(re, "");
         changed = true;

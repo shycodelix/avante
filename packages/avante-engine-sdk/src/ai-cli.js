@@ -29,6 +29,7 @@ import { cutTextAt } from "./text-cut.js";
 import { isFiniteNumber } from "./is-finite.js";
 import { stripFinalNewline } from "./strip-final-newline.js";
 import { compactDuration } from "./pretty-ms.js";
+import { escapeRegexText as escapeText } from "./regex-escape.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -1953,7 +1954,6 @@ export function ackFor(text, { seed = 0 } = {}) {
   return "on it";
 }
 
-const escapeText = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const bare = (line) => String(line || "").replace(/[.!\u2026]+$/, "").trim();
 
 /**
