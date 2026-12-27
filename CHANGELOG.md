@@ -220,6 +220,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- package vendored MRI runtime for the reminder adapter (e6698e9)
 - apply tuned watcher state to schedule, order, job and command wakes (8344c8e)
 - serve vendor files in local example servers (92bb195)
 - stamp avante.manifest.json at the rebuilt head (ad22ec4)
@@ -427,6 +428,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e4580d8)
 - rebuild the avante engine (25e0e47)
 - rebuild the avante engine (1e5c046)
 - rebuild the avante engine (3194a6a)
@@ -2288,4 +2290,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2998 commits scanned -->
+<!-- 3000 commits scanned -->
