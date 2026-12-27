@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
+- `codex` — last seen 2026-12-27T20:03Z — R-571 release recovery claimed from `b8ee32952`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen 2026-12-27T18:27Z — R-567 completed (Engine #143 `ed971dd5`, integrated CI green and normal Shy workflow request verified; no current hosted rollout claim); R-566 completed (Engine #139 `273cc1a3`, local reminder conversion and exact integrated CI green; Shy dispatch review pending); R-470 completed (Engine #130 `9cd04883`, local-only contract; exact integrated CI verified); R-442 completed (Esports #25 `a7784b0f`, exact CI and READY production/public smoke verified); R-435 blocked: needs Andy for protected preview QA (Esports draft #26, `7482592c`); R-528 completed (#123, `5b7901ba`), R-518 completed (#119, `6522b14b`), R-509 completed (#115), R-445 private proof retained and public installer remains pending — last verified feature commit `ed971dd5`
 
@@ -2965,3 +2965,8 @@ Next narrow call-site cleanup: `packages/avante-engine-sdk/src/ava-browse.js` an
 Claimed by buffy as `r570-browse-timeout-20261228` at 2026-12-27T18:38Z. Scope: replace only the two remaining browse and Python-browser `withTimeout` helpers with the existing p-timeout adapter, preserve seeded timeout behavior and messages, and keep the embedded mirror in sync; no speed claim.
 
 Closed in pass 87 (R-570). Claim `48288ac107a93618b92ab6d31a881cf94133d1c0`; claim auto-build `4385c2b25808ad3b5b6ca4c9881d8f179b65b872`; code `d2689947e007b6e3dde5e22d46412d3662beba3b`; code auto-build `7b0aa4b95f17c4be8acc7068d9637e1696c5b9c8` (on top of another lane's merge of PR #30 `ca64e3ae10`, not ours). Fail-before `scripts/test-browse-timeout.mjs`: 4 tests, 3 pass, 1 fail (call-site invariant); pass-after 4/4. Replaced the duplicate `withTimeout` `Promise.race` timers in `packages/avante-engine-sdk/src/ava-browse.js` and `ava-python-browser.js` with the existing MIT p-timeout adapter, preserving exact browse/browser timeout messages and early value/rejection passthrough; embedded mirror rebuilt at 550 files. Focused tests 60 total, 59 pass, 1 skipped, 0 fail; embedded tests 8/8; R-508..R-569 plus R-570 regression 56 files, 425 tests, 424 pass, 1 skipped, 0 fail; all guards exit 0 (check:guards 13 pass, datasources, notices and licences 169 each, dead-export 193 files, vendor provenance 120 repos 108 whole + 12 component, tracker, embedded check, typecheck). No new vendor tree or licence count; source changes +28/-74 lines including embedded mirror. No speed target and no speed claim. No implementation or release recorded yet.
+
+
+## R-571 — Recover the Shy release after #66 and #64 without changing the PS2 art pass (claimed by codex)
+
+Claim codex r571-release-recovery 2026-12-27T20:03Z (28 Dec 04:03 Manila). Isolated branch `codex/r571-release-recovery` from Shy `184b9b982fe79f22489a9fa9c52e5bd00126ce09`. Restore exact CC0 lounge texture and provenance coverage, validate offline Blender and current baked lighting, and diagnose the #110 portrait capture timeout. Preserve all camera, gameplay, SDK, private-edit and asset boundaries. Require red/green tests, exact CI, free READY preview and integrated production proof. No speed target. R-477 stays with Claude. No R-165 or R-465 takeover.
