@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { stripComments } from "../../packages/avante-engine-sdk/src/strip-comments.js";
+import { stripCommentsVendor as stripComments } from "../../packages/avante-engine-sdk/src/strip-comments.js";
 
 const PACKAGES = ["datasource", "feed", "esports"];
 
