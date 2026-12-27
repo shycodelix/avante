@@ -419,6 +419,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (22a4ed4)
 - rebuild the avante engine (783c93d)
 - rebuild the avante engine (117679f)
 - rebuild the avante engine (c507339)
@@ -1437,6 +1438,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-442 by hosanna (a43ee02)
 - close R-547 reminder list filter and R-548 mri absorb (24124a1)
 - checkpoint R435 blocked needs Andy (46ba6c8)
 - correct R-546 absorb commit SHA after rebase (2bc45c6)
@@ -2244,4 +2246,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2948 commits scanned -->
+<!-- 2950 commits scanned -->
