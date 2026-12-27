@@ -223,6 +223,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
+- make dead:check pass and run it in npm test (R-178) (e6470bf)
 - reuse p-timeout for browse timeout races (d268994)
 - bound mirrored roadmap ledger proof in consumer dispatch (c87c826)
 - preserve unfired one-off edits after recurrence conversion (93ba25a)
