@@ -28,7 +28,9 @@ function check(versionOutput) {
     return spawnSync("bash", ["scripts/build-avante.sh", "--check-wasm-bindgen"], {
       cwd: ROOT,
       encoding: "utf8",
-      env: { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}` },
+      // The build prepends $HOME/.cargo/bin. Keep a runner's real CLI
+      // from shadowing the deliberately mismatched version on PATH.
+      env: { ...process.env, HOME: dir, PATH: `${dir}${delimiter}${process.env.PATH}` },
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
