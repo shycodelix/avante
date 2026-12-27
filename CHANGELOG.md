@@ -223,6 +223,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- check wasm-bindgen pin and keep iOS on WebGL2 (R-572, R-573) (ecd1ecd)
 - correct raw wasm brotli ceiling to measured +5 percent (4d9e96a)
 - reuse p-timeout for browse timeout races (d268994)
 - bound mirrored roadmap ledger proof in consumer dispatch (c87c826)
@@ -441,6 +442,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (35dd8f1)
 - rebuild the avante engine (1925ce8)
 - rebuild the avante engine (0eba7d9)
 - rebuild the avante engine (52956b6)
@@ -2373,4 +2375,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3099 commits scanned -->
+<!-- 3101 commits scanned -->
