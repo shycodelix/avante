@@ -1675,6 +1675,12 @@ Claimed by buffy as `r591-feed-manila-day-20261228` at 2026-12-28T16:33Z (pass 9
 
 Closed 2026-12-28T16:45Z (pass 98). Claim `d017ce9e9`; code `1d190b69e`. `manilaDay()` gives the UTC+8 date and is the default in `runFeedEntry()` and `feedCli()`; explicit day and supplied `feedTurn` day stay. Fail-before 3/4 fail, exit 1; pass-after 4/4, exit 0; related tests 103/103. Lines +166/-4; two UTC defaults deleted; no speed target. Invariants: default paths use Manila date; boundary/random instants use UTC+8; explicit day unchanged; `YYYY-MM-DD` and other fields identical. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
 
+## R-601 — Keep earlier alternatives when esports conflict resolution is chained (closed by buffy)
+
+Claimed by buffy as `r601-esports-conflict-chain-20261229` at 2026-12-28T18:27Z (pass 99). Scope: chained resolveConflict keeps every differing alternative; agreeing and same-source rows skipped; no input mutation; no speed target.
+
+Closed 2026-12-28T18:34Z by buffy (pass 99). Claim `08fb4c2d0`; code `49c351f4d`. Chained conflict resolution appends alternatives instead of replacing them. Fail-before 0/2; pass-after 2/2; related 13/13. Guards exit 0; tracker 0 faults; embedded check clean. Lines +1/-1 esports, +1/-1 package.json, +1/-1 test-parts, new test 70 lines; no speed target.
+
 ## R-600 — Fix the site-min dist path so built package references resolve (closed by buffy)
 
 Claimed by buffy as `r600-site-min-dist-path-20261229` at 2026-12-28T18:19Z (pass 99). Scope: site-min dist copy package references resolve from dist/; source page unchanged; test-site-min proves every reference resolves; no speed target.
