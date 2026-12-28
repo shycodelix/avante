@@ -229,6 +229,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Fixes
 
 - resolve package references from dist (R-600) (688ac17)
+- keep every chained conflict alternative (R-601) (49c351f)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
@@ -1590,6 +1591,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-601 esports conflict chains by buffy (a48ab56)
+- claim R-601 esports conflict chains by buffy (08fb4c2)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2358,6 +2361,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add R-601 notes and keep the v0.4.0 heading (718edef)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2494,4 +2498,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3235 commits scanned -->
+<!-- 3240 commits scanned -->
