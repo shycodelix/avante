@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- add offline FreeAI reference evidence (5a21033)
+- add offline FreeAI reference evidence (#158) (268430f)
 - absorb MIT strip-comments and replace comment strippers (a1f35ce)
 - absorb MIT p-map and replace hand-written mapPool (09aba8d)
 - add MIT url-join and replace hand-written URL joining (05f8b4a)
