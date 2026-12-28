@@ -116,3 +116,14 @@ export function createNeighborhood(physics, { seed = 0, hour = 20, wallet } = {}
   return {...block,venues,service,step,available,snapshot,restore,
     setHour(h){if(!hourOK(h))return false;service.hour=h;locate();return true;}};
 }
+
+// From the information desk to each entrance via the existing south
+// sidewalk and the tower's surveyed crossing. Never lead through a side wall.
+export function serviceRoute(block, destination) {
+  const {venues, layout} = block;
+  const {x,z} = venues.find(v=>v.id==="kiosk");
+  const path = [[x,z+1.8],[x,z-1]];
+  if(destination==="tower")return [...path,...layout.route.slice(2).reverse()];
+  const target=venues.find(v=>v.id===destination && v.id!=="kiosk");
+  return target ? [...path,[target.x,z-1],[target.x,target.z]] : [];
+}

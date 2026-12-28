@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createNeighborhood, readWallet } from "../packages/avante-engine/src/seoul-services.js";
+import { createNeighborhood, readWallet, serviceRoute } from "../packages/avante-engine/src/seoul-services.js";
 const anchor={x:-6.4,z:5.25,yaw:.2,pitch:-.1};
 
 test("receipts derive balance, reject malformed or unbounded history",()=>{
@@ -30,6 +30,9 @@ test("walk the arcade on host physics, safe closure, cancel, save, consume and r
     const use=(action,want=true)=>assert.equal(b.step({action}).accepted,want,action);
     go({},()=>b.state.lift.phase==="open");use("buy",false);
     const [mart,cafe,kiosk]=b.venues;
+    assert.deepEqual(serviceRoute(b,"missing"),[]);
+    assert.deepEqual(serviceRoute(b,"store"),[[174,212.8],[174,210],[146,210],[146,211]]);
+    assert.deepEqual(serviceRoute(b,"tower").at(-1),[160,183]);
     walk("z",mart.z-1);walk("x",mart.x);walk("z",mart.z+1.8);
     use("yuzu");use("cancel");use("buy",false);use("barley");use("buy");use("buy",false);
     const saved=b.snapshot();use("inspect");use("drink");use("drink",false);
