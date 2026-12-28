@@ -89,6 +89,12 @@ node scripts/ava-local.mjs route "fix the typo in README.md"
 node scripts/ava-local.mjs ask "what is 2+2?" --lane local-qwen4-basalt
 ```
 
+In `ask`, every word that is not a `--flag` (and is not the value after
+`--lane`) is the prompt, in order. A prompt word equal to the `--lane` id is
+kept once, repeated prompt words stay, and `--lane` with a missing or next-flag
+value prints `usage: ava-local ask "prompt" [--lane id]` and exits 2 before any
+probe or model call.
+
 ## Setup paths
 
 Source studied: `github.com/StephenLovino/qwen4-local-setup` at commit

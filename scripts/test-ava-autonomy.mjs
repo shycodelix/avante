@@ -775,11 +775,14 @@ test("handoff at 10 000 turns — the tail walk against reading the whole journa
 });
 
 test("12.8 — a chat can be renamed, archived and restored; every event is a line", () => {
-  let journal = "";
+  let journal = `${JSON.stringify({ kind: "chat", chat: "main", title: "the port", day: "2026-12-14" })}\n`;
+  const beforeRename = journal;
   const renamed = renameChat(journal, "main", "the Ava port", HANDOFF_NOON);
   journal = renamed.text;
   assert.equal(renamed.created, true, "the rename is written");
-  assert.deepEqual(JSON.parse(journal.trimEnd()), { kind: "rename", chat: "main", title: "the Ava port", day: "2026-12-14" }, "one line, one event");
+  assert.equal(journal.startsWith(beforeRename), true, "the old text is a prefix: append-only");
+  assert.deepEqual(JSON.parse(journal.trimEnd().split("\n").at(-1)), { kind: "rename", chat: "main", title: "the Ava port", day: "2026-12-14" }, "one line, one event");
+  assert.equal(renameChat(journal, "ghost", "x", HANDOFF_NOON).created, false, "an unknown chat is not renamed");
   assert.equal(renameChat(journal, "main", "the Ava port", HANDOFF_NOON).created, false, "the same rename twice writes nothing");
   assert.equal(chatState(journal)[0].title, "the Ava port", "the title is the new one");
   assert.ok(journal.startsWith(""), "the store starts empty");
@@ -797,7 +800,7 @@ test("12.8 — a chat can be renamed, archived and restored; every event is a li
   assert.equal(restored.created, true, "the restore is written");
   assert.deepEqual(liveChats(restored.text).map((entry) => entry.chat), ["main"], "it is back");
   assert.equal(chatState(restored.text)[0].title, "the Ava port", "and it kept its name");
-  assert.equal(journal.split("\n").filter(Boolean).length, 2, "the archive and the rename, two lines, no rewrite");
+  assert.equal(journal.split("\n").filter(Boolean).length, 3, "the chat, the rename and the archive, three lines, no rewrite");
   // Unknown chats and bad lines are refused, not guessed at.
   assert.equal(archiveChat(journal, "nope").created, false, "an unknown chat is not archived");
   assert.throws(() => chatState("{}\n"), /no known kind/);

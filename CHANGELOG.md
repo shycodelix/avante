@@ -1568,6 +1568,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh after merge (99ca5b1)
 - sync generated files after merge (56894ed)
 - add merged release notes (f94bfab)
 - close R-583 month-name reminder dates (a7a729f)
@@ -2468,4 +2469,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3204 commits scanned -->
+<!-- 3205 commits scanned -->

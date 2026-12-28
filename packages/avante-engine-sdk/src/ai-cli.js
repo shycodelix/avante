@@ -2067,23 +2067,52 @@ const CRON_RANGES = [
   [0, 6],
 ];
 
-/** One field of a cron line against one value: star, step, single, range, list. */
-export function cronFieldMatches(field, value, [min, max]) {
+const CRON_MONTH_NAMES = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+const CRON_WEEKDAY_NAMES = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
+
+/** Resolve names to numbers in the month and weekday fields only; other text is left alone. */
+function cronFieldText(field, min, max) {
   const text = String(field || "*").trim();
+  const names = min === 1 && max === 12 ? CRON_MONTH_NAMES : min === 0 && max === 6 ? CRON_WEEKDAY_NAMES : null;
+  if (!names) return text;
+  return text.replace(/[A-Za-z]+/g, (word) => {
+    const upper = word.toUpperCase();
+    return Object.prototype.hasOwnProperty.call(names, upper) ? String(names[upper]) : word;
+  });
+}
+
+/** One field of a cron line against one value: star, step, single, range, list; names and Sunday 7. */
+export function cronFieldMatches(field, value, [min, max]) {
+  const text = cronFieldText(field, min, max);
   if (!text) return false;
+  const weekday = min === 0 && max === 6;
+  const sunday = weekday && value === 0;
   return text.split(",").some((part) => {
-    const step = /^(.+)\/(\d+)$/.exec(part.trim());
-    if (part.trim() === "*") return true;
+    const trimmed = part.trim();
+    if (trimmed === "*") return true;
+    const step = /^(.+)\/(\d+)$/.exec(trimmed);
     if (step) {
-      const base = step[1] === "*" ? `${min}-${max}` : step[1];
-      const [lo, hi] = base.split("-").map(Number);
       const every = Number(step[2]);
       if (!every) return false;
-      return value >= lo && value <= (Number.isFinite(hi) ? hi : max) && (value - lo) % every === 0;
+      if (step[1] === "*") return value >= min && value <= max && (value - min) % every === 0;
+      const base = /^(\d+)(?:-(\d+))?$/.exec(step[1]);
+      if (!base) return false;
+      const lo = Number(base[1]);
+      const hi = base[2] === undefined ? (weekday && lo === 7 ? 7 : max) : Number(base[2]);
+      if (lo <= value && value <= Math.min(hi, max) && (value - lo) % every === 0) return true;
+      return sunday && hi === 7 && lo <= 7 && (7 - lo) % every === 0;
     }
-    const range = /^(\d+)-(\d+)$/.exec(part.trim());
-    if (range) return value >= Number(range[1]) && value <= Number(range[2]);
-    if (/^\d+$/.test(part.trim())) return Number(part.trim()) === value;
+    const range = /^(\d+)-(\d+)$/.exec(trimmed);
+    if (range) {
+      const lo = Number(range[1]);
+      const hi = Number(range[2]);
+      if (lo <= value && value <= Math.min(hi, max)) return true;
+      return sunday && hi === 7 && lo <= 7;
+    }
+    if (/^\d+$/.test(trimmed)) {
+      const number = Number(trimmed);
+      return number === value || (sunday && number === 7);
+    }
     return false;
   });
 }

@@ -63,7 +63,8 @@ export function renameChat(text, chat, title, now = Date.now()) {
   const next = String(title || "").trim();
   if (!name || !next) return { text: body, created: false, reason: "a rename needs a chat and a title" };
   const entry = chatState(body).find((item) => item.chat === name);
-  if (entry && entry.title === next) return { text: body, created: false, reason: "already called that" };
+  if (!entry) return { text: body, created: false, reason: "no such chat" };
+  if (entry.title === next) return { text: body, created: false, reason: "already called that" };
   const line = renderChat({ kind: "rename", chat: name, title: next, day: new Date(now).toISOString().slice(0, 10) });
   return { text: appendLine(body, line), created: true, reason: "renamed" };
 }

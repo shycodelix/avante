@@ -36,6 +36,8 @@ import { NIGHT_DEFAULTS, applyNightCommand, parseNightCommand } from "../package
 import { runSelfCheckCommand } from "../packages/avante-engine-sdk/src/self-check-command.js";
 import { createNightStore, replayLines } from "./lib/night-store.mjs";
 import { readEntryContext, readLessonBlock, runApprovalEntry, runLessonEntry, runRulesEntry } from "./lib/ava-entry.mjs";
+import { parseFeedCommand } from "../packages/avante-engine-sdk/src/feeds.js";
+import { runFeedEntry } from "./ava-feed.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TELEGRAM_TRACKER_LINE = "Shared work tracker: read ROADMAP_LEDGER.md and docs/WORK-TRACKER.md before work. Your tool name is avantev2bot. Claim one [ ] row as [~] avantev2bot <run> <UTC time> and push before work; skip [x] and [~] rows; mark [x] <sha> <UTC time> avantev2bot only with proof that ran; append follow-ups to Next Queue.";
@@ -68,6 +70,13 @@ export function approvalCommandReply({ text = "", root = ROOT, day = "", who = "
 /** `/rules` and `/remember` on Telegram; null for every other line. */
 export function rulesCommandReply({ text = "", root = ROOT, surface = "telegram", secrets = [], day = "" } = {}) {
   const out = runRulesEntry({ root, surface, text, secrets, day: day || new Date().toISOString().slice(0, 10) });
+  return out.handled ? out : null;
+}
+
+/** `/feed`, `/learn` and `/note` on Telegram; null for every other line, so plain prose stays with the model. */
+export function feedCommandReply({ text = "", root = ROOT, secrets = [], day = "" } = {}) {
+  if (!parseFeedCommand(text)) return null;
+  const out = runFeedEntry({ root, surface: "telegram", text, secrets, day: day || new Date().toISOString().slice(0, 10) });
   return out.handled ? out : null;
 }
 
@@ -153,6 +162,7 @@ export async function runTelegramBot({
   transport = null,
   client = null,
   once = false,
+  root = ROOT,
   stdout = console.log,
   stderr = console.error,
 } = {}) {
@@ -244,6 +254,15 @@ export async function runTelegramBot({
       });
       if (nightReply !== null) {
         await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: nightReply, silent: false });
+        continue;
+      }
+      const feedReply = feedCommandReply({
+        text,
+        root,
+        secrets: Object.values(store.list()),
+      });
+      if (feedReply) {
+        await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: chatSecrets.scrub(feedReply.reply), silent: false });
         continue;
       }
       const result = await handleTelegramMessage({

@@ -73,9 +73,16 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
 - Commands: `/feed`, `/learn`, `/note` (also in `TELEGRAM_COMMANDS`). Plain
   words work too: "remember this", "read this repo", "learn from this",
   "feed this", "note this".
+- On Telegram the bot routes `/feed`, `/learn` and `/note` (including `/feed list`,
+  `/feed search` and `/feed review|reject`) through `feedCommandReply()` before
+  the generic model turn; the scrubbed reply goes back to the same chat and no
+  model call is made. Other text, including plain prose, stays on the model
+  path and writes no feed line.
 - Every feed is one line in `memory/feeds.jsonl` (append-only) with source
   surface and location, date, licence, a short summary, the redacted words and
-  a digest. It is stored as data: `data: true`, `instruction: false`;
+  a digest.
+  The default day is the Manila calendar date (UTC+8), not the UTC date; an
+  explicit `--day <YYYY-MM-DD>` or `day` value is kept unchanged. It is stored as data: `data: true`, `instruction: false`;
   instruction-like text is flagged and never followed. A flagged feed says so:
   the save or duplicate reply carries a warning, `/feed list` and
   `feedListLines()` mark the row ` · flagged`, and `feedTurn()`, `feedCommand()`
@@ -92,6 +99,12 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   status, source, date, licence and stored words; JSON is a complete backup of
   the live feed records (version 1, count and feeds with their data flags).
   Results keep saved order, and an invalid format or status is refused.
+  `ava-feed list [--status <status>]` validates `--status` when the flag is
+  present: the value is trimmed and matched without letter case against `new`,
+  `reviewed` and `rejected`; a missing or unknown value prints
+  `ava-feed: status must be new, reviewed or rejected` to stderr, writes no
+  stdout and exits 2 with the journal unchanged. No `--status` lists every feed
+  in the same format as before.
 - Add `--output <file>` to write the same Markdown or JSON bytes to a file and
   print `wrote N feed(s) to <file>`. An existing ordinary regular file is refused
   unless `--force` is also given; even with force, a new file is created
