@@ -59,6 +59,46 @@ test("a keyframe that animates a transform is not a finding", () => {
   assert.deepEqual(motion(source).filter((f) => f.rule === "animated-layout-property"), []);
 });
 
+test("a closed one-line keyframes rule flags a layout property in every step, and transform or opacity stay clean", () => {
+  const property = (source) => motion(source).filter((f) => f.rule === "animated-layout-property");
+  const oneLine = "@keyframes grow { 0% { width: 0; } 100% { width: 100%; } }";
+  assert.deepEqual(property(oneLine).map((f) => f.line), [1], "one-line layout keyframes were missed");
+  assert.deepEqual(property("@keyframes a { from { left: 0 } to { transform: none } }").map((f) => f.line), [1], "a layout property in the first step was missed");
+  assert.deepEqual(property("@keyframes a { from { transform: none } to { inset: 0 } }").map((f) => f.line), [1], "a layout property in the last step was missed");
+  assert.deepEqual(property("@-webkit-keyframes a { 0% { top: 0; } 100% { top: 10px; } }").map((f) => f.line), [1], "a prefixed one-line keyframes rule was missed");
+  assert.deepEqual(property("@keyframes a {\n  0% { transform: none; }\n  100% { height: 100%; } }" ).map((f) => f.line), [3], "a layout property on the closing keyframes line was missed");
+  assert.deepEqual(property("@keyframes rise { 0% { transform: translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }"), [], "one-line transform and opacity were flagged");
+  assert.deepEqual(property("@keyframes rise {\n  0% { opacity: 0; transform: scale(0.9); }\n  100% { opacity: 1; transform: none; }\n}"), [], "multiline transform and opacity were flagged");
+  assert.deepEqual(property(".still { width: 10px; height: 10px; inset: 0; }"), [], "a static layout declaration outside keyframes was flagged");
+});
+
+test("seeded property: one-line and multiline keyframe steps flag every layout property and keep transform/opacity clean", () => {
+  let seed = 586;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const layout = ["left", "top", "width", "height", "inset"];
+  const steps = [["from", "to"], ["0%", "100%"], ["0%", "50%", "100%"]];
+  const safe = ["transform: translateY(8px)", "opacity: 0.5"];
+  for (let round = 0; round < 60; round += 1) {
+    const group = steps[Math.floor(random() * steps.length)];
+    const prop = layout[Math.floor(random() * layout.length)];
+    const value = round % 2 ? "10px" : "0";
+    const oneLine = `@keyframes move { ${group.map((step) => `${step} { ${prop}: ${value}; }`).join(" ")} }`;
+    const found = motion(oneLine).filter((f) => f.rule === "animated-layout-property");
+    assert.deepEqual(found.map((f) => f.line), [1], `missed one-line ${prop} with ${group.join("/")}`);
+    const multiline = `@keyframes move {\n${group.map((step) => `  ${step} { ${prop}: ${value}; }`).join("\n")}\n}`;
+    const lines = group.map((_, index) => index + 2);
+    assert.deepEqual(motion(multiline).filter((f) => f.rule === "animated-layout-property").map((f) => f.line), lines, `missed multiline ${prop} with ${group.join("/")}`);
+    const safeBody = safe[Math.floor(random() * safe.length)];
+    const safeOneLine = `@keyframes safe { ${group.map((step) => `${step} { ${safeBody}; }`).join(" ")} }`;
+    assert.deepEqual(motion(safeOneLine).filter((f) => f.rule === "animated-layout-property"), [], `flagged one-line ${safeBody}`);
+    const safeMultiline = `@keyframes safe {\n${group.map((step) => `  ${step} { ${safeBody}; }`).join("\n")}\n}`;
+    assert.deepEqual(motion(safeMultiline).filter((f) => f.rule === "animated-layout-property"), [], `flagged multiline ${safeBody}`);
+  }
+});
+
 test("motion is never reduced: no reduced-motion rule, guard or finding", () => {
   assert.ok(!MOTION_RULES.some((rule) => rule.id === "animation-without-reduced-motion"));
   // Animating with no @media block at all is not a finding under any rule id.

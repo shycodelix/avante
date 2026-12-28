@@ -22,7 +22,7 @@
      Manila wall clock.
    --------------------------------------------------------------------------- */
 
-import { cronFieldMatches } from "./ai-cli.js";
+import { cronFieldMatches, cronValid } from "./ai-cli.js";
 import { padStart } from "./pad-start.js";
 import { parseDuration } from "./parse-duration.js";
 import { createBoundedCache } from "./quick-lru.js";
@@ -42,6 +42,13 @@ const DAY_MS = 86400000;
 
 /** The cron ranges, in field order: minute, hour, day, month, weekday. */
 const RANGES = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
+
+/** A repeat must be five cron fields and each field must name a real value. */
+function checkRepeat(value) {
+  const text = String(value ?? "").trim();
+  if (!/^\S+(?:\s+\S+){4}$/.test(text)) throw new Error("reminders: a repeat is five cron fields");
+  if (!cronValid(text)) throw new Error("reminders: a repeat must name a real minute");
+}
 
 /* --------------------------------------------------------- Manila time --- */
 
@@ -592,7 +599,7 @@ export function addReminder(text, { text: words, when, prompt = "", chat = "main
   const top = state.reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
   const at = typeof when === "number" ? when : parseManila(when, now);
   if (!at) throw new Error("reminders: that time is not a time");
-  if (repeat && repeat !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(repeat)) throw new Error("reminders: a repeat is five cron fields");
+  if (repeat && repeat !== "none") checkRepeat(repeat);
   const id = `r-${String(top + 1).padStart(6, "0")}`;
   const line = renderReminder({ id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
   const record = { kind: "remind", id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now), fired: [], cancelled: false };
@@ -681,9 +688,7 @@ export function editReminder(text, id, changes = {}, now = Date.now()) {
   }
   if (has("repeat")) {
     const value = String(changes.repeat ?? "").trim();
-    if (value && value !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(value)) {
-      throw new Error("reminders: a repeat is five cron fields");
-    }
+    if (value && value !== "none") checkRepeat(value);
     patch.repeat = value || "none";
   }
   if (!Object.keys(patch).length) throw new Error("reminders: edit needs at least one of text, prompt, when or repeat, or chat");
@@ -854,10 +859,14 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   }
   const repeat = /^every\s+((?:\S+\s+){4}\S+)\s+(.+)$/i.exec(rest);
   if (repeat) {
-    const out = addReminder(text, { text: repeat[2], when: now + MINUTE_MS, repeat: repeat[1].trim(), now, chat });
-    const reminder = reminderState(out.text).find((entry) => entry.id === out.id);
-    const next = nextSlot(reminder, now);
-    return { reply: `${out.id} set: ${repeat[2]}, ${repeat[1].trim()} Manila.${next ? ` Next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila.` : ""}`, text: out.text };
+    try {
+      const out = addReminder(text, { text: repeat[2], when: now + MINUTE_MS, repeat: repeat[1].trim(), now, chat });
+      const reminder = reminderState(out.text).find((entry) => entry.id === out.id);
+      const next = nextSlot(reminder, now);
+      return { reply: `${out.id} set: ${repeat[2]}, ${repeat[1].trim()} Manila.${next ? ` Next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila.` : ""}`, text: out.text };
+    } catch (error) {
+      return { reply: error.message.replace(/^reminders: /, ""), text };
+    }
   }
   // The time is the longest prefix that reads as a time; the words are the rest.
   const picked = splitReminderTime(rest.split(" "), { now });

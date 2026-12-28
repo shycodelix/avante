@@ -31,7 +31,14 @@ Buffy could be woken by nothing at all. Ava can now too.
   Asia/Manila. Two beats in one minute are one wake. `addWatcher()` returns
   `next`, the next Manila instant the cron names, and `--add-schedule` prints
   it in Manila time; `nextWatchFire()` answers the same question for a stored
-  watcher.
+  watcher. Before any append `addWatcher()` checks the schedule with the shared
+  `cronValid()`: a wrong field count (`0 9 * *`) or a field that names no real
+  value (`99 99 99 99 99`, `0 24 * * *`) throws `watchers: a schedule is five
+  cron fields` or `watchers: a schedule must name a real minute`;
+  `--add-schedule` prints `ava-watch: …` and exits 1, and the journal stays
+  byte for byte unchanged with no file created. Valid lines such as
+  `*/15 * * * *`, `0 9 * * 1-5` and `0 9 1,15 * *` still save; standard month
+  or weekday names and Sunday as 7 are not widened here.
 - **command** — `spec` is a shell command. The beat starts it, waits, and records
   the exit code and the tail. It is killed at five minutes and recorded as exit
   code 124, so a wake is never half-written: the same process that starts the

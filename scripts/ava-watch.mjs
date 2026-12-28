@@ -104,7 +104,13 @@ if (has("add-order") || has("add-schedule") || has("add-command") || has("add-ap
   const spec = arg(flagName);
   const prompt = arg("prompt");
   const filters = has("filters") ? jsonArg("filters") : null;
-  const out = addWatcher(journal, { kind, spec, prompt, filters, label: arg("label"), once: has("once"), now });
+  let out;
+  try {
+    out = addWatcher(journal, { kind, spec, prompt, filters, label: arg("label"), once: has("once"), now });
+  } catch (error) {
+    console.error(`ava-watch: ${error.message}`);
+    process.exit(1);
+  }
   save(out.text, file);
   const next = out.next ? `; next ${manilaStamp(out.next).slice(0, 16).replace("T", " ")} Manila` : "";
   console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}${next}`);
