@@ -229,6 +229,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
 - accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
+- keep the stable stringify adapter loadable in the browser graph (R-585) (0c7cc53)
+- hash plans with the vendored stable stringify adapter (R-585) (62d6908)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
 - prune handoff plans separately per chat (R-589) (#182) (77560c8)
 - validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
@@ -1581,6 +1583,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-585 adapter browser fix (e3db6d4)
+- close R-585 EDL hash by buffy (b0b0dd5)
+- claim R-585 EDL hash by buffy (806c9be)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2341,6 +2346,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh after R-585 browser adapter fix (bd4eada)
+- add R-585 notes and keep the v0.4.0 heading (90d89a0)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2477,4 +2484,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3207 commits scanned -->
+<!-- 3217 commits scanned -->
