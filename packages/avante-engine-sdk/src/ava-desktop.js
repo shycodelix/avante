@@ -119,8 +119,8 @@ export function groupSessions(sessions = [], { query = "", now = Date.now() } = 
       ...(session.stopped ? { stopped: true } : {}),
     };
     const kind = String(session.kind || "").toLowerCase();
-    if (kind === "bot" || kind === "telegram") groups.bots.push(row);
-    else if (session.pinned) groups.pinned.push(row);
+    if (session.pinned) groups.pinned.push(row);
+    else if (kind === "bot" || kind === "telegram") groups.bots.push(row);
     else if (session.project) groups.projects.push(row);
     else groups.chats.push(row);
   }
