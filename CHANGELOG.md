@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1558,6 +1558,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- add R-580 release notes (cabd989)
 - claim R-471 for truthful run continuity UI (d3f99f3)
 - close R-579 Blender Skills reference and offline asset receipt (a1cec45)
 - close R-580 by buffy (4048d15)
@@ -2442,4 +2443,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3174 commits scanned -->
+<!-- 3175 commits scanned -->
