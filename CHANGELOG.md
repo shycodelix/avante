@@ -228,7 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve courtesy task intent and professional drafts (R-593) (ce8940e)
+- preserve courtesy task intent and professional drafts (R-593) (81adc6e)
 - group pinned bots under pinned (R-602) (04ce4bb)
 - keep every chained conflict alternative (R-601) (d610eb9)
 - group pinned bots under pinned (R-602) (a314e10)
