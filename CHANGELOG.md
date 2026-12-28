@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
 - accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
@@ -458,6 +459,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4eb09f6)
 - rebuild the avante engine (028957a)
 - rebuild the avante engine (de66598)
 - rebuild the avante engine (fe708e0)
@@ -2477,4 +2479,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3207 commits scanned -->
+<!-- 3209 commits scanned -->

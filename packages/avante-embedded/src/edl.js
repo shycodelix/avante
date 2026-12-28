@@ -13,6 +13,8 @@
 
 export const EDL_UNDO_LIMIT = 20;
 
+import { stableStringify } from "./fast-json-stable-stringify.js";
+
 const TIMING_KEYS = ["sourceIn", "sourceOut", "inS", "outS", "startS", "endS", "start", "end", "in", "out"];
 const TEXT_KEYS = ["text", "title", "caption", "label"];
 const CLIPFARM_TOP_VOLATILE = new Set(["clips", "schema_version", "id", "created_at", "updated_at", "stages", "transcript", "media", "model_record"]);
@@ -22,14 +24,6 @@ const EDIT_PLAN_TOP = new Set(["schema", "shots", "captions", "transcript"]);
 function clonePlan(value) {
   if (value === null || value === undefined) return value;
   return JSON.parse(JSON.stringify(value));
-}
-
-function stableStringify(value) {
-  if (value === undefined) return "undefined";
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  const keys = Object.keys(value).sort().filter((key) => value[key] !== undefined);
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
 }
 
 function firstNumber(...values) {
