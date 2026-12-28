@@ -73,6 +73,11 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
 - Commands: `/feed`, `/learn`, `/note` (also in `TELEGRAM_COMMANDS`). Plain
   words work too: "remember this", "read this repo", "learn from this",
   "feed this", "note this".
+- On Telegram the bot routes `/feed`, `/learn` and `/note` (including `/feed list`,
+  `/feed search` and `/feed review|reject`) through `feedCommandReply()` before
+  the generic model turn; the scrubbed reply goes back to the same chat and no
+  model call is made. Other text, including plain prose, stays on the model
+  path and writes no feed line.
 - Every feed is one line in `memory/feeds.jsonl` (append-only) with source
   surface and location, date, licence, a short summary, the redacted words and
   a digest. It is stored as data: `data: true`, `instruction: false`;
