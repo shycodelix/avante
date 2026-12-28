@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   FEEDS_PATH,
+  FEED_STATUSES,
   FEED_SURFACES,
   addFeed,
   feedApiRequest,
@@ -171,7 +172,14 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     }
   }
   if (verb === "list") {
-    const status = flag(argv, "status", "");
+    let status = "";
+    if (has(argv, "status")) {
+      status = flag(argv, "status", "").trim().toLowerCase();
+      if (!FEED_STATUSES.includes(status)) {
+        stderr(`ava-feed: status must be ${FEED_STATUSES.slice(0, -1).join(", ")} or ${FEED_STATUSES[FEED_STATUSES.length - 1]}`);
+        return 2;
+      }
+    }
     const feeds = feedState(journal).feeds.filter((feed) => !status || feed.status === status);
     for (const line of feedListLines(feeds)) stdout(line);
     stdout(`${feeds.length} feed(s); rules read: ${ctx.rulesPresent ? "yes" : "no"} (${ctx.rulesPath})`);
