@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- group pinned bots under pinned (R-602) (04ce4bb)
 - keep every chained conflict alternative (R-601) (d610eb9)
 - group pinned bots under pinned (R-602) (a314e10)
 - resolve package references from dist (R-600) (688ac17)
@@ -2504,4 +2505,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3255 commits scanned -->
+<!-- 3256 commits scanned -->
