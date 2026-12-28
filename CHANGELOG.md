@@ -446,6 +446,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (46d409b)
 - rebuild the avante engine (73d6e05)
 - rebuild the avante engine (6a225da)
 - rebuild the avante engine (c9ecec6)
@@ -1544,6 +1545,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-578 reminder CLI operation validation (#164) (d0c5bdc)
 - close R-571 with Kanda release evidence (#163) (7a96b4f)
 - claim R-578 by hosanna (#161) (25b06bd)
 - close R-533 cron budget and fix joined ledger row (1bc208b)
@@ -2412,4 +2414,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3140 commits scanned -->
+<!-- 3142 commits scanned -->
