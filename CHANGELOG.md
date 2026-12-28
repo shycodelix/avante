@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep every chained conflict alternative (R-601) (49c351f)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
@@ -461,6 +462,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (07bef56)
 - rebuild the avante engine (ee55c74)
 - rebuild the avante engine (01a29c9)
 - rebuild the avante engine (b0319d0)
@@ -1588,6 +1590,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-601 esports conflict chains by buffy (08fb4c2)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2492,4 +2495,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3233 commits scanned -->
+<!-- 3236 commits scanned -->

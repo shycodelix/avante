@@ -1678,3 +1678,9 @@ Closed 2026-12-28T16:45Z (pass 98). Claim `d017ce9e9`; code `1d190b69e`. `manila
 ## R-601 — Keep earlier alternatives when esports conflict resolution is chained (claimed by buffy)
 
 Claimed by buffy as `r601-esports-conflict-chain-20261229` at 2026-12-28T18:27Z (pass 99). Scope: chained resolveConflict keeps every differing alternative; agreeing and same-source rows skipped; no input mutation; no speed target.
+
+## R-600 — Fix the site-min dist path so built package references resolve (closed by buffy)
+
+Claimed by buffy as `r600-site-min-dist-path-20261229` at 2026-12-28T18:19Z (pass 99). Scope: site-min dist copy package references resolve from dist/; source page unchanged; test-site-min proves every reference resolves; no speed target.
+
+Closed 2026-12-28T18:24Z (pass 99). Claim `ab82e81e7`; code `5239a5166`. Dist page references resolve; source unchanged; fail-before 0/2, pass-after 2/2, related 10/10; guards 0; tracker 0 faults. Lines +4/-2 build.mjs, test +24/-2; no speed target.

@@ -3144,3 +3144,11 @@ Andy Dec 28 20:09 Manila explicitly asked Hosanna, Buffy, Ava and the Shy websit
 Claimed by buffy as `r601-esports-conflict-chain-20261229` at 2026-12-28T18:27Z (pass 99). Scope: make `resolveConflict()` in `packages/esports/index.js` append disagreeing secondary rows to existing alternatives instead of replacing them; keep primary first; skip agreeing and same-source rows; keep inputs unmutated. No speed target.
 
 Real gap: the disagree branch sets `alternatives: [secondary]`, so chaining a second conflict drops the first alternative row. Change: `alternatives: [...(primary.alternatives || []), secondary]`. Proof: new `scripts/test-esports-conflicts.mjs` fails before with `['liquipedia']` instead of `['opendota','liquipedia']`; pass-after keeps all; seeded property over 24 chains. No paid tools, no workflow edits, no site pin or Codex dispatch.
+
+## R-600 — Fix the site-min dist path so built package references resolve (closed by buffy)
+
+Claimed by buffy as `r600-site-min-dist-path-20261229` at 2026-12-28T18:19Z (pass 99). Scope: make `examples/site-min/build.mjs` write a dist copy whose `packages/` references resolve from `dist/`, keep the source page unchanged, and prove every reference resolves in `scripts/test-site-min.mjs`. No speed target.
+
+Real gap: the build copies `index.html` unchanged to `examples/site-min/dist/index.html`; its `../../packages/...` imports resolve to `examples/packages/...`, which does not exist, so the built page cannot load any engine package. Change: rewrite `../../packages/` to `../../../packages/` in the dist copy only. Proof: fail-before the built reference check fails; pass-after all references resolve; property over every reference. No paid tools, no workflow edits, no site pin or Codex dispatch.
+
+Closed 2026-12-28T18:24Z by buffy (pass 99). Claim `ab82e81e7`; code `5239a5166`. `build.mjs` now rewrites `../../packages/` to `../../../packages/` in the dist copy only; the source page is unchanged. Fail-before 0/2; pass-after 2/2; related 10/10. Guards exit 0; tracker 0 faults; embedded check clean. Lines +4/-2 build.mjs, test +24/-2, docs +1/-1; no speed target. Invariants: every source package reference resolves from examples/site-min; every built reference resolves from dist/; all four core packages remain referenced.

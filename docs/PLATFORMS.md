@@ -11,7 +11,7 @@ path or through a bundler alias. No build step is required.
 ```sh
 # the starter (Core 2)
 node examples/site-min/serve.mjs        # http://127.0.0.1:4320/
-node examples/site-min/build.mjs        # dist/ for CI
+node examples/site-min/build.mjs        # dist/index.html for CI; package paths move up one level
 
 # the sandbox space (Core 4)
 node examples/sandbox-space/serve.mjs   # http://127.0.0.1:4310/
