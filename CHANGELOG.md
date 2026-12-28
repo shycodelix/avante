@@ -446,6 +446,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (03bdc9d)
 - rebuild the avante engine (52b3b3f)
 - rebuild the avante engine (932b324)
 - rebuild the avante engine (46d409b)
@@ -1547,6 +1548,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- prioritize Kanda's complete PS2 visual cohesion (a09303f)
 - queue R-579 Blender skills asset receipt (#166) (968b6ac)
 - claim R-473 by hosanna (#165) (2f0ba69)
 - close R-578 reminder CLI operation validation (#164) (d0c5bdc)
@@ -2418,4 +2420,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3146 commits scanned -->
+<!-- 3148 commits scanned -->
