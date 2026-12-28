@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- resolve package references from dist (R-600) (688ac17)
 - keep every chained conflict alternative (R-601) (49c351f)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
@@ -1590,6 +1591,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-601 esports conflict chains by buffy (a48ab56)
 - claim R-601 esports conflict chains by buffy (08fb4c2)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
@@ -2495,4 +2497,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3236 commits scanned -->
+<!-- 3239 commits scanned -->
