@@ -224,7 +224,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- reject ambiguous reminder CLI operations before journal access (671195c)
+- reject ambiguous reminder CLI operations before journal access (#162) (03b0815)
 - preserve ordinary comment source and motion findings (#154) (8ecafa0)
 - restore bounded browser timeout compatibility (cc50934)
 - check wasm-bindgen pin and keep iOS on WebGL2 (R-572, R-573) (ecd1ecd)
