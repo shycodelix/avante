@@ -61,5 +61,5 @@ export function resolveConflict(primary, secondary) {
   if (!secondary || secondary.source === primary.source) return primary;
   const agree =
     primary.home.score === secondary.home.score && primary.away.score === secondary.away.score;
-  return agree ? primary : { ...primary, alternatives: [secondary] };
+  return agree ? primary : { ...primary, alternatives: [...(primary.alternatives || []), secondary] };
 }

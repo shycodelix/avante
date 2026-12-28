@@ -58,7 +58,8 @@ test("R-601 property: 24 seeded chains keep exactly the disagreeing secondary so
     for (let i = 0; i < count; i += 1) {
       const source = sources[i % sources.length];
       const agrees = random() < 0.3;
-      const row = match(source, agrees ? 2 : Math.floor(random() * 4), agrees ? 1 : Math.floor(random() * 4));
+      const home = agrees ? 2 : (random() < 0.5 ? 0 : 3);
+      const row = match(source, home, agrees ? 1 : (home === 2 ? 0 : 2));
       folded = resolveConflict(folded, row);
       if (!agrees) expected.push(source);
     }
