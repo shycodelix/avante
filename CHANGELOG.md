@@ -452,6 +452,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1e5df6a)
 - rebuild the avante engine (5ec4a57)
 - rebuild the avante engine (ec31654)
 - rebuild the avante engine (0700bde)
@@ -1566,6 +1567,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-587 to R-591 pending rows (#180) (654f2f5)
 - close R-583 month-name reminder dates (a7a729f)
 - close R-581 cron validity validation (#179) (fe66a3f)
 - claim R-583 month-name reminder dates (c66c2dd)
@@ -2459,4 +2461,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3189 commits scanned -->
+<!-- 3191 commits scanned -->
