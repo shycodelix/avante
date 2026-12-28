@@ -466,6 +466,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (179dcfa)
 - rebuild the avante engine (e5258a3)
 - rebuild the avante engine (6ed921f)
 - rebuild the avante engine (e953a0f)
@@ -2372,6 +2373,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- include all merged release notes (e4b71b2)
 - add R-602 notes and keep the v0.4.0 heading (abfe2ee)
 - refresh the ledger digest in the embedded manifest (16fff85)
 - add R-603 notes and keep the v0.4.0 heading (cdf1452)
@@ -2511,4 +2513,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3265 commits scanned -->
+<!-- 3270 commits scanned -->
