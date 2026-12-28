@@ -446,6 +446,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (15a4bbb)
 - rebuild the avante engine (c90340c)
 - rebuild the avante engine (6889e9a)
 - rebuild the avante engine (f1bc98f)
@@ -1551,6 +1552,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-475 and take over stale lock (598d377)
 - record SimReady provenance and texture proof for R-579 (#170) (3cd52a4)
 - return R-473 to pending after native preflight (#169) (1826148)
 - queue source-bound Clipfarm trial-result evaluation (788ec41)
@@ -2426,4 +2428,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3154 commits scanned -->
+<!-- 3156 commits scanned -->
