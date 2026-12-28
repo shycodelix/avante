@@ -222,23 +222,30 @@ export function verify(out, root = ROOT) {
   for (const key of Object.keys(manifest.files)) {
     if (!expected.has(key) && /^(?:src|vendor|docs)\//.test(key)) faults.push(`${key} is in the manifest but no longer part of the copy`);
   }
+  const listed = new Set([...Object.keys(manifest.files), "embedded.manifest.json"]);
+  for (const path of walk(out)) {
+    if (!listed.has(path)) faults.push(`${path} is on disk but not in the manifest (extra file)`);
+  }
   return faults;
 }
 
-const args = process.argv.slice(2);
-const outFlag = args.indexOf("--out");
-const revFlag = args.indexOf("--revision");
-const out = outFlag >= 0 ? join(process.cwd(), args[outFlag + 1]) : join(ROOT, "packages/avante-embedded");
-const revision = revFlag >= 0 ? args[revFlag + 1] : process.env.AVANTE_REVISION || "unpinned";
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const args = process.argv.slice(2);
+  const outFlag = args.indexOf("--out");
+  const revFlag = args.indexOf("--revision");
+  const out = outFlag >= 0 ? join(process.cwd(), args[outFlag + 1]) : join(ROOT, "packages/avante-embedded");
+  const revision = revFlag >= 0 ? args[revFlag + 1] : process.env.AVANTE_REVISION || "unpinned";
 
-if (args.includes("--check")) {
-  const faults = verify(out);
-  if (faults.length) {
-    console.error(`build-embedded: ${faults.length} fault(s)\n  ${faults.join("\n  ")}`);
-    process.exit(1);
+  if (args.includes("--check")) {
+    const faults = verify(out);
+    if (faults.length) {
+      console.error(`build-embedded: ${faults.length} fault(s)\n  ${faults.join("\n  ")}`);
+      process.exit(1);
+    }
+    console.log(`build-embedded: ${out} matches the SDK source`);
+  } else {
+    const manifest = build({ out, revision });
+    console.log(`build-embedded: wrote ${out} at ${manifest.revision} (${Object.keys(manifest.files).length} files)`);
   }
-  console.log(`build-embedded: ${out} matches the SDK source`);
-} else {
-  const manifest = build({ out, revision });
-  console.log(`build-embedded: wrote ${out} at ${manifest.revision} (${Object.keys(manifest.files).length} files)`);
 }

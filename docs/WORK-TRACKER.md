@@ -1694,3 +1694,10 @@ Closed 2026-12-28T18:24Z (pass 99). Claim `ab82e81e7`; code `5239a5166`. Dist pa
 Claimed by buffy as `r602-desktop-pinned-bot-grouping-20261229` at 2026-12-28T18:37Z (pass 99). Scope: pinned bot/telegram sessions go in pinned, unpinned bots in bots, each once, rail order kept; no speed target.
 
 Closed 2026-12-28T18:43Z by buffy (pass 99). Claim `d5e395663`; code `a314e10c1` (embedded mirror rebuilt in merge `815d4ca83`). `groupSessions()` checks pinned first, then bot/telegram, then project, then chat. Fail-before 0/2; pass-after 2/2; related 7/7. Guards exit 0; tracker 0 faults; embedded check clean. Lines +2/-2 ava-desktop.js, +1/-1 package.json, +1/-1 test-parts, new test 67 lines; no speed target.
+
+
+## R-603 — Detect extra files in the embedded mirror (closed by buffy)
+
+Claimed by buffy as `r603-embedded-extra-files-20261229` at 2026-12-28T18:12Z (pass 99). Scope: embedded mirror `--check` detects files on disk that are not in the manifest; keep existing digest, missing and manifest-only checks unchanged; no speed target.
+
+Closed 2026-12-28T18:16Z (pass 99). Claim `cd7c0e997`; code `fcb68639f`. Extra files on disk are now a verify fault; fail-before 0/2, pass-after 2/2, related 10/10; guards 0; tracker 0 faults. Lines +22/-15 build-embedded, test +82, package +1/-1; no speed target.
