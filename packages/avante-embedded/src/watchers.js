@@ -25,6 +25,7 @@
 
 import { spawnSync } from "node:child_process";
 
+import { cronValid } from "./ai-cli.js";
 import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot, parseManila } from "./reminders.js";
 import { cutTextAt } from "./text-cut.js";
 
@@ -309,6 +310,11 @@ export function nextWatchFire(watcher, now = Date.now()) {
 /** Add a watcher: one line, its id, and the next fire for a schedule. */
 export function addWatcher(text, { kind, spec, prompt, filters = null, label = "", once = false, now = Date.now() } = {}) {
   const body = String(text ?? "");
+  if (kind === "schedule") {
+    const cron = String(spec ?? "").trim();
+    if (!/^\S+(?:\s+\S+){4}$/.test(cron)) throw new Error("watchers: a schedule is five cron fields");
+    if (!cronValid(cron)) throw new Error("watchers: a schedule must name a real minute");
+  }
   const top = watcherState(body).reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
   const id = `w-${String(top + 1).padStart(6, "0")}`;
   const line = renderWatcher({ kind, id, label: label || cutTextAt(String(prompt || ""), 60), prompt, spec, filters, once, created: manilaStamp(now) });
