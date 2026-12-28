@@ -1582,7 +1582,9 @@ Claim record. Take this as one eligible unclaimed non-Kanda row only after a fre
 
 Claimed by buffy as `r581-cron-valid-20261228` at 2026-12-28T13:46Z.
 
-## R-582 — Accept standard cron month and weekday names and Sunday as 7 (pending)
+## R-582 — Accept standard cron month and weekday names and Sunday as 7 (claimed; buffy r582-cron-names-20261228 2026-12-28T13:51Z)
+
+Claimed by buffy as `r582-cron-names-20261228` at 2026-12-28T13:51Z.
 
 Claim record. Take only as one eligible unclaimed non-Kanda row; preserve all other claims and Kanda ownership. Before the fix, prove fail-before in a focused local test: `cronValid("0 9 * * MON-FRI")` is false, `cronSets("0 9 * * MON-FRI")` is null, `cronMatches("0 9 * * 7", sunday)` is false and `nextCronSlot("30 8 * * MON-FRI", instant)` is 0. Change in `packages/avante-engine-sdk/src/ai-cli.js` (`cronFieldMatches`, month and weekday fields) and `packages/avante-engine-sdk/src/reminders.js` (`RANGES` and matcher use): resolve case-insensitive three-letter month names (JAN to DEC) and weekday names (SUN to SAT) before range, list and step evaluation, and treat weekday `7` as Sunday (`0`); keep field count, out-of-range values, numeric ranges and steps as they are. Proof: new `scripts/test-cron-names.mjs` wired into `package.json` and `scripts/test-parts.mjs` proves the pass-after cases, including `nextCronSlot("30 8 * * MON-FRI")` from Friday 09:00 Manila giving Monday 08:30 Manila, lists and steps with names, and `0 9 * * FOO` and `0 9 * * 8` still invalid; `scripts/test-bot.mjs` and `scripts/test-cron-slot-speed.mjs` stay green (median budget unchanged); update `docs/ava-reminders.md` and `docs/ava-watchers.md`; rebuild the embedded mirror; run `node scripts/build-embedded.mjs --check` and `node scripts/check-tracker.mjs`. No new dependency, no provider or secret, no workflow edit.
 
