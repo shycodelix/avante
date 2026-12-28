@@ -362,3 +362,11 @@ check: node scripts/check-licences.mjs --root . and node --test scripts/test-kan
 proof: Shy #111 5a620437232a030cf2c41bc50b584d848903a0a6. Run 52164268247 covered 89 assets and 28 entries. Source https://polyhaven.com/a/wood_floor
 status: verified
 license: MIT tests, Wood Floor by Dimitrios Savva (Poly Haven) CC0 1.0
+
+## k-0048
+module: packages/avante-engine-sdk/src/video-brief.js; scripts/ava-video.mjs; scripts/test-video-brief.mjs
+trap: Clipfarm trial-result evaluation is a review-only draft from owner-supplied observations, not a connector, forecast, causal result or verified analytics. Bind rows to the declared source-bound A/B variable, exact asset/cut, distinct observation/source IDs, equal elapsed windows, same creator/account/platform/format/audience and continuous matched distribution, with explicit comparable impressions and unique qualifying responses once per impression. Never use plays or missing counts as denominators. Predeclare median baseline from at least two own-creator observations, minimum impressions/lift and conservative Wilson non-overlap; zero baseline, incomplete, tied, uncertain or incomparable evidence yields inconclusive and no winner. Ordinary briefs stay unchanged; CLI writes no job, media, metrics, history or provider call.
+check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test-ava-lessons-verified.mjs fresh/cached retrieval and unrelated negative.
+proof: R-580 code commit; red-before new R-580 tests 6 fail of 55 -> pass-after 55/55 including SDK/embedded parity and actual offline CLI sentinel home unchanged; synthetic counts only, no live analytics.
+status: verified
+license: MIT original implementation and synthetic fixtures; no copied media or external data.

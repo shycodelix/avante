@@ -1181,3 +1181,222 @@ test("R-494 browser module graph keeps ordinary/launch/series briefs importable,
   }
 });
 
+function experimentMetric() {
+  return { name: "qualified-response", unit: "unique-qualifying-response", per: "comparable-impression", maxOncePerImpression: true };
+}
+function experimentDistribution() {
+  return { mode: "trial-only", changedAtHour: null, stableThroughWindow: true };
+}
+function experimentInput(overrides = {}) {
+  const base = briefInput();
+  const metric = experimentMetric();
+  const distribution = experimentDistribution();
+  const common = {
+    asset: base.media.asset, cut: { start: 20, end: 30 },
+    publishedOn: "2026-12-20", observedOn: "2026-12-21", windowHours: 24,
+    creator: "own-creator", account: "own-account", platform: "youtube", format: "shorts",
+    audience: "trial-non-followers", distribution, metric,
+  };
+  const obs = (variant, observationId, sourceId, numerator, impressions, plays) => ({
+    ...common, observationId, sourceId, variant, numerator, impressions, plays,
+  });
+  const baseline = (observationId, sourceId, asset, numerator, impressions) => ({
+    ...common, observationId, sourceId, asset, cut: { start: 0, end: 10 },
+    publishedOn: "2026-12-10", observedOn: "2026-12-11", numerator, impressions,
+  });
+  return {
+    id: "exp-580", variable: "overlayText", evaluatedOn: "2026-12-28",
+    minimumImpressions: 10000, minimumLift: 0.1, baselineEstimator: "median",
+    uncertainty: "wilson-95-nonoverlap", metric,
+    observations: [
+      obs("A", "obs-a", "src-a", 2400, 20000, 13000),
+      obs("B", "obs-b", "src-b", 3200, 20000, 8900),
+    ],
+    baseline: [
+      baseline("base-1", "src-base-1", "fixture://baseline-one.mp4", 1000, 10000),
+      baseline("base-2", "src-base-2", "fixture://baseline-two.mp4", 1400, 10000),
+    ],
+    ...overrides,
+  };
+}
+const experimentModules = ["../packages/avante-engine-sdk/src/video-brief.js", "../packages/avante-embedded/src/video-brief.js"];
+
+for (const path of experimentModules) {
+  test(`R-580 ${path}: complete high-evidence A/B yields one reproducible descriptive recommendation`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const input = briefInput({ experiment: experimentInput() }), snapshot = JSON.stringify(input);
+    const draft = buildCreatorBrief(input);
+    assert.equal(JSON.stringify(input), snapshot, "evaluation must not mutate supplied evidence");
+    const ev = draft.experimentEvaluation;
+    assert.equal(ev.kind, "trial-evaluation");
+    assert.equal(ev.experimentId, "exp-580");
+    assert.equal(ev.declaredVariable, "overlayText");
+    assert.equal(ev.variable, "overlayText");
+    assert.equal(ev.decision, "recommendation");
+    assert.equal(ev.ranked, true);
+    assert.equal(ev.winner, "B", "B has higher supplied rate despite fewer plays");
+    assert.deepEqual(ev.ranking, ["B", "A"]);
+    assert.equal(ev.recommendation.variant, "B");
+    assert.equal(ev.recommendation.status, "provisional-descriptive-recommendation");
+    assert.equal(ev.recommendation.causalClaim, false);
+    assert.equal(ev.baseline.estimator, "median");
+    assert.ok(Math.abs(ev.baseline.rate - 0.12) < 1e-12, "median of 10% and 14% baseline rates");
+    assert.deepEqual(ev.baseline.observations.map((row) => row.observationId), ["base-1", "base-2"]);
+    const a = ev.comparison.find((row) => row.variant === "A");
+    const b = ev.comparison.find((row) => row.variant === "B");
+    assert.equal(a.numerator, 2400); assert.equal(a.impressions, 20000); assert.equal(a.plays, 13000);
+    assert.equal(b.numerator, 3200); assert.equal(b.impressions, 20000); assert.equal(b.plays, 8900);
+    assert.ok(Math.abs(a.rate - 0.12) < 1e-12);
+    assert.ok(Math.abs(a.normalizedLift) < 1e-12);
+    assert.ok(Math.abs(b.rate - 0.16) < 1e-12);
+    assert.ok(Math.abs(b.normalizedLift - 1 / 3) < 1e-9);
+    assert.ok(b.interval95.low > a.interval95.high, "conservative intervals separate B from A");
+    assert.ok(a.interval95.low >= 0 && b.interval95.high <= 1);
+    assert.equal(ev.limitations.length > 0, true);
+    assert.equal(ev.learningLogDraft.status, "draft-only-private");
+    assert.equal(ev.learningLogDraft.private, true);
+    assert.equal(ev.learningLogDraft.causalClaim, false);
+    assert.equal(ev.learningLogDraft.published, false);
+    assert.match(ev.learningLogDraft.finding, /B/);
+    assert.deepEqual(ev.predictions, []);
+    assert.equal(ev.queueEntries + ev.dms, 0);
+    assert.equal(ev.rendered || ev.uploaded || ev.posted || ev.published || ev.metricsWritten, false);
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.abHypotheses[0].launched, false);
+    assert.equal(draft.abHypotheses[0].winner, null, "editorial hypothesis stays unlaunched");
+    assert.equal(draft.exportPath, null);
+    const reordered = experimentInput();
+    reordered.observations.reverse(); reordered.baseline.reverse();
+    assert.deepEqual(buildCreatorBrief(briefInput({ experiment: reordered })), draft, "reorder invariance");
+  });
+
+  test(`R-580 ${path}: missing, incomparable, uncertain or invalid evidence never ranks or wins`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const cases = [
+      ["missing impressions retaining plays", (x) => { delete x.observations[0].impressions; x.observations[0].shares = 40; x.observations[0].dashboardPercent = 12; }, /impressions|invalid-row/],
+      ["zero impressions", (x) => { x.observations[0].impressions = 0; }, /impressions/],
+      ["small impressions", (x) => { x.observations[0].impressions = 9000; x.observations[0].numerator = 1080; }, /insufficient-impressions/],
+      ["zero baseline", (x) => { x.baseline.forEach((row) => { row.numerator = 0; }); }, /zero-baseline/],
+      ["incompatible numerator semantics", (x) => { x.observations[1].metric.unit = "plays"; }, /metric/],
+      ["not unique once per impression", (x) => { x.observations[0].metric.maxOncePerImpression = false; }, /metric/],
+      ["numerator over impressions", (x) => { x.observations[0].numerator = 20001; }, /numerator/],
+      ["negative numerator", (x) => { x.observations[0].numerator = -1; }, /numerator/],
+      ["non-safe count", (x) => { x.observations[0].impressions = Number.MAX_SAFE_INTEGER + 1; }, /impressions/],
+      ["baseline another creator", (x) => { x.baseline[0].creator = "other-creator"; }, /scope/],
+      ["cross-platform", (x) => { x.observations[1].platform = "instagram"; }, /scope/],
+      ["audience mismatch", (x) => { x.observations[1].audience = "followers"; }, /scope/],
+      ["B opened to followers at hour 10", (x) => { x.observations[1].distribution = { mode: "trial-only", changedAtHour: 10, stableThroughWindow: false }; }, /distribution|comparable/],
+      ["unknown graduation state", (x) => { x.observations[1].distribution = { mode: "unknown", changedAtHour: null, stableThroughWindow: false }; }, /distribution|comparable/],
+      ["share_to_feed false is not trial-only", (x) => { x.observations[1].shareToFeed = false; delete x.observations[1].distribution; }, /distribution|invalid-row/],
+      ["unequal windows", (x) => { x.observations[1].windowHours = 48; }, /window/],
+      ["incomplete stale window", (x) => { x.observations[0].observedOn = "2026-12-20"; }, /window-incomplete/],
+      ["future window", (x) => { x.observations[0].publishedOn = "2026-12-29"; x.observations[0].observedOn = "2026-12-30"; }, /window-future/],
+      ["duplicate observation id", (x) => { x.observations[1].observationId = "obs-a"; }, /duplicate/],
+      ["duplicate source record", (x) => { x.baseline[0].sourceId = "src-b"; }, /duplicate/],
+      ["wrong variant", (x) => { x.observations[1].variant = "C"; }, /variant/],
+      ["wrong cut", (x) => { x.observations[0].cut = { start: 20, end: 24 }; }, /binding|cut/],
+      ["wrong asset", (x) => { x.observations[0].asset = "fixture://other.mp4"; }, /binding|asset/],
+      ["unapproved variable", (x) => { x.variable = "music"; }, /variable/],
+      ["incomplete cohort", (x) => { x.observations = [x.observations[0]]; }, /cohort|incomplete/],
+      ["tie", (x) => { x.observations[1].numerator = 2400; }, /tie/],
+      ["low-evidence overlap", (x) => {
+        x.minimumImpressions = 1000;
+        x.observations[0].impressions = 1000; x.observations[0].numerator = 120;
+        x.observations[1].impressions = 1000; x.observations[1].numerator = 150;
+        x.baseline = x.baseline.map((row) => ({ ...row, impressions: 1000, numerator: 100 }));
+      }, /uncertain/],
+      ["below minimum effect", (x) => { x.minimumLift = 0.5; }, /below-minimum-effect/],
+      ["missing baseline", (x) => { x.baseline = [x.baseline[0]]; }, /baseline/],
+      ["unknown experiment field", (x) => { x.music = "unapproved"; }, /field/],
+    ];
+    for (const [label, change, expected] of cases) {
+      const experiment = experimentInput(); change(experiment);
+      const draft = buildCreatorBrief(briefInput({ experiment }));
+      const ev = draft.experimentEvaluation;
+      assert.equal(ev.decision, "inconclusive", label);
+      assert.equal(ev.ranked, false, label);
+      assert.equal(ev.winner, null, label);
+      assert.equal(ev.recommendation, null, label);
+      assert.deepEqual(ev.ranking, [], label);
+      assert.ok(ev.reasons.some((reason) => expected.test(reason)), `${label}: ${ev.reasons.join(",")}`);
+      assert.equal(ev.learningLogDraft.private, true, label);
+      assert.equal(ev.learningLogDraft.causalClaim, false, label);
+      assert.equal(draft.status, "draft", label);
+      if (label === "missing impressions retaining plays") {
+        const a = ev.comparison.find((row) => row.variant === "A");
+        assert.equal(a.impressions, null, "no inferred denominator");
+        assert.equal(a.rate, null, "no invented rate");
+        assert.equal(a.plays, 13000);
+      }
+    }
+    const noHypothesis = buildCreatorBrief(briefInput({ topic: "lighting", experiment: experimentInput() }));
+    assert.equal(noHypothesis.experimentEvaluation.winner, null);
+    assert.equal(noHypothesis.experimentEvaluation.ranked, false);
+    assert.ok(noHypothesis.experimentEvaluation.reasons.some((reason) => /hypothesis|variable/.test(reason)));
+  });
+}
+
+test("R-580 ordinary brief has no calibrated recommendation; SDK/embedded evaluation matches", async () => {
+  const [sdk, embedded] = await Promise.all(experimentModules.map((path) => import(path)));
+  for (const mod of [sdk, embedded]) {
+    const plain = mod.buildCreatorBrief(briefInput());
+    assert.equal(Object.hasOwn(plain, "experimentEvaluation"), false);
+    assert.equal(plain.abHypotheses[0].winner, null);
+  }
+  const input = briefInput({ experiment: experimentInput() });
+  const sdkDraft = sdk.buildCreatorBrief(input), embeddedDraft = embedded.buildCreatorBrief(input);
+  assert.equal(sdkDraft.experimentEvaluation.kind, "trial-evaluation");
+  assert.deepEqual(sdkDraft, embeddedDraft);
+});
+
+test("R-580 actual CLI evaluates supplied synthetic observations with zero execution or persistent changes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "r580-experiment-"));
+  const home = join(dir, "home"), source = join(dir, "own-source.mp4"), briefFile = join(dir, "brief.json");
+  const marker = join(dir, "clipfarm-ran");
+  const sentinelBin = join(dir, "sentinel-clipfarm");
+  mkdirSync(home); mkdirSync(join(home, "work")); mkdirSync(join(home, "out"));
+  writeFileSync(source, "original synthetic descriptor bytes; not real media");
+  writeFileSync(sentinelBin, `#!/bin/sh\ntouch ${JSON.stringify(marker)}\nexit 99\n`);
+  const digest = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+  const sentinels = {
+    jobs: join(home, "jobs.json"), metrics: join(home, "metrics.jsonl"),
+    history: join(home, "plan-history.json"), work: join(home, "work", "sentinel"), out: join(home, "out", "sentinel"),
+  };
+  writeFileSync(sentinels.jobs, JSON.stringify({ jobs: [{ id: "sentinel-queued", status: "queued" }] }));
+  writeFileSync(sentinels.metrics, "{\"sentinel\":true}\n");
+  writeFileSync(sentinels.history, JSON.stringify({ version: 1, undo: [], sentinel: "unchanged" }));
+  writeFileSync(sentinels.work, "sentinel work bytes"); writeFileSync(sentinels.out, "sentinel output bytes");
+  const input = briefInput({ media: { asset: source }, thumbnail: { asset: source, sourceTime: 22.5, timeAxis: "source" },
+    experiment: experimentInput({ observations: experimentInput().observations.map((row) => ({ ...row, asset: source })) }) });
+  writeFileSync(briefFile, JSON.stringify(input));
+  const files = [source, briefFile, ...Object.values(sentinels)];
+  const before = files.map(digest);
+  const listing = readdirSync(home).sort();
+  const run = (payload) => {
+    writeFileSync(briefFile, JSON.stringify(payload));
+    return spawnSync(process.execPath, ["scripts/ava-video.mjs", "brief", briefFile], {
+      encoding: "utf8", env: { ...process.env, AVANTE_VIDEO_HOME: home, CLIPFARM_BIN: sentinelBin },
+    });
+  };
+  const good = run(input);
+  assert.equal(good.status, 0, good.stderr);
+  const draft = JSON.parse(good.stdout);
+  assert.equal(draft.status, "draft");
+  assert.equal(draft.experimentEvaluation.decision, "recommendation");
+  assert.equal(draft.experimentEvaluation.winner, "B");
+  const opened = experimentInput();
+  opened.observations = opened.observations.map((row, index) => index === 1
+    ? { ...row, asset: source, distribution: { mode: "trial-only", changedAtHour: 10, stableThroughWindow: false } }
+    : { ...row, asset: source });
+  const denied = run(briefInput({ media: { asset: source }, thumbnail: { asset: source, sourceTime: 22.5, timeAxis: "source" }, experiment: opened }));
+  assert.equal(denied.status, 0, denied.stderr);
+  const noWinner = JSON.parse(denied.stdout).experimentEvaluation;
+  assert.equal(noWinner.decision, "inconclusive");
+  assert.equal(noWinner.winner, null);
+  assert.deepEqual(noWinner.ranking, []);
+  assert.equal(existsSync(marker), false, "clipfarm sentinel never ran");
+  assert.deepEqual(readdirSync(home).sort(), listing);
+  assert.deepEqual(Object.values(sentinels).map(digest), before.slice(2));
+  assert.equal(digest(source), before[0]);
+});
+

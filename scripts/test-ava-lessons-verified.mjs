@@ -379,6 +379,22 @@ test("R-494: actual local Ava retrieves precise speech-lock draft evidence, not 
 });
 
 
+test("R-580: actual local Ava retrieves bounded Clipfarm trial-result evaluation evidence, not unrelated", (t) => {
+  const { run } = indexedLessonCli(t);
+  const id = "knowledge/LESSONS.md#k-0048";
+  for (const flags of [["--fresh"], []]) {
+    const answer = JSON.parse(run("ask", "Clipfarm trial-result evaluation supplied impressions baseline median Wilson uncertainty no winner", "--json", ...flags));
+    assert.equal(answer.cached, flags.length === 0);
+    const receipt = answer.sources.find((hit) => hit.source === id);
+    assert.ok(receipt, "missing trial-result evaluation receipt");
+    assert.equal(receipt.verification, "verified");
+    assert.match(answer.reply, /review-only draft/i);
+    assert.match(answer.reply, /owner-supplied observations/i);
+    const unrelated = JSON.parse(run("search", "sourdough bread recipe", "--json", ...flags));
+    assert.equal(unrelated.hits.some((hit) => hit.source === id), false);
+  }
+});
+
 test("R-577: FreeAI project reference is vetted evidence and not a provider activation", () => {
   const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
   const entries = parseLessons(lessonsText);
