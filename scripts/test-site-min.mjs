@@ -34,7 +34,7 @@ test("site-min builds, and imports only package entry points", () => {
   for (const spec of imports) {
     // Every import is a package entry point under packages/, never a raw
     // internal of the Rust crate or a second copy of a package.
-    assert.match(spec, /^\.\.\/\.\.\/packages\/(avante-[a-z-]+)\/src\//, `not a package entry point: ${spec}`);
+    assert.match(spec, /^\.\.\/\.\.\/\.\.\/packages\/(avante-[a-z-]+)\/src\//, `not a package entry point: ${spec}`);
     assert.doesNotMatch(spec, /crates\//, `raw engine internal imported: ${spec}`);
   }
   const packages = new Set(imports.map((s) => s.match(/packages\/(avante-[a-z-]+)\//)[1]));
