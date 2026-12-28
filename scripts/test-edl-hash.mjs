@@ -39,7 +39,8 @@ test("R-585 JSON plan diffs and history match the adapter's stable key order", (
   const before = { schema: "edit-plan-v1", shots: [{ startS: 0, endS: 2, z: 1, a: 2 }], title: "x" };
   const after = { schema: "edit-plan-v1", shots: [{ startS: 0, endS: 3, z: 1, a: 2 }], title: "x" };
   const diff = diffPlans(before, after);
-  assert.equal(diff.changed, true);
+  assert.equal(diff.hasChanges, true);
+  assert.equal(diff.ok, true);
   assert.ok(diff.lines.length > 0);
   const history = createEdlHistory({ initial: before });
   const edited = history.edit("trim", (draft) => { draft.shots[0].endS = 3; });
