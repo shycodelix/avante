@@ -73,6 +73,10 @@ node scripts/ava-chat.mjs --list [--all]
 An archived chat is out of `--list` unless `--all`, and its journal is still on
 disk and still readable. Archiving hides a chat; it does not delete a word.
 
+A rename, archive or restore needs an existing chat: an unknown name is refused
+with `no such chat` and nothing is written. Renaming to the current title also
+writes nothing, and every accepted change is one appended line.
+
 ## Handoff between workspots
 
 `packages/avante-engine-sdk/src/workspots.js` is the machine handoff for one
