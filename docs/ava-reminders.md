@@ -30,7 +30,10 @@ and one text.
   name at least one real value: a wrong field count (`0 9 * *`), an impossible
   minute (`99 9 * * *`), hour (`0 24 * * *`), day (`0 9 32 1 *`) or month
   (`0 9 1 13 *`) is refused with `reminders: a repeat is five cron fields` or
-  `reminders: a repeat must name a real minute`. The journal stays byte for
+  `reminders: a repeat must name a real minute`. Month names `JAN` to `DEC`
+  and weekday names `SUN` to `SAT` (any letter case) work in single values,
+  lists, ranges and steps, and weekday `7` means Sunday. Unknown names and
+  out-of-range numbers stay refused. The journal stays byte for
   byte unchanged and no journal file is created; `--add` and `--edit` print
   `ava-remind: …` and exit 1, and Telegram `/remind every …` and
   `/remind edit … repeat …` reply with the same error and no change.

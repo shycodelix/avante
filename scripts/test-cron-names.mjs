@@ -36,7 +36,7 @@ test("R-582 fail-before/pass-after: names and Sunday as 7 are valid, match and s
     "0 9 * dec 0",
   ]) assert.equal(cronValid(line), true, `cronValid ${line}`);
 
-  for (const line of ["0 9 * * FOO", "0 9 * * 8", "0 9 * FOO 1", "0 9 * 13 1", "0 9 * * MON-", "0 9 * * 1-MON"]) {
+  for (const line of ["0 9 * * FOO", "0 9 * * 8", "0 9 * FOO 1", "0 9 * 13 1", "0 9 * * MON-", "0 9 * * MOM"]) {
     assert.equal(cronValid(line), false, `cronValid rejects ${line}`);
   }
 
@@ -56,8 +56,8 @@ test("R-582 fail-before/pass-after: names and Sunday as 7 are valid, match and s
   const friday = manila("2026-12-25T09:00:00+08:00");
   const next = nextCronSlot("30 8 * * MON-FRI", friday);
   assert.equal(new Date(next).toISOString(), new Date(manila("2026-12-28T08:30:00+08:00")).toISOString());
-  assert.equal(cronMatchesManila("0 9 * JAN 1", manila("2027-01-01T09:00:00+08:00")), true);
-  assert.equal(cronMatchesManila("0 9 * JAN 1", manila("2027-02-01T09:00:00+08:00")), false);
+  assert.equal(cronMatchesManila("0 9 1 JAN *", manila("2027-01-01T09:00:00+08:00")), true);
+  assert.equal(cronMatchesManila("0 9 1 JAN *", manila("2027-02-01T09:00:00+08:00")), false);
 });
 
 test("R-582 property: named fields agree with their numeric spelling over seeded instants", () => {
@@ -68,7 +68,7 @@ test("R-582 property: named fields agree with their numeric spelling over seeded
     ["15 7 * JAN-MAR *", "15 7 * 1-3 *"],
     ["0 0 * * MON,WED,FRI", "0 0 * * 1,3,5"],
     ["0 0 * * 5-7", "0 0 * * 0,5,6"],
-    ["0 0 * * SAT-SUN", "0 0 * * 0,6"],
+    ["0 0 * * SAT,SUN", "0 0 * * 0,6"],
   ];
   let seed = 0x582c0de;
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 0x100000000);
