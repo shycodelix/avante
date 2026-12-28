@@ -2,10 +2,12 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
+- evaluate source-bound creator trial results (R-580) (37e3e8d)
+- record Blender Skills reference and offline asset receipt for R-579 (658cb49)
 - add offline FreeAI reference evidence (#158) (268430f)
 - absorb MIT strip-comments and replace comment strippers (a1f35ce)
 - absorb MIT p-map and replace hand-written mapPool (09aba8d)
@@ -446,6 +448,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4056dcf)
+- rebuild the avante engine for R-579 closure (7d40798)
 - rebuild the avante engine (1104037)
 - rebuild the avante engine (f36f556)
 - rebuild the avante engine (15a4bbb)
@@ -1555,8 +1559,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - claim R-471 for truthful run continuity UI (d3f99f3)
+- close R-579 Blender Skills reference and offline asset receipt (a1cec45)
+- close R-580 by buffy (4048d15)
+- claim R-580 by buffy (774ec34)
+- claim R-579 Blender skills asset receipt (99ea180)
 - close R-475 with actual route proof (d617b90)
+- claim R-580 by buffy (c31c7ff)
 - claim R-475 and take over stale lock (598d377)
+- claim R-579 Blender skills asset receipt (f288afb)
 - record SimReady provenance and texture proof for R-579 (#170) (3cd52a4)
 - return R-473 to pending after native preflight (#169) (1826148)
 - queue source-bound Clipfarm trial-result evaluation (788ec41)
@@ -2432,4 +2442,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3160 commits scanned -->
+<!-- 3174 commits scanned -->
