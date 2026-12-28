@@ -1703,3 +1703,10 @@ Closed 2026-12-28T18:43Z by buffy (pass 99). Claim `d5e395663`; code `a314e10c1`
 Claimed by buffy as `r603-embedded-extra-files-20261229` at 2026-12-28T18:12Z (pass 99). Scope: embedded mirror `--check` detects files on disk that are not in the manifest; keep existing digest, missing and manifest-only checks unchanged; no speed target.
 
 Closed 2026-12-28T18:16Z (pass 99). Claim `cd7c0e997`; code `fcb68639f`. Extra files on disk are now a verify fault; fail-before 0/2, pass-after 2/2, related 10/10; guards 0; tracker 0 faults. Lines +22/-15 build-embedded, test +82, package +1/-1; no speed target.
+
+
+## R-604 — Run the R602 and R603 regressions in integrated CI and restore R602 ledger evidence (pending)
+
+Intake only, not claimed. Independent audit at `e4f639d57bb1`: actual inert test-parts argument inventory contains neither R602's desktop pinned-bot suite nor R603's embedded-extra suite, though check:policy mentions both; the R602 ledger row splits into nine cells, truncates proof and displaces Needs despite zero current tracker faults. The existing feature source behavior has independent synthetic red/green support, not integrated test proof.
+
+Take only after a fresh read of all three canonical documents and a durable eligible claim. Change only the actual runner registration and its wiring guard, a targeted tracker row regression, and the malformed R602 row with historical status, owner, SHA, date, proof and Needs preserved; mirror normal derived documents. Fail-before must show the actual missing argv registrations and row defect. Pass-after must run exactly one registration each, validate each omitted-registration counterexample and keep unrelated runner order and legacy rows. Run both real regression suites 2/2 each plus existing related desktop/embedded tests, guard and tracker checks, byte-identical mirror/digest, exact PR and integrated CI named tests. No source-feature rewrite, new provider, deployment, paid tools, other ownership changes or speed target.
