@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- show truthful run continuity and handoff state (597baad)
 - record Blender Skills reference and offline asset receipt for R-579 (658cb49)
 - add offline FreeAI reference evidence (#158) (268430f)
 - absorb MIT strip-comments and replace comment strippers (a1f35ce)
@@ -447,6 +448,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6966beb)
 - rebuild the avante engine (4056dcf)
 - rebuild the avante engine for R-579 closure (7d40798)
 - rebuild the avante engine (1104037)
@@ -1557,6 +1559,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-471 local UI and mark hosted parts waiting on Andy (4bdf945)
 - claim R-584 history query case matching (35b72ed)
 - claim R-471 for truthful run continuity UI (d3f99f3)
 - close R-579 Blender Skills reference and offline asset receipt (a1cec45)
@@ -2439,4 +2442,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3169 commits scanned -->
+<!-- 3172 commits scanned -->
