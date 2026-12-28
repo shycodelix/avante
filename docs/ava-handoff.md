@@ -48,9 +48,17 @@ Slack tokens, JWTs, AWS keys, `NAME=value` secrets and `token: value` pairs beco
 node scripts/ava-handoff.mjs --make <chat> [--goal "…"] [--out path]
 node scripts/ava-handoff.mjs --check [path]      no path: newest per chat
 node scripts/ava-handoff.mjs --list
-node scripts/ava-handoff.mjs --prune --keep 5    newest 5 per chat, prints what went
+node scripts/ava-handoff.mjs --prune --keep 5 [--root dir]    newest 5 full handoffs and newest 5 plans per chat, prints what went
 node scripts/ava-handoff.mjs "/handoff <goal>"   the Telegram text
 ```
+
+`--prune --keep N` prunes full handoffs and plans **separately per chat**: it
+keeps the newest `N` of each kind and deletes the older files, printing each
+deleted path and `ava-handoff: <n> deleted, <keep> kept per chat for handoffs and
+plans`. Plans never reduce full handoff retention, and a chat with `N` or fewer
+of a kind is left untouched. `--root <dir>` points a prune at another store,
+which the test uses with a temporary folder. `pruneHandoffs(root, keep)` is
+exported and returns `{ removed, keep, deleted }`.
 
 `/handoff` writes the document and replies with the path and the first line of the
 goal. **No file is sent over Telegram in this pass.**
