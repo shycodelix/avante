@@ -227,8 +227,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
 - prune handoff plans separately per chat (R-589) (#182) (77560c8)
-- route Telegram feed commands to the feed journal (R-588) (670a718)
 - validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
 - refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
 - refuse cron lines that name no real minute (#178) (6356451)
@@ -1577,8 +1577,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-588 telegram feed by buffy (4b2581e)
-- claim R-588 telegram feed by buffy (16564cc)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2339,7 +2337,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
-- add R-588 notes and keep the v0.4.0 heading (3300675)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2476,4 +2473,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3207 commits scanned -->
+<!-- 3203 commits scanned -->
