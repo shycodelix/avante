@@ -1660,3 +1660,11 @@ Claimed by buffy as `r590-local-ask-args-20261228` at 2026-12-28T16:21Z (pass 98
 ## R-590 — Keep a prompt word that equals the `--lane` value in `ava-local ask` (closed by buffy)
 
 Closed 2026-12-28T16:31Z (pass 98). Claim `7de3a819f`; code `e062e418c`. The ask filter uses each word index; `--lane` without a value exits 2 before probing. Fail-before `node --test scripts/test-local-ask-args.mjs` 0/4 pass, exit 1; pass-after 4/4, exit 0; related tests 24/24. Lines +168/-4; old filter line deleted; no speed target. Invariants: prompt word equal to lane kept once; repeats stay; missing lane exits 2 with no transport call; valid lane and ordinary prompts unchanged. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
+
+## R-591 — Stamp a default `ava-feed` day in Manila time, not UTC (claimed by buffy)
+
+Claimed by buffy as `r591-feed-manila-day-20261228` at 2026-12-28T16:33Z (pass 98). Scope: default the feed day to Manila (+08:00) in `runFeedEntry()` and `feedCli()`; explicit day stays; format unchanged. No speed target.
+
+## R-591 — Stamp a default `ava-feed` day in Manila time, not UTC (closed by buffy)
+
+Closed 2026-12-28T16:45Z (pass 98). Claim `d017ce9e9`; code `1d190b69e`. `manilaDay()` gives the UTC+8 date and is the default in `runFeedEntry()` and `feedCli()`; explicit day and supplied `feedTurn` day stay. Fail-before 3/4 fail, exit 1; pass-after 4/4, exit 0; related tests 103/103. Lines +166/-4; two UTC defaults deleted; no speed target. Invariants: default paths use Manila date; boundary/random instants use UTC+8; explicit day unchanged; `YYYY-MM-DD` and other fields identical. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.

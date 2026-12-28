@@ -63,6 +63,14 @@ function separator(argv) {
   return out;
 }
 
+const pad2 = (n) => String(n).padStart(2, "0");
+
+/** The Manila calendar date (UTC+8, no DST) as YYYY-MM-DD, never the machine TZ. */
+export function manilaDay(nowMs = Date.now()) {
+  const d = new Date(Number(nowMs) + 8 * 60 * 60 * 1000);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
 /** One feed turn for any surface; reads the rules file every time. */
 export function runFeedEntry({ root = ROOT, surface = "cli", text = "", day = "", who = "", secrets = [], input = {} } = {}) {
   const ctx = readEntryContext(root, surface);
@@ -73,7 +81,7 @@ export function runFeedEntry({ root = ROOT, surface = "cli", text = "", day = ""
     text,
     journal,
     lessons: lessonsJournal,
-    day: day || new Date().toISOString().slice(0, 10),
+    day: day || manilaDay(),
     who,
     secrets,
     rulesText: ctx.rulesText,
@@ -97,7 +105,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     stderr(`ava-feed: unknown surface ${surface}; try ${FEED_SURFACES.join(", ")}`);
     return 2;
   }
-  const day = flag(argv, "day", new Date().toISOString().slice(0, 10));
+  const day = flag(argv, "day", manilaDay());
   const who = flag(argv, "who", "");
   const verb = separator(argv)[0] || "";
   const rest = separator(argv).slice(1);
