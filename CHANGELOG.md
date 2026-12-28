@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- accept month and weekday names and Sunday as 7 (R-582) (6dc390f)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
 - prune handoff plans separately per chat (R-589) (#182) (77560c8)
 - validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
@@ -456,6 +457,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (de66598)
 - rebuild the avante engine (fe708e0)
 - rebuild the avante engine (24358cc)
 - rebuild the avante engine (578aaf7)
@@ -1577,6 +1579,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-582 closure and restore ledger columns (10dd1fc)
+- close R-582 cron names by buffy (1b4df82)
+- reclaim R-582 cron names by buffy (e6d10dc)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2337,6 +2342,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add R-582 notes and keep the v0.4.0 heading (7b2a71a)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2473,4 +2479,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3203 commits scanned -->
+<!-- 3209 commits scanned -->
