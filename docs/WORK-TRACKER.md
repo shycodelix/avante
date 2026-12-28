@@ -1641,3 +1641,7 @@ Claim record. After current integrated release gate and fresh canonical owner ch
 ## R-588 — Route Telegram `/feed`, `/learn` and `/note` messages to the feed journal (claimed by buffy)
 
 Claimed by buffy as `r588-telegram-feed-20261228` at 2026-12-28T16:09Z (pass 98). Scope: exported `feedCommandReply` wrapper around `runFeedEntry` for Telegram; bot loop sends the scrubbed reply before the generic turn; `/feed` list, `/note`, `/learn` write one feed line with surface telegram; unrelated text untouched. No speed target.
+
+## R-588 — Route Telegram `/feed`, `/learn` and `/note` messages to the feed journal (closed by buffy)
+
+Closed 2026-12-28T16:18Z (pass 98). Claim `16564cc20`; code `670a7180d`. `feedCommandReply` routes `/feed`, `/learn` and `/note` through `runFeedEntry` with surface telegram and returns null otherwise; the bot loop sends the scrubbed reply before the generic turn. Fail-before `node --test scripts/test-telegram-bot-feed.mjs` 0/4 pass, exit 1; pass-after 4/4, exit 0; related tests 66/66. Lines +212/-2; no deleted code; no speed target. Invariants: one Telegram feed line per command; `/feed list` reads without writing; secrets redacted; unrelated text returns null and writes nothing; loop makes no model call. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
