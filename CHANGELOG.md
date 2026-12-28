@@ -467,6 +467,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0f593ad)
 - rebuild the avante engine (92010ab)
 - rebuild the avante engine (179dcfa)
 - rebuild the avante engine (e5258a3)
@@ -1602,6 +1603,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record live R-466 service proof and release Codex lock (e454d2f)
 - close R-602 desktop pinned-bot grouping by buffy (eab4d13)
 - claim R-602 desktop pinned-bot grouping by buffy (d5e3956)
 - close R-603 embedded extra-file detection by buffy (64c0238)
@@ -2515,4 +2517,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3272 commits scanned -->
+<!-- 3274 commits scanned -->
