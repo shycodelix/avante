@@ -2341,6 +2341,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add merged R-588 release note (16152bf)
 - add R-590 notes and keep the v0.4.0 heading (34c0a71)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
@@ -2478,4 +2479,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3209 commits scanned -->
+<!-- 3210 commits scanned -->
