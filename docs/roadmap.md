@@ -3146,3 +3146,9 @@ Claimed by buffy as `r600-site-min-dist-path-20261229` at 2026-12-28T18:19Z (pas
 Real gap: the build copies `index.html` unchanged to `examples/site-min/dist/index.html`; its `../../packages/...` imports resolve to `examples/packages/...`, which does not exist, so the built page cannot load any engine package. Change: rewrite `../../packages/` to `../../../packages/` in the dist copy only. Proof: fail-before the built reference check fails; pass-after all references resolve; property over every reference. No paid tools, no workflow edits, no site pin or Codex dispatch.
 
 Closed 2026-12-28T18:24Z by buffy (pass 99). Claim `ab82e81e7`; code `5239a5166`. `build.mjs` now rewrites `../../packages/` to `../../../packages/` in the dist copy only; the source page is unchanged. Fail-before 0/2; pass-after 2/2; related 10/10. Guards exit 0; tracker 0 faults; embedded check clean. Lines +4/-2 build.mjs, test +24/-2, docs +1/-1; no speed target. Invariants: every source package reference resolves from examples/site-min; every built reference resolves from dist/; all four core packages remain referenced.
+
+## R-602 — Group pinned desktop bot and telegram sessions under PINNED (claimed by buffy)
+
+Claimed by buffy as `r602-desktop-pinned-bot-grouping-20261229` at 2026-12-28T18:37Z (pass 99). Scope: in `packages/avante-engine-sdk/src/ava-desktop.js`, `groupSessions()` checks pinned before kind so a pinned bot or telegram row lands in `pinned`; keep unpinned bots in `bots`, projects in `projects`; each session appears once; rail order unchanged. No speed target.
+
+Real gap: the bots/telegram branch runs before the pinned branch, so pinned bot sessions are placed in `bots` and `pinned` misses them. Change: move `if (session.pinned)` first. Proof: new `scripts/test-desktop-pinned-bots.mjs` fails before; pass-after; seeded property over 32 sessions. No paid tools, no workflow edits, no site pin or Codex dispatch.
