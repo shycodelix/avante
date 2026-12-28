@@ -463,6 +463,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fe940fb)
 - rebuild the avante engine (53d5143)
 - rebuild the avante engine (07bef56)
 - rebuild the avante engine (ee55c74)
@@ -1592,6 +1593,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-593 by hosanna (a30e12d)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2360,6 +2362,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh the ledger digest in the embedded manifest (16fff85)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2496,4 +2499,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3237 commits scanned -->
+<!-- 3246 commits scanned -->
