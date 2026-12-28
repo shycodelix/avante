@@ -29,18 +29,17 @@ Buffy/Freebuff and Hosanna/ChatGPT share `ROADMAP_LEDGER.md` and this tracker. B
 
 ## Kanda work temporarily assigned to Claude (2026-12-25)
 
-ItsmeAlei told Claude (Claude Code) on 2026-12-25 to take all Kanda development tasks for the meantime. Until that is changed here, these open rows are for Claude: R-165, R-393 to R-398, R-464, R-465, R-466, R-473, R-477, R-480, R-482, R-484, R-489, R-491, R-492, R-493 and R-495.
+ItsmeAlei told Claude (Claude Code) on 2026-12-25 to take Kanda development tasks for the meantime. That original reservation covered R-165, R-393 to R-398, R-464, R-465, R-466, R-473, R-477, R-480, R-482, R-484, R-489, R-491, R-492, R-493 and R-495; actual current eligibility follows the live ledger and the explicit updates below, not this historical list.
+Andy’s Dec 28 16:26 Manila direction temporarily put Hosanna in charge of Kanda coordination while Codex is on hold. The newer Dec 28 17:06–17:08 Manila choice prioritizes full PS2 visual cohesion of the currently playable game and hands the comprehensive visual brief to Claude/Aleister, not Codex. R-477 remains Claude's existing claim; R-473 is Hosanna's separate exclusive input/safety claim. No transfer to either agent of other rows or branches, no automatic external dispatch, no new authorization or Codex clearance.
 
-Andy’s Dec 28 16:26 Manila direction temporarily puts Hosanna in charge of Kanda development while Codex is on hold. Take one eligible item at a time; the current explicit exception is R-473. This does not transfer Claude’s active R-477, change another owner, overwrite existing branches or imply Codex clearance.
-
-- This replaces the Hosanna reservation for R-464 to R-466 only while the assignment lasts. It does not mark any row as started: Claude still claims one row at a time.
-- Finished rows keep their credit. Existing branches and pull requests stay with their authors. Claude reads the R-482 candidate (Shy PR #93) and the R-473 candidate before starting those rows, and does not push to either.
-- Release gates, licence rules and the order in the roadmap are unchanged.
+- This replaces the Hosanna reservation for R-464 to R-466 only while the assignment lasts. It does not mark any row as started: each collaborator takes only one eligible item at a time and records the whole approved brief as verified before advancing.
+- Finished rows keep their credit. Existing branches and pull requests stay with their authors. Preserve closed R-478/R-482 and existing R-477/Room 03 proof; Claude must not push to or take ownership of Hosanna's active R-473.
+- Follow the revised release order below. Wider Seoul/system expansion and the earlier Corner Store handoff are deferred until existing character, entire penthouse, existing exterior/lobby, NPCs, vehicles and HUD pass visual and playable gates. Release gates, licence rules and no workplace-credit policy remain in force.
 - R-339 and R-494 are Ava work and stay with Hosanna.
 
 ## Release priority — Kanda first (Andy, 2026-12-25, Manila)
 
-Follow the [canonical release order](roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila): Kanda character and penthouse polish first, then accessible Seoul. Existing claims and release gates remain in force; Ava’s year-end goal remains open.
+Follow the [canonical release order](roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila): Claude/Aleister R-477 visual polish across the currently playable Kanda character, entire penthouse, then existing lobby/exterior, NPCs, vehicles and HUD; only afterward wider accessible Seoul and new systems. Hosanna R-473 is separate essential safety/input work. The earlier Corner Store handoff is deferred, and no external dispatch is automatic. Existing claims, visual/gameplay and release gates remain in force; Ava’s year-end goal remains open.
 
 ## Codex allowance guard — shared coordination
 

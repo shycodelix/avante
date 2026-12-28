@@ -9,7 +9,7 @@ follow-ups to **Next Queue**. Keep one row per item.
 
 Tools: `freebuff`, `freemilk`, `gemini`, `ava`, `avantev2bot`, `codex`.
 
-**Current priority (Dec 25, Manila):** Kanda character and penthouse polish before playable Seoul expansion. Follow the [release order and exact-preview gates](docs/roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila); existing claims and Ava maintenance remain in force.
+**Current priority (Dec 28, 17:06–17:08 Manila):** Kanda PS2 visual cohesion across the entire currently playable world first: character, entire penthouse, then existing lobby/exterior, NPCs, vehicles and HUD. Wider Seoul and new gameplay systems wait. Claude/Aleister retains R-477 visual ownership; Hosanna's R-473 input-safety work is separate. Follow the [release order and exact-preview gates](docs/roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila); existing claims, Ava maintenance and Codex HOLD remain in force.
 
 ## Codex allowance guard — shared coordination
 
