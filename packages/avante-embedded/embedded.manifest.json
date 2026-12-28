@@ -67,7 +67,7 @@
     "src/escape-string-regexp.js": "cec2ac0bb5de6bfb53ab712151713fd07a2a1caa298ee0dcbd9e204c62fe77f1",
     "src/evidence-report.js": "5ffcf1f193bef3d7b744bd4ba34e1c07dc39a6e9c2d639129f54b5077d8968c1",
     "src/facade.js": "b2f57e3e5ca065ac4462bc35d41d6e0d64ac99b3ac81a776088dcdddbd7afc7d",
-    "src/fast-json-stable-stringify.js": "b7860c39920c0f34f67d064bc37ee443656d1632c33b89777c4161fa7f6ad002",
+    "src/fast-json-stable-stringify.js": "c70cc2dfaead13b7492c6d3fd4764945d54d7c8087ab3a45d990e134dbef746b",
     "src/fcc.js": "897ab4f98a5b13fcc8ccba90d737e1ae4b9972303bbd039267f364baec42ae9c",
     "src/feeds.js": "215b78637f6dc2cd593e60f1ed2a87525ed2ecdde1facb052cd6768736a1352a",
     "src/fnv1a.js": "c07698e52bb1d0c880337b2b62d63a18fd50c910d3394f3e11327b29d1febc48",
