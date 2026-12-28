@@ -8,6 +8,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
 - show truthful run continuity and handoff state (597baad)
+- evaluate source-bound creator trial results (R-580) (37e3e8d)
 - record Blender Skills reference and offline asset receipt for R-579 (658cb49)
 - add offline FreeAI reference evidence (#158) (268430f)
 - absorb MIT strip-comments and replace comment strippers (a1f35ce)
@@ -461,6 +462,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ee55c74)
 - rebuild the avante engine (01a29c9)
 - rebuild the avante engine (b0319d0)
 - rebuild the avante engine (4eb09f6)
@@ -1592,22 +1594,30 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
+- refresh after merge (99ca5b1)
+- sync generated files after merge (56894ed)
+- add merged release notes (f94bfab)
 - close R-583 month-name reminder dates (a7a729f)
 - close R-581 cron validity validation (#179) (fe66a3f)
 - claim R-583 month-name reminder dates (c66c2dd)
 - close R-586 one-line keyframes motion lint (6d5b5f6)
 - claim R-582 cron names and Sunday 7 (2d47448)
 - close R-584 history query case matching (1813533)
+- keep v0.4.0 header for release check (79676dd)
 - claim R-581 cron validity validation (#175) (fededa9)
 - queue R-581 to R-586 pending rows (#172) (9492ea7)
 - claim R-586 for one-line keyframes layout lint (c498a68)
 - correct R-471 line count (ca0b1a6)
 - close R-471 local UI and mark hosted parts waiting on Andy (4bdf945)
+- add R-580 release notes (cabd989)
 - claim R-584 history query case matching (35b72ed)
 - claim R-471 for truthful run continuity UI (d3f99f3)
 - close R-579 Blender Skills reference and offline asset receipt (a1cec45)
+- close R-580 by buffy (4048d15)
+- claim R-580 by buffy (774ec34)
 - claim R-579 Blender skills asset receipt (99ea180)
 - close R-475 with actual route proof (d617b90)
+- claim R-580 by buffy (c31c7ff)
 - claim R-475 and take over stale lock (598d377)
 - claim R-579 Blender skills asset receipt (f288afb)
 - record SimReady provenance and texture proof for R-579 (#170) (3cd52a4)
@@ -2486,4 +2496,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3216 commits scanned -->
+<!-- 3238 commits scanned -->
