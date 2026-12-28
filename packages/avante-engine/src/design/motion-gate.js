@@ -82,18 +82,22 @@ function enclosingSelector(source, index) {
   return "";
 }
 
-/** True when the line at `index` sits inside an `@keyframes` block. */
+/** True when the line at `index` is inside, opens, or closes an `@keyframes` block. */
 function insideKeyframes(source, index) {
   const lines = source.split("\n");
   let depth = 0;
   let open = null;
-  for (let i = 0; i <= Math.min(index, lines.length - 1); i += 1) {
+  const last = Math.min(index, lines.length - 1);
+  for (let i = 0; i <= last; i += 1) {
     const line = lines[i];
-    if (open === null && /@(?:-webkit-)?keyframes\b/.test(line)) open = depth + 1;
+    const startsInside = open !== null;
+    const startsHere = open === null && /@(?:-webkit-)?keyframes\b/.test(line);
+    if (startsHere) open = depth + 1;
     depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+    if (i === last) return startsInside || startsHere;
     if (open !== null && depth < open) open = null;
   }
-  return open !== null;
+  return false;
 }
 
 /** The first line in `source` that animates, 1-based, or 0 for a still file. */
@@ -173,7 +177,7 @@ export const MOTION_RULES = Object.freeze([
       // A step is often written on one line (`0% { width: 0; }`), so each
       // declaration in the line is read on its own, after the block's brace.
       if (insideKeyframes(source, index)) {
-        return line.split(";").some((part) => {
+        return line.split(/[;}]/).some((part) => {
           const body = part.slice(part.lastIndexOf("{") + 1);
           const property = /^\s*(?:-webkit-)?([a-z-]+)\s*:/i.exec(body);
           return !!property && LAYOUT_PROPERTY.test(`${property[1]}:`);
