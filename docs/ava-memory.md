@@ -109,7 +109,10 @@ prompt block on the very next turn because the block reads the live journal.
 
 The whole thread is still kept word for word in `memory/threads/<chat>.jsonl`
 and `node scripts/ava-history.mjs <chat> --day <day>` or `--query "<words>"`
-prints the original turns, folded or not, byte for byte.
+prints the original turns, folded or not, byte for byte. The `--query` match
+ignores letter case for ASCII and non-ASCII letters and collapses repeated
+whitespace in the query; the whole query is one substring, and the printed turn
+keeps its original bytes.
 
 ### One-line site patch, ready to land
 

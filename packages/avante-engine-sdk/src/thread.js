@@ -340,13 +340,13 @@ export function threadBlock(text = "", { keep = KEEP_TURNS } = {}) {
 
 /**
  * Read back the original turns: all of them, or one day's, or the ones holding
- * the exact words asked for. Folded turns are included, whole.
+ * the words asked for, without letter case. Folded turns are included, whole.
  */
 export function readBack(text = "", { day = "", query = "" } = {}) {
-  const words = String(query);
+  const words = String(query).replace(/\s+/g, " ").trim().toLowerCase();
   return turnsOf(parseThread(text)).filter((turn) => {
     if (day && turn.day !== day) return false;
-    if (words && !turn.text.includes(words)) return false;
+    if (words && !turn.text.toLowerCase().includes(words)) return false;
     return true;
   });
 }
