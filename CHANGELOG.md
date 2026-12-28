@@ -446,6 +446,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6889e9a)
 - rebuild the avante engine (f1bc98f)
 - rebuild the avante engine (03bdc9d)
 - rebuild the avante engine (52b3b3f)
@@ -1549,6 +1550,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- return R-473 to pending after native preflight (#169) (1826148)
 - queue source-bound Clipfarm trial-result evaluation (788ec41)
 - prioritize Kanda's complete PS2 visual cohesion (a09303f)
 - queue R-579 Blender skills asset receipt (#166) (968b6ac)
@@ -2422,4 +2424,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3150 commits scanned -->
+<!-- 3152 commits scanned -->
