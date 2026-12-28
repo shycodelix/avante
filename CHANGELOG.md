@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
 - keep the stable stringify adapter loadable in the browser graph (R-585) (0c7cc53)
 - hash plans with the vendored stable stringify adapter (R-585) (62d6908)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
@@ -2481,4 +2482,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3211 commits scanned -->
+<!-- 3213 commits scanned -->
