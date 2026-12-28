@@ -69,7 +69,7 @@
     "night:run": "node scripts/ava-night.mjs",
     "night:worker": "node scripts/ava-night-worker.mjs",
     "video": "node scripts/ava-video.mjs",
-    "video:test": "node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-editor-shortcuts.mjs scripts/test-clipfarm-vendor.mjs scripts/test-clipfarm-sunset.mjs",
+    "video:test": "node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-edl-hash.mjs scripts/test-editor-shortcuts.mjs scripts/test-clipfarm-vendor.mjs scripts/test-clipfarm-sunset.mjs",
     "check:clipfarm": "node scripts/check-clipfarm-sunset.mjs",
     "feed": "node scripts/ava-feed.mjs",
     "ask": "node scripts/ava-ask.mjs",
