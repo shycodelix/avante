@@ -227,11 +227,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
 - accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
-- keep ask prompt words and reject empty --lane (R-590) (e062e41)
 - prune handoff plans separately per chat (R-589) (#182) (77560c8)
 - validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
 - refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
@@ -460,6 +460,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b0319d0)
 - rebuild the avante engine (4eb09f6)
 - rebuild the avante engine (028957a)
 - rebuild the avante engine (de66598)
@@ -1584,8 +1585,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-590 local ask args by buffy (0e9efaf)
-- claim R-590 local ask args by buffy (7de3a81)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2346,8 +2345,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
-- add merged R-588 release note (16152bf)
-- add R-590 notes and keep the v0.4.0 heading (34c0a71)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2484,4 +2481,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3220 commits scanned -->
+<!-- 3211 commits scanned -->
