@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- flag extra files in the mirror check (R-603) (fcb6863)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
 - default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
@@ -460,6 +461,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (01a29c9)
 - rebuild the avante engine (b0319d0)
 - rebuild the avante engine (4eb09f6)
 - rebuild the avante engine (028957a)
@@ -1585,6 +1587,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-603 embedded extra-file detection by buffy (64c0238)
+- claim R-603 embedded extra-file detection by buffy (cd7c0e9)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2481,4 +2485,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3211 commits scanned -->
+<!-- 3215 commits scanned -->
