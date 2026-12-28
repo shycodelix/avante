@@ -228,6 +228,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
+- hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
+- default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
+- accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
+- route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
+- prune handoff plans separately per chat (R-589) (#182) (77560c8)
+- validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
+- refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
 - refuse cron lines that name no real minute (#178) (6356451)
 - flag layout properties in one-line keyframes (c38772c)
 - match ava-history query words without letter case (a45d9bc)
@@ -453,6 +461,17 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (01a29c9)
+- rebuild the avante engine (b0319d0)
+- rebuild the avante engine (4eb09f6)
+- rebuild the avante engine (028957a)
+- rebuild the avante engine (de66598)
+- rebuild the avante engine (fe708e0)
+- rebuild the avante engine (24358cc)
+- rebuild the avante engine (578aaf7)
+- rebuild the avante engine (ff4290a)
+- rebuild the avante engine (a4fd35d)
+- rebuild the avante engine (a2d32ad)
 - rebuild the avante engine (1e5df6a)
 - rebuild the avante engine (5ec4a57)
 - rebuild the avante engine (ec31654)
@@ -1568,6 +1587,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue shared agent voice and professional work tone (R-593) (7850fd0)
+- claim R-466 by codex (69c2dde)
+- queue R-587 to R-591 pending rows (#180) (654f2f5)
 - refresh after merge (99ca5b1)
 - sync generated files after merge (56894ed)
 - add merged release notes (f94bfab)
@@ -2469,4 +2491,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3205 commits scanned -->
+<!-- 3229 commits scanned -->
