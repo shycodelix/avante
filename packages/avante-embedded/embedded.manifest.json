@@ -146,6 +146,7 @@
     "src/rgb-hex.js": "57c1c8f6e33e20b6ac734fe4fcee302339d51e326cc22fc1d3d6f85cfe917c96",
     "src/round-to.js": "77b48d4c6951a166e97da3d11cebff2858801f672162c1bf9b2f1093026983de",
     "src/rules-file.js": "c7ab5d488b8e16d5d678f2a98e252e305e22cb9abc4d6c7d46ae1a6e4a537025",
+    "src/run-continuity.js": "8dff4b187a9a69fb9953b0b1806f3fee746992777c5293adf65f5f833dd6a26c",
     "src/sandbox.js": "98b4192a2078d20977b7e9a8e1d6a6acfa1c9c42c15632b5268c284e04472230",
     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
     "src/self-check-command.js": "a40eeed0ed90dfba8fe80439596d677f3281a3b861c278b20bdb77d2a9d5d192",

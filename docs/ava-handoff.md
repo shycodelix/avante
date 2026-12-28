@@ -176,3 +176,38 @@ built in **0.044 ms**, against **6.212 ms** to split every line and parse it —
   lose a line. The heartbeat's `concurrency: 1` is the guard.
 - **A handoff is only as good as the ledger.** Rows with a vague item or no proof
   give a vague brief; the document never invents the missing words.
+
+## Run continuity and device handoff view (R471, local/offline only)
+
+`packages/avante-engine-sdk/src/run-continuity.js` is the pure, browser-safe
+view a UI shows over the R470 local run store metadata. It is shipped in the
+SDK and the embedded mirror; engine-only change, so no consumer pin changes.
+
+- `continuityPlace({ platform, store })` answers `local` (Linux store ready),
+  `offline` (store missing) or `unsupported` (other platform). No input selects
+  a cloud place, even when a caller passes `cloudVerified: true`.
+- `continuityView({ place, run, events })` returns a frozen view. Offline and
+  unsupported views carry no run, no cancel and no reconnect. A local view says
+  on this device only, `cloud: false`, `continuesElsewhere: false`, offers
+  `cancel` only for a `queued` or `leased` run with the exact revision, and a
+  read-only `reconnect` with `submit: false`.
+- `reconnectRead({ seenRevision, run, events })` replays events after the last
+  seen revision. It never submits, so two clients reading one project/run keep
+  one canonical run id. A seen revision ahead of the record conflicts.
+- `terminalNotice({ runId, projectId, event })` and `noticeOnce(seen, notice)`
+  emit at most one minimized notice per run/event: key, title, run id, project
+  id, revision, state and `local: true`. No intent, request id, lease token or
+  artifact bytes. A `finished` notice needs a succeeded or failed state.
+- `previewProvenance(events)` labels the last recorded preview `local-fixture`,
+  `hosted: false`, `shareLink: false`. There is no hosted or shared preview.
+- `routeScope({ scope })` keeps local as the default. A `remote` selection still
+  routes local and says verified cloud is absent. Paid lanes and model fallback
+  are always false; an unknown scope is rejected.
+
+Proof: `node --test scripts/test-run-continuity.mjs` runs pure property tests
+and, on Linux, a real two-handle SQLite fixture: one run, read-only reconnect,
+cancel visible on both clients, one deduplicated notice, cross-owner denial and
+a local-only preview. Synthetic local proof only: there is still no verified
+private hosted storage, worker acceptance, authorized transport, real push
+notification, external preview or consumer rollout. That prerequisite from R470
+stays blocked on Andy.

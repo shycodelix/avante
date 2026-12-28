@@ -101,7 +101,7 @@ const PARTS = [
   { id: "seoul-district", command: "node", args: ["--test", "scripts/test-seoul-district.mjs"] },
   { id: "seoul-first-block", command: "node", args: ["--test", "scripts/test-seoul-first-block.mjs"] },
   // Ava parity parts 1–7 last, so a failing part's own lines are the tail of the log.
-  { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs", "scripts/test-ava-private-runs.mjs"] },
+  { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs", "scripts/test-ava-private-runs.mjs", "scripts/test-run-continuity.mjs"] },
   // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
   // Shared tracker proof: fail-before/pass-after, one lock, proof required, known tools only.
