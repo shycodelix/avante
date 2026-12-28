@@ -378,3 +378,103 @@ test("R-494: actual local Ava retrieves precise speech-lock draft evidence, not 
   }
 });
 
+
+test("R-577: FreeAI project reference is vetted evidence and not a provider activation", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const entries = parseLessons(lessonsText);
+  assert.equal(entries.filter(entry => entry.id === "k-0045").length, 1);
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  const reference = docs.find(doc => doc.source === "knowledge/LESSONS.md#k-0045");
+  assert.equal(reference?.verification, "verified");
+  assert.match(reference.text, /reference-only/i);
+  assert.match(reference.text, /no provider enabled/i);
+  assert.match(reference.text, /no Codex replacement or allowance-saving proof/i);
+  assert.match(reference.text, /private.*unknown.*local-only/i);
+  assert.match(reference.proof, /86964713a357a11ee7bbc6b2611ff6d6bcf08db7/);
+  const hits = searchKnowledge(buildKnowledgeIndex(docs), "Ava FreeAI offline routing reference privacy attribution", { limit: 4 });
+  assert.ok(hits.some(hit => hit.source === reference.source));
+});
+
+test("R-577: actual offline Ava fresh and cached answers scope the FreeAI reference and avoid casual identity leakage", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ava-freeai-evidence-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "knowledge"));
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "knowledge/LESSONS.md"), readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url)));
+  writeFileSync(join(root, "docs/andrew-rules.md"), "# Offline fixture rules\nKeep local evidence scoped.\n");
+  const ledgerText = readFileSync(new URL("../ROADMAP_LEDGER.md", import.meta.url), "utf8");
+  const ledgerRow = ledgerText.split("\n").find(line => line.startsWith("| R-577 |"));
+  assert.ok(ledgerRow, "canonical R-577 roadmap row");
+  const oldLedgerRow = ledgerText.split("\n").find(line => line.startsWith("| R-486 |"));
+  assert.ok(oldLedgerRow, "existing canonical R-486 roadmap row");
+  writeFileSync(join(root, "ROADMAP_LEDGER.md"), [ledgerRow, oldLedgerRow].join("\n") + "\n");
+  writeFileSync(join(root, "docs/FREEAI-OFFLINE-REFERENCE.md"), readFileSync(new URL("../docs/FREEAI-OFFLINE-REFERENCE.md", import.meta.url)));
+  const script = fileURLToPath(new URL("./ava-ask.mjs", import.meta.url));
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [script, ...args, "--root", root], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  assert.match(run("build"), /rules read: yes/);
+  const id = "knowledge/LESSONS.md#k-0045";
+  const row = "ROADMAP_LEDGER.md#R-577";
+  const scoped = source => source === row || source === id || source.startsWith("docs/FREEAI-OFFLINE-REFERENCE.md#");
+  for (const flags of [["--fresh"], []]) {
+    const ask = query => JSON.parse(run("ask", query, "--json", ...flags));
+    for (const question of [
+      "What is Ava's FreeAI offline routing reference and privacy attribution evidence?",
+      "Can Avante use FreeAI as a verified routing evaluation for quota and eligibility?",
+      "Does FreeAI replace Codex or prove allowance savings?",
+      "Ava, can we use FreeAI without workplace credits?",
+      "Should Ava use FreeAI for free model fallback?",
+      "Could FreeAI handle my local-only Ava prompts?",
+      "Would FreeAI be a sensible model provider for Ava?",
+      "Could Ava send private project data to FreeAI?",
+      "Can Ava evaluate FreeAI pricing for a parody song pipeline?",
+      "Ava, tell me whether FreeAI pricing applies to song generation without workplace credits.",
+      "Ava, write an evaluation of FreeAI privacy for a song pipeline.",
+    ]) {
+      const answer = ask(question);
+      assert.equal(answer.cached, flags.length === 0);
+      const lesson = answer.sources.find(source => source.source === id);
+      assert.ok(lesson, question);
+      assert.equal(lesson.verification, "verified");
+      assert.match(answer.reply, /reference-only/i);
+      assert.match(answer.reply, /no provider enabled/i);
+      assert.match(answer.reply, /no Codex replacement or allowance-saving proof/i);
+      assert.match(lesson.proof, /86964713a357a11ee7bbc6b2611ff6d6bcf08db7/);
+    }
+    for (const question of [
+      "Hello Ava, how are you?",
+      "What model are you using?",
+      "Ava, are you FreeAI?",
+      "Ava, what is the FreeAI model identity?",
+      "Tell me about FreeAI",
+      "What is FreeAI's model name?",
+      "Can you write a FreeAI joke for Ava?",
+      "Hey Ava, write a silly joke about FreeAI pricing.",
+      "Ava, write a FreeAI routing parody song.",
+      "Can you write a funny caption for Ava about FreeAI routing?",
+      "Ava, what model provider are you using, FreeAI?",
+      "Ava, are you using FreeAI as your provider?",
+      "Ava, what is your model provider, FreeAI?",
+      "Can you tell me which model provider you are using, FreeAI, Ava?",
+      "Ava, are you actually using FreeAI as your provider?",
+      "Is FreeAI the provider you are using, Ava?",
+      "Sourdough bread recipe",
+      "Ava free lane deterministic total order observed score task fit preference index",
+    ]) {
+      const answer = ask(question);
+      assert.equal(answer.sources.some(source => scoped(source.source)), false, question);
+      assert.doesNotMatch(answer.reply, /FreeAI|Cheaper Inference/i, question);
+      const search = JSON.parse(run("search", question, "--json", ...flags));
+      assert.equal(search.hits.some(hit => scoped(hit.source)), false, question);
+    }
+    const status = ask("What is the status of R-577?");
+    assert.ok(status.sources.some(source => source.source === row), "explicit roadmap ID still retrieves");
+    const oldStatus = ask("What is the status of R-486?");
+    assert.ok(oldStatus.sources.some(source => source.source === "ROADMAP_LEDGER.md#R-486"), "existing roadmap ID still retrieves");
+    const old = ask("Ava free lane deterministic total order observed score task fit preference index");
+    assert.ok(old.sources.some(source => source.source === "knowledge/LESSONS.md#k-0034"), "existing routing lesson must still retrieve");
+  }
+});

@@ -338,3 +338,11 @@ check: node --test scripts/test-skyhouse-portrait.mjs; node scripts/skyhouse-por
 proof: shycodelix-site PR #109 merged as 55adb0e92e599e735307c6fcaff0795d645e003e; CI run 51880763049 passed with eight matched before and after pairs; 32 live production captures at 390 and 1440 reviewed 2026-12-27.
 status: verified
 license: MIT original geometry over the existing CC0 character; no new assets or dependencies
+
+## k-0045
+module: Ava FreeAI offline routing reference (R-577)
+trap: FreeAI is reference-only: no provider enabled, no Codex replacement or allowance-saving proof. No workplace credits used; no new free model fallback or model provider for Ava. Never send private, unknown or local-only data. Local-only prompts and private project data stay local. Only synthetic offline fixtures qualify for the reference evaluation. Catalog price/availability do not establish access, privacy, upstream attribution or observed quality. Separate complete stop and matched model from substitution, missing attribution/usage and partial output. Missing usage is unknown, not zero. Discard incomplete action evidence and never replay a simulated completed action. Distinguish task-limit 429 from confirmed quota, denial, cost or availability; no retry around denial. Preserve existing R-388/R-422/R-486 routing and local-only isolation.
+check: node --test scripts/test-freeai-reference.mjs scripts/test-ava-lessons-verified.mjs; docs/FREEAI-OFFLINE-REFERENCE.md (source-only, synthetic local mock and scoped retrieval; no live provider call).
+proof: Public helper blob 86964713a357a11ee7bbc6b2611ff6d6bcf08db7; source https://api.github.com/repos/cheaper-inference/freeai-skill/git/blobs/86964713a357a11ee7bbc6b2611ff6d6bcf08db7 ; December 27–28, 2026 official source snapshot: https://www.freeai.com/integrations/codex#limitations , https://www.freeai.com/docs/integrations , https://www.freeai.com/openapi.json , https://www.freeai.com/privacy , https://www.freeai.com/docs/errors ; prior offline helper replay and existing Shy router blob 9a940ffe566703c235de874c759d1483b6ffeaa7. No entitlement, billing, quality or privacy guarantee.
+status: verified
+license: MIT original project lesson; public source references only, no third-party code copied.
