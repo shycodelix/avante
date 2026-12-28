@@ -75,7 +75,9 @@ returns before the worktree, and adds the lesson, draft and approval helpers.
   "feed this", "note this".
 - Every feed is one line in `memory/feeds.jsonl` (append-only) with source
   surface and location, date, licence, a short summary, the redacted words and
-  a digest. It is stored as data: `data: true`, `instruction: false`;
+  a digest.
+  The default day is the Manila calendar date (UTC+8), not the UTC date; an
+  explicit `--day <YYYY-MM-DD>` or `day` value is kept unchanged. It is stored as data: `data: true`, `instruction: false`;
   instruction-like text is flagged and never followed. A flagged feed says so:
   the save or duplicate reply carries a warning, `/feed list` and
   `feedListLines()` mark the row ` · flagged`, and `feedTurn()`, `feedCommand()`
