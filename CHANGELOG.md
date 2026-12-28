@@ -1558,6 +1558,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- keep v0.4.0 header for release check (79676dd)
 - add R-580 release notes (cabd989)
 - claim R-471 for truthful run continuity UI (d3f99f3)
 - close R-579 Blender Skills reference and offline asset receipt (a1cec45)
@@ -2443,4 +2444,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3175 commits scanned -->
+<!-- 3176 commits scanned -->

@@ -93,15 +93,24 @@ export function parseWorkspotPlan(text = "") {
   let goal = "";
   let created = "";
   const pieces = [];
+  const handoffs = [];
   const ids = new Set();
   let inPlan = false;
+  let inHandoffs = false;
   for (const raw of lines) {
     const line = raw.trim();
     if (line.startsWith("goal:")) goal = flat(line.slice(5), 400);
     else if (line.startsWith("created:")) created = flat(line.slice(8), 80);
-    else if (line === "## Plan") inPlan = true;
-    else if (line.startsWith("## ") && line !== "## Plan") inPlan = false;
-    else if (inPlan && line.startsWith("|") && !/^\|\s*-+/.test(line)) {
+    else if (line === "## Plan") {
+      inPlan = true;
+      inHandoffs = false;
+    } else if (line === "## Handoffs") {
+      inHandoffs = true;
+      inPlan = false;
+    } else if (line.startsWith("## ")) {
+      inPlan = false;
+      inHandoffs = false;
+    } else if (inPlan && line.startsWith("|") && !/^\|\s*-+/.test(line)) {
       const cells = line.split("|").slice(1, -1).map((value) => value.trim());
       if (cells[0] === "#") continue;
       if (cells.length !== 5) throw new Error("workspots: malformed plan row");
@@ -112,11 +121,18 @@ export function parseWorkspotPlan(text = "") {
       if (ids.has(id)) throw new Error(`workspots: duplicate piece id ${id}`);
       ids.add(id);
       pieces.push({ id, title, workspot: workspot || "ava", where: where || "", state: MARK_STATES.get(mark) });
+    } else if (inHandoffs && line.startsWith("|") && !/^\|\s*-+/.test(line)) {
+      const cells = line.split("|").slice(1, -1).map((value) => value.trim());
+      if (cells[0] === "#") continue;
+      if (cells.length !== 3) throw new Error("workspots: malformed handoff row");
+      const [pieceId, from, to] = cells;
+      if (!pieceId || !from || !to) throw new Error("workspots: a handoff row needs a piece, from and to");
+      handoffs.push({ pieceId, from, to });
     }
   }
   if (!goal) throw new Error("workspots: the plan has no goal");
   if (!pieces.length) throw new Error("workspots: the plan has no pieces");
-  return { goal, created, pieces };
+  return { goal, created, pieces, handoffs };
 }
 
 /** Every problem with a plan, or none. */
@@ -198,22 +214,57 @@ export function addWorkspotPiece(text = "", piece = {}) {
   return lines.join("");
 }
 
-/** Assign a piece to another workspot and say where it lives there. */
+/** Remember the latest handoff for a piece without touching the plan table. */
+function recordHandoff(text, pieceId, from, to) {
+  const source = String(text ?? "");
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+  const row = `| ${cell(pieceId)} | ${cell(from)} | ${cell(to)} |`;
+  const lines = source.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === "## Handoffs");
+  if (start < 0) {
+    const base = source.endsWith(eol) ? source : `${source}${eol}`;
+    return `${base}${eol}## Handoffs${eol}| # | From | To |${eol}|---|---|---|${eol}${row}${eol}`;
+  }
+  let end = lines.length;
+  for (let index = start + 1; index < lines.length; index += 1) {
+    if (lines[index].trim().startsWith("## ")) {
+      end = index;
+      break;
+    }
+  }
+  let lastRow = -1;
+  for (let index = start + 1; index < end; index += 1) {
+    const line = lines[index].trim();
+    if (!line.startsWith("|")) continue;
+    lastRow = index;
+    const cells = line.split("|").slice(1, -1).map((value) => value.trim());
+    if (cells.length >= 3 && cells[0] === cell(pieceId)) {
+      lines[index] = row;
+      return lines.join(eol);
+    }
+  }
+  if (lastRow >= 0) lines.splice(lastRow + 1, 0, row);
+  else lines.splice(start + 1, 0, "| # | From | To |", "|---|---|---|", row);
+  return lines.join(eol);
+}
+
+/** Assign a piece to another workspot, keeping where it came from and where it continues. */
 export function handoffPiece(text = "", id = "", { workspot = "", where = "" } = {}) {
   const plan = parseWorkspotPlan(text);
   const piece = plan.pieces.find((row) => row.id === id);
   if (!piece) throw new Error(`workspots: no piece ${id}`);
   if (!String(workspot || "").trim()) throw new Error("workspots: a handoff needs a workspot");
+  const to = flat(workspot, 80);
   const next = rewriteRow(text, id, (row) => ({
     ...row,
-    workspot: flat(workspot, 80),
+    workspot: to,
     where: where ? flat(where, 400) : row.where,
     done: row.done,
   }));
-  const updated = setPieceState(next, id, "doing");
+  const updated = setPieceState(recordHandoff(next, id, piece.workspot, to), id, "doing");
   return {
     text: updated,
-    piece: { ...piece, workspot: flat(workspot, 80), where: where ? flat(where, 400) : piece.where, state: "doing" },
+    piece: { ...piece, from: piece.workspot, fromWhere: piece.where, workspot: to, where: where ? flat(where, 400) : piece.where, state: "doing" },
     wakeOn: "completion",
   };
 }
