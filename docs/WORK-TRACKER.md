@@ -1584,7 +1584,9 @@ Claim record. Take this as one eligible unclaimed non-Kanda row only after a fre
 
 Claimed by buffy as `r581-cron-valid-20261228` at 2026-12-28T13:46Z. Closed 2026-12-28T13:57Z: claim `60b91cabafe231e5c40e79111c95a346aed630a1` (merged as `fededa9371f6b9cb2e61320a6aa6720f53e01008`, PR #175); code `63564514cdb81f5e15fb75804ce228ef230f4557` (PR #178); fail-before 5 tests 1 pass 4 fail, pass-after 5/5; focused 20-file reminder/watcher/CLI/bot/tracker/embedded run 206/206; test-guard-wiring 2/2; check-tracker 583 rows/95 headers/0 faults; build-embedded --check clean. Invariants: accepted implies `cronValid()` with a finite next fire; refused SDK/CLI/Telegram calls leave the journal byte for byte unchanged and create no file; seeded invalid cron lines never append; `parseManila`/`nextCronSlot` unchanged and cron grammar not widened. Source delta: code commit +273/-15 across 9 files (new test +217). No speed target or speed claim; no new dependency, paid tool, provider, secret or workflow edit.
 
-## R-582 — Accept standard cron month and weekday names and Sunday as 7 (claimed; buffy r582-cron-names-20261228 2026-12-28T13:51Z)
+## R-582 — Accept standard cron month and weekday names and Sunday as 7 (claimed by buffy; r582-cron-names-takeover-20261228)
+
+Reclaimed 2026-12-28T17:01Z by buffy (pass 98) from stale lock `## R-582 — Accept standard cron month and weekday names and Sunday as 7 (claimed by buffy; r582-cron-names-takeover-20261228)`; claim `r582-cron-names-takeover-20261228`. Scope: month JAN-DEC and weekday SUN-SAT names plus Sunday as 7 in `cronFieldMatches()`; ranges, lists, steps and field count unchanged; invalid names and out-of-range values stay invalid. No speed target.
 
 Claimed by buffy as `r582-cron-names-20261228` at 2026-12-28T13:51Z.
 
