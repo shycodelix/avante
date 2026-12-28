@@ -2,10 +2,11 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
+- parse month-name reminder dates as Manila time (R-583) (ca12636)
 - show truthful run continuity and handoff state (597baad)
 - record Blender Skills reference and offline asset receipt for R-579 (658cb49)
 - add offline FreeAI reference evidence (#158) (268430f)
@@ -226,7 +227,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- refuse renaming an unknown chat (R-587) (ff36bc1)
 - refuse cron lines that name no real minute (#178) (6356451)
 - flag layout properties in one-line keyframes (c38772c)
 - match ava-history query words without letter case (a45d9bc)
@@ -452,6 +452,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5ec4a57)
 - rebuild the avante engine (ec31654)
 - rebuild the avante engine (0700bde)
 - rebuild the avante engine (6966beb)
@@ -1565,7 +1566,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- queue and claim R-587 chat rename guard by buffy (12f6423)
+- close R-583 month-name reminder dates (a7a729f)
+- close R-581 cron validity validation (#179) (fe66a3f)
 - claim R-583 month-name reminder dates (c66c2dd)
 - close R-586 one-line keyframes motion lint (6d5b5f6)
 - claim R-582 cron names and Sunday 7 (2d47448)
@@ -2457,4 +2459,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3187 commits scanned -->
+<!-- 3189 commits scanned -->

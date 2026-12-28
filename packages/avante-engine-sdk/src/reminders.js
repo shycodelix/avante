@@ -96,6 +96,13 @@ const WEEKDAYS = new Map([
   ["fri", 5], ["friday", 5], ["sat", 6], ["saturday", 6],
 ]);
 const NAMED_DAY = /^(tomorrow|(?:next\s+)?([a-z]+))(?:\s+(.+))?$/i;
+const MONTHS = new Map([
+  ["jan", 1], ["january", 1], ["feb", 2], ["february", 2], ["mar", 3], ["march", 3],
+  ["apr", 4], ["april", 4], ["may", 5], ["jun", 6], ["june", 6], ["jul", 7], ["july", 7],
+  ["aug", 8], ["august", 8], ["sep", 9], ["september", 9], ["oct", 10], ["october", 10],
+  ["nov", 11], ["november", 11], ["dec", 12], ["december", 12],
+]);
+const MONTH_DATE = /^(?:([a-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?|(\d{1,2})\s+([a-z]+)(?:,?\s+(\d{4}))?)(?:\s+(.+))?$/i;
 
 function clockParts(clock) {
   let hour = Number(clock[1]);
@@ -164,6 +171,32 @@ function parseNamedDay(text, now) {
   return instant + delta * DAY_MS;
 }
 
+/** A month-name date as a Manila instant; null when the text is not one, 0 when impossible. */
+function parseMonthDate(text, now) {
+  const match = MONTH_DATE.exec(text);
+  if (!match) return null;
+  const month = MONTHS.get((match[1] || match[5] || "").toLowerCase());
+  if (!month) return null;
+  const day = Number(match[2] || match[4]);
+  const yearText = match[3] || match[6];
+  let hour = 9;
+  let minute = 0;
+  if (match[7] !== undefined) {
+    const clock = CLOCK.exec(match[7]);
+    const parts = clock && clockParts(clock);
+    if (!parts) return 0;
+    ({ hour, minute } = parts);
+  }
+  const year = yearText ? Number(yearText) : manilaFields(now).year;
+  if (!validWallClock(year, month, day, hour, minute)) return 0;
+  let instant = fromManila(year, month, day, hour, minute);
+  if (!yearText && instant <= now) {
+    if (!validWallClock(year + 1, month, day, hour, minute)) return 0;
+    instant = fromManila(year + 1, month, day, hour, minute);
+  }
+  return instant;
+}
+
 /** True when every word is a number, a known duration unit, or `and`. */
 function validRelative(raw) {
   const parts = raw.split(/[\s,]+/).filter(Boolean);
@@ -218,8 +251,11 @@ function utcWallClock(year, month, day, hour, minute, second) {
  *   `2h 30m`             the same, without the word `in`
  *   `tomorrow 9am`       the next Manila day at 09:00 when no clock is given
  *   `friday 8:00pm`      the next matching Manila weekday after now
+ *   `Dec 31 9am`         that month-name day, this year or next, Manila
+ *   `31 Dec 09:30`       the same, day-first; no clock means 09:00 Manila
+ *   `December 31 2026`   an explicit year with no clock means 09:00 Manila
  *
- * Returns 0 when the text is not a time.
+ * Returns 0 when the text is not a time or names an impossible date.
  */
 export function parseManila(input, now = Date.now()) {
   const text = String(input ?? "").trim().replace(/\s+/g, " ");
@@ -246,6 +282,8 @@ export function parseManila(input, now = Date.now()) {
     if (!validWallClock(...parts)) return 0;
     return fromManila(...parts);
   }
+  const monthDate = parseMonthDate(text, now);
+  if (monthDate !== null) return monthDate;
   const named = parseNamedDay(text, now);
   if (named !== null) return named;
   const clock = CLOCK.exec(text);

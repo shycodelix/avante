@@ -22,7 +22,7 @@
      Manila wall clock.
    --------------------------------------------------------------------------- */
 
-import { cronFieldMatches } from "./ai-cli.js";
+import { cronFieldMatches, cronValid } from "./ai-cli.js";
 import { padStart } from "./pad-start.js";
 import { parseDuration } from "./parse-duration.js";
 import { createBoundedCache } from "./quick-lru.js";
@@ -42,6 +42,13 @@ const DAY_MS = 86400000;
 
 /** The cron ranges, in field order: minute, hour, day, month, weekday. */
 const RANGES = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
+
+/** A repeat must be five cron fields and each field must name a real value. */
+function checkRepeat(value) {
+  const text = String(value ?? "").trim();
+  if (!/^\S+(?:\s+\S+){4}$/.test(text)) throw new Error("reminders: a repeat is five cron fields");
+  if (!cronValid(text)) throw new Error("reminders: a repeat must name a real minute");
+}
 
 /* --------------------------------------------------------- Manila time --- */
 
@@ -89,6 +96,13 @@ const WEEKDAYS = new Map([
   ["fri", 5], ["friday", 5], ["sat", 6], ["saturday", 6],
 ]);
 const NAMED_DAY = /^(tomorrow|(?:next\s+)?([a-z]+))(?:\s+(.+))?$/i;
+const MONTHS = new Map([
+  ["jan", 1], ["january", 1], ["feb", 2], ["february", 2], ["mar", 3], ["march", 3],
+  ["apr", 4], ["april", 4], ["may", 5], ["jun", 6], ["june", 6], ["jul", 7], ["july", 7],
+  ["aug", 8], ["august", 8], ["sep", 9], ["september", 9], ["oct", 10], ["october", 10],
+  ["nov", 11], ["november", 11], ["dec", 12], ["december", 12],
+]);
+const MONTH_DATE = /^(?:([a-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?|(\d{1,2})\s+([a-z]+)(?:,?\s+(\d{4}))?)(?:\s+(.+))?$/i;
 
 function clockParts(clock) {
   let hour = Number(clock[1]);
@@ -157,6 +171,32 @@ function parseNamedDay(text, now) {
   return instant + delta * DAY_MS;
 }
 
+/** A month-name date as a Manila instant; null when the text is not one, 0 when impossible. */
+function parseMonthDate(text, now) {
+  const match = MONTH_DATE.exec(text);
+  if (!match) return null;
+  const month = MONTHS.get((match[1] || match[5] || "").toLowerCase());
+  if (!month) return null;
+  const day = Number(match[2] || match[4]);
+  const yearText = match[3] || match[6];
+  let hour = 9;
+  let minute = 0;
+  if (match[7] !== undefined) {
+    const clock = CLOCK.exec(match[7]);
+    const parts = clock && clockParts(clock);
+    if (!parts) return 0;
+    ({ hour, minute } = parts);
+  }
+  const year = yearText ? Number(yearText) : manilaFields(now).year;
+  if (!validWallClock(year, month, day, hour, minute)) return 0;
+  let instant = fromManila(year, month, day, hour, minute);
+  if (!yearText && instant <= now) {
+    if (!validWallClock(year + 1, month, day, hour, minute)) return 0;
+    instant = fromManila(year + 1, month, day, hour, minute);
+  }
+  return instant;
+}
+
 /** True when every word is a number, a known duration unit, or `and`. */
 function validRelative(raw) {
   const parts = raw.split(/[\s,]+/).filter(Boolean);
@@ -211,8 +251,11 @@ function utcWallClock(year, month, day, hour, minute, second) {
  *   `2h 30m`             the same, without the word `in`
  *   `tomorrow 9am`       the next Manila day at 09:00 when no clock is given
  *   `friday 8:00pm`      the next matching Manila weekday after now
+ *   `Dec 31 9am`         that month-name day, this year or next, Manila
+ *   `31 Dec 09:30`       the same, day-first; no clock means 09:00 Manila
+ *   `December 31 2026`   an explicit year with no clock means 09:00 Manila
  *
- * Returns 0 when the text is not a time.
+ * Returns 0 when the text is not a time or names an impossible date.
  */
 export function parseManila(input, now = Date.now()) {
   const text = String(input ?? "").trim().replace(/\s+/g, " ");
@@ -239,6 +282,8 @@ export function parseManila(input, now = Date.now()) {
     if (!validWallClock(...parts)) return 0;
     return fromManila(...parts);
   }
+  const monthDate = parseMonthDate(text, now);
+  if (monthDate !== null) return monthDate;
   const named = parseNamedDay(text, now);
   if (named !== null) return named;
   const clock = CLOCK.exec(text);
@@ -592,7 +637,7 @@ export function addReminder(text, { text: words, when, prompt = "", chat = "main
   const top = state.reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
   const at = typeof when === "number" ? when : parseManila(when, now);
   if (!at) throw new Error("reminders: that time is not a time");
-  if (repeat && repeat !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(repeat)) throw new Error("reminders: a repeat is five cron fields");
+  if (repeat && repeat !== "none") checkRepeat(repeat);
   const id = `r-${String(top + 1).padStart(6, "0")}`;
   const line = renderReminder({ id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
   const record = { kind: "remind", id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now), fired: [], cancelled: false };
@@ -681,9 +726,7 @@ export function editReminder(text, id, changes = {}, now = Date.now()) {
   }
   if (has("repeat")) {
     const value = String(changes.repeat ?? "").trim();
-    if (value && value !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(value)) {
-      throw new Error("reminders: a repeat is five cron fields");
-    }
+    if (value && value !== "none") checkRepeat(value);
     patch.repeat = value || "none";
   }
   if (!Object.keys(patch).length) throw new Error("reminders: edit needs at least one of text, prompt, when or repeat, or chat");
@@ -854,10 +897,14 @@ export function remindCommand(input, { text = "", now = Date.now(), chat = "main
   }
   const repeat = /^every\s+((?:\S+\s+){4}\S+)\s+(.+)$/i.exec(rest);
   if (repeat) {
-    const out = addReminder(text, { text: repeat[2], when: now + MINUTE_MS, repeat: repeat[1].trim(), now, chat });
-    const reminder = reminderState(out.text).find((entry) => entry.id === out.id);
-    const next = nextSlot(reminder, now);
-    return { reply: `${out.id} set: ${repeat[2]}, ${repeat[1].trim()} Manila.${next ? ` Next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila.` : ""}`, text: out.text };
+    try {
+      const out = addReminder(text, { text: repeat[2], when: now + MINUTE_MS, repeat: repeat[1].trim(), now, chat });
+      const reminder = reminderState(out.text).find((entry) => entry.id === out.id);
+      const next = nextSlot(reminder, now);
+      return { reply: `${out.id} set: ${repeat[2]}, ${repeat[1].trim()} Manila.${next ? ` Next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila.` : ""}`, text: out.text };
+    } catch (error) {
+      return { reply: error.message.replace(/^reminders: /, ""), text };
+    }
   }
   // The time is the longest prefix that reads as a time; the words are the rest.
   const picked = splitReminderTime(rest.split(" "), { now });
