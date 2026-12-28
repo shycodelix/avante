@@ -445,6 +445,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (73bcf3a)
 - rebuild the avante engine (f2dc38f)
 - rebuild the avante engine (976fa9b)
 - rebuild the avante engine (f08dc0f)
@@ -1538,6 +1539,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-578 reminder CLI operation validation (#160) (d04f130)
 - close R-577 offline FreeAI reference evidence (#159) (e0edf5b)
 - claim R-577 by hosanna (#157) (2cce0eb)
 - queue R-577 FreeAI offline evidence evaluation (#156) (61a4c2a)
@@ -2402,4 +2404,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3130 commits scanned -->
+<!-- 3132 commits scanned -->
