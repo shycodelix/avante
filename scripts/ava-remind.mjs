@@ -121,7 +121,13 @@ if (has("add")) {
   // A repeat has its time in the cron line, so every word left is the reminder.
   if (!text && repeat !== "none") text = rest.join(" ");
   if (!text) throw new Error('usage: ava-remind --add "<when>" "<text>"');
-  const out = addReminder(journal, { text, prompt: arg("prompt"), when: time || now, repeat, chat: arg("chat", "main"), now });
+  let out;
+  try {
+    out = addReminder(journal, { text, prompt: arg("prompt"), when: time || now, repeat, chat: arg("chat", "main"), now });
+  } catch (error) {
+    console.error(`ava-remind: ${error.message}`);
+    process.exit(1);
+  }
   save(out.text, file);
   const next = out.next ? manilaStamp(out.next).slice(0, 16).replace("T", " ") : manilaStamp(out.at).slice(0, 16).replace("T", " ");
   console.log(`${out.id} set: ${text}, ${manilaStamp(out.at).slice(0, 16).replace("T", " ")} Manila${repeat === "none" ? "" : `, repeats ${repeat} Manila`}; next ${next} Manila`);
