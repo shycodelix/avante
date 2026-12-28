@@ -224,6 +224,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject ambiguous reminder CLI operations before journal access (671195c)
 - preserve ordinary comment source and motion findings (#154) (8ecafa0)
 - restore bounded browser timeout compatibility (cc50934)
 - check wasm-bindgen pin and keep iOS on WebGL2 (R-572, R-573) (ecd1ecd)
@@ -445,6 +446,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6a225da)
 - rebuild the avante engine (c9ecec6)
 - rebuild the avante engine (6a87c97)
 - rebuild the avante engine (73bcf3a)
@@ -2408,4 +2410,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3136 commits scanned -->
+<!-- 3138 commits scanned -->
