@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
 - prune handoff plans separately per chat (R-589) (54e7363)
 - refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
 - refuse cron lines that name no real minute (#178) (6356451)
@@ -2468,4 +2469,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3198 commits scanned -->
+<!-- 3200 commits scanned -->
