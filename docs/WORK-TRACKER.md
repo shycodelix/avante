@@ -1652,3 +1652,11 @@ Claim record. After current integrated release gate and fresh canonical owner ch
 ## R-588 — Route Telegram `/feed`, `/learn` and `/note` messages to the feed journal (closed by buffy)
 
 Closed 2026-12-28T16:16Z (pass 98). Claim `16564cc20`; code `670a7180d`. `feedCommandReply` routes `/feed`, `/learn` and `/note` through `runFeedEntry` with surface telegram and returns null otherwise; the bot loop sends the scrubbed reply before the generic turn. Fail-before `node --test scripts/test-telegram-bot-feed.mjs` 0/4 pass, exit 1; pass-after 4/4, exit 0; related tests 66/66. Lines +212/-2; no deleted code; no speed target. Invariants: one Telegram feed line per command; `/feed list` reads without writing; secrets redacted; unrelated text returns null and writes nothing; loop makes no model call. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
+
+## R-591 — Stamp a default `ava-feed` day in Manila time, not UTC (claimed by buffy)
+
+Claimed by buffy as `r591-feed-manila-day-20261228` at 2026-12-28T16:33Z (pass 98). Scope: default the feed day to Manila (+08:00) in `runFeedEntry()` and `feedCli()`; explicit day stays; format unchanged. No speed target.
+
+## R-591 — Stamp a default `ava-feed` day in Manila time, not UTC (closed by buffy)
+
+Closed 2026-12-28T16:45Z (pass 98). Claim `d017ce9e9`; code `1d190b69e`. `manilaDay()` gives the UTC+8 date and is the default in `runFeedEntry()` and `feedCli()`; explicit day and supplied `feedTurn` day stay. Fail-before 3/4 fail, exit 1; pass-after 4/4, exit 0; related tests 103/103. Lines +166/-4; two UTC defaults deleted; no speed target. Invariants: default paths use Manila date; boundary/random instants use UTC+8; explicit day unchanged; `YYYY-MM-DD` and other fields identical. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
