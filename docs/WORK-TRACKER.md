@@ -1648,3 +1648,7 @@ Claim record. After current integrated release gate and fresh canonical owner ch
 ## R-590 — Keep a prompt word that equals the `--lane` value in `ava-local ask` (claimed by buffy)
 
 Claimed by buffy as `r590-local-ask-args-20261228` at 2026-12-28T16:21Z (pass 98). Scope: fix the ask prompt filter to use each word index; reject missing or next-flag `--lane` with usage exit 2 before probing; keep other behavior. No speed target.
+
+## R-590 — Keep a prompt word that equals the `--lane` value in `ava-local ask` (closed by buffy)
+
+Closed 2026-12-28T16:31Z (pass 98). Claim `7de3a819f`; code `e062e418c`. The ask filter uses each word index; `--lane` without a value exits 2 before probing. Fail-before `node --test scripts/test-local-ask-args.mjs` 0/4 pass, exit 1; pass-after 4/4, exit 0; related tests 24/24. Lines +168/-4; old filter line deleted; no speed target. Invariants: prompt word equal to lane kept once; repeats stay; missing lane exits 2 with no transport call; valid lane and ordinary prompts unchanged. `npm run check:guards` exit 0; tracker 0 faults; embedded check clean.
