@@ -38,7 +38,9 @@ Buffy could be woken by nothing at all. Ava can now too.
   `--add-schedule` prints `ava-watch: …` and exits 1, and the journal stays
   byte for byte unchanged with no file created. Valid lines such as
   `*/15 * * * *`, `0 9 * * 1-5` and `0 9 1,15 * *` still save; standard month
-  or weekday names and Sunday as 7 are not widened here.
+  names `JAN` to `DEC`, weekday names `SUN` to `SAT` (any letter case) and
+  weekday `7` as Sunday are accepted in single values, lists, ranges and
+  steps; unknown names and out-of-range numbers stay refused.
 - **command** — `spec` is a shell command. The beat starts it, waits, and records
   the exit code and the tail. It is killed at five minutes and recorded as exit
   code 124, so a wake is never half-written: the same process that starts the
