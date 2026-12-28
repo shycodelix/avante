@@ -50,6 +50,8 @@ node scripts/ava-remind.mjs --add "8:00pm" "standup"
 node scripts/ava-remind.mjs --add "in 2h" "check the oven"
 node scripts/ava-remind.mjs --add "tomorrow 9am" "water plants"
 node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
+node scripts/ava-remind.mjs --add "Dec 31 9am" "call mum"
+node scripts/ava-remind.mjs --add "31 Dec 09:30" "call mum"
 node scripts/ava-remind.mjs --add "every 0 9 * * *" "check the repos"
 node scripts/ava-remind.mjs --due --now 2026-12-14T15:00:30+08:00
 node scripts/ava-remind.mjs --list
@@ -106,8 +108,16 @@ Named Manila days work without a date: `tomorrow`, `tomorrow 9am` and
 `friday 9am`, `next friday 8:00pm`, `fri 8:30pm` and a bare `monday` mean the
 next matching Manila weekday and clock strictly after now; a day name without
 a clock defaults to 09:00 Manila. A bad day phrase such as `tomorrow 25:00` is
-refused and does not change the journal. Explicit dates, clock times, relative
-durations and impossible-date checks keep their behavior.
+refused and does not change the journal.
+
+Month-name dates work in both orders, with three-letter or full English month
+names in any case: `Dec 31 9am`, `31 Dec 09:30`, `december 31 2026 9am` and
+`31 Dec` mean that Manila wall clock. Without a clock they use 09:00 Manila.
+Without a year they use the current Manila year when that instant is still
+after now, otherwise the next year. An impossible date such as `Feb 30 9am` or
+`Apr 31 9am` is refused and does not change the journal. Explicit dates, clock
+times, relative durations and numeric impossible-date checks keep their
+behavior and their journal record shape.
 
 A reminder may carry a `prompt` written when it was set (`--prompt "…"`). The
 reminder record keeps both: the short `text` a person reads and the `prompt`
