@@ -1,0 +1,83 @@
+{
+  "schema": "avante.r579.synthetic-prop.source/v1",
+  "id": "R579-SYNTH-ASYM-BRACKET-01",
+  "name": "SM_PS2_AsymmetricBracket_A",
+  "origin": "original-synthetic-fixture",
+  "author": "Avante R-579",
+  "licence": "project-original synthetic fixture (not an external asset)",
+  "units": "metres",
+  "upAxis": "+Y",
+  "facing": "+Z",
+  "pivot": {
+    "description": "floor-contact centre of the base",
+    "metres": [
+      0,
+      0,
+      0
+    ]
+  },
+  "baseBox": {
+    "min": [
+      -0.2,
+      0,
+      -0.125
+    ],
+    "max": [
+      0.2,
+      0.3,
+      0.125
+    ]
+  },
+  "asymmetricMarkerBox": {
+    "min": [
+      0.12,
+      0.3,
+      0.06
+    ],
+    "max": [
+      0.22,
+      0.38,
+      0.125
+    ],
+    "material": "MAT_AsymmetricMarker"
+  },
+  "expectedBoundsMetres": {
+    "min": [
+      -0.2,
+      0,
+      -0.125
+    ],
+    "max": [
+      0.22,
+      0.38,
+      0.125
+    ]
+  },
+  "markerCentroidMetres": [
+    0.17,
+    0.34,
+    0.0925
+  ],
+  "texture": {
+    "name": "T_MarkerPattern",
+    "width": 8,
+    "height": 8,
+    "pattern": "two-colour 4x4 checker on an 8x8 image",
+    "colors": [
+      "#ff2a6d",
+      "#21d4fd"
+    ]
+  },
+  "materials": [
+    "MAT_BaseStone",
+    "MAT_AsymmetricMarker"
+  ],
+  "normals": "deliberately omitted in this synthetic fixture",
+  "budgets": {
+    "maxBytes": 16384,
+    "maxTriangles": 64,
+    "maxMaterials": 2,
+    "maxTextureEdge": 256
+  },
+  "generator": "Avante R-579 deterministic offline fixture writer"
+}

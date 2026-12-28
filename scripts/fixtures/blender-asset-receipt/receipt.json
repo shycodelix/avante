@@ -1,0 +1,116 @@
+{
+  "schema": "avante.r579.static-asset-receipt/v1",
+  "asset": {
+    "id": "R579-SYNTH-ASYM-BRACKET-01",
+    "name": "SM_PS2_AsymmetricBracket_A",
+    "kind": "static-prop",
+    "synthetic": true,
+    "units": "metres",
+    "facing": "+Z",
+    "pivotMetres": [
+      0,
+      0,
+      0
+    ],
+    "expectedBoundsMetres": {
+      "min": [
+        -0.2,
+        0,
+        -0.125
+      ],
+      "max": [
+        0.22,
+        0.38,
+        0.125
+      ]
+    },
+    "asymmetricMarker": {
+      "material": "MAT_AsymmetricMarker",
+      "expectedCentroidMetres": [
+        0.17,
+        0.34,
+        0.0925
+      ]
+    }
+  },
+  "provenance": {
+    "origin": "original-synthetic-fixture",
+    "author": "Avante R-579",
+    "licence": "project-original synthetic fixture (not an external asset)",
+    "sourceFile": "scripts/fixtures/blender-asset-receipt/asymmetric-prop.source.json",
+    "sourceDigest": "eecaa9f844e0006a694f7506e3d8ad3c769826d1177d4bbf4ec2156bce18624a"
+  },
+  "budgets": {
+    "maxBytes": 16384,
+    "maxTriangles": 64,
+    "maxMaterials": 2,
+    "maxTextureEdge": 256
+  },
+  "export": {
+    "format": "glb",
+    "success": true,
+    "file": "scripts/fixtures/blender-asset-receipt/asymmetric-prop.glb",
+    "sha256": "a33d8c8845b8aadd005de46815d6c24bd877dc6830077d600e21ff1cbc0a5937",
+    "bytes": 1952,
+    "triangles": 24,
+    "materials": 2,
+    "generator": "Avante R-579 deterministic offline fixture writer"
+  },
+  "targetImport": {
+    "loader": "offline-fixture-parser",
+    "result": "imported-fixture-only",
+    "exportSuccessAloneAccepted": false,
+    "observedBoundsMetres": {
+      "min": [
+        -0.2,
+        0,
+        -0.125
+      ],
+      "max": [
+        0.22,
+        0.38,
+        0.125
+      ]
+    },
+    "observedFacing": "+Z",
+    "markerCentroidMetres": [
+      0.17,
+      0.34,
+      0.0925
+    ],
+    "observedPivotMetres": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 24,
+    "materials": 2,
+    "embeddedImages": 1,
+    "externalResourceReferences": 0,
+    "externalRequests": 0,
+    "browserVisualProof": false,
+    "note": "Offline fixture parser check only. No local browser/GLTFLoader target runtime is installed in this VM, so this is not actual target-loader or visual proof."
+  },
+  "textureProof": {
+    "selfContained": true,
+    "externalUrisAllowed": false,
+    "images": [
+      {
+        "name": "T_MarkerPattern",
+        "mimeType": "image/png",
+        "width": 8,
+        "height": 8,
+        "pattern": "two-colour 4x4 checker on an 8x8 image",
+        "decodedBy": "node zlib inflate + PNG scanline parse",
+        "distinctColours": 2,
+        "visualBrowserCaptured": false
+      }
+    ]
+  },
+  "limits": {
+    "speedTarget": false,
+    "blenderExecuted": false,
+    "externalAssetsUsed": false,
+    "simReadyAssetUsed": false
+  }
+}
