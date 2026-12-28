@@ -454,6 +454,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (578aaf7)
 - rebuild the avante engine (ff4290a)
 - rebuild the avante engine (a4fd35d)
 - rebuild the avante engine (a2d32ad)
@@ -1572,6 +1573,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
 - close R-583 month-name reminder dates (a7a729f)
@@ -2467,4 +2469,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3197 commits scanned -->
+<!-- 3199 commits scanned -->
