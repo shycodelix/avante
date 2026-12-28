@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -2327,6 +2327,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add R-587 note after master merge (8a8ea27)
 - record R-587 fix and merged notes (b3a6ec0)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
@@ -2464,4 +2465,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3195 commits scanned -->
+<!-- 3196 commits scanned -->
