@@ -91,6 +91,11 @@ Commands:
   --now <ISO time>         read the clock at a fixed instant; no offset means Manila
   -h, --help               print this help, exit 0, and read or write no journal
 
+Choose one primary operation or one positional reminder command. Repeating or
+negating operations, or assigning a value to a standalone boolean switch, is a
+usage error before journal access. A standalone -- ends option parsing;
+keep the existing --add time and text arguments before that terminator.
+
 Examples:
   node scripts/ava-remind.mjs --add "tomorrow 9am" "water plants"
   node scripts/ava-remind.mjs --add "next friday 8:00pm" "call mum"
