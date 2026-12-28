@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve courtesy task intent and professional drafts (R-593) (ce8940e)
 - group pinned bots under pinned (R-602) (04ce4bb)
 - keep every chained conflict alternative (R-601) (d610eb9)
 - group pinned bots under pinned (R-602) (a314e10)
@@ -466,6 +467,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (92010ab)
 - rebuild the avante engine (179dcfa)
 - rebuild the avante engine (e5258a3)
 - rebuild the avante engine (6ed921f)
@@ -2513,4 +2515,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3270 commits scanned -->
+<!-- 3272 commits scanned -->
