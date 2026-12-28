@@ -67,14 +67,36 @@ export function nowFrom(value) {
   return at || Date.now();
 }
 
-if (isHelpRequest(process.argv.slice(2))) {
+const argv = process.argv.slice(2);
+const terminator = argv.indexOf("--");
+const switches = terminator < 0 ? argv : argv.slice(0, terminator);
+if (isHelpRequest(switches)) {
   console.log(cliHelpText("remind"));
   process.exit(0);
 }
 
+// Count the operation tokens before MRI can collapse repeated/negated
+// booleans. An attached string value belongs to its own option; separate
+// values starting with "-" are switches under MRI's existing grammar.
+let primary = "";
+for (let i = 0; i < switches.length; i += 1) {
+  // MRI recognizes the no- branch after any nonzero number of hyphens,
+  // unlike positive long flags, which require exactly two.
+  const flag = /^(--|-+no-)(add|due|list|cancel|snooze|edit|next|check)(?:=(.*))?$/s.exec(switches[i]);
+  if (!flag) continue;
+  const [, prefix, name, assigned] = flag;
+  const negated = prefix !== "--";
+  const booleanMode = name === "due" || name === "list" || name === "check";
+  if (primary || negated || (booleanMode && (assigned !== undefined || /^(true|false)$/i.test(switches[i + 1] || "")))) {
+    console.error("usage: ava-remind: choose one primary operation; do not repeat or negate it, or assign a value to a standalone switch.");
+    process.exit(2);
+  }
+  primary = name;
+}
+
 // The flags are parsed by the whole MIT mri part through the adapter; the
 // adapter keeps string values and free arguments in the old shape.
-const parsedFlags = parseRemindFlags(process.argv.slice(2));
+const parsedFlags = parseRemindFlags(argv);
 const has = (name) => hasFlag(parsedFlags, name);
 const arg = (name, fallback = "") => flagValue(parsedFlags, name, fallback);
 const freeArgs = () => parsedFlags._.map(String);

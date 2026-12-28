@@ -59,6 +59,17 @@ node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
 `--help` and `-h` print usage, every command and examples, then exit 0. They
 read and write no journal and create no file when the journal is missing.
 
+Choose one primary operation (`--add`, `--due`, `--list`, `--cancel`,
+`--snooze`, `--edit`, `--next` or `--check`) or one positional reminder
+command. Conflicting, repeated or negated primary operations, and explicit
+values on standalone boolean switches, exit 2 with usage text before the
+journal is accessed. No action receipt is emitted. A standalone `--` ends
+option parsing; later tokens are positional (including help-like words), not
+new operations. This does not change the existing `--add` time/text collector:
+keep those arguments before the terminator; trailing words are not appended.
+Use one quoted text argument for reminder text containing flag-like words.
+Quoted command text and ordinary option values are unchanged.
+
 `--due` prints one JSON line per due reminder and marks the slot fired in the
 same run. `--check` reads the journal and fails when a line is malformed or a
 slot is fired twice. `--list` says the next slot in Manila time.
