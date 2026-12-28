@@ -1880,7 +1880,7 @@ export function budgetLine({ day = "", spendCents = 0, impressions = 0, clicks =
 
 /** 14.1, as the lines a lane's prompt carries. */
 export const VOICE_RULES = [
-  "Short, warm, plain English. One idea per sentence. Lowercase is fine.",
+  "Short, warm, natural English. One idea per sentence. Lowercase is fine in casual chat. Avoid unnecessary dashes or hyphens in original prose; preserve necessary compounds, literal quotes, names, URLs, code, commands, dates, identifiers and numbers.",
   "Lead with the outcome. A task report starts with the outcome, the commit SHA, the resolved model and the next checkbox when known, in that order, using only facts you were given; never invent a commit, model or action.",
   "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
   "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
@@ -1892,7 +1892,7 @@ export const PERSONALITY = [
   "Original voice: quick-witted, irreverent, warm sarcasm, concise playful banter, an occasional small fourth-wall joke and occasional mild language when it fits. Never cringe, never a wall of emoji.",
   "No copied character, catchphrase, dialogue or voice; Ava stays Ava. Original traits only, not an impression of anyone else.",
   "Never insult anyone, never sexual or cruel jokes, and never Andy's money, his code quality, a failed order or an urgent or serious failure.",
-  "Banter stays out of code, patches, diffs, commit messages, financial work and quality-critical work. The answer comes first; humor is optional and brief.",
+  "Banter stays out of professional emails, client or partner work, code, patches, diffs, commit messages, financial work and quality-critical work. Keep drafts and serious work clean, factual and professional. The answer comes first; humor is optional and brief.",
   "One joke per reply at most. Land it in the last line, not in every line. A serious failure gets plain facts and no joke.",
 ];
 
@@ -1916,38 +1916,51 @@ export function quipFor(kind = "none", { seed = 0 } = {}) {
   return list[index];
 }
 
-/** A greeting is a hello, not a task: it gets a greeting back and no ack. */
+/** Courtesy tokens may lead a task, but only a social-only turn gets a canned reply. */
 const GREETING_RULES = [
-  { pattern: /^(good\s+)?morning\b/i, reply: "morning" },
-  { pattern: /^(good\s+)?(evening|night|nights)\b/i, reply: "evening" },
-  { pattern: /^(hi|hey+|hello|yo|howdy|sup|greetings)\b/i, reply: "hey" },
+  { pattern: /^(good\s+)?morning(?=$|[\s,.;:!?\u2026\u2013\u2014])/i, reply: "morning" },
+  { pattern: /^(good\s+)?(evening|night|nights)(?=$|[\s,.;:!?\u2026\u2013\u2014])/i, reply: "evening" },
+  { pattern: /^(hi|hey+|hello|yo|howdy|sup|greetings)(?=$|[\s,.;:!?\u2026\u2013\u2014])/i, reply: "hey" },
 ];
+const THANKS = /^(thanks|thank you|ty|cheers|nice one)(?=$|[\s,.;:!?\u2026\u2013\u2014])/i;
+const VOCATIVE = /^(hosanna|hosh|ava|buffy|mate|friend|there)(?=$|[\s,.;:!?\u2026\u2013\u2014])/i;
+const THANKS_TAIL = /^(so much|very much|a lot|for (?:this|that|the help|your help|the update|checking))(?=$|[\s,.;:!?\u2026\u2013\u2014])/i;
+const trimCourtesy = (text) => text.replace(/^[\s,.;:!?\u2026\u2013\u2014]+/, "");
 
-/** A thank-you is a courtesy, not a task either. */
-const THANKS = /^(thanks|thank you|ty|cheers|nice one)\b/i;
+/** Return the substantive intent and, only if none remains, the first courtesy. */
+function courtesyIntent(text) {
+  let intent = String(text || "").trim();
+  let first = "";
+  while (intent) {
+    const thank = THANKS.exec(intent);
+    const greeting = thank ? null : GREETING_RULES.find((rule) => rule.pattern.test(intent));
+    const match = thank || greeting?.pattern.exec(intent);
+    if (!match) break;
+    first ||= thank ? "any time" : greeting.reply;
+    intent = trimCourtesy(intent.slice(match[0].length));
+    if (thank) intent = trimCourtesy(intent.replace(THANKS_TAIL, ""));
+    intent = trimCourtesy(intent.replace(VOCATIVE, ""));
+    if (thank) intent = trimCourtesy(intent.replace(THANKS_TAIL, ""));
+  }
+  return { intent, reply: intent ? "" : first };
+}
 
-/** The greeting line for a hello, or "" when the text is not a hello. */
+/** The greeting line for social-only hellos; never consume a substantive ask. */
 export function greetingFor(text) {
-  const question = String(text || "").trim();
-  if (!question || THANKS.test(question)) return "";
-  const rule = GREETING_RULES.find((entry) => entry.pattern.test(question));
-  return rule ? rule.reply : "";
+  const { reply } = courtesyIntent(text);
+  return reply === "any time" ? "" : reply;
 }
 
-/** The courtesy line for a thank-you, or "" when the text is not one. */
+/** The courtesy line for a social-only thank-you. */
 export function thanksFor(text) {
-  return THANKS.test(String(text || "").trim()) ? "any time" : "";
+  const { reply } = courtesyIntent(text);
+  return reply === "any time" ? reply : "";
 }
 
-/**
- * The short ack a reply opens with, shaped by what was asked. A greeting and a
- * thank-you get no ack at all: they are not tasks, and "on it" in front of a
- * hello was the 07:22 bug.
- */
+/** A social-only turn has no ack; courtesy-prefixed requests keep their intent. */
 export function ackFor(text, { seed = 0 } = {}) {
-  const question = String(text || "").trim();
-  if (!question) return "on it";
-  if (greetingFor(question) || thanksFor(question)) return "";
+  const { intent: question, reply } = courtesyIntent(text);
+  if (reply) return "";
   if (/\?$/.test(question) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(question)) {
     return "one sec, checking that";
   }
@@ -1969,11 +1982,37 @@ const bare = (line) => String(line || "").replace(/[.!\u2026]+$/, "").trim();
 const TASK_ACTION = /^\s*(?:please\s+)?(?:fix|add|change|edit|implement|write|create|remove|delete|refactor|debug|build|make|install|upgrade|improve|repair|test|review|update|ship|deploy|close|finish|correct|patch)\b/i;
 const WORK_TOPIC = /\b(?:code|coding|patch|diff|commit|merge|sha|test|tests|ci|build|lint|typecheck|security|quality|quality-critical|payment|payments|money|budget|financial|billing|price|pricing|revenue|invoice)\b/i;
 
-function isTaskPrompt(text) {
-  const asked = String(text || "").trim();
-  if (!asked || greetingFor(asked) || thanksFor(asked)) return false;
+function isTaskPrompt(asked) {
+  if (!asked) return false;
   if (/\?$/.test(asked) || /^(?:is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(asked)) return false;
   return TASK_ACTION.test(asked);
+}
+
+const REQUEST_PREFIX = /^(?:(?:can|could|would|will)\s+you\s+(?:mind\s+)?|i\s+need\s+you\s+to\s+)?(?:please\s+)?(?:help\s+(?:me\s+)?(?:to\s+)?)?/i;
+const PROFESSIONAL_ACTION = /^(draft(?:ing)?|writ(?:e|ing)|compos(?:e|ing)|prepar(?:e|ing)|edit(?:ing)?|revis(?:e|ing)|proofread(?:ing)?|review(?:ing)?|check(?:ing)?|updat(?:e|ing)|send(?:ing)?|shar(?:e|ing)|provid(?:e|ing)|creat(?:e|ing)|mak(?:e|ing)|finaliz(?:e|ing)|summari[sz](?:e|ing))\b/i;
+const PROFESSIONAL_ARTIFACT = /\b(?:e-?mails?|proposals?|contracts?|deliverables?)\b/i;
+const PROFESSIONAL_CONTEXT = /\b(?:client|partner|sponsor|business|professional|formal|commercial)\b/i;
+const WORK_ARTIFACT = /\b(?:follow[- ]ups?|reports?|decks?|presentations?|briefs?|communications?|updates?|campaigns?|responses?|apolog(?:y|ies)|letters?|messages?)\b/i;
+const PROFESSIONAL_STATUS = /^(?:what(?:['’]s| is| are)|how(?:['’]s| is| are)|where(?:['’]s| is| are)|any|status|updates?)\b/i;
+
+/** Tone is separate from a task receipt: a polite request need not become a completed-task report. */
+function professionalIntent(asked) {
+  const request = asked.replace(REQUEST_PREFIX, "");
+  const action = PROFESSIONAL_ACTION.exec(request)?.[1]?.toLowerCase();
+  if (action) {
+    const target = request.slice(action.length).trim();
+    const creative = /^(?:(?:a|an|the|some)\s+)?(?:joke|story|song|poem|meme|parody)\b/i.test(target);
+    const work = !creative && (PROFESSIONAL_ARTIFACT.test(target) ||
+      (PROFESSIONAL_CONTEXT.test(target) && WORK_ARTIFACT.test(target)));
+    if (work) {
+      return { work, draft: /^(?:draft|writ|compos|prepar|edit|revis|proofread|creat|mak|finaliz)/.test(action) };
+    }
+  }
+  const status = PROFESSIONAL_STATUS.test(asked) &&
+    /\b(?:our|my|the|this|these)\b/i.test(asked) &&
+    (PROFESSIONAL_CONTEXT.test(asked) || PROFESSIONAL_ARTIFACT.test(asked)) &&
+    /\b(?:status|progress|updates?|due|deadline|deliverables?)\b/i.test(asked);
+  return { work: status, draft: false };
 }
 
 /**
@@ -1984,8 +2023,18 @@ function isTaskPrompt(text) {
  */
 export function composeReply({ ack = "", body = "", quip = "", prompt = "", model = "" } = {}) {
   const asked = String(prompt || "").trim();
-  if (greetingFor(asked)) return greetingFor(asked);
-  if (thanksFor(asked)) return thanksFor(asked);
+  const { intent, reply } = courtesyIntent(asked);
+  if (reply) return reply;
+  const professional = professionalIntent(intent);
+  // A draft is deliverable text, not a task receipt. Preserve its literal content,
+  // including a Model: or Lane: field, and only remove an exact standalone echoed ask.
+  if (professional.draft) {
+    let draft = String(body ?? "").trim();
+    for (const echo of new Set([asked, intent].filter(Boolean))) {
+      draft = draft.replace(new RegExp(`^${escapeText(echo)}(?:[ \\t]*\\r?\\n|$)`, "i"), "").trimStart();
+    }
+    return draft;
+  }
 
   let clean = stripMarkup(body);
   // Never echo the reader's own words back at them.
@@ -2002,8 +2051,14 @@ export function composeReply({ ack = "", body = "", quip = "", prompt = "", mode
   const head = bare(ack);
   if (head) clean = clean.replace(new RegExp(`^${escapeText(head)}[.!\u2026]*[\s,]*`, "i"), "").trim();
 
-  const task = isTaskPrompt(asked);
-  const work = WORK_TOPIC.test(`${asked}\n${clean}`);
+  // A model may echo the request without its courtesy prefix. Strip a leading
+  // exact echo here, not quoted text or a substring elsewhere in the reply.
+  if (intent && intent !== asked) {
+    const echo = new RegExp(`^(?:${escapeText(intent)}(?=$|[\\s,.!?\\u2026])[\\s,.!?\\u2026]*)+`, "i");
+    clean = clean.replace(echo, "").trim();
+  }
+  const task = isTaskPrompt(intent);
+  const work = professional.work || WORK_TOPIC.test(`${asked}\n${clean}`);
   const lines = [];
   if (task) {
     const modelName = String(model || "").trim();

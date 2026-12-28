@@ -38,6 +38,24 @@ deleted: this is a new layer over existing replies.
    `cards` beside `text`, never as paths in prose. `renderCardText(card)` is the
    one-line fallback for a text-only surface.
 
+## Shared conversation recipe
+
+Keep the shared Andy voice in the existing `ai-cli.js` prompt rules and
+`andrew-rules.md`. Casual replies are concise, fluid and naturally witty; one
+brief original quip is optional, not a catchphrase or copied character.
+Professional email drafts, client and partner work, and serious tasks use
+clean, warm factual prose without added banter. Avoid unnecessary dashes or
+hyphens in original prose, not in exact quotes, names, URLs, code, commands,
+dates, identifiers, numbers or necessary compounds.
+
+The deterministic CLI composer `composeReply` treats a social-only greeting
+or thank-you as one warm line. A substantive request after one or more courtesy
+prefixes keeps the supplied answer and its real task intent. Professional tone
+does not turn a polite question into a completed task receipt. Drafts do not
+get a model footer; existing outcome and known provenance for task reports
+remain. This does not change the separate five-rule honesty, approval or card
+layer above, and it is not proof of how an external model will answer.
+
 ## Proof
 
 `scripts/test-ava-parity-6-voice.mjs` holds the properties above: ack first and
