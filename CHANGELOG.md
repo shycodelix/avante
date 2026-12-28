@@ -227,6 +227,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse cron lines that name no real minute (#178) (6356451)
+- flag layout properties in one-line keyframes (c38772c)
+- match ava-history query words without letter case (a45d9bc)
 - reject ambiguous reminder CLI operations before journal access (#162) (03b0815)
 - preserve ordinary comment source and motion findings (#154) (8ecafa0)
 - restore bounded browser timeout compatibility (cc50934)
@@ -449,6 +452,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ec31654)
 - rebuild the avante engine (0700bde)
 - rebuild the avante engine (6966beb)
 - rebuild the avante engine (4056dcf)
@@ -1561,6 +1565,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-583 month-name reminder dates (c66c2dd)
+- close R-586 one-line keyframes motion lint (6d5b5f6)
+- claim R-582 cron names and Sunday 7 (2d47448)
+- close R-584 history query case matching (1813533)
 - keep v0.4.0 header for release check (79676dd)
 - claim R-581 cron validity validation (#175) (fededa9)
 - queue R-581 to R-586 pending rows (#172) (9492ea7)
@@ -2453,4 +2461,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3186 commits scanned -->
+<!-- 3195 commits scanned -->
