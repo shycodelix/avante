@@ -1579,6 +1579,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-582 closure and restore ledger columns (10dd1fc)
 - close R-582 cron names by buffy (1b4df82)
 - reclaim R-582 cron names by buffy (e6d10dc)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
@@ -2341,6 +2342,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add R-582 notes and keep the v0.4.0 heading (7b2a71a)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2477,4 +2479,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3207 commits scanned -->
+<!-- 3209 commits scanned -->
