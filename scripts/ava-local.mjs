@@ -97,7 +97,17 @@ export async function localCli(argv = process.argv.slice(2), { root = ROOT, stdo
     return 0;
   }
   if (verb === "ask") {
-    const prompt = rest.filter((word) => !word.startsWith("--") && !["--lane"].includes(rest[rest.indexOf(word) - 1])).join(" ");
+    const laneAt = rest.indexOf("--lane");
+    let laneId = "";
+    if (laneAt >= 0) {
+      const value = rest[laneAt + 1];
+      if (!value || value.startsWith("--")) {
+        stderr('usage: ava-local ask "prompt" [--lane id]');
+        return 2;
+      }
+      laneId = value;
+    }
+    const prompt = rest.filter((word, index) => !word.startsWith("--") && rest[index - 1] !== "--lane").join(" ");
     if (!prompt.trim()) {
       stderr('usage: ava-local ask "prompt" [--lane id]');
       return 2;
@@ -107,7 +117,7 @@ export async function localCli(argv = process.argv.slice(2), { root = ROOT, stdo
       transport,
       fallback: freeLaneFallback(root),
     });
-    const result = await client.ask({ prompt, laneId: flag(rest, "lane") || null });
+    const result = await client.ask({ prompt, laneId: laneId || null });
     stdout(result.line || "");
     if (result.text) stdout(result.text);
     return result.ok || result.fellThrough ? (result.ok ? 0 : 1) : 1;
