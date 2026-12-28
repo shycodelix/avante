@@ -579,6 +579,233 @@ function buildSpeechLock(input) {
     exportNote: "speech-lock proposal, not rendered; source digest supplied, not checked against media; no export" };
 }
 
+const EXPERIMENT_KEYS = ["id", "variable", "evaluatedOn", "minimumImpressions", "minimumLift", "baselineEstimator", "uncertainty", "metric", "observations", "baseline"];
+const EXPERIMENT_METRIC_KEYS = ["name", "unit", "per", "maxOncePerImpression"];
+const EXPERIMENT_DISTRIBUTION_KEYS = ["mode", "changedAtHour", "stableThroughWindow"];
+const EXPERIMENT_ROW_KEYS = ["observationId", "sourceId", "variant", "asset", "cut", "publishedOn", "observedOn", "windowHours", "creator", "account", "platform", "format", "audience", "distribution", "metric", "numerator", "impressions", "plays"];
+const EXPERIMENT_BASELINE_KEYS = EXPERIMENT_ROW_KEYS.filter((key) => key !== "variant");
+const EXPERIMENT_SCOPE_FIELDS = ["creator", "account", "platform", "format", "audience"];
+
+function expText(value, max) {
+  return typeof value === "string" && value.length > 0 && value.length <= max && value.trim() === value && !/[\x00-\x1f\x7f]/.test(value) ? value : null;
+}
+function expClosed(value, keys) {
+  return !!value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
+}
+function expMetric(raw) {
+  if (!expClosed(raw, EXPERIMENT_METRIC_KEYS)) return null;
+  const name = expText(raw.name, 64);
+  if (!name || raw.unit !== "unique-qualifying-response" || raw.per !== "comparable-impression" || raw.maxOncePerImpression !== true) return null;
+  return { name, unit: raw.unit, per: raw.per, maxOncePerImpression: true };
+}
+function expWilson95(numerator, impressions) {
+  const z = 1.96, n = impressions, p = numerator / n, z2 = z * z;
+  const denom = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+  return { low: Math.max(0, center - half), high: Math.min(1, center + half) };
+}
+function expDistribution(raw) {
+  if (!expClosed(raw, EXPERIMENT_DISTRIBUTION_KEYS)) return { status: "invalid" };
+  const mode = expText(raw.mode, 64);
+  if (!mode) return { status: "invalid" };
+  if (mode.toLowerCase() === "unknown" || raw.changedAtHour !== null || raw.stableThroughWindow !== true) return { status: "not-comparable" };
+  return { status: "ok", mode };
+}
+function expSortRows(rows) {
+  const key = (row) => `${typeof row?.observationId === "string" ? row.observationId : ""}|${typeof row?.sourceId === "string" ? row.sourceId : ""}|${typeof row?.variant === "string" ? row.variant : ""}|${JSON.stringify(row)}`;
+  return [...rows].sort((a, b) => key(a).localeCompare(key(b)));
+}
+function expReadRow(raw, kind, brief, declaredMetric, declaredLabels, minimumImpressions, evaluatedMs) {
+  const out = {
+    observationId: null, sourceId: null, variant: null, asset: null, cut: null,
+    publishedOn: null, observedOn: null, windowHours: null, creator: null, account: null,
+    platform: null, format: null, audience: null, distribution: null, metric: null,
+    numerator: null, impressions: null, plays: null, rate: null, interval95: null,
+  };
+  const errors = [], add = (code) => { if (!errors.includes(code)) errors.push(code); };
+  const keys = kind === "variant" ? EXPERIMENT_ROW_KEYS : EXPERIMENT_BASELINE_KEYS;
+  if (!expClosed(raw, keys)) add("invalid-row");
+  const data = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  if (!seriesId(data.observationId)) add("invalid-observation-id"); else out.observationId = data.observationId;
+  if (!seriesId(data.sourceId)) add("invalid-source-id"); else out.sourceId = data.sourceId;
+  if (kind === "variant") {
+    if (!declaredLabels.includes(data.variant)) add("invalid-variant"); else out.variant = data.variant;
+  }
+  const asset = expText(data.asset, 512);
+  if (!asset || /^https?:\/\//i.test(asset)) add("invalid-asset"); else out.asset = asset;
+  if (!expClosed(data.cut, ["start", "end"]) || !Number.isFinite(data.cut?.start) || !Number.isFinite(data.cut?.end) || data.cut.start < 0 || data.cut.start >= data.cut.end) add("invalid-cut");
+  else out.cut = { start: data.cut.start, end: data.cut.end };
+  if (kind === "variant" && out.asset && out.cut && (out.asset !== brief.source.asset || out.cut.start !== brief.source.cut.start || out.cut.end !== brief.source.cut.end)) add("source-binding-mismatch");
+  if (!validDate(data.publishedOn) || !validDate(data.observedOn)) add("invalid-date");
+  else { out.publishedOn = data.publishedOn; out.observedOn = data.observedOn; }
+  if (!Number.isSafeInteger(data.windowHours) || data.windowHours <= 0 || data.windowHours > 8760) add("invalid-window-hours"); else out.windowHours = data.windowHours;
+  if (out.publishedOn && out.observedOn && out.windowHours !== null) {
+    const published = Date.parse(`${out.publishedOn}T00:00:00.000Z`), observed = Date.parse(`${out.observedOn}T00:00:00.000Z`);
+    const windowEnd = published + out.windowHours * 3600000;
+    if (windowEnd > observed) add("window-incomplete");
+    if (evaluatedMs !== null && (published > evaluatedMs || observed > evaluatedMs || windowEnd > evaluatedMs)) add("window-future");
+  }
+  for (const field of EXPERIMENT_SCOPE_FIELDS) {
+    const value = expText(data[field], 64);
+    if (!value) add("scope-mismatch"); else out[field] = value;
+  }
+  if ((out.platform && (brief.platform === "unknown" || out.platform !== brief.platform)) || (out.format && (brief.format === "unknown" || out.format !== brief.format))) add("scope-mismatch");
+  const distribution = expDistribution(data.distribution);
+  if (distribution.status === "invalid") add("invalid-distribution");
+  else if (distribution.status !== "ok") add("distribution-not-comparable");
+  else out.distribution = distribution.mode;
+  const metric = expMetric(data.metric);
+  if (!metric) add("invalid-metric");
+  else {
+    if (!declaredMetric || metric.name !== declaredMetric.name || metric.unit !== declaredMetric.unit || metric.per !== declaredMetric.per || metric.maxOncePerImpression !== declaredMetric.maxOncePerImpression) add("metric-mismatch");
+    out.metric = metric;
+  }
+  if (!Object.hasOwn(data, "impressions") || data.impressions === undefined) add("missing-impressions");
+  else if (!Number.isSafeInteger(data.impressions) || data.impressions <= 0) add("invalid-impressions");
+  else out.impressions = data.impressions;
+  if (!Number.isSafeInteger(data.numerator) || data.numerator < 0) add("invalid-numerator");
+  else {
+    out.numerator = data.numerator;
+    if (out.impressions !== null && data.numerator > out.impressions) add("invalid-numerator");
+  }
+  if (data.plays !== undefined) {
+    if (!Number.isSafeInteger(data.plays) || data.plays < 0) add("invalid-plays"); else out.plays = data.plays;
+  }
+  if (out.impressions !== null && out.numerator !== null && out.numerator <= out.impressions) {
+    out.rate = out.numerator / out.impressions;
+    out.interval95 = expWilson95(out.numerator, out.impressions);
+  }
+  if (out.impressions !== null && minimumImpressions !== null && out.impressions < minimumImpressions) add("insufficient-impressions");
+  return { out, errors };
+}
+
+/** Review-only evaluation of owner-supplied trial rows for a declared A/B hypothesis. */
+function evaluateTrialExperiment(experiment, brief) {
+  const reasons = [], add = (code) => { if (!reasons.includes(code)) reasons.push(code); };
+  const hypothesis = Array.isArray(brief.abHypotheses) ? brief.abHypotheses[0] : null;
+  const declaredVariable = typeof hypothesis?.variable === "string" ? hypothesis.variable : null;
+  const declaredLabels = Array.isArray(hypothesis?.variants) ? hypothesis.variants.map((entry) => entry?.label).filter((label) => typeof label === "string") : [];
+  const raw = expClosed(experiment, EXPERIMENT_KEYS) ? experiment : (experiment && typeof experiment === "object" && !Array.isArray(experiment) ? experiment : null);
+  if (!raw) add("invalid-experiment");
+  else if (Object.keys(raw).some((key) => !EXPERIMENT_KEYS.includes(key))) add("invalid-experiment-field");
+  const data = raw || {};
+  const experimentId = seriesId(data.id) ? data.id : (add("invalid-experiment-id"), null);
+  if (!hypothesis || declaredLabels.length < 2) add("missing-declared-hypothesis");
+  if (typeof data.variable !== "string" || data.variable !== declaredVariable) add("unapproved-variable");
+  const evaluatedMs = validDate(data.evaluatedOn) ? Date.parse(`${data.evaluatedOn}T00:00:00.000Z`) : (add("invalid-evaluated-date"), null);
+  const minimumImpressions = Number.isSafeInteger(data.minimumImpressions) && data.minimumImpressions > 0 ? data.minimumImpressions : (add("invalid-minimum-impressions"), null);
+  const minimumLift = Number.isFinite(data.minimumLift) && data.minimumLift > 0 && data.minimumLift <= 100 ? data.minimumLift : (add("invalid-minimum-lift"), null);
+  if (data.baselineEstimator !== "median") add("unsupported-baseline-estimator");
+  if (data.uncertainty !== "wilson-95-nonoverlap") add("unsupported-uncertainty-gate");
+  const declaredMetric = expMetric(data.metric);
+  if (!declaredMetric) add("invalid-metric");
+  const observationInput = Array.isArray(data.observations) ? data.observations : (add("missing-observations"), []);
+  const baselineInput = Array.isArray(data.baseline) ? data.baseline : [];
+  if (observationInput.length > 16) add("too-many-observations");
+  if (baselineInput.length < 2) add("insufficient-baseline");
+  if (baselineInput.length > 32) add("too-many-baseline-observations");
+  const variantRows = expSortRows(observationInput.slice(0, 16)).map((row) => expReadRow(row, "variant", brief, declaredMetric, declaredLabels, minimumImpressions, evaluatedMs));
+  const baselineRows = expSortRows(baselineInput.slice(0, 32)).map((row) => expReadRow(row, "baseline", brief, declaredMetric, declaredLabels, minimumImpressions, evaluatedMs));
+  const allRows = [...variantRows, ...baselineRows];
+  for (const row of allRows) for (const code of row.errors) add(code);
+  const countIds = (field) => {
+    const counts = new Map();
+    for (const row of allRows) { const value = row.out[field]; if (value) counts.set(value, (counts.get(value) || 0) + 1); }
+    return [...counts.values()].some((count) => count > 1);
+  };
+  if (countIds("observationId")) add("duplicate-observation-id");
+  if (countIds("sourceId")) add("duplicate-source-id");
+  const variantCounts = new Map(declaredLabels.map((label) => [label, 0]));
+  for (const row of variantRows) if (row.out.variant && variantCounts.has(row.out.variant)) variantCounts.set(row.out.variant, variantCounts.get(row.out.variant) + 1);
+  if ([...variantCounts.values()].some((count) => count > 1)) add("duplicate-variant");
+  if (declaredLabels.length !== 2 || variantRows.length !== 2 || [...variantCounts.values()].some((count) => count !== 1)) add("incomplete-cohort");
+  const uniqueAcross = (values) => new Set(values.filter((value) => value !== null)).size;
+  if (uniqueAcross(allRows.map((row) => row.out.windowHours)) > 1) add("window-mismatch");
+  for (const field of EXPERIMENT_SCOPE_FIELDS) if (uniqueAcross(allRows.map((row) => row.out[field])) > 1) add("scope-mismatch");
+  if (uniqueAcross(allRows.map((row) => row.out.distribution)) > 1) add("distribution-mismatch");
+  const baselineValid = baselineRows.length >= 2 && baselineRows.every((row) => row.errors.length === 0 && row.out.rate !== null);
+  let baselineRate = null;
+  if (baselineValid) {
+    const rates = baselineRows.map((row) => row.out.rate).sort((a, b) => a - b);
+    const middle = Math.floor(rates.length / 2);
+    baselineRate = rates.length % 2 ? rates[middle] : (rates[middle - 1] + rates[middle]) / 2;
+  }
+  if (baselineRate !== null && baselineRate <= 0) add("zero-baseline-rate");
+  const liftFor = (rate) => rate !== null && baselineRate !== null && baselineRate > 0 ? (rate - baselineRate) / baselineRate : null;
+  const variantOrder = declaredLabels.length === 2 ? declaredLabels : ["A", "B"];
+  const orderOf = (row) => { const index = variantOrder.indexOf(row.out.variant); return index < 0 ? 999 : index; };
+  const comparison = [...variantRows].sort((a, b) => orderOf(a) - orderOf(b)).map((row) => ({
+    variant: row.out.variant, observationId: row.out.observationId, sourceId: row.out.sourceId,
+    asset: row.out.asset, cut: row.out.cut, publishedOn: row.out.publishedOn, observedOn: row.out.observedOn, windowHours: row.out.windowHours,
+    numerator: row.out.numerator, impressions: row.out.impressions, plays: row.out.plays,
+    rate: row.out.rate, normalizedLift: liftFor(row.out.rate), interval95: row.out.interval95,
+    status: row.errors.length ? "invalid" : "supplied-not-independently-verified",
+  }));
+  let winner = null, ranking = [];
+  if (reasons.length === 0 && baselineRate !== null && baselineRate > 0) {
+    const a = comparison.find((row) => row.variant === "A"), b = comparison.find((row) => row.variant === "B");
+    if (a.rate === b.rate) add("tie");
+    else {
+      const high = a.rate > b.rate ? a : b, low = a.rate > b.rate ? b : a;
+      if (high.normalizedLift === null || high.normalizedLift < minimumLift) add("below-minimum-effect");
+      else if (high.interval95.low <= low.interval95.high || (high.interval95.low - baselineRate) / baselineRate < minimumLift) add("uncertain-effect");
+      else { winner = high.variant; ranking = [high.variant, low.variant]; }
+    }
+  }
+  reasons.sort();
+  const decision = winner ? "recommendation" : "inconclusive";
+  const evidence = {
+    observationIds: comparison.map((row) => row.observationId).filter(Boolean).sort(),
+    sourceIds: [...comparison, ...baselineRows.map((row) => row.out)].map((row) => row.sourceId).filter(Boolean).sort(),
+    baselineObservationIds: baselineRows.map((row) => row.out.observationId).filter(Boolean).sort(),
+  };
+  return {
+    status: "draft", kind: "trial-evaluation", version: 1, reviewOnly: true,
+    experimentId, variable: typeof data.variable === "string" ? data.variable : null, declaredVariable,
+    metric: declaredMetric,
+    decision, ranked: Boolean(winner), winner, ranking,
+    recommendation: winner ? {
+      variant: winner, status: "provisional-descriptive-recommendation",
+      baselineRate, rate: comparison.find((row) => row.variant === winner).rate,
+      normalizedLift: comparison.find((row) => row.variant === winner).normalizedLift,
+      causalClaim: false, forecast: null,
+    } : null,
+    baseline: {
+      estimator: data.baselineEstimator === "median" ? "median" : null,
+      minimumImpressions, minimumLift,
+      uncertainty: data.uncertainty === "wilson-95-nonoverlap" ? "wilson-95-nonoverlap" : null,
+      rate: baselineRate,
+      observations: baselineRows.map((row) => ({
+        observationId: row.out.observationId, sourceId: row.out.sourceId, asset: row.out.asset, cut: row.out.cut,
+        publishedOn: row.out.publishedOn, observedOn: row.out.observedOn, windowHours: row.out.windowHours,
+        numerator: row.out.numerator, impressions: row.out.impressions, plays: row.out.plays, rate: row.out.rate,
+        status: row.errors.length ? "invalid" : "supplied-not-independently-verified",
+      })),
+    },
+    comparison,
+    reasons,
+    limitations: [
+      "Supplied owner observations only; not independently verified analytics.",
+      "Descriptive comparison only; no causal attribution, forecast or randomized-experiment claim.",
+      "Distribution state across the whole window is caller-declared and not platform-verified.",
+      "No launch, publication, DM, upload, scrape or persistent learning-log write.",
+    ],
+    evidence,
+    learningLogDraft: {
+      status: "draft-only-private", visibility: "private-review-only", private: true, experimentId, variable: declaredVariable,
+      outcome: decision, winner,
+      finding: winner
+        ? `Descriptive review only: variant ${winner} had the higher normalized lift against the scoped own-creator baseline; not causal and not independently verified analytics.`
+        : `Inconclusive review only; no winner or ranking. Reasons: ${reasons.join(", ")}.`,
+      provenance: evidence, causalClaim: false, published: false, reused: false,
+    },
+    predictions: [], launched: false, published: false, uploaded: false, posted: false, dms: 0,
+    queueEntries: 0, rendered: false, metricsWritten: false,
+    note: "Review-only draft from supplied observations; no launch, publish, DM, upload, scrape, inferred outcome or persistent change.",
+  };
+}
+
 /**
  * Turn one supplied creator brief and cut evidence into a grounded draft plan.
  * The result is always a draft: no queue entry, no render, no upload, no post.
@@ -687,7 +914,7 @@ export function buildCreatorBrief(input) {
       ? "long-form platform eligibility is not checked here; no launched test"
       : "format is unknown; alternatives are editorial hypotheses only";
 
-  return {
+  const result = {
     status: "draft",
     kind: "creator-brief",
     version: 1,
@@ -761,4 +988,6 @@ export function buildCreatorBrief(input) {
     exportPath: typeof input.exportPath === "string" && input.exportPath.trim() ? input.exportPath.trim() : null,
     exportNote: "draft only; export requires an explicit authorized edit",
   };
+  if (input.experiment !== undefined) result.experimentEvaluation = evaluateTrialExperiment(input.experiment, result);
+  return result;
 }

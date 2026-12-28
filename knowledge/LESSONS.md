@@ -370,3 +370,11 @@ check: node --test scripts/test-blender-skills-reference.mjs scripts/test-blende
 proof: arjun988/blender-skills commit a681018a9acf664e9e0d3a23f4581aa7e774fae0; Shy 2426d5216974c8c16cd48a4bd8dcfda3e8f5095d; Engine R-579 docs/BLENDER-SKILLS-REFERENCE.md and scripts/fixtures/blender-asset-receipt/
 status: verified
 license: MIT reference only; asset-specific rights separate (SimReady CC BY 4.0 reference, no assets copied or installed)
+
+## k-0049
+module: packages/avante-engine-sdk/src/video-brief.js; scripts/ava-video.mjs; scripts/test-video-brief.mjs
+trap: Clipfarm trial-result evaluation is a review-only draft from owner-supplied observations, not a connector, forecast, causal result or verified analytics. Bind rows to the declared source-bound A/B variable, exact asset/cut, distinct observation/source IDs, equal elapsed windows, same creator/account/platform/format/audience and continuous matched distribution, with explicit comparable impressions and unique qualifying responses once per impression. Never use plays or missing counts as denominators. Predeclare median baseline from at least two own-creator observations, minimum impressions/lift and conservative Wilson non-overlap; zero baseline, incomplete, tied, uncertain or incomparable evidence yields inconclusive and no winner. Ordinary briefs stay unchanged; CLI writes no job, media, metrics, history or provider call.
+check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test-ava-lessons-verified.mjs fresh/cached retrieval and unrelated negative.
+proof: R-580 code commit; red-before new R-580 tests 6 fail of 55 -> pass-after 55/55 including SDK/embedded parity and actual offline CLI sentinel home unchanged; synthetic counts only, no live analytics.
+status: verified
+license: MIT original implementation and synthetic fixtures; no copied media or external data.
