@@ -88,7 +88,10 @@ missing or unknown outcomes are rejected without rewriting the file. The CLI
 `complete <plan> <id> <outcome>` records an explicit result locally. `next`
 reports the first unresolved piece as next, underway or blocked: it never
 skips an unresolved dependency. `handoff` records an assignment, not a launch
-or a push notification; restarting the CLI only reads the saved plan.
+or a push notification; restarting the CLI only reads the saved plan. A handoff
+also writes the latest origin and destination under `## Handoffs`, and
+`parseWorkspotPlan()` returns it as `handoffs`, so a fresh process or the UI can
+show where the work came from and where it continues.
 
 If a handed-off piece asks a question, `answerPieceQuestion()` answers from what
 is known (`known` can be a map or a list of `{ key, answer, source }`). It asks
@@ -153,6 +156,23 @@ worker execution, consumer/UI rollout, external notification, paid inference
 or public GitHub payload from this contract. Proving private hosted storage,
 worker acceptance and an authorized transport is a separate prerequisite before
 R471 or any actual cloud handoff. Do not enable those paths based on this proof.
+
+## Run continuity UI (R471, local only)
+
+`runContinuity()` in `packages/avante-engine-sdk/src/ava-desktop.js` maps local
+private-run snapshots and workspot handoff records to the desktop preview's Run
+continuity card. A lease past `leaseExpiresAt` shows `interrupted — lease
+expired, not finished`; an unexpired lease shows `leased — recorded claim, not
+verified running`; a record older than the 300 s maximum lease or with missing/
+invalid fields shows `unknown`, never success. A handoff row shows both source
+and destination workspots, or `handoff unknown` if either is missing. The panel
+labels the surface `local only`, `remote sync unsupported`, `external preview
+unsupported` and `push notifications off`, and an unconnected selected device is
+`offline`. These are local synthetic proofs, not hosted sync, real push
+notifications or an external preview. Missing for the remaining part: an
+independently verified private hosted durable store, deployed worker acceptance,
+authorized multi-device transport/auth, and an opt-in verified push/external-
+preview channel. No speed target.
 
 ## Numbers
 

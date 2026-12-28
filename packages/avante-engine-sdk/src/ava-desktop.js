@@ -375,6 +375,98 @@ export function pipelinePanel(jobs = []) {
   };
 }
 
+/** A continuity snapshot older than the engine's 300 s maximum lease is stale. */
+export const RUN_CONTINUITY_STALE_MS = 300_000;
+const RUN_RECORD_STATES = new Set(["queued", "leased", "cancelled", "succeeded", "failed"]);
+
+/**
+ * Truthful run continuity from local engine data: private run snapshots and
+ * workspot handoff records. An expired lease is interrupted, never finished;
+ * a stale or missing record is unknown; remote sync, external preview and push
+ * are labelled unsupported because no hosted channel or worker is verified.
+ */
+export function runContinuity(runs = [], {
+  now = Date.now(),
+  staleMs = RUN_CONTINUITY_STALE_MS,
+  machines = [],
+  machine = "this",
+} = {}) {
+  const at = Number(now);
+  const windowMs = Number.isFinite(staleMs) && staleMs >= 0 ? staleMs : RUN_CONTINUITY_STALE_MS;
+  const device = machineSelector({ machines, selected: machine });
+  const chosen = device.chips.find((chip) => chip.selected) || null;
+  const offline = Boolean(chosen && !chosen.connected);
+  const deviceLabel = chosen ? chosen.label : "no device";
+  const scope = offline
+    ? `${deviceLabel} disconnected · offline · local only · remote sync unsupported · external preview unsupported · push notifications off`
+    : `${deviceLabel} · local only · remote sync unsupported · external preview unsupported · push notifications off`;
+  const list = Array.isArray(runs) ? runs : [];
+  const rows = list.map((entry, index) => {
+    const fallback = `run-${index + 1}`;
+    const record = entry && typeof entry === "object" ? entry : {};
+    const id = clean(record.runId || record.id || fallback, 80) || fallback;
+    const projectId = clean(record.projectId || "", 80);
+    const rawState = String(record.state ?? "");
+    const updatedAt = Number(record.updatedAt);
+    const revision = Number(record.revision);
+    const fresh = Number.isFinite(at) && Number.isFinite(updatedAt) && updatedAt >= 0 &&
+      updatedAt <= at && at - updatedAt <= windowMs;
+    const complete = Boolean(entry && typeof entry === "object" && record.runId && projectId &&
+      Number.isSafeInteger(revision) && revision >= 1 && RUN_RECORD_STATES.has(rawState));
+    let status = "unknown";
+    let reason = "continuity record missing or invalid";
+    if (complete && !fresh) {
+      reason = "continuity record stale";
+    } else if (complete && rawState === "leased") {
+      const leaseUntil = Number(record.leaseExpiresAt);
+      if (!Number.isFinite(leaseUntil) || leaseUntil <= 0) reason = "lease deadline missing or invalid";
+      else if (leaseUntil <= at) {
+        status = "interrupted";
+        reason = "lease expired, not finished";
+      } else {
+        status = "leased";
+        reason = "recorded claim, not verified running";
+      }
+    } else if (complete) {
+      status = rawState;
+      reason = rawState === "succeeded" ? "finished" : rawState === "queued" ? "not started" : rawState;
+    }
+    let handoff = null;
+    if (record.handoff && typeof record.handoff === "object") {
+      const from = clean(record.handoff.from, 80);
+      const to = clean(record.handoff.to, 80);
+      handoff = from && to
+        ? { from, to, complete: true, line: `handoff ${from} → continues on ${to}` }
+        : { from: from || "unknown", to: to || "unknown", complete: false, line: "handoff unknown — origin or destination missing" };
+    }
+    const line = [id, projectId || "unknown project", `${status} — ${reason}`, handoff ? handoff.line : ""]
+      .filter(Boolean).join(" · ");
+    return {
+      id,
+      projectId,
+      revision: Number.isSafeInteger(revision) ? revision : null,
+      status,
+      label: status.toUpperCase(),
+      reason,
+      finished: status === "succeeded",
+      active: status === "queued" || status === "leased",
+      handoff,
+      line,
+    };
+  });
+  return {
+    rows,
+    state: rows.some((row) => row.status !== "unknown") ? "known" : "unknown",
+    localOnly: true,
+    remote: "unsupported",
+    preview: "unsupported",
+    push: "unsupported",
+    offline,
+    device: { id: device.selected, label: deviceLabel, connected: Boolean(chosen?.connected), line: device.line },
+    line: rows.length ? scope : `${scope} · no continuity record — unknown`,
+  };
+}
+
 /**
  * The whole desktop panel at one moment: tabs, sessions rail, cron list,
  * picker, diff card and live status. `tab` picks SESSIONS or BOTS; a bot tab
@@ -397,6 +489,7 @@ export function desktopView({
   changes = null,
   answer = "",
   videoJobs = [],
+  runs = [],
   now = Date.now(),
 } = {}) {
   const active = DESKTOP_TABS.some((entry) => entry.id === tab) ? tab : "sessions";
@@ -428,6 +521,7 @@ export function desktopView({
     changes: filesChanged,
     filesChanged,
     pipeline: pipelinePanel(videoJobs),
+    continuity: runContinuity(runs, { now, machines, machine }),
     editorShortcuts: EDITOR_SHORTCUT_HINTS.map((entry) => ({ ...entry })),
     status: live,
     fullAccess: access,

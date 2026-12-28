@@ -39,6 +39,13 @@ const STATUS = {
   cache: { entries: 128, hitRate: 0.62, bytes: 48210 },
 };
 
+const RUNS = [
+  { runId: "run-101", projectId: "avante", state: "succeeded", revision: 5, updatedAt: NOW - 2 * 60000 },
+  { runId: "run-102", projectId: "avante", state: "leased", revision: 2, updatedAt: NOW - 2 * 60000, leaseExpiresAt: NOW - 60000 },
+  { runId: "run-103", projectId: "avante", state: "leased", revision: 3, updatedAt: NOW - 30000, leaseExpiresAt: NOW + 120000, handoff: { from: "ava-chat", to: "codex-cloud" } },
+  { runId: "run-104", projectId: "clipfarm", state: "succeeded", revision: 4, updatedAt: NOW - 2 * 3600000 },
+];
+
 const VIDEO_JOBS = [
   {
     id: "vid-1",
@@ -133,6 +140,7 @@ function render() {
     fullAccess,
     machines: [],
     videoJobs: VIDEO_JOBS,
+    runs: RUNS,
     now: NOW,
   });
 
@@ -252,6 +260,17 @@ function render() {
     button.title = chip.line;
     return button;
   }));
+
+  const continuity = $("continuity");
+  continuity.replaceChildren(...view.continuity.rows.map((row) => {
+    const li = document.createElement("li");
+    li.className = `status-${row.status}`;
+    li.dataset.state = row.status;
+    li.textContent = row.line;
+    if (row.handoff) li.title = row.handoff.line;
+    return li;
+  }));
+  $("continuity-line").textContent = view.continuity.line;
 
   const changes = $("changes");
   changes.replaceChildren();

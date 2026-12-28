@@ -193,6 +193,10 @@ html, body {
 .status-warn { color: #7a4b00; }
 .status-down { color: var(--px-red); }
 .status-idle { color: var(--px-line); }
+.status-succeeded { color: #176b2c; }
+.status-leased, .status-queued { color: #7a4b00; }
+.status-interrupted, .status-failed { color: var(--px-red); }
+.status-cancelled, .status-unknown { color: var(--px-line); }
 .sr-only {
   position: absolute;
   width: 1px;
