@@ -467,6 +467,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e4f639d)
 - rebuild the avante engine (60a7a50)
 - rebuild the avante engine (ce5bbda)
 - rebuild the avante engine (0f593ad)
@@ -1605,6 +1606,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- return R-593 to pending for consumer release (#196) (8e5cfc7)
 - checkpoint R-477 portrait proof and CI hold (ffcb509)
 - claim R-477 by codex (9de0408)
 - record live R-466 service proof and release Codex lock (e454d2f)
@@ -2521,4 +2523,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3278 commits scanned -->
+<!-- 3280 commits scanned -->
