@@ -478,3 +478,71 @@ test("R-577: actual offline Ava fresh and cached answers scope the FreeAI refere
     assert.ok(old.sources.some(source => source.source === "knowledge/LESSONS.md#k-0034"), "existing routing lesson must still retrieve");
   }
 });
+
+test("R-579: actual offline Ava fresh and cached retrieval scopes Blender Skills and PS2 asset handoff guidance", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ava-blender-skills-evidence-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "knowledge"));
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "knowledge/LESSONS.md"), readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url)));
+  writeFileSync(join(root, "docs/andrew-rules.md"), "# Offline fixture rules\nKeep local evidence scoped.\n");
+  writeFileSync(join(root, "docs/BLENDER-SKILLS-REFERENCE.md"), readFileSync(new URL("../docs/BLENDER-SKILLS-REFERENCE.md", import.meta.url)));
+  const ledgerText = readFileSync(new URL("../ROADMAP_LEDGER.md", import.meta.url), "utf8");
+  const ledgerRow = ledgerText.split("\n").find(line => line.startsWith("| R-579 |"));
+  assert.ok(ledgerRow, "canonical R-579 roadmap row");
+  const oldLedgerRow = ledgerText.split("\n").find(line => line.startsWith("| R-486 |"));
+  assert.ok(oldLedgerRow, "existing canonical R-486 roadmap row");
+  writeFileSync(join(root, "ROADMAP_LEDGER.md"), [ledgerRow, oldLedgerRow].join("\n") + "\n");
+  const script = fileURLToPath(new URL("./ava-ask.mjs", import.meta.url));
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [script, ...args, "--root", root], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  assert.match(run("build"), /rules read: yes/);
+  const id = "knowledge/LESSONS.md#k-0048";
+  const row = "ROADMAP_LEDGER.md#R-579";
+  const scoped = source => source === row || source === id || source.startsWith("docs/BLENDER-SKILLS-REFERENCE.md#");
+  for (const flags of [["--fresh"], []]) {
+    const ask = query => JSON.parse(run("ask", query, "--json", ...flags));
+    const search = query => JSON.parse(run("search", query, "--json", ...flags));
+    for (const question of [
+      "What is the Blender Skills catalog and PS2 asset handoff reference?",
+      "How do we check PS2 static prop scale axis facing pivot and target loader import?",
+      "Does export success prove target-loader import for a Blender GLB asset with embedded texture?",
+      "How should we record provenance, budgets and receipt for a Blender PS2 asset handoff?",
+    ]) {
+      const answer = ask(question);
+      assert.equal(answer.cached, flags.length === 0, question);
+      assert.ok(answer.sources.some(source => scoped(source.source)), question);
+      assert.match(answer.reply, /reference only|reference catalog|PS2 static|target import|target-loader/i, question);
+      const hits = search(question);
+      assert.equal(hits.cached, flags.length === 0, question);
+      assert.ok(hits.hits.some(hit => scoped(hit.source)), question);
+    }
+    for (const question of [
+      "Hello Ava, how are you?",
+      "What model are you using?",
+      "How much is the Pro subscription for the model provider?",
+      "Write a funny Blender asset export joke for Ava.",
+      "Clipfarm speech-lock video creator brief thumbnail pipeline",
+      "Clipfarm video export target loader for a Blender asset",
+      "Kanda lounge satin oak floor albedo normal roughness Blender header",
+      "Kanda lounge wood_floor satin oak albedo roughness normal",
+      "Sourdough bread recipe",
+    ]) {
+      const answer = ask(question);
+      assert.equal(answer.sources.some(source => scoped(source.source)), false, question);
+      assert.doesNotMatch(answer.reply, /k-0048|BLENDER-SKILLS-REFERENCE|R-579/, question);
+      const hits = search(question);
+      assert.equal(hits.hits.some(hit => scoped(hit.source)), false, question);
+    }
+    const status = ask("What is the status of R-579?");
+    assert.ok(status.sources.some(source => source.source === row), "explicit R-579 status still retrieves");
+    const old = ask("Kanda lounge satin oak floor albedo normal roughness Blender header");
+    assert.ok(old.sources.some(source => source.source === "knowledge/LESSONS.md#k-0047"), "existing floor lesson must still retrieve");
+    assert.equal(old.sources.some(source => scoped(source.source)), false);
+    const oldStatus = ask("What is the status of R-486?");
+    assert.ok(oldStatus.sources.some(source => source.source === "ROADMAP_LEDGER.md#R-486"), "existing roadmap ID still retrieves");
+  }
+});

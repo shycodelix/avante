@@ -76,11 +76,23 @@ function scopedDocs(docs, question) {
     && /\b(?:freeai(?:\.com)?|cheaper\s+inference)\b/i.test(text)
     && /\b(?:ava|avante|codex)\b/i.test(text)
     && /\b(?:reference|offline|evaluate|evaluation|evidence|routing|router|privacy|private|local[ -]only|attribution|substitution|quota|allowance|workplace\s+credits?|eligibility|cost|pricing|fallback|provider|integrat(?:e|ion)|replace(?:ment)?|activat(?:e|ion)|benchmark|second[ -]opinion|task[ -]limit)\b/i.test(text);
+  // R579: narrow Blender Skills catalog / PS2 static asset handoff reference,
+  // not skill installation, provider or runtime asset authority.
+  const blenderSkillsExplicit = /\b(?:blender-skills|blender\s+skills)\b/i.test(text);
+  const blenderUnrelated = /\b(?:joke|parody|song|poem|story|caption|lyrics|clipfarm|video|speech-lock|creator\s+brief|thumbnail|subscription|pricing|which\s+model|model\s+provider|are\s+you)\b/i.test(text);
+  const floorSpecific = /\b(?:floor|oak|wood_floor|parquet|albedo|roughness)\b/i.test(text)
+    && !/\b(?:handoff|receipt|export|import|target|glb|gltf|pivot|axis|scale|bounds|ps2)\b/i.test(text);
+  const blenderAssetTerms = /\b(?:asset|skill|catalog|reference|export|handoff|pipeline|receipt|import|target|loader|qa|review|scale|axis|facing|pivot|bounds|metres|meters|budget|provenance|licen[cs]e|texture|rights|simready|cc0|cc\s*by|verify-3d-assets|verify-glb-parse)\b/i.test(text);
+  const blenderReference = !blenderUnrelated && !floorSpecific
+    && (blenderSkillsExplicit || (/\b(?:blender|ps2|psx|glb|gltf)\b/i.test(text) && blenderAssetTerms));
+  const blenderRowExplicit = /\bR-579\b/i.test(text);
   return docs.filter(doc => {
     const source = String(doc.source ?? "");
     if (source === "knowledge/LESSONS.md#k-0041") return kandaPlaytest;
     if (source === "ROADMAP_LEDGER.md#R-577") return freeAiReference || /\bR-577\b/i.test(text);
     if (source === "knowledge/LESSONS.md#k-0045" || source.startsWith("docs/FREEAI-OFFLINE-REFERENCE.md#")) return freeAiReference;
+    if (source === "ROADMAP_LEDGER.md#R-579") return blenderReference || blenderRowExplicit;
+    if (source === "knowledge/LESSONS.md#k-0048" || source.startsWith("docs/BLENDER-SKILLS-REFERENCE.md#")) return blenderReference;
     if (source.startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#")) return project && engineering;
     return true;
   });

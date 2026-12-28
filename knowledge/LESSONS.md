@@ -362,3 +362,11 @@ check: node scripts/check-licences.mjs --root . and node --test scripts/test-kan
 proof: Shy #111 5a620437232a030cf2c41bc50b584d848903a0a6. Run 52164268247 covered 89 assets and 28 entries. Source https://polyhaven.com/a/wood_floor
 status: verified
 license: MIT tests, Wood Floor by Dimitrios Savva (Poly Haven) CC0 1.0
+
+## k-0048
+module: docs/BLENDER-SKILLS-REFERENCE.md (R-579 Blender Skills reference and PS2 static asset handoff)
+trap: Blender Skills is a reference catalog only: arjun988/blender-skills at a681018a9acf664e9e0d3a23f4581aa7e774fae0 (MIT) has 95 canonical skill IDs; do not install it, copy its Cursor mirror or treat MIT instructions as rights for exported meshes or textures. A PS2 static prop handoff needs separate source/licence/digest, real-world metres and expected bounds, facing with an asymmetric marker, pivot, project budgets and a target-loader import result distinct from export success; 100x scale, reversed axis/facing, wrong pivot, provenance or budget mismatch, or export-only evidence fails closed. NVIDIA SimReady is CC BY 4.0 reference only (3,285 USD entries; pepper shaker at its separate package revision), not CC0 or a Kanda fixture. Shy verify-3d-assets checks only the CC0 open-world manifest and verify-glb-parse stubs a 1x1 image, so a GLB or parse success does not prove embedded textured pixels; fixture parser proof is weaker than browser/GLTFLoader capture.
+check: node --test scripts/test-blender-skills-reference.mjs scripts/test-blender-asset-receipt.mjs scripts/test-ava-lessons-verified.mjs; docs/BLENDER-SKILLS-REFERENCE.md
+proof: arjun988/blender-skills commit a681018a9acf664e9e0d3a23f4581aa7e774fae0; Shy 2426d5216974c8c16cd48a4bd8dcfda3e8f5095d; Engine R-579 docs/BLENDER-SKILLS-REFERENCE.md and scripts/fixtures/blender-asset-receipt/
+status: verified
+license: MIT reference only; asset-specific rights separate (SimReady CC BY 4.0 reference, no assets copied or installed)
