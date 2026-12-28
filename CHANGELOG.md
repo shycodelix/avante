@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- default ava-feed day in Manila time (R-591) (#188) (ab6bfd2)
 - accept month and weekday names and Sunday as 7 (R-582) (#190) (31d9cc1)
 - route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
 - keep ask prompt words and reject empty --lane (R-590) (e062e41)
@@ -2481,4 +2482,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3214 commits scanned -->
+<!-- 3216 commits scanned -->
