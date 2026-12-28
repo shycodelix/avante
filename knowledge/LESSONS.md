@@ -346,3 +346,19 @@ check: node --test scripts/test-freeai-reference.mjs scripts/test-ava-lessons-ve
 proof: Public helper blob 86964713a357a11ee7bbc6b2611ff6d6bcf08db7; source https://api.github.com/repos/cheaper-inference/freeai-skill/git/blobs/86964713a357a11ee7bbc6b2611ff6d6bcf08db7 ; December 27–28, 2026 official source snapshot: https://www.freeai.com/integrations/codex#limitations , https://www.freeai.com/docs/integrations , https://www.freeai.com/openapi.json , https://www.freeai.com/privacy , https://www.freeai.com/docs/errors ; prior offline helper replay and existing Shy router blob 9a940ffe566703c235de874c759d1483b6ffeaa7. No entitlement, billing, quality or privacy guarantee.
 status: verified
 license: MIT original project lesson; public source references only, no third-party code copied.
+
+## k-0046
+module: shycodelix-site scripts/lib/rendered-frames.mjs and scripts/skyhouse-portrait.mjs
+trap: Kanda portrait capture can time out after fonts load. A submitted draw may still be queued in SwiftShader. Separate CPU page compositing from WebGL, hold the next tick, read one pixel before the buffer clears and wait for presentation. Release the hold on failure. Keep readback and screenshots outside pacing samples.
+check: node --test scripts/test-skyhouse-portrait.mjs and node scripts/skyhouse-portrait.mjs <origin> <output>
+proof: Shy #112 b911e1bdd3ed19347c0cd14aa8fb0dfdf3f10716, Chromium 159. Baseline run 52171810272 timed out. Run 52222716886 captured all 32 views. Local 1440 original profile captured in 6852 ms including 289 ms viewport copy. No phone measurement.
+status: verified
+license: MIT original test harness
+
+## k-0047
+module: shycodelix-site scripts/test-kanda-lounge-floor.mjs and licenses.json
+trap: For the Kanda lounge satin oak, preserve independent 1.7 m albedo, normal and roughness inputs, mobile albedo and baked vertex falloff. Check wall contact against a clear floor sample. Inventory the provenance file as well as the CC0 maps. Check the offline Blender header without adding a runtime importer.
+check: node scripts/check-licences.mjs --root . and node --test scripts/test-kanda-lounge-floor.mjs
+proof: Shy #111 5a620437232a030cf2c41bc50b584d848903a0a6. Run 52164268247 covered 89 assets and 28 entries. Source https://polyhaven.com/a/wood_floor
+status: verified
+license: MIT tests, Wood Floor by Dimitrios Savva (Poly Haven) CC0 1.0
