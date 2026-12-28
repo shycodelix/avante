@@ -67,9 +67,20 @@ function scopedDocs(docs, question) {
   const roomCheck = gameContext && /\b(?:room|penthouse|archive|street)\b/i.test(text)
     && /\b(?:verify|prove|test|testing|validate)\b/i.test(text);
   const kandaPlaytest = /\bkanda\b/i.test(text) && (playtest || roomCheck);
+  // R577: explicit technical reference, not identity or a creative prompt.
+  // Keep this narrow to these three sources; it is not a general intent classifier.
+  const direct = text.trim().replace(/^(?:(?:hey|hi|hello)[,\s!]+)?(?:ava[,\s!:]+)?(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?/i, "");
+  const creative = /^(?:write|make|create|compose|generate|draft|sing|give\s+me|tell\s+me)\s+(?:me\s+)?(?:(?:a|an|some|the)\s+)?(?:(?!(?:of|for|about|whether|if|how|why|what|which|to|with|on)\b)[\w.-]+\s+){0,4}(?:joke|parody|song|poem|story|skit|meme|rap|lyrics|caption)\b/i.test(direct);
+  const identity = /^(?:are\s+you\s+(?:(?:currently|actually|really)\s+)?(?:freeai(?:\.com)?|(?:using|running|on|powered\s+by|based\s+on)\s+freeai(?:\.com)?)\b|(?:what|which)\s+(?:(?:ai|llm|free|actual|current)\s+)*(?:model|provider)(?:\s+provider)?\s+(?:(?:are|were|do|did)\s+you|you\s+(?:are|were|use))\b|(?:what|which)(?:'s|\s+is)\s+your\s+(?:model|provider)\b|is\s+freeai(?:\.com)?\s+(?:your\s+(?:model|provider)|the\s+(?:model|provider)\s+you\s+(?:are\s+using|use))\b|your\s+(?:model|provider)\b)/i.test(direct.replace(/^(?:tell|show)\s+me\s+/i, ""));
+  const freeAiReference = !creative && !identity
+    && /\b(?:freeai(?:\.com)?|cheaper\s+inference)\b/i.test(text)
+    && /\b(?:ava|avante|codex)\b/i.test(text)
+    && /\b(?:reference|offline|evaluate|evaluation|evidence|routing|router|privacy|private|local[ -]only|attribution|substitution|quota|allowance|workplace\s+credits?|eligibility|cost|pricing|fallback|provider|integrat(?:e|ion)|replace(?:ment)?|activat(?:e|ion)|benchmark|second[ -]opinion|task[ -]limit)\b/i.test(text);
   return docs.filter(doc => {
     const source = String(doc.source ?? "");
     if (source === "knowledge/LESSONS.md#k-0041") return kandaPlaytest;
+    if (source === "ROADMAP_LEDGER.md#R-577") return freeAiReference || /\bR-577\b/i.test(text);
+    if (source === "knowledge/LESSONS.md#k-0045" || source.startsWith("docs/FREEAI-OFFLINE-REFERENCE.md#")) return freeAiReference;
     if (source.startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#")) return project && engineering;
     return true;
   });
