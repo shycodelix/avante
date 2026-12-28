@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Fixes
 
 - default ava-feed day in Manila time (R-591) (1d190b6)
+- route Telegram feed commands to the feed journal (R-588) (#185) (beccaf3)
 - prune handoff plans separately per chat (R-589) (#182) (77560c8)
 - validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
 - refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
@@ -456,6 +457,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (de66598)
 - rebuild the avante engine (fe708e0)
 - rebuild the avante engine (24358cc)
 - rebuild the avante engine (578aaf7)
@@ -2476,4 +2478,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3206 commits scanned -->
+<!-- 3209 commits scanned -->
