@@ -2327,6 +2327,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- keep the v0.4.0 release heading (bd743f4)
 - add R-587 note after master merge (8a8ea27)
 - record R-587 fix and merged notes (b3a6ec0)
 - refresh the ledger digest in the embedded manifest (9ee1649)
@@ -2465,4 +2466,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3196 commits scanned -->
+<!-- 3197 commits scanned -->
