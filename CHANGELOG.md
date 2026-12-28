@@ -227,7 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- validate and case-fold ava-feed list --status (R-587) (361da0a)
+- validate and case-fold ava-feed list --status (R-587) (#181) (52e22de)
 - refuse renaming an unknown chat (R-592) (#176) (3e0c14d)
 - refuse cron lines that name no real minute (#178) (6356451)
 - flag layout properties in one-line keyframes (c38772c)
@@ -1571,8 +1571,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-587 feed list status by buffy (7eb1e05)
-- claim R-587 feed list status by buffy (d27ebde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
 - close R-583 month-name reminder dates (a7a729f)
 - close R-581 cron validity validation (#179) (fe66a3f)
@@ -2467,4 +2465,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3197 commits scanned -->
+<!-- 3195 commits scanned -->
