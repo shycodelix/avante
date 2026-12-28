@@ -46,6 +46,14 @@ test("the ledger on disk passes the tracker checker", () => {
   assert.ok(result.rows.length >= 100);
 });
 
+test("invariant: every R-nnn ledger row starts on its own line", () => {
+  const joinedRows = (text) =>
+    text.split(/\r?\n/).filter((line) => /\|\|\s*R-\d{3}\s*\|/.test(line) || (line.match(/\| R-\d{3} \|/g) || []).length > 1);
+  const joined = `${row("R-900", "[ ]")}${row("R-901", "[ ]")}`;
+  assert.equal(joinedRows(joined).length, 1, "a row joined onto another line must be detected");
+  assert.deepEqual(joinedRows(readFileSync(TRACKER_PATH, "utf8")), []);
+});
+
 test("the roadmap doc headers on disk agree with ledger closure", () => {
   const result = checkRoadmapHeaders(readFileSync(TRACKER_PATH, "utf8"), readFileSync(ROADMAP_PATH, "utf8"));
   assert.equal(result.ok, true, result.faults.join("\n"));
