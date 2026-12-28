@@ -71,7 +71,7 @@ export function writeDoc(path, text, root = ROOT) {
   return path;
 }
 
-const VALUE_FLAGS = new Set(["make", "plan", "approve", "out", "keep", "check", "chat", "goal"]);
+const VALUE_FLAGS = new Set(["make", "plan", "approve", "out", "keep", "check", "chat", "goal", "root"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -90,6 +90,28 @@ function freeArgs() {
     out.push(part);
   }
   return out;
+}
+
+/** Keep the newest `keep` full handoffs and the newest `keep` plans for each
+    chat, separately, so plans never reduce full handoff retention. */
+export function pruneHandoffs(root = ROOT, keep = 5, { log = console.log } = {}) {
+  const keepCount = Math.max(1, Math.floor(Number(keep)) || 5);
+  const groups = new Map();
+  for (const entry of handoffsIn(root)) {
+    const key = `${entry.chat}\u0000${entry.plan ? "plan" : "handoff"}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  const deleted = [];
+  for (const list of groups.values()) {
+    for (const entry of list.slice(keepCount)) {
+      unlinkSync(join(root, entry.path));
+      log(`deleted ${entry.path}`);
+      deleted.push(entry.path);
+    }
+  }
+  log(`ava-handoff: ${deleted.length} deleted, ${keepCount} kept per chat for handoffs and plans`);
+  return { removed: deleted.length, keep: keepCount, deleted };
 }
 
 /** `--check` with no path: the newest full handoff of each chat. */
@@ -187,22 +209,7 @@ async function main() {
   }
 
   if (has("prune")) {
-    const keep = Math.max(1, Number(arg("keep", "5")) || 5);
-    const entries = handoffsIn(ROOT).filter((entry) => !entry.plan);
-    const byChat = new Map();
-    for (const entry of entries) {
-      if (!byChat.has(entry.chat)) byChat.set(entry.chat, []);
-      byChat.get(entry.chat).push(entry);
-    }
-    let removed = 0;
-    for (const list of byChat.values()) {
-      for (const entry of list.slice(keep)) {
-        unlinkSync(join(ROOT, entry.path));
-        console.log(`deleted ${entry.path}`);
-        removed += 1;
-      }
-    }
-    console.log(`ava-handoff: ${removed} deleted, ${keep} kept per chat`);
+    pruneHandoffs(arg("root", ROOT), arg("keep", "5"));
     return 0;
   }
 
@@ -219,11 +226,13 @@ async function main() {
     return 0;
   }
 
-  console.error("usage: ava-handoff --make <chat> [--goal \"...\"] [--out path] | --plan <chat> | --approve <id> | --list | --prune --keep 5 | --check [path]");
+  console.error("usage: ava-handoff --make <chat> [--goal \"...\"] [--out path] | --plan <chat> | --approve <id> | --list | --prune --keep 5 [--root dir] | --check [path]");
   return 2;
 }
 
-main().then((code) => process.exit(code)).catch((error) => {
-  console.error(`ava-handoff: ${error.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().then((code) => process.exit(code)).catch((error) => {
+    console.error(`ava-handoff: ${error.message}`);
+    process.exit(1);
+  });
+}
