@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep every chained conflict alternative (R-601) (d610eb9)
 - group pinned bots under pinned (R-602) (a314e10)
 - resolve package references from dist (R-600) (688ac17)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
@@ -2499,4 +2500,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3241 commits scanned -->
+<!-- 3243 commits scanned -->
