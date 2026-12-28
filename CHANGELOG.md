@@ -227,6 +227,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse renaming an unknown chat (R-587) (ff36bc1)
 - refuse cron lines that name no real minute (#178) (6356451)
 - flag layout properties in one-line keyframes (c38772c)
 - match ava-history query words without letter case (a45d9bc)
@@ -1567,8 +1568,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- queue R-587 to R-591 pending rows (#180) (654f2f5)
 - close R-583 month-name reminder dates (a7a729f)
+- close R-587 chat rename guard by buffy (44d37cd)
+- queue and claim R-587 chat rename guard by buffy (12f6423)
 - close R-581 cron validity validation (#179) (fe66a3f)
 - claim R-583 month-name reminder dates (c66c2dd)
 - close R-586 one-line keyframes motion lint (6d5b5f6)
@@ -2325,6 +2327,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- keep the v0.4.0 release heading (bd743f4)
+- add R-587 note after master merge (8a8ea27)
+- record R-587 fix and merged notes (b3a6ec0)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2461,4 +2466,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3191 commits scanned -->
+<!-- 3197 commits scanned -->
