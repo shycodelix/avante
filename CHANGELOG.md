@@ -229,6 +229,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Fixes
 
 - keep every chained conflict alternative (R-601) (d610eb9)
+- group pinned bots under pinned (R-602) (a314e10)
 - resolve package references from dist (R-600) (688ac17)
 - keep ask prompt words and reject empty --lane (R-590) (#187) (6ed64e6)
 - hash plans with the vendored stable stringify adapter (R-585) (#189) (9ca508d)
@@ -1593,7 +1594,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-593 by hosanna (a30e12d)
+- close R-602 desktop pinned-bot grouping by buffy (eab4d13)
+- claim R-602 desktop pinned-bot grouping by buffy (d5e3956)
 - queue shared agent voice and professional work tone (R-593) (7850fd0)
 - claim R-466 by codex (69c2dde)
 - queue R-587 to R-591 pending rows (#180) (654f2f5)
@@ -2362,7 +2364,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
-- refresh the ledger digest in the embedded manifest (16fff85)
+- add R-602 notes and keep the v0.4.0 heading (abfe2ee)
 - refresh the ledger digest in the embedded manifest (9ee1649)
 - claim R-547 reminder list filter and R-548 mri absorb (2c30cbc)
 - claim R-545 pin skip-ci guard and R-546 rgb-hex absorb (6e887ab)
@@ -2499,4 +2501,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3246 commits scanned -->
+<!-- 3245 commits scanned -->
