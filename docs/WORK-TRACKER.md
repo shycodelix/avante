@@ -1681,6 +1681,8 @@ Claimed by buffy as `r600-site-min-dist-path-20261229` at 2026-12-28T18:19Z (pas
 
 Closed 2026-12-28T18:24Z (pass 99). Claim `ab82e81e7`; code `5239a5166`. Dist page references resolve; source unchanged; fail-before 0/2, pass-after 2/2, related 10/10; guards 0; tracker 0 faults. Lines +4/-2 build.mjs, test +24/-2; no speed target.
 
-## R-602 — Group pinned desktop bot and telegram sessions under PINNED (claimed by buffy)
+## R-602 — Group pinned desktop bot and telegram sessions under PINNED (closed by buffy)
 
 Claimed by buffy as `r602-desktop-pinned-bot-grouping-20261229` at 2026-12-28T18:37Z (pass 99). Scope: pinned bot/telegram sessions go in pinned, unpinned bots in bots, each once, rail order kept; no speed target.
+
+Closed 2026-12-28T18:43Z by buffy (pass 99). Claim `d5e395663`; code `a314e10c1` (embedded mirror rebuilt in merge `815d4ca83`). `groupSessions()` checks pinned first, then bot/telegram, then project, then chat. Fail-before 0/2; pass-after 2/2; related 7/7. Guards exit 0; tracker 0 faults; embedded check clean. Lines +2/-2 ava-desktop.js, +1/-1 package.json, +1/-1 test-parts, new test 67 lines; no speed target.
