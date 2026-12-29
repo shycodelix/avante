@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT is-absolute-url 5.0.0 as browser-safe adapter (R-622) (0bf6d12)
 - absorb ISC validate-npm-package-name 8.0.0 as adapter (R-621) (98085ad)
 - absorb MIT filenamify 7.0.3 with filename-reserved-regex as adapter (R-619) (0da7173)
 - absorb ISC ssri 14.0.0 with minipass as Node-only adapter (R-618) (b60e29d)
@@ -486,6 +487,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (95f6608)
 - refresh embedded and changelog for R-621 (ef584ac)
 - rebuild the avante engine (5034364)
 - rebuild the avante engine (e6c7c01)
@@ -1678,7 +1680,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-622 is-absolute-url absorb (6610c1a)
+- claim R-622 is-absolute-url absorb (03d70e0)
 - close R-621 validate-npm-package-name absorb (52a0e53)
 - claim R-621 validate-npm-package-name absorb (21f0538)
 - close R-630 by hosanna (4983d89)
@@ -2666,4 +2668,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3452 commits scanned -->
+<!-- 3454 commits scanned -->
