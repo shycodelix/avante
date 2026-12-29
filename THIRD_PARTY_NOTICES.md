@@ -1995,6 +1995,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole TypeChat typescript/ component at commit 1d86acc1c0579197487588f9823b81a75d56588d in vendor/typechat with MIT LICENSE and AVANTE-PROVENANCE.md, plus core dist/esm compiled from the pinned src with TypeScript 5.9.3. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### uint8array-extras 1.6.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/uint8array-extras/blob/339e05832ab40e45f505980524f053405276702f/license
+- Source: https://github.com/sindresorhus/uint8array-extras
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/uint8array-extras 1.6.0 repository at tag v1.6.0 with licence under vendor/uint8array-extras (R-639); separate browser-safe ESM adapter for deterministic byte, base64, hex and string helpers.
+
 ### Unity-MCP
 
 - Licence: Apache-2.0
