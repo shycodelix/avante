@@ -1005,6 +1005,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT @sindresorhus/fnv1a repository at version 4.0.0 commit 50f1bd936d744524fa912a1ee3dda9c9583e616f in vendor/fnv1a with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written FNV-1a checksum in packages/avante-engine-sdk/src/netcode.js with the adapter (pass 74).
 
+### forwarded 0.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/forwarded/blob/93d2f4c185edd14cb023632c0b216a9f08646ff1/LICENSE
+- Source: https://github.com/jshttp/forwarded
+- Copyright: Copyright (c) 2014-2017 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/forwarded 0.2.0 repository at tag v0.2.0 with licence under vendor/forwarded (R-624); separate Node-only adapter for deterministic X-Forwarded-For parsing.
+
 ### Free Claude Code
 
 - Licence: AGPL-3.0-only
