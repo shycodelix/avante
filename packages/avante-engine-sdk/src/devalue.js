@@ -38,7 +38,8 @@ function isJsonTree(value, seen) {
     }
     return true;
   }
-  if (proto !== Object.prototype || typeof value.toJSON === "function") return false;
+  // Own accessors and callable hooks are rejected by descriptors below, without reading them.
+  if (proto !== Object.prototype || "toJSON" in proto) return false;
   if (Object.getOwnPropertySymbols(value).length !== 0) return false;
   const names = Object.getOwnPropertyNames(value);
   const keys = Object.keys(value);

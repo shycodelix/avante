@@ -246,3 +246,166 @@ test("R-606 wiring: edl.js uses the adapter, and EDL history/fingerprint output 
   assert.equal(acc.stableStringify(edl.normalizePlan(before)), fingerprintBefore);
   assert.equal(JSON.stringify(history.state()), JSON.stringify({ present: oldClone(after), undo: [{ label: "trim", plan: oldClone(before) }], redo: [] }));
 });
+
+/* R-623: native JSON clone observability is part of the EDL snapshot contract. */
+const embeddedAdapter = await import(new URL("packages/avante-embedded/src/devalue.js", ROOT));
+const embeddedEdl = await import(new URL("packages/avante-embedded/src/edl.js", ROOT));
+const cloneGraphs = [["SDK", adapter, edl], ["embedded", embeddedAdapter, embeddedEdl]];
+
+function observeClone(makeFixture, clone) {
+  const { input, trace } = makeFixture();
+  try {
+    return { value: clone(input), trace };
+  } catch (error) {
+    return { error: { name: error.name, message: error.message }, trace };
+  }
+}
+
+function getterFixture(mode, enumerable, wrap) {
+  const trace = [];
+  let reads = 0;
+  const subject = { a: 1 };
+  Object.defineProperty(subject, "toJSON", {
+    enumerable,
+    get() {
+      const read = ++reads;
+      trace.push(["get", read, this === subject]);
+      if (mode === "throw-first" || ((mode === "throw-second" || mode === "scalar-throw-second") && read === 2)) {
+        throw new RangeError("snapshot getter " + read);
+      }
+      if (mode === "callable" || mode === "throw-second") {
+        return function (key) {
+          trace.push(["call", read, key, this === subject]);
+          return { picked: read, key };
+        };
+      }
+      return read;
+    },
+  });
+  return { input: wrap(subject), trace };
+}
+
+const hookWrappers = [
+  ["root", (value) => value],
+  ["object", (value) => ({ metadata: value })],
+  ["array", (value) => [value]],
+  ["nested", (value) => ({ layers: [{ metadata: value }] })],
+];
+
+function compareFixtures(clone, modes) {
+  const mismatches = [];
+  let checked = 0;
+  for (const [name, wrap] of hookWrappers) {
+    for (const enumerable of [false, true]) {
+      for (const mode of modes) {
+        const make = () => getterFixture(mode, enumerable, wrap);
+        const expected = observeClone(make, oldClone);
+        const actual = observeClone(make, clone);
+        checked += 1;
+        try {
+          assert.deepEqual(actual, expected);
+        } catch {
+          mismatches.push({ name, enumerable, mode, expected, actual });
+        }
+      }
+    }
+  }
+  assert.equal(checked, hookWrappers.length * 2 * modes.length);
+  assert.equal(mismatches.length, 0, JSON.stringify(mismatches.slice(0, 3)));
+}
+
+for (const [name, graphAdapter, graphEdl] of cloneGraphs) {
+  test("R-623 " + name + ": callable and scalar own toJSON getters preserve native reads, receiver, key and result", () => {
+    compareFixtures(graphAdapter.cloneJsonState, ["callable", "scalar", "throw-second"]);
+    const ordinal = getterFixture("scalar", true, (value) => value);
+    assert.deepEqual(graphAdapter.cloneJsonState(ordinal.input), { a: 1, toJSON: 2 });
+    assert.deepEqual(ordinal.trace, [["get", 1, true], ["get", 2, true]]);
+  });
+
+  test("R-623 " + name + ": a native getter exception retains its exact error and observation trace", () => {
+    compareFixtures(graphAdapter.cloneJsonState, ["throw-first", "scalar-throw-second"]);
+    const make = () => {
+      const trace = [];
+      let reads = 0;
+      const subject = {
+        get earlier() { trace.push(["earlier"]); return true; },
+        get toJSON() {
+          trace.push(["get", ++reads]);
+          if (reads === 2) throw new RangeError("snapshot getter 2");
+          return null;
+        },
+      };
+      return { input: { metadata: subject }, trace };
+    };
+    assert.deepEqual(observeClone(make, graphAdapter.cloneJsonState), observeClone(make, oldClone));
+  });
+
+  test("R-623 " + name + ": literal toJSON fields and own data-function hooks retain JSON behavior", () => {
+    for (const value of [null, false, 17, "plain", [1, 2], { literal: true }]) {
+      const input = { metadata: { a: 1, toJSON: value, "10": "ten", "2": "two" } };
+      assert.deepEqual(graphAdapter.cloneJsonState(input), oldClone(input));
+      assert.equal(JSON.stringify(graphAdapter.cloneJsonState(input)), JSON.stringify(input));
+    }
+    for (const enumerable of [false, true]) {
+      for (const [, wrap] of hookWrappers) {
+        const make = () => {
+          const trace = [];
+          const subject = { a: 1 };
+          Object.defineProperty(subject, "toJSON", {
+            enumerable,
+            value(key) {
+              trace.push(["call", key, this === subject]);
+              return { key, picked: "data-function" };
+            },
+          });
+          return { input: wrap(subject), trace };
+        };
+        assert.deepEqual(observeClone(make, graphAdapter.cloneJsonState), observeClone(make, oldClone));
+      }
+    }
+  });
+
+  test("R-623 " + name + ": EDL initial and reset snapshot valid plans without another source getter read", () => {
+    const plan = (metadata) => ({
+      schema: "edit-plan-v1",
+      shots: [{ clipId: "c1", sourceIn: 0, sourceOut: 2, title: "A" }],
+      captions: { cards: [{ start: 0, end: 1, text: "hello" }], burnIn: false },
+      output: { width: 1280, height: 720, fps: 30 },
+      metadata: { layers: [metadata] },
+    });
+    const cloneHistory = (input, reset) => {
+      const history = reset
+        ? graphEdl.createEdlHistory({ initial: plan({ original: true }) })
+        : graphEdl.createEdlHistory({ initial: input });
+      if (reset) {
+        history.commit("trim", { ...plan({ original: true }), shots: [{ clipId: "c1", sourceIn: 0, sourceOut: 1, title: "A" }] });
+        assert.equal(history.canUndo(), true);
+        history.reset(input);
+      }
+      const snapshot = history.state();
+      assert.deepEqual(history.current(), snapshot.present);
+      assert.deepEqual(history.state(), snapshot);
+      return snapshot;
+    };
+    const mismatches = [];
+    let checked = 0;
+    for (const enumerable of [false, true]) {
+      for (const mode of ["callable", "scalar", "throw-second"]) {
+        for (const reset of [false, true]) {
+          const make = () => getterFixture(mode, enumerable, plan);
+          const expected = observeClone(make, (input) => ({ present: oldClone(input), undo: [], redo: [] }));
+          assert.doesNotThrow(() => graphEdl.validatePlan(expected.value.present));
+          const actual = observeClone(make, (input) => cloneHistory(input, reset));
+          checked += 1;
+          try {
+            assert.deepEqual(actual, expected);
+          } catch {
+            mismatches.push({ enumerable, mode, reset, expected, actual });
+          }
+        }
+      }
+    }
+    assert.equal(checked, 12);
+    assert.equal(mismatches.length, 0, JSON.stringify(mismatches.slice(0, 2)));
+  });
+}
