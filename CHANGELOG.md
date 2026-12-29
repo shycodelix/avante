@@ -1732,6 +1732,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-639 uint8array-extras absorb (c620fd9)
 - claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
 - claim R-639 uint8array-extras absorb (bbb26e7)
@@ -2756,4 +2757,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3564 commits scanned -->
+<!-- 3566 commits scanned -->
