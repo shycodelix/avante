@@ -498,6 +498,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-634 (fc7b6df)
 - rebuild the avante engine (3929ee9)
 - refresh embedded and changelog for R-634 (1b291d8)
 - rebuild the avante engine (3d591ed)
@@ -2733,4 +2734,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3534 commits scanned -->
+<!-- 3536 commits scanned -->
