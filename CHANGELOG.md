@@ -253,6 +253,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve canonical Ava turn IDs across opaque turns (R-638) (d3f237d)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
@@ -500,6 +501,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1f837f3)
 - rebuild the avante engine (5008efe)
 - refresh embedded and changelog for R-636 (8ac4c8e)
 - rebuild the avante engine (7f78d59)
@@ -2750,4 +2752,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3555 commits scanned -->
+<!-- 3557 commits scanned -->
