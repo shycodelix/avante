@@ -242,6 +242,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- report fine EDL range edits hidden by rounded labels (R-637) (50747f6)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
@@ -488,6 +489,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6742b13)
 - refresh embedded and changelog after R-624 master merge (667db21)
 - rebuild the avante engine (8ed153d)
 - refresh embedded and changelog for R-624 (ecedf5a)
@@ -1688,6 +1690,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-637 fine EDL range fidelity (7bce879)
 - claim R-637 by hosanna (e6dc04f)
 - close R-624 forwarded absorb (179db50)
 - claim R-624 forwarded absorb (e5661a1)
@@ -2682,4 +2685,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3472 commits scanned -->
+<!-- 3476 commits scanned -->
