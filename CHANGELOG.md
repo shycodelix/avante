@@ -1688,6 +1688,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-625 range-parser absorb (28ae970)
 - claim R-637 by hosanna (e6dc04f)
 - close R-624 forwarded absorb (179db50)
 - claim R-624 forwarded absorb (e5661a1)
@@ -2682,4 +2683,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3472 commits scanned -->
+<!-- 3473 commits scanned -->
