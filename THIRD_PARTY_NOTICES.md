@@ -745,6 +745,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### content-type 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/content-type/blob/8c2fedda8b40bd519c3ca49cc2a80aebaa1446e3/LICENSE
+- Source: https://github.com/jshttp/content-type
+- Copyright: Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT content-type 2.1.0 runtime dependency of negotiator: whole repository plus 3 published dist files (R-616).
+
 ### convert-hrtime 5.0.0
 
 - Licence: MIT
@@ -1324,6 +1334,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-23
 - Note: Whole MIT nanoid repository at commit 194748e3074ecf4252bde95afabf28141b83aade in vendor/nanoid with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. URL-safe ID adapter for Ava/Kanda state and job identifiers (R-416/R-418).
+
+### negotiator 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/negotiator/blob/14b0a7b88e7e7bb1cae38681195951bff29ca2fd/LICENSE
+- Source: https://github.com/jshttp/negotiator
+- Copyright: Federico Romero, Isaac Z. Schlueter, Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/negotiator repository at tag v1.1.0 with nested MIT content-type tree and licences under node_modules. Separate adapter for deterministic HTTP Accept negotiation (R-616).
 
 ### night-street selected signage, haze and wet source
 

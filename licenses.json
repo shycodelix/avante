@@ -2720,6 +2720,36 @@
       "paths": [
         "vendor/is-ip/node_modules/is-regexp/"
       ]
+    },
+    {
+      "id": "negotiator",
+      "name": "negotiator 1.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jshttp/negotiator/blob/14b0a7b88e7e7bb1cae38681195951bff29ca2fd/LICENSE",
+      "source": "https://github.com/jshttp/negotiator",
+      "copyright": "Federico Romero, Isaac Z. Schlueter, Douglas Christopher Wilson",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT jshttp/negotiator repository at tag v1.1.0 with nested MIT content-type tree and licences under node_modules. Separate adapter for deterministic HTTP Accept negotiation (R-616).",
+      "paths": [
+        "vendor/negotiator/"
+      ]
+    },
+    {
+      "id": "content-type",
+      "name": "content-type 2.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jshttp/content-type/blob/8c2fedda8b40bd519c3ca49cc2a80aebaa1446e3/LICENSE",
+      "source": "https://github.com/jshttp/content-type",
+      "copyright": "Douglas Christopher Wilson",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Nested MIT content-type 2.1.0 runtime dependency of negotiator: whole repository plus 3 published dist files (R-616).",
+      "paths": [
+        "vendor/negotiator/node_modules/content-type/"
+      ]
     }
   ]
 }
