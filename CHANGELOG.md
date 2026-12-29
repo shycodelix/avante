@@ -1715,6 +1715,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-634 detect-indent absorb (e2743e9)
 - close R-633 indent-string absorb (a91696f)
 - claim R-633 indent-string absorb (56d59c7)
 - close R-632 trim-newlines absorb (dad0821)
@@ -2726,4 +2727,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3526 commits scanned -->
+<!-- 3527 commits scanned -->

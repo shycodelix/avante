@@ -895,6 +895,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole MIT dequal repository at commit 37c21f675c1f538f2d4b63ebf19a161411e7a5fd in vendor/dequal with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic structural equality adapter for engine state and tests (R-413/R-415).
 
+### detect-indent 8.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/detect-indent/blob/3391c3a1ef3cde3aa73c853230d7119802fa0d13/license
+- Source: https://github.com/sindresorhus/detect-indent
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/detect-indent 8.0.0 repository at tag v8.0.0 with fixtures and licence under vendor/detect-indent (R-634); separate browser-safe ESM adapter for deterministic indentation detection.
+
 ### devalue 6.0.4
 
 - Licence: MIT
