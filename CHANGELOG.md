@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT etag 2.0.0 with published dist as adapter (R-627) (6dfae37)
 - absorb MIT vary 2.0.0 with published dist as adapter (R-626) (d7c1f23)
 - absorb MIT range-parser 2.0.0 with published dist as adapter (R-625) (8c0ed91)
 - absorb MIT forwarded 0.2.0 as Node-only adapter (R-624) (2d52b25)
@@ -2694,4 +2695,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3486 commits scanned -->
+<!-- 3487 commits scanned -->
