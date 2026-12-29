@@ -2825,6 +2825,21 @@
       "paths": [
         "vendor/filenamify/node_modules/filename-reserved-regex/"
       ]
+    },
+    {
+      "id": "validate-npm-package-name",
+      "name": "validate-npm-package-name 8.0.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/npm/validate-npm-package-name/blob/f26d9a9778fcc47bd44fd65f9991c9960e67b282/LICENSE",
+      "source": "https://github.com/npm/validate-npm-package-name",
+      "copyright": "Copyright (c) 2015, npm, Inc",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole ISC npm/validate-npm-package-name 8.0.0 repository at tag v8.0.0 with licence under vendor/validate-npm-package-name (R-621); separate Node-only adapter for deterministic package-name validation.",
+      "paths": [
+        "vendor/validate-npm-package-name/"
+      ]
     }
   ]
 }

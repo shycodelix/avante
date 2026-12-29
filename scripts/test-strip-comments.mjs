@@ -37,7 +37,7 @@ test("R-569 vendor: strip-comments whole tree, MIT licence, provenance, registry
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const entry = registry.repos.find((item) => item.name === "strip-comments");
   assert.ok(entry, "strip-comments is registered");
-  assert.equal(registry.repos.length, 131);
+  assert.equal(registry.repos.length, 132);
   assert.equal(entry.repo, "https://github.com/jonschlinkert/strip-comments");
   assert.equal(entry.branch, "master");
   assert.equal(entry.commit, "d225101be939ed9fbda3f3869855fc67f0309f85");
@@ -71,7 +71,7 @@ test("R-569 vendor: strip-comments whole tree, MIT licence, provenance, registry
   }
   assert.ok(!existsSync(join(ROOT, "vendor", "strip-comments", ".git")), "no git metadata is vendored");
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(licences.entries.length, 192);
+  assert.equal(licences.entries.length, 193);
   assert.ok(licences.entries.some((item) => item.id === "strip-comments" && item.licence === "MIT" && item.paths.includes("vendor/strip-comments/")));
   assert.ok(read("THIRD_PARTY_NOTICES.md").includes("strip-comments 2.0.1"));
   assert.ok(read("docs", "absorb-strip-comments.md").includes("vendor/strip-comments"));
