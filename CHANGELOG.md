@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT is-ip 5.0.1 with nested deps as Node-only adapter (R-615) (eadc306)
 - absorb MIT mime 4.1.2 as separate vendor adapter (R-612) (e50b308)
 - absorb MIT ansi-regex 6.6.0 as separate vendor adapter (R-611) (5a1ef5a)
 - absorb ISC semver 7.8.6 as separate vendor adapter (R-610) (e8050e1)
@@ -1653,7 +1652,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-615 is-ip absorb (711393e)
+- claim R-623 by hosanna (5338b4b)
 - close R-614 duplicate and queue R-624 through R-626 (4ad029f)
 - claim R-614 pretty-bytes absorb (7dd7c6e)
 - close R-612 mime absorb (1689722)
@@ -2615,4 +2614,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3387 commits scanned -->
+<!-- 3386 commits scanned -->
