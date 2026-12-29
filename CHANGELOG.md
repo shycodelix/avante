@@ -254,7 +254,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve canonical Ava turn IDs across opaque turns (R-638) (d3f237d)
+- preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
@@ -1734,7 +1734,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-638 Ava thread ID continuity (6626629)
 - close R-639 uint8array-extras absorb (c620fd9)
 - claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
@@ -2760,4 +2759,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3570 commits scanned -->
+<!-- 3568 commits scanned -->
