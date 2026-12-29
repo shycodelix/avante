@@ -1664,6 +1664,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-617/R-618 branch with latest master (6070275)
 - record R-618 ssri absorb (f41e8da)
 - queue R-630 Clipfarm timing pair preservation (5e96dde)
 - claim R-618 ssri absorb (465377d)
@@ -2640,4 +2641,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3418 commits scanned -->
+<!-- 3420 commits scanned -->
