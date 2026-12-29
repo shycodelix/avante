@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT p-defer 4.0.1 as R-640 (c18878a)
 - absorb MIT uint8array-extras 1.6.0 as R-639 (62822c5)
 - absorb MIT strip-indent 4.1.1 as R-636 (4629a83)
 - absorb MIT is-obj 3.0.0 separately from is-plain-obj (R-635) (7efa0f0)
@@ -502,6 +503,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (316e83a)
+- refresh changelog for R-640 (2765c2e)
 - rebuild the avante engine (1df39a6)
 - rebuild the avante engine (eed4be6)
 - rebuild the avante engine (1f837f3)
@@ -1735,7 +1738,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-640 p-defer absorb (c929d72)
 - close R638 by hosanna (4681099)
+- claim R-640 p-defer absorb (815531b)
 - close R-639 uint8array-extras absorb (c620fd9)
 - claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
@@ -2761,4 +2766,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3570 commits scanned -->
+<!-- 3576 commits scanned -->
