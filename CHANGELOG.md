@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT range-parser 2.0.0 with published dist as adapter (R-625) (8c0ed91)
 - absorb MIT forwarded 0.2.0 as Node-only adapter (R-624) (2d52b25)
 - absorb MIT is-absolute-url 5.0.0 as browser-safe adapter (R-622) (0bf6d12)
 - absorb ISC validate-npm-package-name 8.0.0 as adapter (R-621) (98085ad)
@@ -242,7 +243,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- report fine EDL range edits hidden by rounded labels (R-637) (50747f6)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
@@ -489,6 +489,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-625 (8cf6b99)
 - rebuild the avante engine (6742b13)
 - refresh embedded and changelog after R-624 master merge (667db21)
 - rebuild the avante engine (8ed153d)
@@ -1690,7 +1691,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-637 fine EDL range fidelity (7bce879)
+- close R-625 range-parser absorb (ddc79a0)
+- claim R-625 range-parser absorb (de9d4a4)
 - claim R-637 by hosanna (e6dc04f)
 - close R-624 forwarded absorb (179db50)
 - claim R-624 forwarded absorb (e5661a1)
@@ -2685,4 +2687,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3476 commits scanned -->
+<!-- 3478 commits scanned -->

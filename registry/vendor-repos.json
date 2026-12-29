@@ -75734,6 +75734,42 @@
       },
       "count": 14,
       "bytes": 17212
+    },
+    {
+      "name": "range-parser",
+      "repo": "https://github.com/jshttp/range-parser",
+      "branch": "master",
+      "commit": "a493aad9561a69c44e90051fa4d75d4ad48aed7c",
+      "folder": "vendor/range-parser",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "f655e6291356ec0de7a8f0e69f294961a2cea86678ec94588be1e6a492e278ab",
+      "date": "2026-12-29",
+      "note": "Whole MIT jshttp/range-parser repository at tag v2.0.0 commit a493aad9561a69c44e90051fa4d75d4ad48aed7c in vendor/range-parser plus 3 published dist files absent from git; upstream prepare build hook recorded, no install hook. Published range-parser 2.0.0 package files match upstream hashes. Adapter packages/avante-engine-sdk/src/range-parser.js; test scripts/test-range-parser.mjs (R-625).",
+      "files": {
+        ".github/workflows/ci.yml": "90ae03de20fc550f1fa8d56ac401a9644d4b65d88cf587372c996560254fd652",
+        ".github/workflows/codeql.yml": "3fb977c339f90773131a38b06bb52aea044949747b2e82bd5af867a085ec9522",
+        ".github/workflows/release.yml": "c7e039a52eafd0a88a95343fa59149f301798e0655c716f5672d192c81507889",
+        ".github/workflows/scorecard.yml": "9ac31b91baa2eacf8c5969045e67bfa561f1f4b6dcf66e9bbdb6a390df9a3e23",
+        ".gitignore": "64b7f5dee5330df658ad818f6ac990f5fc2dd0a88f64d546b2f51752f759b6fd",
+        "AVANTE-PROVENANCE.md": "0bd3c86bff45e2817c3fce4133e5e56e4bb9311f6ab6987c6c1d6a20cb546426",
+        "HISTORY.md": "4dbdbb7d9e5679e5704e79b2c86cdd7cdf28eb93de219d8675c91a3b9dc60b1b",
+        "LICENSE": "f655e6291356ec0de7a8f0e69f294961a2cea86678ec94588be1e6a492e278ab",
+        "README.md": "68a9830767f72f03dce1411101342fa9626139ab1f68a37ea173dd06c01b481a",
+        "dist/index.d.ts": "efd89b0edf7dd829fd0888dafef3c031045451b7c50e0089f1d84fac4e7275e9",
+        "dist/index.js": "8db35f1f3a20bb7ae06cc0937fb7d7ebfa58f9ab4bae2898277442c7a01745ea",
+        "dist/index.js.map": "9e1e888a5ff5beedb4c3dabb0701c7166a065800804e6a9626b38681b9c2a79d",
+        "package-lock.json": "8a8631d66a46b7c3a4d02c6acb90bbc4f3777a9b3abf422cba4ef5e6f50398a1",
+        "package.json": "6d6ec82c35ceb68eef7fb6e0273abe6138aed9b0f3654b61cc270234d367a3d3",
+        "src/index.bench.ts": "c7fec00153b2f57a76cdd8bb952eead147a9ab3894980756e055d1d2e5225653",
+        "src/index.spec.ts": "05f97be66a2279e4b149597af3f49ce562f6737ceaa85972ade4133b1101645a",
+        "src/index.ts": "1ce4c6138a1bc3e0f4a09faa407cbf39712021f667af4cb5d863adf903391f4f",
+        "tsconfig.build.json": "bf2365c93d7d693c886712423bcdcb8b8e07c5ad517297ca59fefb3c33bcb296",
+        "tsconfig.json": "fc6c047ea0883e66a39c127c94faa1bb5125de12370f22d9255ffa2909fb803e"
+      },
+      "count": 19,
+      "bytes": 175359
     }
   ]
 }
