@@ -1655,6 +1655,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC quickselect repository at commit c26429fd0a6f7b63b48a269e04748c34e8c0c5f4 in vendor/quickselect with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic order-statistic adapter for Kanda (R-349/R-351).
 
+### range-parser 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/range-parser/blob/a493aad9561a69c44e90051fa4d75d4ad48aed7c/LICENSE
+- Source: https://github.com/jshttp/range-parser
+- Copyright: Copyright(c) 2012-2014 TJ Holowaychuk; Copyright(c) 2015-2016 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/range-parser 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/range-parser (R-625); separate browser-safe ESM adapter for deterministic Range header parsing.
+
 ### referodesign/refero_skill
 
 - Licence: MIT
