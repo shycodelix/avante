@@ -75969,6 +75969,36 @@
       },
       "count": 15,
       "bytes": 9483
+    },
+    {
+      "name": "indent-string",
+      "repo": "https://github.com/sindresorhus/indent-string",
+      "branch": "main",
+      "commit": "4d37be9198352c1ff458e377d60a88797f0cd666",
+      "folder": "vendor/indent-string",
+      "version": "6.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/indent-string repository at tag v6.0.0 commit 4d37be9198352c1ff458e377d60a88797f0cd666 in vendor/indent-string; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/indent-string.js; test scripts/test-indent-string.mjs (R-633).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "67dd7273217c5de9d87d4ee35de37ce36f33c232c76570d7fc3524fc95289691",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "6201899e8ae3d95a5729930e3ec4a80cf8e46f0a93295531f9437be31d44673d",
+        "index.d.ts": "c99f1a745b512981960949c1661681e2a54379bb2631c3178f72ea6566792720",
+        "index.js": "68bfcdc2ff0a5741df3094064b726f5e35cf3cb55fc6b46500131501bc89d24e",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "c9009d3285e2088f8ac24ab4437e163ceaba9990f86c267590c16761c966db06",
+        "readme.md": "f8aa8bd6417e1044ca6785641847211afa15e35e19e436334a34dc07425433b2",
+        "test.js": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901"
+      },
+      "count": 13,
+      "bytes": 12405
     }
   ]
 }

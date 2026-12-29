@@ -50,7 +50,7 @@ test("R-560 vendor: url-join whole tree, MIT licence, provenance, registry and n
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const entry = registry.repos.find((item) => item.name === "url-join");
   assert.ok(entry, "url-join is registered");
-  assert.equal(registry.repos.length, 141);
+  assert.equal(registry.repos.length, 142);
   assert.equal(entry.repo, "https://github.com/jfromaniello/url-join");
   assert.equal(entry.branch, "main");
   assert.equal(entry.commit, "55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a");
@@ -82,7 +82,7 @@ test("R-560 vendor: url-join whole tree, MIT licence, provenance, registry and n
   }
   assert.ok(!existsSync(join(ROOT, "vendor", "url-join", ".git")), "no git metadata is vendored");
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(licences.entries.length, 202);
+  assert.equal(licences.entries.length, 203);
   assert.ok(licences.entries.some((item) => item.id === "url-join" && item.licence === "MIT" && item.paths.includes("vendor/url-join/")));
   assert.ok(read("THIRD_PARTY_NOTICES.md").includes("url-join 6.0.1"));
   assert.ok(read("docs", "absorb-url-join.md").includes("vendor/url-join"));
