@@ -1764,9 +1764,9 @@ Closed 2026-12-29T07:35Z: [Engine #205](https://github.com/shycodelix/avante/pul
 
 Closed 2026-12-29T12:11Z by buffy. Claim `381e48e0c4c9bddaf771a76f209f2a9bfcf79634`; implementation PR [#221](https://github.com/shycodelix/avante/pull/221), head `25446293647e3af5c696865387fb030bbab00266`, merge `d1f99d0f68f7a985e63ea45ef74d259f4de2b349`; all PR checks green. Whole ISC `npm/node-semver` v7.8.6 at `b37b033b585ad5e575afeccadb426ea41bc6cea4` in `vendor/semver`: 159 files, 354233 bytes, LICENSE sha256 `4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b`, no runtime deps/peers or install hooks; published package files match upstream hashes. Separate adapter `packages/avante-engine-sdk/src/semver.js` (68 lines). No equivalent hand-written semver parser/range comparator call site was safe to replace (plugin-manifest regex differs on `1.2.3-01` and `1.2.3-alpha+build`); 0 production call sites changed, 0 production lines deleted, nothing safely halved. Focused `scripts/test-semver.mjs` 6/6, notices 175 entries, vendor provenance 124/112/12, embedded 636 files. No speed target, no bug fix claimed, no protected row/PR, no paid tools, new authority or consumer pin dispatch.
 
-## R-611 — Absorb MIT ansi-regex for deterministic ANSI escape matching in terminal output paths (pending)
+## R-611 — Absorb MIT ansi-regex for deterministic ANSI escape matching in terminal output paths (closed by buffy)
 
-Pending proposal only, queued after R-606; no implementation. Candidate `chalk/ansi-regex` (MIT); verify exact pinned commit, LICENSE sha256, deps/peers and files at claim time. Whole vendored adapter with provenance, licence, notices, registry, focused property test and embedded mirror only where exact output and browser safety are proved; no paid tools, new authority, consumer pin dispatch or speed target.
+Closed 2026-12-29T12:28Z by buffy. Claim `7a168179a201143eb37667a353ecc2f22332ae6e`; implementation PR [#222](https://github.com/shycodelix/avante/pull/222), head `80e07924886a078161050eb3d7d44971898d2c12`, merge `2e2ca14a5eb22531e128ae9b130d75f5f7c8522f`; all PR checks green. Whole MIT `chalk/ansi-regex` v6.6.0 at `7e21a3e137887b61c7f4148992c220548577ba3a` in `vendor/ansi-regex`: 17 files, 60331 bytes, license sha256 `5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3`, zero runtime deps/peers, no install hooks, browser-safe ESM; published package files match upstream hashes. Separate adapter `packages/avante-engine-sdk/src/ansi-regex.js` (16 lines). No hand-written ANSI matcher exists; SGR-only regex differs on OSC 8/C1 CSI; 0 production call sites changed, 0 production lines deleted; nothing safely halved. Focused `scripts/test-ansi-regex.mjs` 7/7, notices 176 entries, vendor provenance 125/113/12, embedded 641 files. No speed target, no bug fix claimed, no protected row/PR, no paid tools, new authority or consumer pin dispatch.
 
 ## R-612 — Absorb MIT mime for deterministic MIME type lookup in static and upload response paths (pending)
 
@@ -1810,3 +1810,15 @@ Pending proposal only, queued after R-608; no implementation. Candidate `npm/ssr
 ## R-619 — Absorb MIT filenamify for deterministic cross-platform filename sanitization (pending)
 
 Pending proposal only, queued after R-608; no implementation. Candidate `sindresorhus/filenamify` (MIT); verify exact pinned commit, LICENSE sha256, transitive deps/peers and files at claim time. Whole vendored adapter with provenance, licence, notices, registry, focused property test and embedded mirror only where exact output, reserved-name handling and browser safety are proved equivalent; no paid tools, new authority, consumer pin dispatch or speed target.
+
+## R-620 — Absorb MIT content-type for deterministic Content-Type header parsing in HTTP response paths (pending)
+
+Pending proposal only, queued after R-611; no implementation. Candidate `jshttp/content-type` (MIT); verify exact pinned commit, LICENSE sha256, deps/peers and files at claim time. Whole vendored adapter with provenance, licence, notices, registry, focused property test and embedded mirror only where exact media type, parameter output, error behavior and browser safety are proved equivalent; no paid tools, new authority, consumer pin dispatch or speed target.
+
+## R-621 — Absorb ISC validate-npm-package-name for deterministic package-name validation in release/plugin guards (pending)
+
+Pending proposal only, queued after R-611; no implementation. Candidate `npm/validate-npm-package-name` (ISC); verify exact pinned commit, LICENSE sha256, deps/peers and files at claim time. Whole vendored adapter with provenance, licence, notices, registry, focused property test and embedded mirror only where exact verdicts, messages, guard rules and browser safety are proved equivalent; no paid tools, new authority, consumer pin dispatch or speed target.
+
+## R-622 — Absorb MIT is-absolute-url for deterministic absolute-URL checks in URL guards (pending)
+
+Pending proposal only, queued after R-611; no implementation. Candidate `sindresorhus/is-absolute-url` (MIT); verify exact pinned commit, LICENSE sha256, deps/peers and files at claim time. Whole vendored adapter with provenance, licence, notices, registry, focused property test and embedded mirror only where exact parsing output, edge cases and browser safety are proved equivalent; no paid tools, new authority, consumer pin dispatch or speed target.
