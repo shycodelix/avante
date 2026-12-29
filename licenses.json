@@ -3020,6 +3020,21 @@
       "paths": [
         "vendor/is-obj/"
       ]
+    },
+    {
+      "id": "uint8array-extras",
+      "name": "uint8array-extras 1.6.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/uint8array-extras/blob/339e05832ab40e45f505980524f053405276702f/license",
+      "source": "https://github.com/sindresorhus/uint8array-extras",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/uint8array-extras 1.6.0 repository at tag v1.6.0 with licence under vendor/uint8array-extras (R-639); separate browser-safe ESM adapter for deterministic byte, base64, hex and string helpers.",
+      "paths": [
+        "vendor/uint8array-extras/"
+      ]
     }
   ]
 }
