@@ -1565,6 +1565,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### p-defer 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/p-defer/blob/0f829029b6aae3f5699b1ea8838d3eea65fc98c2/license
+- Source: https://github.com/sindresorhus/p-defer
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/p-defer 4.0.1 repository at tag v4.0.1 with licence under vendor/p-defer (R-640); separate browser-safe ESM adapter for deferred promises.
+
 ### p-map 7.1.2
 
 - Licence: MIT

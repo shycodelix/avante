@@ -1734,6 +1734,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-640 p-defer absorb (8d1313f)
 - close R-639 uint8array-extras absorb (c620fd9)
 - claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
