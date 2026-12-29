@@ -1658,6 +1658,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-616 branch with latest master (cb00fe1)
 - record R-616 negotiator absorb (cd840bf)
 - claim R-616 negotiator absorb (60d82b9)
 - close R-615 is-ip absorb (71d2304)
@@ -2626,4 +2627,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3401 commits scanned -->
+<!-- 3403 commits scanned -->
