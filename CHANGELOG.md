@@ -502,6 +502,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1df39a6)
 - rebuild the avante engine (eed4be6)
 - rebuild the avante engine (1f837f3)
 - refresh embedded and changelog for R-639 (2da985b)
@@ -1734,6 +1735,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R638 by hosanna (4681099)
 - close R-639 uint8array-extras absorb (c620fd9)
 - claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
@@ -2759,4 +2761,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3568 commits scanned -->
+<!-- 3570 commits scanned -->
