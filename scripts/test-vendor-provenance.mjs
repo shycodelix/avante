@@ -20,9 +20,9 @@ const registry = JSON.parse(
 test("the current registry provenance hashes match disk for whole-tree and component-scoped parts", () => {
   const result = checkVendorProvenance();
   assert.equal(result.faults.length, 0, result.faults.join("\n"));
-  assert.equal(result.total, 125);
+  assert.equal(result.total, 126);
   assert.equal(result.wholeTree, 113);
-  assert.equal(result.componentScoped, 12);
+  assert.equal(result.componentScoped, 13);
 });
 
 test("the check fails on the pass-17 bot bad state: stale d3-path and d3-quadtree hashes", () => {
@@ -47,7 +47,7 @@ test("the check fails on a tampered component-scoped provenance hash", () => {
   const result = checkVendorProvenance({ registry: bad });
   assert.equal(result.faults.length, 1);
   assert.match(result.faults[0], new RegExp(`${entry.name} \\(component-scoped\\)`));
-  assert.equal(result.componentScoped, 12);
+  assert.equal(result.componentScoped, 13);
 });
 
 test("R-537 invariant: cached file digests change when a file is rewritten at the same path and size", () => {

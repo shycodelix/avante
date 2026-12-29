@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT mime 4.1.2 as separate vendor adapter (R-612) (e50b308)
 - absorb MIT ansi-regex 6.6.0 as separate vendor adapter (R-611) (5a1ef5a)
 - absorb ISC semver 7.8.6 as separate vendor adapter (R-610) (e8050e1)
 - absorb ISC minimatch 9.0.9 as separate vendor adapter (R-608) (8da0fb1)
@@ -477,6 +478,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c174e98)
 - rebuild the avante engine (5342e68)
 - rebuild the avante engine (c756c4c)
 - rebuild the avante engine (463422a)
@@ -1647,7 +1649,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-612 branch with latest master (749a2d8)
+- record R-612 mime absorb (64409b9)
 - queue R-623 EDL getter compatibility repair (bafa8b7)
+- claim R-612 mime absorb (fbb27cc)
 - close R-611 and queue R-620 through R-622 (960a92a)
 - refresh R-611 branch with latest master (80e0792)
 - record R-611 ansi-regex absorb (a84ccd5)
@@ -2599,4 +2604,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3366 commits scanned -->
+<!-- 3373 commits scanned -->

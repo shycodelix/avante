@@ -378,3 +378,11 @@ check: node --test scripts/test-video-brief.mjs; actual node --test scripts/test
 proof: R-580 code commit; red-before new R-580 tests 6 fail of 55 -> pass-after 55/55 including SDK/embedded parity and actual offline CLI sentinel home unchanged; synthetic counts only, no live analytics.
 status: verified
 license: MIT original implementation and synthetic fixtures; no copied media or external data.
+
+## k-0050
+module: shycodelix-site/lib/penthouse/static-batch.js and static-bake.js (Kanda Skyhouse furniture)
+trap: A uniform upward light sample flattens sofa cushions. Bake the fixed furniture using each vertex normal and world position before combining colour buffers. Restore the original frustum culling groups afterwards. Mixing a chair with distant walls sent 46712 triangles through the bath view instead of 31578. Test the duvet hem against the frame and mattress independently of shading.
+check: In Shy run node --test scripts/test-skyhouse-shading.mjs scripts/test-bedside-light.mjs and compare the bath at 390 by 844, DPR 1, 24 draws and 31578 triangles. Software WebGL only.
+proof: shycodelix/shycodelix-site@baf5e7b6d52afc0d016284f7d17305dc1540865e local export. Shy PR 119 release pending.
+status: partial
+license: MIT original code and Skyhouse models

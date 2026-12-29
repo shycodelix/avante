@@ -1205,6 +1205,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 8750c537e6c8f95806ba709e2ae5d940fd51bff3 in vendor/wavefunctioncollapse with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
+### mime 4.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/broofa/mime/blob/f2e2240c96e64ea60dcbfb9cff54aeda24126b2b/LICENSE
+- Source: https://github.com/broofa/mime
+- Copyright: Robert Kieffer
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT broofa/mime repository at tag v4.1.2 commit f2e2240c96e64ea60dcbfb9cff54aeda24126b2b in vendor/mime with LICENSE, AVANTE-PROVENANCE.md and the 12 published mime@4.1.2 dist files. Separate part; no file enters or mixes with Avante MIT source. Deterministic MIME type lookup adapter (R-612).
+
 ### minimatch 9.0.9
 
 - Licence: ISC
