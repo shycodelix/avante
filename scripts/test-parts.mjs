@@ -91,7 +91,7 @@ const PARTS = [
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
   // starter build. CI runs npm test, so they belong in the parts.
-  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-jobs-worker-guard.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs", "test-esports-conflicts.mjs", "test-desktop-pinned-bots.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-jobs-worker-guard.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs", "test-esports-conflicts.mjs")[1] },
+  { id: "cores", command: "node", args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-jobs-worker-guard.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs", "test-esports-conflicts.mjs", "test-desktop-pinned-bots.mjs", "test-embedded-extra.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
@@ -111,6 +111,11 @@ const PARTS = [
 ];
 
 const wanted = process.argv.slice(2);
+// The same execution plan CI uses, without probing or spawning any part.
+if (wanted.length === 1 && wanted[0] === "--inventory") {
+  console.log(JSON.stringify(PARTS));
+  process.exit(0);
+}
 const parts = wanted.length ? PARTS.filter((part) => wanted.includes(part.id)) : PARTS;
 if (parts.length === 0) {
   console.error(`test-parts: no part called ${wanted.join(", ")}; try ${PARTS.map((p) => p.id).join(", ")}`);

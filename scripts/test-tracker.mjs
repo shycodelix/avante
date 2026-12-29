@@ -208,3 +208,19 @@ test("property: every valid row passes and every injected fault fails", () => {
     assert.match(invalid.faults.join("\n"), /unknown tool name/);
   }
 });
+
+
+test("R-604: R-602's historical closure evidence stays in one proof cell with intact Needs", () => {
+  const text = readFileSync(TRACKER_PATH, "utf8");
+  const rows = text.split(/\r?\n/).filter((line) => line.startsWith("| R-602 |"));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split("|").slice(1, -1).map((cell) => cell.trim());
+  assert.equal(cells.length, 7, "R-602 keeps all seven historical table cells");
+  assert.equal(cells[4], "[x] a314e10c1 2026-12-28T18:43Z buffy");
+  assert.equal(cells[6], "—");
+  const proof = checkTracker(text).rows.find((entry) => entry.id === "R-602").proof;
+  assert.equal(proof, cells[5]);
+  for (const evidence of ["Real gap:", "Change:", "Proof:", "Closed 2026-12-28T18:43Z", "d5e395663", "a314e10c1", "815d4ca83", "0/2 pass", "pass-after 2/2", "7/7", "32 seeded sessions", "embedded check clean", "Lines:", "no speed target"]) {
+    assert.ok(proof.includes(evidence), `missing historical proof: ${evidence}`);
+  }
+});
