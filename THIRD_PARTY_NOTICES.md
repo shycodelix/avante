@@ -1145,6 +1145,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Nested MIT ip-regex runtime dependency of is-ip (R-615).
 
+### is-absolute-url 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-absolute-url/blob/76c6aff8bd56c55977f37ec71a5d9562bd55ea64/license
+- Source: https://github.com/sindresorhus/is-absolute-url
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/is-absolute-url 5.0.0 repository at tag v5.0.0 with licence under vendor/is-absolute-url (R-622); separate browser-safe ESM adapter for deterministic absolute-URL checks.
+
 ### is-finite 1.1.0
 
 - Licence: MIT

@@ -75673,6 +75673,36 @@
       },
       "count": 33,
       "bytes": 72225
+    },
+    {
+      "name": "is-absolute-url",
+      "repo": "https://github.com/sindresorhus/is-absolute-url",
+      "branch": "main",
+      "commit": "76c6aff8bd56c55977f37ec71a5d9562bd55ea64",
+      "folder": "vendor/is-absolute-url",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/is-absolute-url repository at tag v5.0.0 commit 76c6aff8bd56c55977f37ec71a5d9562bd55ea64 in vendor/is-absolute-url, zero runtime deps/peers and no install/prepare hooks. Published is-absolute-url 5.0.0 package files match upstream hashes. Adapter packages/avante-engine-sdk/src/is-absolute-url.js; test scripts/test-is-absolute-url.mjs (R-622).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "cabd73d26cbbc670a8a8bb332006ce7c9e7d87a7d5d3aafdfabcf252467c1f70",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "ca125d3a6408cb61f3cf90c12317f7fb01346e82fff7097defc8d80db3545a23",
+        "index.d.ts": "c0f75cc98784f8b600d1012f4b22b816df896794a30696afb1675a2fc417a3cc",
+        "index.js": "a156e085306458f654a495306a369a0eb493dce885c9a41b04f34a44a738a834",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "c5029ef63da657a4bb9be95b557a755746aa5a4a2c4e146cdcba33c07fbd5786",
+        "readme.md": "2d7c39e70beffc041759648002070c5ec7e5962db5b96d6fea268aba2064dad3",
+        "test.js": "ec90f4b4a584b2bdd03eea5f0114e666dd35a4fb5b940d18397e1919a199bf2e"
+      },
+      "count": 13,
+      "bytes": 12506
     }
   ]
 }

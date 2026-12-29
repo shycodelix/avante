@@ -1678,6 +1678,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-622 is-absolute-url absorb (6610c1a)
 - close R-621 validate-npm-package-name absorb (52a0e53)
 - claim R-621 validate-npm-package-name absorb (21f0538)
 - close R-630 by hosanna (4983d89)
@@ -2665,4 +2666,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3451 commits scanned -->
+<!-- 3452 commits scanned -->
