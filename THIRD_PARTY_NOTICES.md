@@ -1055,6 +1055,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-21
 - Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### fresh 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/fresh/blob/388c73ea2bfd40a5d4a9c367f37445b9885e92a6/LICENSE
+- Source: https://github.com/jshttp/fresh
+- Copyright: Copyright (c) 2012 TJ Holowaychuk; Copyright (c) 2016-2017 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/fresh 3.0.0 repository at tag v3.0.0 with published dist files and licence under vendor/fresh (R-628); separate browser-safe ESM adapter for deterministic conditional-request freshness checks.
+
 ### function-timeout 0.1.0
 
 - Licence: MIT

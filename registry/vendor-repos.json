@@ -75840,6 +75840,41 @@
       },
       "count": 18,
       "bytes": 156032
+    },
+    {
+      "name": "fresh",
+      "repo": "https://github.com/jshttp/fresh",
+      "branch": "master",
+      "commit": "388c73ea2bfd40a5d4a9c367f37445b9885e92a6",
+      "folder": "vendor/fresh",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a0ec0dab16b3666f24950f86d257930ac2ad475557b4bfe245620e0817d8a45d",
+      "date": "2026-12-29",
+      "note": "Whole MIT jshttp/fresh repository at tag v3.0.0 commit 388c73ea2bfd40a5d4a9c367f37445b9885e92a6 in vendor/fresh plus 3 published dist files absent from git; upstream prepare build hook recorded, no install hook. Published fresh 3.0.0 package files match upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/fresh.js; test scripts/test-fresh.mjs (R-628).",
+      "files": {
+        ".github/workflows/ci.yml": "67cda843f93981e8bc7b19b4d617af16355542a0512b699e29ae790236bb0ed6",
+        ".github/workflows/codeql.yml": "33825c0b2b364aa64ebf71f109bc50123434e70aa29ed2cee2e8c1e52101d60a",
+        ".github/workflows/release.yml": "245ece8a8864a5494756d699cbc0773b6cbaac298407f92c279b15a4cc89b117",
+        ".github/workflows/scorecard.yml": "21f7e8d7ab9a0a0eaab6840dced036c7e8ef3e45fd34215debd0e1c316d40f08",
+        ".gitignore": "c06373bafda96abaedcffcfef62f42a1acde0e2ef5d5fefaa13d31ce5cdd138a",
+        "AVANTE-PROVENANCE.md": "174040be21eee7b5b69c00c981f66180fcada107c866439a7f6a93c2e07d03a2",
+        "LICENSE": "a0ec0dab16b3666f24950f86d257930ac2ad475557b4bfe245620e0817d8a45d",
+        "README.md": "b8eb2cad2da874161a96105cc4916e934d2f4f4a81f1dcaf813c0c33482e41be",
+        "dist/index.d.ts": "4cc78376011340550285338182512eeea02d261271719457ce1c0fb9cbdb07ee",
+        "dist/index.js": "1b5ffb5fa8aaa08a26319cf9924230cd543f1cda6050d19a22d3e14e37211e9f",
+        "dist/index.js.map": "37a5bb96b2238d63b27f045cf92132eecb6ae830f8fb34978fd1caf991de3668",
+        "package-lock.json": "6bd191b4d24396877c1e6fd20e42d9517e5c0089508c8140c2fca22fcf33ceac",
+        "package.json": "e71261d972289e72e7f6ad63ebc5ebb6cb445e48c19dfd9366c500adc1a9070a",
+        "src/index.bench.ts": "63766a4140ae99b7801f8a8497d29f068bf9a18272491862cac47f442bcf1ad2",
+        "src/index.spec.ts": "397972a4b41fc9a1b1924460a58e6e4411619ac6f436a56929697eb98108b675",
+        "src/index.ts": "3153b695cf1fa4065835e41f86d887f6c64d64b09aeee97169b58e2025b84005",
+        "tsconfig.build.json": "bf2365c93d7d693c886712423bcdcb8b8e07c5ad517297ca59fefb3c33bcb296",
+        "tsconfig.json": "2f71a686e6637308983238da64c4b08c3481b7c1ff511bfa306a1392afd79666"
+      },
+      "count": 18,
+      "bytes": 212763
     }
   ]
 }
