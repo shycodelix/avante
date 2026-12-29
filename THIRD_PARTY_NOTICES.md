@@ -1575,6 +1575,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Pinned, not vendored. The shape of @avante/ui-rune (spring presets, neutral tokens, focus stack) is adapted from it.
 
+### semver 7.8.6
+
+- Licence: ISC
+- Licence text: https://github.com/npm/node-semver/blob/b37b033b585ad5e575afeccadb426ea41bc6cea4/LICENSE
+- Source: https://github.com/npm/node-semver
+- Copyright: Isaac Z. Schlueter and Contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC npm/node-semver repository at tag v7.8.6 commit b37b033b585ad5e575afeccadb426ea41bc6cea4 in vendor/semver with LICENSE and AVANTE-PROVENANCE.md; published 7.8.6 package files match upstream hashes. Separate part; no file enters or mixes with Avante MIT source. Deterministic SemVer parsing and range comparison adapter (R-610).
+
 ### ShortsFlow
 
 - Licence: MIT
