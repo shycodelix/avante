@@ -635,6 +635,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT juliangruber/brace-expansion repository at tag v2.0.2 commit a3efcee659ef0fb381e2b50d759c720900580a15 nested at vendor/minimatch/node_modules/brace-expansion with LICENSE as the pinned runtime dependency of minimatch 9.0.9 (R-608).
 
+### camelcase 10.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/camelcase/blob/78cb275991c513b7fc824a4ba8f6a99de021df57/license
+- Source: https://github.com/sindresorhus/camelcase
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/camelcase 10.0.1 repository at tag v10.0.1 with licence under vendor/camelcase (R-631); separate browser-safe ESM adapter for deterministic identifier casing.
+
 ### Channel-Wise/outreach-wise
 
 - Licence: MIT
