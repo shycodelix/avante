@@ -486,6 +486,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (95f6608)
 - refresh embedded and changelog for R-621 (ef584ac)
 - rebuild the avante engine (5034364)
 - rebuild the avante engine (e6c7c01)
@@ -1678,6 +1679,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-637 fine timing diff fidelity (7d8de6c)
 - close R-621 validate-npm-package-name absorb (52a0e53)
 - claim R-621 validate-npm-package-name absorb (21f0538)
 - close R-630 by hosanna (4983d89)
@@ -2665,4 +2667,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3451 commits scanned -->
+<!-- 3453 commits scanned -->
