@@ -79,7 +79,9 @@ async function browserParityProof() {
     if (bridges.has(url)) {
       mod = new SyntheticModule(["default"], function () { this.setExport("default", bridges.get(url)); }, { context, identifier: url });
     } else {
-      assert.ok(url.startsWith(base.href) && url.endsWith(".js"), "unexpected browser module: " + url);
+      const local = url.startsWith(base.href) && url.endsWith(".js");
+      const devalue = url.startsWith(new URL("devalue/src/", vendor).href) && url.endsWith(".js");
+      assert.ok(local || devalue, "unexpected browser module: " + url);
       mod = new SourceTextModule(readFileSync(new URL(url), "utf8"), {
         context, identifier: url,
         importModuleDynamically(specifier, from) {

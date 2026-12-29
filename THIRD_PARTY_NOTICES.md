@@ -815,6 +815,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole MIT dequal repository at commit 37c21f675c1f538f2d4b63ebf19a161411e7a5fd in vendor/dequal with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic structural equality adapter for engine state and tests (R-413/R-415).
 
+### devalue 6.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/Rich-Harris/devalue/blob/924d7fbc28232196468c80b67a741bfcf79915d4/LICENSE
+- Source: https://github.com/Rich-Harris/devalue
+- Copyright: Rich Harris and devalue contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT devalue repository at tag v6.0.4 commit 924d7fbc28232196468c80b67a741bfcf79915d4 in vendor/devalue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Safe transferable state serialization adapter; EDL JSON clone keeps exact old output via guarded fallback (R-606).
+
 ### disit-tech/viral-scout
 
 - Licence: MIT
