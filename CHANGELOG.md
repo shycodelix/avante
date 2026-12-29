@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -1628,6 +1628,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-606 devalue absorb (6aadc6a)
 - close R-609 by hosanna (38b500d)
 - claim R-606 devalue absorb (5eb6c1e)
 - claim R-609 by hosanna (0db4e42)
@@ -2560,4 +2561,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3318 commits scanned -->
+<!-- 3319 commits scanned -->
