@@ -235,7 +235,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve native toJSON getter snapshot fidelity (R-623) (9d0fc21)
+- avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
