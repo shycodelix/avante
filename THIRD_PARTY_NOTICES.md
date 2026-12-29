@@ -1935,6 +1935,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole ISC npm/validate-npm-package-name 8.0.0 repository at tag v8.0.0 with licence under vendor/validate-npm-package-name (R-621); separate Node-only adapter for deterministic package-name validation.
 
+### vary 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/vary/blob/d31197cae861dccf2f635a805cc91a4aaf745eb5/LICENSE
+- Source: https://github.com/jshttp/vary
+- Copyright: Copyright (c) 2014-2017 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/vary 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/vary (R-626); separate browser-safe ESM adapter for deterministic Vary header handling.
+
 ### word-wrap 1.2.5
 
 - Licence: MIT

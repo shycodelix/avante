@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT vary 2.0.0 with published dist as adapter (R-626) (d7c1f23)
 - absorb MIT range-parser 2.0.0 with published dist as adapter (R-625) (8c0ed91)
 - absorb MIT forwarded 0.2.0 as Node-only adapter (R-624) (2d52b25)
 - absorb MIT is-absolute-url 5.0.0 as browser-safe adapter (R-622) (0bf6d12)
@@ -489,6 +490,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-626 (623f166)
+- rebuild the avante engine (963d690)
 - refresh embedded and changelog for R-625 (8cf6b99)
 - rebuild the avante engine (6742b13)
 - refresh embedded and changelog after R-624 master merge (667db21)
@@ -1691,6 +1694,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-626 vary absorb (199d0f8)
 - close R-625 range-parser absorb (ddc79a0)
 - claim R-625 range-parser absorb (de9d4a4)
 - claim R-637 by hosanna (e6dc04f)
@@ -2687,4 +2691,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3478 commits scanned -->
+<!-- 3482 commits scanned -->
