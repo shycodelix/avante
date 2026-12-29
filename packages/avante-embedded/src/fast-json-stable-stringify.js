@@ -6,10 +6,13 @@ let fastJsonStableStringify;
 try {
   fastJsonStableStringify = (await import("../vendor/fast-json-stable-stringify/index.js")).default;
 } catch {
-  fastJsonStableStringify = (value) => JSON.stringify(value, (_key, item) => (
-    item && typeof item === "object" && !Array.isArray(item)
-      ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]]))
-      : item
-  ));
+  fastJsonStableStringify = (value) => JSON.stringify(value, (_key, item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+    const keys = Object.keys(item).sort();
+    const sorted = Object.fromEntries(keys.map((key) => [key, item[key]]));
+    // Ordinary objects enumerate index keys numerically even after sorting.
+    // Preserve the captured lexical order on this fresh object for serialization.
+    return new Proxy(sorted, { ownKeys: () => keys });
+  });
 }
 export const stableStringify = (value) => fastJsonStableStringify(value);
