@@ -484,6 +484,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cf3d2a9)
 - refresh embedded and changelog after R-619 merge (541d249)
 - rebuild the avante engine (ec9cf72)
 - rebuild the avante engine (79146ea)
@@ -1669,6 +1670,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-619/R-620 closure (af99664)
+- close R-619 filenamify and R-620 duplicate content-type; queue R-634..R-636 (cf2efdf)
 - claim R-630 by hosanna (bdf6fae)
 - claim R-620 content-type absorb (88562fa)
 - record R-619 filenamify absorb (b9d65e9)
@@ -2651,4 +2654,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3433 commits scanned -->
+<!-- 3437 commits scanned -->
