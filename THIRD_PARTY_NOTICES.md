@@ -1245,6 +1245,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
+### is-obj 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-obj/blob/ff6a675e0f51f7e200374b22c3558cb60dbe302a/license
+- Source: https://github.com/sindresorhus/is-obj
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/is-obj 3.0.0 repository at tag v3.0.0 with licence under vendor/is-obj (R-635); separate browser-safe ESM adapter; kept separate from is-plain-obj.
+
 ### is-path-inside 4.0.0
 
 - Licence: MIT

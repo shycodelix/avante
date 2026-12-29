@@ -90,8 +90,8 @@ test("R-570 invariants: early values and errors pass through, and settled calls 
 test("R-570 boundary: vendored p-timeout inventory is unchanged and still the source", () => {
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(registry.repos.length, 143);
-  assert.equal(licences.entries.length, 204);
+  assert.equal(registry.repos.length, 144);
+  assert.equal(licences.entries.length, 205);
   assert.ok(registry.repos.some((entry) => entry.name === "p-timeout" && entry.licence === "MIT"));
 });
 

@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT is-obj 3.0.0 separately from is-plain-obj (R-635) (7efa0f0)
 - absorb MIT detect-indent 8.0.0 as adapter (R-634) (e9145b5)
 - absorb MIT indent-string 6.0.0 as adapter (R-633) (e5a797c)
 - absorb MIT trim-newlines 5.0.0 as adapter (R-632) (b745fd4)
@@ -498,6 +499,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a812195)
 - rebuild the avante engine (4527838)
 - refresh embedded and changelog for R-634 (fc7b6df)
 - rebuild the avante engine (3929ee9)
@@ -1722,6 +1724,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - queue Ava journal ID high-water fix (R638) (167d781)
+- correct R-635 claim commit (46b4377)
+- correct R-635 PR link to #258 (a489629)
+- close R-635 is-obj absorb (b9298c1)
+- claim R-635 is-obj absorb (d3b013d)
 - close R637 by hosanna (0746a6d)
 - close R-634 detect-indent absorb (791647f)
 - claim R-634 detect-indent absorb (6f97d23)
@@ -2736,4 +2742,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3538 commits scanned -->
+<!-- 3545 commits scanned -->

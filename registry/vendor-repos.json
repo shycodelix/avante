@@ -76041,6 +76041,38 @@
       },
       "count": 25,
       "bytes": 25780
+    },
+    {
+      "name": "is-obj",
+      "repo": "https://github.com/sindresorhus/is-obj",
+      "branch": "main",
+      "commit": "ff6a675e0f51f7e200374b22c3558cb60dbe302a",
+      "folder": "vendor/is-obj",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/is-obj repository at tag v3.0.0 commit ff6a675e0f51f7e200374b22c3558cb60dbe302a in vendor/is-obj; no build hook; published 5 package files are a subset matching upstream hashes. Separate from is-plain-obj; different semantics. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/is-obj.js; test scripts/test-is-obj.mjs (R-635).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "0e463c177c978fcbd61501980fcdd8e5a9ef845f009db4e9ff992511030d2cd3",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "47f38d3600a939989377f5d28032d0bbb07f2a2c7b6ac051d3e1f7de4e0d8ff2",
+        "index.d.ts": "039e132f194973863aa496270c020e54fca7fd235b22d260f9a17f160fa40e41",
+        "index.js": "60ba05619aa3b81623f2afecfbf3f06dcf9282e13e37dd0a24698ade6b71acc4",
+        "index.test-d.ts": "355152483091b514daefa93e33f71fdb5e20d0547154f8f8ecb54313d2b245cd",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "f73d7cb329c930224048a897ee29701ad94457764dc9735f2a478c47816bd599",
+        "readme.md": "3b757a2d5535de23ad0816f87dc705f5837c63684659db508fc5f61fa9e4d90e",
+        "test.js": "3262d550ff0b3c30a6b387adeb552d445398da1698165bf72ee36ff0fec3c3ba"
+      },
+      "count": 15,
+      "bytes": 5679
     }
   ]
 }
