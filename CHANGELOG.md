@@ -239,6 +239,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve complete cut timing pairs when trimming (R-630) (09b91e8)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
 - track resolve-uri published dist files (1f58aa8)
@@ -484,6 +485,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cf3d2a9)
 - refresh embedded and changelog after R-619 merge (541d249)
 - rebuild the avante engine (ec9cf72)
 - rebuild the avante engine (79146ea)
@@ -2651,4 +2653,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3433 commits scanned -->
+<!-- 3435 commits scanned -->
