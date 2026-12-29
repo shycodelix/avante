@@ -1575,6 +1575,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/p-defer 4.0.1 repository at tag v4.0.1 with licence under vendor/p-defer (R-640); separate browser-safe ESM adapter for deferred promises.
 
+### p-is-promise 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/p-is-promise/blob/e4ca18e2cdde865e0809b0e97e5803436918528d/license
+- Source: https://github.com/sindresorhus/p-is-promise
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/p-is-promise 4.0.0 repository at tag v4.0.0 with licence under vendor/p-is-promise (R-641); separate browser-safe ESM adapter for promise and thenable checks.
+
 ### p-map 7.1.2
 
 - Licence: MIT
