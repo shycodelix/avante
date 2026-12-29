@@ -74944,6 +74944,40 @@
       },
       "count": 159,
       "bytes": 354233
+    },
+    {
+      "name": "ansi-regex",
+      "repo": "https://github.com/chalk/ansi-regex",
+      "commit": "7e21a3e137887b61c7f4148992c220548577ba3a",
+      "branch": "main",
+      "version": "6.6.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/ansi-regex",
+      "date": "2026-12-29",
+      "note": "Whole MIT chalk/ansi-regex repository at tag v6.6.0 commit 7e21a3e137887b61c7f4148992c220548577ba3a in vendor/ansi-regex; published 6.6.0 tarball has the same 5 runtime/package files with identical hashes and no extra files. Adapter packages/avante-engine-sdk/src/ansi-regex.js; test scripts/test-ansi-regex.mjs (R-611).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "53036e36fe8b710be061190a82472f16f288c0ab9342b301b67baa9b6509920b",
+        ".github/security.md": "97db0585d4355740b2d53ba2940f7351cadd13da31c4e2f247faa21d8999ec30",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "840e76935bdad20f62617f96a17ccaadf2be3a41ab04960400c57b9e16a44570",
+        "fixtures/ansi-codes.js": "d5de8151dc56085f32f2eb4a9a8530b36235e3ebeb155caf5fbd2927b9e1cef5",
+        "fixtures/redos.js": "cf812bf96201f1281fbd2d4158569713d255f5e5efd2565da16ddc3c5a62312f",
+        "fixtures/view-codes.js": "da0e910c821ce85e0b7c58582c70308d7e76cc2e35491261d434fa03cc61f1b6",
+        "index.d.ts": "5945276e86aeb3f247c3c19f586f2a7c30ef04f0a53c161c853080157186edb5",
+        "index.js": "198cdad98c9cc0bd2313ae507ab8b2cce7e368f60db369a085bf6e528940a64e",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "4bd0d3504c2a2392b948335daf9f0c714eba7ddb114de5d2b86df2010d670cbe",
+        "readme.md": "9f9475f9880cb7fdfbdb63521fee513eb6f0e44465efc5312996dd7499d18b6c",
+        "test.js": "1550de14b7d6d9816123d6d908c4acb51e10d4a917cf4fcb0fde76694c251cf0"
+      },
+      "count": 17,
+      "bytes": 60331
     }
   ]
 }

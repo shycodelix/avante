@@ -515,6 +515,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 047400f5c5714fc7907e423202bbde645ee8ef40 in vendor/aicommand with its Unlicense LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor not installed, build skipped. Command shape only; no file copied into Avante MIT source.
 
+### ansi-regex 6.6.0
+
+- Licence: MIT
+- Licence text: https://github.com/chalk/ansi-regex/blob/7e21a3e137887b61c7f4148992c220548577ba3a/license
+- Source: https://github.com/chalk/ansi-regex
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT chalk/ansi-regex repository at tag v6.6.0 commit 7e21a3e137887b61c7f4148992c220548577ba3a in vendor/ansi-regex with license and AVANTE-PROVENANCE.md; published 6.6.0 package files match upstream hashes. Separate part; no file enters or mixes with Avante MIT source. Browser-safe deterministic ANSI escape matching adapter (R-611).
+
 ### Armory
 
 - Licence: Zlib
