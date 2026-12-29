@@ -478,6 +478,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2edb065)
 - rebuild the avante engine (c762dc6)
 - rebuild the avante engine (73b5edf)
 - rebuild the avante engine (c174e98)
@@ -1651,6 +1652,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-623 by hosanna (5338b4b)
 - close R-614 duplicate and queue R-624 through R-626 (4ad029f)
 - claim R-614 pretty-bytes absorb (7dd7c6e)
 - close R-612 mime absorb (1689722)
@@ -2612,4 +2614,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3384 commits scanned -->
+<!-- 3386 commits scanned -->
