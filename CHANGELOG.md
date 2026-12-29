@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb ISC semver 7.8.6 as separate vendor adapter (R-610) (e8050e1)
 - absorb ISC minimatch 9.0.9 as separate vendor adapter (R-608) (8da0fb1)
 - absorb MIT resolve-uri adapter (R-607) (9d77a81)
 - absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
@@ -475,6 +476,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (520103c)
 - rebuild the avante engine (0bb65d2)
 - rebuild the avante engine (5cda978)
 - rebuild the avante engine (569f7b5)
@@ -1641,6 +1643,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-610 semver absorb (381e48e)
 - close R-613 by hosanna (adcea43)
 - close R-608 and queue three pending absorb rows (a8fe220)
 - refresh R-608 branch with latest master (fa2520e)
@@ -2585,4 +2588,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3348 commits scanned -->
+<!-- 3351 commits scanned -->
