@@ -884,3 +884,187 @@ test("the manager is Ava, and the old name still answers", () => {
   assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "ava"));
   assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "buffy" && entry.aliasOf === "ava"));
 });
+
+// R-638: supported hand-made IDs can follow numeric journal IDs. They are not
+// sequence resets, and retrying an earlier numeric ID must still be a no-op.
+const R638_DAY = "2026-12-29";
+const R638_CASES = [1, 3, 12, 37].flatMap((count) =>
+  [1, 2, 5].flatMap((opaqueCount) =>
+    [false, true].map((folded) => ({ count, opaqueCount, folded })),
+  ),
+);
+const r638Id = (number) => `t-${String(number).padStart(6, "0")}`;
+const r638Turn = (text, id) => ({
+  day: R638_DAY, who: "andy", role: "user", text, ...(id ? { id } : {}),
+});
+function r638Fixture(thread, { count, opaqueCount, folded }) {
+  let journal = "";
+  const expected = [];
+  for (let i = 1; i <= count; i += 1) {
+    const turn = r638Turn(`ordinary turn ${i} — 한글`);
+    const out = thread.appendTurn(journal, turn);
+    assert.equal(out.id, r638Id(i));
+    journal = out.text;
+    expected.push({ kind: "turn", id: r638Id(i), ...turn });
+  }
+  for (let i = 1; i <= opaqueCount; i += 1) {
+    const turn = r638Turn(`imported turn ${i}`, `legacy-imported-${i}`);
+    const out = thread.appendTurn(journal, turn);
+    assert.equal(out.created, true);
+    journal = out.text;
+    expected.push({ kind: "turn", ...turn });
+  }
+  if (folded) {
+    const out = thread.foldThread(journal, { keep: 1, day: R638_DAY });
+    assert.equal(out.created, true);
+    assert.ok(out.text.startsWith(journal));
+    journal = out.text;
+  }
+  assert.deepEqual(thread.readBack(journal), expected);
+  return { journal, expected };
+}
+function r638MapStore() {
+  const data = new Map();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => { data.set(key, value); },
+  };
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const thread = await import(`../packages/${root}/src/thread.js`);
+  const { createAgentSession: makeSession } = await import(`../packages/${root}/src/ai-cli.js`);
+
+  test(`R-638 ${label}: numeric allocation continues past trailing opaque turns and folds`, () => {
+    for (const fixture of R638_CASES) {
+      const { journal, expected } = r638Fixture(thread, fixture);
+      const next = r638Id(fixture.count + 1);
+      assert.equal(thread.lastTurnId(journal), fixture.count);
+      assert.equal(thread.nextTurnId(journal), next);
+      const turn = r638Turn("a new ordinary turn");
+      const out = thread.appendTurn(journal, turn);
+      assert.equal(out.id, next);
+      assert.equal(out.created, true);
+      assert.equal(out.text, journal + thread.renderTurn({ ...turn, id: next }) + "\n");
+      assert.deepEqual(thread.readBack(out.text), [...expected, { kind: "turn", id: next, ...turn }]);
+      assert.equal(new Set(thread.readBack(out.text).map((turn) => turn.id)).size, expected.length + 1);
+      assert.deepEqual(thread.readBack(journal), expected);
+    }
+  });
+
+  test(`R-638 ${label}: both numeric and opaque retries preserve the journal byte for byte`, () => {
+    for (const fixture of R638_CASES) {
+      const { journal, expected } = r638Fixture(thread, fixture);
+      for (const turn of [expected[0], expected[fixture.count - 1], expected.at(-1)]) {
+        assert.deepEqual(thread.appendTurn(journal, turn), { text: journal, id: turn.id, created: false });
+      }
+      assert.deepEqual(thread.readBack(journal), expected);
+    }
+  });
+
+  test(`R-638 ${label}: mixed appendTurns batches keep unique IDs and omit duplicate retries`, () => {
+    for (const fixture of R638_CASES) {
+      const { journal, expected } = r638Fixture(thread, fixture);
+      const a = r638Turn("first new turn");
+      const opaque = r638Turn("new imported turn", "legacy-extra");
+      const b = r638Turn("second new turn");
+      const nextA = r638Id(fixture.count + 1);
+      const nextB = r638Id(fixture.count + 2);
+      const updated = thread.appendTurns(journal, [expected[0], expected.at(-1), a, opaque, b]);
+      assert.equal(updated, journal + [
+        thread.renderTurn({ ...a, id: nextA }),
+        thread.renderTurn(opaque),
+        thread.renderTurn({ ...b, id: nextB }),
+      ].join("\n") + "\n");
+      assert.deepEqual(thread.readBack(updated), [
+        ...expected,
+        { kind: "turn", id: nextA, ...a },
+        { kind: "turn", ...opaque },
+        { kind: "turn", id: nextB, ...b },
+      ]);
+      assert.equal(thread.nextTurnId(updated), r638Id(fixture.count + 3));
+    }
+  });
+
+  test(`R-638 ${label}: persisted agent sessions restart without duplicate numeric IDs`, () => {
+    for (const fixture of R638_CASES) {
+      const { journal, expected } = r638Fixture(thread, fixture);
+      const store = r638MapStore();
+      const key = "r638-journal";
+      const options = { store, key, day: R638_DAY };
+      // The session can load an existing folded journal as well as construct
+      // its own append-only journal from ordinary and imported turns.
+      if (fixture.folded) store.setItem(key, JSON.stringify({ journal, ads: false, turn: 7 }));
+      const initial = makeSession(options);
+      if (!fixture.folded) initial.append(expected);
+      initial.setAds(false).save();
+      assert.equal(initial.journal, journal);
+      const restarted = makeSession(options);
+      assert.equal(restarted.journal, journal);
+      restarted.append([expected[0], expected.at(-1)]).save();
+      assert.equal(restarted.journal, journal);
+      const turn = r638Turn("new turn after restart");
+      const next = r638Id(fixture.count + 1);
+      restarted.append(turn).save();
+      const after = makeSession(options);
+      assert.equal(after.journal, journal + thread.renderTurn({ ...turn, id: next }) + "\n");
+      assert.deepEqual(after.rows, [...expected, { kind: "turn", id: next, ...turn }]);
+      assert.equal(new Set(after.rows.map((turn) => turn.id)).size, after.rows.length);
+      assert.equal(after.ads, false);
+    }
+  });
+
+  test(`R-638 ${label}: legacy saved rows import and resume with the original ID sequence`, () => {
+    for (const fixture of R638_CASES) {
+      const { expected } = r638Fixture(thread, fixture);
+      const store = r638MapStore();
+      const key = "r638-legacy";
+      store.setItem(key, JSON.stringify({ rows: expected, ads: false, turn: 7 }));
+      const options = { store, key, day: R638_DAY };
+      const migrated = makeSession(options);
+      assert.deepEqual(migrated.rows, expected);
+      const original = migrated.journal;
+      migrated.save();
+      const resumed = makeSession(options);
+      assert.equal(resumed.journal, original);
+      assert.equal(resumed.turn, 7);
+      resumed.append([expected[0], expected.at(-1)]).save();
+      assert.equal(resumed.journal, original);
+      const turn = r638Turn("new turn after legacy import");
+      const next = r638Id(fixture.count + 1);
+      resumed.append(turn).save();
+      const after = makeSession(options);
+      assert.equal(after.journal, original + thread.renderTurn({ ...turn, id: next }) + "\n");
+      assert.deepEqual(after.rows, [...expected, { kind: "turn", id: next, ...turn }]);
+      assert.equal(after.ads, false);
+    }
+  });
+
+  test(`R-638 ${label}: canonical-only, opaque-only, forward jumps and existing folds stay unchanged`, () => {
+    for (const fixture of R638_CASES) {
+      let ordinary = "";
+      for (let i = 1; i <= fixture.count; i += 1) {
+        ordinary = thread.appendTurn(ordinary, r638Turn(`ordinary ${i}`)).text;
+      }
+      if (fixture.folded) ordinary = thread.foldThread(ordinary, { keep: 1, day: R638_DAY }).text;
+      assert.equal(thread.lastTurnId(ordinary), fixture.count);
+      assert.equal(thread.nextTurnId(ordinary), r638Id(fixture.count + 1));
+      assert.equal(thread.appendTurn(ordinary, r638Turn("retry", r638Id(1))).created, false);
+      let opaque = "";
+      for (let i = 1; i <= fixture.opaqueCount; i += 1) {
+        opaque = thread.appendTurn(opaque, r638Turn(`imported ${i}`, `opaque-${i}`)).text;
+      }
+      if (fixture.folded) opaque = thread.foldThread(opaque, { keep: 1, day: R638_DAY }).text;
+      assert.equal(thread.lastTurnId(opaque), 0);
+      assert.equal(thread.appendTurn(opaque, r638Turn("first numeric")).id, r638Id(1));
+      assert.equal(thread.appendTurn(opaque, r638Turn("retry", "opaque-1")).text, opaque);
+      const { journal } = r638Fixture(thread, fixture);
+      const jump = thread.appendTurn(journal, r638Turn("higher explicit ID", r638Id(99)));
+      assert.equal(jump.created, true);
+      assert.equal(thread.lastTurnId(jump.text), 99);
+      assert.equal(thread.nextTurnId(jump.text), r638Id(100));
+      assert.equal(thread.appendTurn(jump.text, r638Turn("retry", r638Id(99))).text, jump.text);
+      assert.ok(jump.text.startsWith(journal));
+    }
+  });
+}
