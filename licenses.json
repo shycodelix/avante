@@ -3080,6 +3080,21 @@
       "paths": [
         "vendor/p-is-promise/"
       ]
+    },
+    {
+      "id": "filter-obj",
+      "name": "filter-obj 6.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/filter-obj/blob/7bcfe43cb7bfa8fd553110e0a04043e73f5e78f9/license",
+      "source": "https://github.com/sindresorhus/filter-obj",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/filter-obj 6.1.0 repository at tag v6.1.0 with licence under vendor/filter-obj (R-642); separate browser-safe ESM adapter for object key filtering.",
+      "paths": [
+        "vendor/filter-obj/"
+      ]
     }
   ]
 }
