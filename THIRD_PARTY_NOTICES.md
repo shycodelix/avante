@@ -705,6 +705,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### clone-regexp 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/clone-regexp/blob/96bab953404c2eb27bf848ff694d370124597ad1/license
+- Source: https://github.com/sindresorhus/clone-regexp
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT clone-regexp runtime dependency of is-ip (R-615).
+
 ### cockatiel 4.0.0
 
 - Licence: MIT
@@ -734,6 +744,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
+### convert-hrtime 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/convert-hrtime/blob/d5e2dd5f3d092f5d1d44efaa7dc2c3dca694863b/license
+- Source: https://github.com/sindresorhus/convert-hrtime
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT convert-hrtime runtime dependency of is-ip (R-615).
 
 ### cu.css token abstracts
 
@@ -985,6 +1005,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-21
 - Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### function-timeout 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/function-timeout/blob/8ee023af773e121d970da212224fe21a3376a1ea/license
+- Source: https://github.com/sindresorhus/function-timeout
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT function-timeout runtime dependency of is-ip (R-615).
+
 ### ggml-org/whisper.cpp (Ava desktop Linux)
 
 - Licence: MIT
@@ -1065,6 +1095,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5349506e7fae2178a90ee6159a7d957cc962a792 under vendor/inspicado-skills. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### ip-regex 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/ip-regex/blob/a2a44dfa7f776528158c2a5ff9d8a1be435ec1b9/license
+- Source: https://github.com/sindresorhus/ip-regex
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT ip-regex runtime dependency of is-ip (R-615).
+
 ### is-finite 1.1.0
 
 - Licence: MIT
@@ -1074,6 +1114,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
+
+### is-ip 5.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-ip/blob/b8bc7acdf905168195d9e6892f9abbd65763fabd/license
+- Source: https://github.com/sindresorhus/is-ip
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
 ### is-path-inside 4.0.0
 
@@ -1094,6 +1144,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-plain-obj repository at version 4.1.0 commit 68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc in vendor/is-plain-obj with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written isObject helper in plugin-manifest.js (pass 50).
+
+### is-regexp 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-regexp/blob/e38696a04645a94a0c1db00ecf8a28822a33b5f6/license
+- Source: https://github.com/sindresorhus/is-regexp
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT is-regexp runtime dependency of is-ip (R-615).
 
 ### is-url-superb 6.1.0
 
@@ -1704,6 +1764,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at f4f32d4cd480dfec1c245d258174bc9bde3c2148 under vendor/bark.
+
+### super-regex 0.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/super-regex/blob/2ec23494aa3628d434cdcb6492afdcb0ba1a4062/license
+- Source: https://github.com/sindresorhus/super-regex
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT super-regex runtime dependency of is-ip (R-615).
+
+### time-span 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/time-span/blob/fc966bb582ac895c4764ef922c896a5db9ebeccf/license
+- Source: https://github.com/sindresorhus/time-span
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT time-span runtime dependency of is-ip (R-615).
 
 ### tinyqueue 3.0.0
 
