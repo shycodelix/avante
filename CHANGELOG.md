@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT map-obj 7.0.0 as R-643 (85b883b)
 - absorb MIT filter-obj 6.1.0 as R-642 (34b00d0)
 - absorb MIT p-is-promise 4.0.0 as R-641 (d463586)
 - absorb MIT p-defer 4.0.1 as R-640 (c18878a)
@@ -505,6 +506,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c2d1af8)
 - refresh changelog for R-642 (134fd13)
 - rebuild the avante engine (48d307a)
 - refresh changelog for R-641 (605a43f)
@@ -1745,6 +1747,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-643 map-obj absorb (00462b6)
 - close R-642 filter-obj absorb (044c220)
 - claim R-642 filter-obj absorb (0e6d05e)
 - close R-641 p-is-promise absorb (dc8a2ca)
@@ -2777,4 +2780,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3590 commits scanned -->
+<!-- 3593 commits scanned -->
