@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT is-obj 3.0.0 separately from is-plain-obj (R-635) (7efa0f0)
 - absorb MIT detect-indent 8.0.0 as adapter (R-634) (e9145b5)
 - absorb MIT indent-string 6.0.0 as adapter (R-633) (e5a797c)
 - absorb MIT trim-newlines 5.0.0 as adapter (R-632) (b745fd4)
@@ -1722,7 +1721,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-635 is-obj absorb (d3b013d)
+- queue Ava journal ID high-water fix (R638) (167d781)
 - close R637 by hosanna (0746a6d)
 - close R-634 detect-indent absorb (791647f)
 - claim R-634 detect-indent absorb (6f97d23)
@@ -2737,4 +2736,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3539 commits scanned -->
+<!-- 3538 commits scanned -->
