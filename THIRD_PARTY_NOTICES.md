@@ -555,6 +555,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
 
+### balanced-match 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/juliangruber/balanced-match/blob/c7412e09b95d6ad97fd1e2996f6adca7626a9ae8/LICENSE.md
+- Source: https://github.com/juliangruber/balanced-match
+- Copyright: Julian Gruber
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT juliangruber/balanced-match repository at tag v1.0.2 commit c7412e09b95d6ad97fd1e2996f6adca7626a9ae8 nested at vendor/minimatch/node_modules/balanced-match with LICENSE.md as the pinned runtime dependency of brace-expansion 2.0.2 (R-608).
+
 ### base64-js 1.5.1
 
 - Licence: MIT
@@ -604,6 +614,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 82c3017c52915b71fa884ef789edeea86364bbb8 under vendor/instagram-analytics-mcp. Creator-talent toolkit wiring in creator-tools.js and ava-creators.mjs reports one plain line when the optional Meta token is missing; no vendor code copied into Avante MIT source.
+
+### brace-expansion 2.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/juliangruber/brace-expansion/blob/a3efcee659ef0fb381e2b50d759c720900580a15/LICENSE
+- Source: https://github.com/juliangruber/brace-expansion
+- Copyright: Julian Gruber
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT juliangruber/brace-expansion repository at tag v2.0.2 commit a3efcee659ef0fb381e2b50d759c720900580a15 nested at vendor/minimatch/node_modules/brace-expansion with LICENSE as the pinned runtime dependency of minimatch 9.0.9 (R-608).
 
 ### Channel-Wise/outreach-wise
 
@@ -1174,6 +1194,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 8750c537e6c8f95806ba709e2ae5d940fd51bff3 in vendor/wavefunctioncollapse with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
+
+### minimatch 9.0.9
+
+- Licence: ISC
+- Licence text: https://github.com/isaacs/minimatch/blob/8a10e473e2e0ff03c2d4de308f257093af2bce21/LICENSE
+- Source: https://github.com/isaacs/minimatch
+- Copyright: Isaac Z. Schlueter and contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC isaacs/minimatch repository at tag v9.0.9 commit 8a10e473e2e0ff03c2d4de308f257093af2bce21 plus the published v9.0.9 dist build in vendor/minimatch with LICENSE and AVANTE-PROVENANCE.md; nested MIT brace-expansion 2.0.2 and MIT balanced-match 1.0.2 are recorded separately. Separate part; no file enters or mixes with Avante MIT source. Deterministic glob-matching adapter (R-608).
 
 ### MirrorNetworking/Mirror
 
