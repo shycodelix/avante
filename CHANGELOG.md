@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT uint8array-extras 1.6.0 as R-639 (62822c5)
 - absorb MIT strip-indent 4.1.1 as R-636 (4629a83)
 - absorb MIT is-obj 3.0.0 separately from is-plain-obj (R-635) (7efa0f0)
 - absorb MIT detect-indent 8.0.0 as adapter (R-634) (e9145b5)
@@ -502,7 +501,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Build
 
 - rebuild the avante engine (5008efe)
-- refresh changelog for R-639 (7c176fc)
 - refresh embedded and changelog for R-636 (8ac4c8e)
 - rebuild the avante engine (7f78d59)
 - refresh embedded and changelog for R-635 (7242a13)
@@ -1730,9 +1728,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
-- claim R-639 uint8array-extras absorb (bbb26e7)
-- add R-639 to R-644 backlog proposals (95edf3e)
 - claim R-636 strip-indent absorb (67ed6e1)
 - queue Ava journal ID high-water fix (R638) (167d781)
 - correct R-635 claim commit (46b4377)
@@ -2753,4 +2750,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3560 commits scanned -->
+<!-- 3555 commits scanned -->
