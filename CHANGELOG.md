@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT trim-newlines 5.0.0 as adapter (R-632) (b745fd4)
 - absorb MIT camelcase 10.0.1 as adapter (R-631) (6f27827)
 - absorb MIT decamelize 7.0.0 as adapter (R-629) (4bcf2e3)
 - absorb MIT fresh 3.0.0 with published dist as adapter (R-628) (94f1148)
@@ -494,6 +495,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-632 (e9c05b8)
+- rebuild the avante engine (832eadd)
 - refresh embedded and changelog for R-631 (a2519e9)
 - rebuild the avante engine (63b18fa)
 - refresh embedded and changelog for R-629 (0322435)
@@ -1705,6 +1708,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-632 trim-newlines absorb (0eff82e)
 - close R-631 camelcase absorb (fd511f8)
 - claim R-631 camelcase absorb (8d65955)
 - close R-629 decamelize absorb (93c02fd)
@@ -2711,4 +2715,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3507 commits scanned -->
+<!-- 3511 commits scanned -->
