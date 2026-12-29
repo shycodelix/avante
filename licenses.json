@@ -2900,6 +2900,21 @@
       "paths": [
         "vendor/vary/"
       ]
+    },
+    {
+      "id": "etag",
+      "name": "etag 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jshttp/etag/blob/ea49ad3e60e0642954d277f88d9db018038717bc/LICENSE",
+      "source": "https://github.com/jshttp/etag",
+      "copyright": "Copyright (c) 2014-2016 Douglas Christopher Wilson",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT jshttp/etag 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/etag (R-627); separate Node-only ESM adapter for deterministic ETag generation.",
+      "paths": [
+        "vendor/etag/"
+      ]
     }
   ]
 }

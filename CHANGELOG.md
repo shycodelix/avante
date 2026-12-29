@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT etag 2.0.0 with published dist as adapter (R-627) (6dfae37)
 - absorb MIT vary 2.0.0 with published dist as adapter (R-626) (d7c1f23)
 - absorb MIT range-parser 2.0.0 with published dist as adapter (R-625) (8c0ed91)
 - absorb MIT forwarded 0.2.0 as Node-only adapter (R-624) (2d52b25)
@@ -490,6 +491,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (24d969e)
 - refresh embedded and changelog for R-626 (623f166)
 - rebuild the avante engine (963d690)
 - refresh embedded and changelog for R-625 (8cf6b99)
@@ -1694,6 +1696,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-627 etag absorb (d7f4cca)
 - close R-626 vary absorb (a69ec01)
 - claim R-626 vary absorb (199d0f8)
 - close R-625 range-parser absorb (ddc79a0)
@@ -2692,4 +2695,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3484 commits scanned -->
+<!-- 3487 commits scanned -->
