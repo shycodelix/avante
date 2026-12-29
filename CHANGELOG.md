@@ -468,6 +468,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a265330)
 - rebuild the avante engine (e984cb2)
 - rebuild the avante engine (a670f43)
 - rebuild the avante engine (8a117f7)
@@ -1610,6 +1611,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-604 by hosanna (#200) (baaff5d)
 - claim R-604 by hosanna (#198) (7ee4b0a)
 - queue R-604 integrated regression and ledger proof repair (#197) (7538a14)
 - return R-593 to pending for consumer release (#196) (8e5cfc7)
@@ -2529,4 +2531,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3286 commits scanned -->
+<!-- 3288 commits scanned -->
