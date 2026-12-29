@@ -473,6 +473,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (21fe92d)
 - rebuild the avante engine (5432c56)
 - rebuild the avante engine (8d317d5)
 - rebuild the avante engine (53a136a)
@@ -1633,6 +1634,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - record resolve-uri dist tracking fix (47a9e56)
+- queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
 - record R-607 resolve-uri absorb (65086a3)
 - claim R-607 resolve-uri absorb (6f62396)
 - close R-606 and queue three pending absorb rows (f79d2f0)
@@ -2567,4 +2569,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3324 commits scanned -->
+<!-- 3328 commits scanned -->
