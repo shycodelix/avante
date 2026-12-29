@@ -1745,6 +1745,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-642 filter-obj absorb (044c220)
 - claim R-642 filter-obj absorb (0e6d05e)
 - close R-641 p-is-promise absorb (dc8a2ca)
 - claim R-641 p-is-promise absorb (115c3a0)
@@ -2776,4 +2777,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3588 commits scanned -->
+<!-- 3590 commits scanned -->
