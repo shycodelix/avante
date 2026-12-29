@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT uint8array-extras 1.6.0 as R-639 (62822c5)
 - absorb MIT is-obj 3.0.0 separately from is-plain-obj (R-635) (7efa0f0)
 - absorb MIT detect-indent 8.0.0 as adapter (R-634) (e9145b5)
 - absorb MIT indent-string 6.0.0 as adapter (R-633) (e5a797c)
@@ -2746,4 +2747,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3550 commits scanned -->
+<!-- 3551 commits scanned -->
