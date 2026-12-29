@@ -75703,6 +75703,37 @@
       },
       "count": 13,
       "bytes": 12506
+    },
+    {
+      "name": "forwarded",
+      "repo": "https://github.com/jshttp/forwarded",
+      "branch": "master",
+      "commit": "93d2f4c185edd14cb023632c0b216a9f08646ff1",
+      "folder": "vendor/forwarded",
+      "version": "0.2.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400",
+      "date": "2026-12-29",
+      "note": "Whole MIT jshttp/forwarded repository at tag v0.2.0 commit 93d2f4c185edd14cb023632c0b216a9f08646ff1 in vendor/forwarded, zero runtime deps/peers and no install/prepare hooks. Published forwarded 0.2.0 package files match upstream hashes. Adapter packages/avante-engine-sdk/src/forwarded.js; test scripts/test-forwarded.mjs (R-624).",
+      "files": {
+        ".eslintignore": "90ed43803c888775883fe1ae0e35ac7d84032c433ed4d0d6928302a085f28fd2",
+        ".eslintrc.yml": "472abeea8f591af5cdf1a34622ac9b8019b0b1f33bfac3eeb26811061a83039e",
+        ".github/workflows/ci.yml": "25718ac4bb669f19041749d1ec46e4f74f3bb33eec28cff664dd711625165c40",
+        ".gitignore": "eadbe96b9d2a77fddd0528dbd1f2864a22c39f298efab427d1e1502a14bc61ab",
+        "AVANTE-PROVENANCE.md": "7310aaca9116ed803ae145edd97d7d8cd78a06f1a391a1c3b73dc5267e47a58d",
+        "HISTORY.md": "16a998adf118889eee706826b2d3bc50b0d6ef228d81eb94a64b47b72d95a398",
+        "LICENSE": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400",
+        "README.md": "114e825a45563255497909dbdc6b776ae7718698896a8e66d8dc980dcd2c1088",
+        "benchmark/index.js": "feea53771b774e3d6f3f47a0f36918be9b8d48f81cd77b9e415f0d1b98cd8dcc",
+        "index.js": "4ca8df355d325042545f4a522017926ec460fcb836f10174f2c80bbc4d47aa69",
+        "package.json": "550a78f64b6a76bc353d6a10152af5750613d0d910f8478943176c1a6196158a",
+        "scripts/version-history.js": "1bffee5a27625b71a5afa32f9003c7a8859bbc0079b2ed4cb6b8a50fc5a888a0",
+        "test/.eslintrc.yml": "d5191500ede898e4317a74798ecefe46d3db55185bdeadc49bded8d02e1722e5",
+        "test/test.js": "5cec3ef54020939494752ee93ab0f452c6be2e1e510afbc07ab58253e568737b"
+      },
+      "count": 14,
+      "bytes": 17212
     }
   ]
 }

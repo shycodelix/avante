@@ -1683,6 +1683,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-624 forwarded absorb (4423967)
 - queue R-637 fine timing diff fidelity (7d8de6c)
 - close R-622 is-absolute-url absorb (e283b4a)
 - claim R-622 is-absolute-url absorb (03d70e0)
@@ -2673,4 +2674,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3461 commits scanned -->
+<!-- 3462 commits scanned -->
