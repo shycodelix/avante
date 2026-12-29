@@ -1643,6 +1643,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-610 semver absorb (2544629)
 - claim R-610 semver absorb (381e48e)
 - close R-613 by hosanna (adcea43)
 - close R-608 and queue three pending absorb rows (a8fe220)
@@ -2588,4 +2589,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3351 commits scanned -->
+<!-- 3353 commits scanned -->
