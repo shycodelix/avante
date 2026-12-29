@@ -477,6 +477,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5342e68)
 - rebuild the avante engine (c756c4c)
 - rebuild the avante engine (463422a)
 - rebuild the avante engine (520103c)
@@ -1646,6 +1647,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-623 EDL getter compatibility repair (bafa8b7)
 - close R-611 and queue R-620 through R-622 (960a92a)
 - refresh R-611 branch with latest master (80e0792)
 - record R-611 ansi-regex absorb (a84ccd5)
@@ -2597,4 +2599,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3364 commits scanned -->
+<!-- 3366 commits scanned -->
