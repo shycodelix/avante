@@ -52,11 +52,11 @@ function seeded(seed) {
 }
 
 test("all vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 136);
+  assert.equal(vendorRegistry.repos.length, 140);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
-    assert.equal(entry.branch, ["mirror", "godot-ci", "refero-skill", "cockatiel", "night-street", "bezier-easing", "dequal", "escape-html", "fast-json-stable-stringify", "slugify", "base64-js", "word-wrap", "clamp", "pad-start", "pluralize", "jsdiff", "normalize-path", "parse-duration", "xml-escape", "mri", "html-escaper", "regex-escape", "strip-comments", "forwarded", "range-parser", "vary"].includes(entry.name) ? "master" : entry.name === "laravel-crm" ? "2.2" : "main");
+    assert.equal(entry.branch, ["mirror", "godot-ci", "refero-skill", "cockatiel", "night-street", "bezier-easing", "dequal", "escape-html", "fast-json-stable-stringify", "slugify", "base64-js", "word-wrap", "clamp", "pad-start", "pluralize", "jsdiff", "normalize-path", "parse-duration", "xml-escape", "mri", "html-escaper", "regex-escape", "strip-comments", "forwarded", "range-parser", "vary", "etag", "fresh"].includes(entry.name) ? "master" : entry.name === "laravel-crm" ? "2.2" : "main");
     assert.match(entry.repo, /^https:\/\/github\.com\//);
     assert.ok(["MIT", "Apache-2.0", "BSD-3-Clause", "ISC", "Unlicense", "Zlib", "CC0-1.0"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
     assert.equal(entry.count, Object.keys(entry.files).length);
@@ -244,7 +244,7 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
 });
 
 test("the inventory documents cover all repos and the vendor registry check stays green", () => {
-  const doc = ["absorb-agent-skills", "absorb-youtube-research", "absorb-pentest-builder", "absorb-game-chunk-a", "absorb-game-chunk-c", "absorb-creator-chunk-a", "absorb-outreach-chunk-b", "absorb-proposal-chunk-c", "absorb-webdesign", "absorb-parse-ms", "absorb-pretty-bytes", "absorb-yocto-queue", "absorb-quick-lru", "absorb-rfdc", "absorb-rgb-hex", "absorb-xml-escape", "absorb-mri", "absorb-fnv1a", "absorb-hex-rgb", "absorb-devalue", "absorb-vary", "absorb-range-parser", "absorb-forwarded", "absorb-is-absolute-url", "absorb-validate-npm-package-name", "absorb-filenamify", "absorb-resolve-uri", "absorb-minimatch", "absorb-semver", "absorb-ansi-regex", "absorb-mime", "absorb-ini", "absorb-is-ip", "absorb-negotiator", "absorb-ssri", "absorb-pretty-ms", "absorb-html-escaper", "absorb-regex-escape", "absorb-url-join", "absorb-p-timeout", "absorb-p-map", "absorb-strip-comments", "roadmap"]
+  const doc = ["absorb-agent-skills", "absorb-youtube-research", "absorb-pentest-builder", "absorb-game-chunk-a", "absorb-game-chunk-c", "absorb-creator-chunk-a", "absorb-outreach-chunk-b", "absorb-proposal-chunk-c", "absorb-webdesign", "absorb-parse-ms", "absorb-pretty-bytes", "absorb-yocto-queue", "absorb-quick-lru", "absorb-rfdc", "absorb-rgb-hex", "absorb-xml-escape", "absorb-mri", "absorb-fnv1a", "absorb-hex-rgb", "absorb-devalue", "absorb-camelcase", "absorb-decamelize", "absorb-fresh", "absorb-etag", "absorb-vary", "absorb-range-parser", "absorb-forwarded", "absorb-is-absolute-url", "absorb-validate-npm-package-name", "absorb-filenamify", "absorb-resolve-uri", "absorb-minimatch", "absorb-semver", "absorb-ansi-regex", "absorb-mime", "absorb-ini", "absorb-is-ip", "absorb-negotiator", "absorb-ssri", "absorb-pretty-ms", "absorb-html-escaper", "absorb-regex-escape", "absorb-url-join", "absorb-p-timeout", "absorb-p-map", "absorb-strip-comments", "roadmap"]
     .map((name) => readFileSync(`docs/${name}.md`, "utf8")).join("\n");
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {

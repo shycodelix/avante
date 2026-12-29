@@ -635,6 +635,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT juliangruber/brace-expansion repository at tag v2.0.2 commit a3efcee659ef0fb381e2b50d759c720900580a15 nested at vendor/minimatch/node_modules/brace-expansion with LICENSE as the pinned runtime dependency of minimatch 9.0.9 (R-608).
 
+### camelcase 10.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/camelcase/blob/78cb275991c513b7fc824a4ba8f6a99de021df57/license
+- Source: https://github.com/sindresorhus/camelcase
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/camelcase 10.0.1 repository at tag v10.0.1 with licence under vendor/camelcase (R-631); separate browser-safe ESM adapter for deterministic identifier casing.
+
 ### Channel-Wise/outreach-wise
 
 - Licence: MIT
@@ -855,6 +865,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).
 
+### decamelize 7.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/decamelize/blob/48866469ca1793e1f163a964fc77e839f5038a3f/license
+- Source: https://github.com/sindresorhus/decamelize
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/decamelize 7.0.0 repository at tag v7.0.0 with licence under vendor/decamelize (R-629); separate browser-safe ESM adapter for deterministic camelCase-to-text conversion.
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT
@@ -944,6 +964,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).
+
+### etag 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/etag/blob/ea49ad3e60e0642954d277f88d9db018038717bc/LICENSE
+- Source: https://github.com/jshttp/etag
+- Copyright: Copyright (c) 2014-2016 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/etag 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/etag (R-627); separate Node-only ESM adapter for deterministic ETag generation.
 
 ### fast-json-stable-stringify 2.1.0
 
@@ -1044,6 +1074,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-21
 - Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### fresh 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/fresh/blob/388c73ea2bfd40a5d4a9c367f37445b9885e92a6/LICENSE
+- Source: https://github.com/jshttp/fresh
+- Copyright: Copyright (c) 2012 TJ Holowaychuk; Copyright (c) 2016-2017 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/fresh 3.0.0 repository at tag v3.0.0 with published dist files and licence under vendor/fresh (R-628); separate browser-safe ESM adapter for deterministic conditional-request freshness checks.
 
 ### function-timeout 0.1.0
 
