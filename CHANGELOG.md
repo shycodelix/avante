@@ -487,6 +487,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (54a88e8)
 - refresh embedded and changelog after R-622 master merge (02608a0)
 - rebuild the avante engine (d665a0a)
 - refresh embedded and changelog for R-622 (49035f0)
@@ -1683,6 +1684,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-637 by hosanna (e6dc04f)
 - queue R-637 fine timing diff fidelity (7d8de6c)
 - close R-622 is-absolute-url absorb (e283b4a)
 - claim R-622 is-absolute-url absorb (03d70e0)
@@ -2673,4 +2675,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3461 commits scanned -->
+<!-- 3463 commits scanned -->
