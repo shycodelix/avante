@@ -1742,6 +1742,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-641 p-is-promise absorb (dc8a2ca)
 - claim R-641 p-is-promise absorb (115c3a0)
 - close R-640 p-defer absorb (c929d72)
 - close R638 by hosanna (4681099)
@@ -2771,4 +2772,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3582 commits scanned -->
+<!-- 3584 commits scanned -->
