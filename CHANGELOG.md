@@ -1654,6 +1654,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-615 branch with latest master (b2d4e5d)
 - record R-615 is-ip absorb (21305e8)
 - claim R-623 by hosanna (5338b4b)
 - claim R-615 is-ip absorb (711393e)
@@ -2618,4 +2619,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3391 commits scanned -->
+<!-- 3393 commits scanned -->
