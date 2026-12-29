@@ -481,6 +481,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b5aab95)
 - rebuild the avante engine (d1e05e6)
 - rebuild the avante engine (be410a5)
 - rebuild the avante engine (7ee9ace)
@@ -1658,6 +1659,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-616 negotiator absorb and queue R-627..R-629 (4aa6e72)
 - refresh R-616 branch with latest master (cb00fe1)
 - record R-616 negotiator absorb (cd840bf)
 - claim R-616 negotiator absorb (60d82b9)
@@ -2627,4 +2629,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3403 commits scanned -->
+<!-- 3406 commits scanned -->
