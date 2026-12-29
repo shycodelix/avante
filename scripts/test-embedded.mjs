@@ -27,9 +27,10 @@ const manifest = build({ out, revision: "test-revision" });
 const builtins = new Set([...builtinModules, ...builtinModules.map((name) => `node:${name}`)]);
 
 function importSpecifiers(text) {
+  const code = text.replace(/\/\*\*[\s\S]*?\*\//g, "");
   const specs = new Set();
-  for (const match of text.matchAll(/(?:^|[;}\n])\s*(?:import|export)\s+(?:[^;"'`]*?\s+from\s+)?["']([^"']+)["']/gm)) specs.add(match[1]);
-  for (const match of text.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specs.add(match[1]);
+  for (const match of code.matchAll(/(?:^|[;}\n])\s*(?:import|export)\s+(?:[^;"'`]*?\s+from\s+)?["']([^"']+)["']/gm)) specs.add(match[1]);
+  for (const match of code.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specs.add(match[1]);
   return [...specs];
 }
 

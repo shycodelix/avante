@@ -14,6 +14,7 @@
 export const EDL_UNDO_LIMIT = 20;
 
 import { stableStringify } from "./fast-json-stable-stringify.js";
+import { cloneJsonState } from "./devalue.js";
 
 const TIMING_KEYS = ["sourceIn", "sourceOut", "inS", "outS", "startS", "endS", "start", "end", "in", "out"];
 const TEXT_KEYS = ["text", "title", "caption", "label"];
@@ -23,7 +24,7 @@ const EDIT_PLAN_TOP = new Set(["schema", "shots", "captions", "transcript"]);
 
 function clonePlan(value) {
   if (value === null || value === undefined) return value;
-  return JSON.parse(JSON.stringify(value));
+  return cloneJsonState(value);
 }
 
 function firstNumber(...values) {
