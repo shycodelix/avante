@@ -505,6 +505,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c2d1af8)
 - refresh changelog for R-642 (134fd13)
 - rebuild the avante engine (48d307a)
 - refresh changelog for R-641 (605a43f)
@@ -1745,6 +1746,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue candidate judge eligibility fix (R645) (f0785f8)
 - close R-642 filter-obj absorb (044c220)
 - claim R-642 filter-obj absorb (0e6d05e)
 - close R-641 p-is-promise absorb (dc8a2ca)
@@ -2777,4 +2779,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3590 commits scanned -->
+<!-- 3592 commits scanned -->
