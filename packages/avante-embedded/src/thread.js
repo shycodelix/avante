@@ -98,18 +98,18 @@ export function foldsOf(records = []) {
 }
 
 /**
- * The highest turn id in the journal, read from the end of the text.
+ * The highest canonical numeric turn id, read from the end of the journal.
  *
- * The append path used to parse the whole journal to find the highest id and to
- * look for a duplicate. Ids only go up, so the last turn line answers both, and
- * 10 000 turns cost what one turn costs.
+ * Canonical numeric ids only go up. Skip folds and opaque turn ids so the
+ * nearest preceding numeric turn still determines allocation and retries.
  */
 export function lastTurnId(text = "") {
   let top = 0;
   backLines(String(text), (line) => {
     if (!line.startsWith('{"kind":"turn"')) return true;
     const match = /"id":"t-(\d+)"/.exec(line);
-    top = match ? Number(match[1]) : 0;
+    if (!match) return true;
+    top = Number(match[1]);
     return false;
   });
   return top;
