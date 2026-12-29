@@ -1699,6 +1699,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-628 fresh absorb (127da13)
 - claim R-628 fresh absorb (ac7f5be)
 - close R-627 etag absorb (9dc0686)
 - claim R-627 etag absorb (d7f4cca)
@@ -2700,4 +2701,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3493 commits scanned -->
+<!-- 3495 commits scanned -->
