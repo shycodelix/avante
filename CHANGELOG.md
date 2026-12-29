@@ -228,7 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- run R602 and R603 regressions and restore R602 ledger proof (b41259b)
+- run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
 - preserve courtesy task intent and professional drafts (R-593) (81adc6e)
 - group pinned bots under pinned (R-602) (04ce4bb)
 - keep every chained conflict alternative (R-601) (d610eb9)
