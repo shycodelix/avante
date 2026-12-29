@@ -475,6 +475,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (569f7b5)
 - rebuild the avante engine (580c6da)
 - rebuild the avante engine (d0b5c2a)
 - rebuild the avante engine (d286886)
@@ -1638,6 +1639,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-608 branch with latest master (fa2520e)
 - record R-608 minimatch absorb (6ee17e3)
 - claim R-608 minimatch absorb (3f06476)
 - claim R-613 by hosanna (c5b194a)
@@ -2579,4 +2581,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3339 commits scanned -->
+<!-- 3342 commits scanned -->
