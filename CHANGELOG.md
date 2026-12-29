@@ -230,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse matched non-trial distribution cohorts (R-613) (1bf0b70)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
@@ -473,6 +474,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (580c6da)
 - rebuild the avante engine (d0b5c2a)
 - rebuild the avante engine (d286886)
 - rebuild the avante engine (21fe92d)
@@ -2574,4 +2576,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3333 commits scanned -->
+<!-- 3335 commits scanned -->
