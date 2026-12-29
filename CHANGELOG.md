@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT filenamify 7.0.3 with filename-reserved-regex as adapter (R-619) (0da7173)
 - absorb ISC ssri 14.0.0 with minipass as Node-only adapter (R-618) (b60e29d)
 - absorb ISC ini 7.0.0 as Node-only adapter (R-617) (6eab9a9)
 - absorb MIT negotiator 1.1.0 with content-type as Node-only adapter (R-616) (61f3243)
@@ -483,6 +484,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (79146ea)
 - rebuild the avante engine (ca9265d)
 - rebuild the avante engine (6e0e4d0)
 - rebuild the avante engine (806d340)
@@ -1665,6 +1667,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-619 filenamify absorb (0f39e4a)
 - close R-617/R-618 absorbs and queue R-631..R-633 (9e5439c)
 - refresh R-617/R-618 branch with latest master (6070275)
 - record R-618 ssri absorb (f41e8da)
@@ -2643,4 +2646,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3423 commits scanned -->
+<!-- 3426 commits scanned -->
