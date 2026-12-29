@@ -2795,6 +2795,36 @@
       "paths": [
         "vendor/ssri/node_modules/minipass/"
       ]
+    },
+    {
+      "id": "filenamify",
+      "name": "filenamify 7.0.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/filenamify/blob/2036ef0f9030294b836499d93cdc6be6e952e84f/license",
+      "source": "https://github.com/sindresorhus/filenamify",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/filenamify repository at tag v7.0.3 with nested MIT filename-reserved-regex tree and licence under node_modules (R-619); separate adapter for deterministic cross-platform filename sanitization.",
+      "paths": [
+        "vendor/filenamify/"
+      ]
+    },
+    {
+      "id": "filename-reserved-regex",
+      "name": "filename-reserved-regex 4.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/filename-reserved-regex/blob/46487991020fc94ba03ac908b90306a539247bad/license",
+      "source": "https://github.com/sindresorhus/filename-reserved-regex",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Nested MIT filename-reserved-regex 4.1.0 runtime dependency of filenamify (R-619).",
+      "paths": [
+        "vendor/filenamify/node_modules/filename-reserved-regex/"
+      ]
     }
   ]
 }

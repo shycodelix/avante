@@ -955,6 +955,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT fast-json-stable-stringify repository at tag v2.1.0 commit b3ab8bdfb91cb182c93475c2c3518d6224672bb4 in vendor/fast-json-stable-stringify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stableStringify in apps.js (pass 41).
 
+### filename-reserved-regex 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/filename-reserved-regex/blob/46487991020fc94ba03ac908b90306a539247bad/license
+- Source: https://github.com/sindresorhus/filename-reserved-regex
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested MIT filename-reserved-regex 4.1.0 runtime dependency of filenamify (R-619).
+
+### filenamify 7.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/filenamify/blob/2036ef0f9030294b836499d93cdc6be6e952e84f/license
+- Source: https://github.com/sindresorhus/filenamify
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/filenamify repository at tag v7.0.3 with nested MIT filename-reserved-regex tree and licence under node_modules (R-619); separate adapter for deterministic cross-platform filename sanitization.
+
 ### FirstGearGames/FishNet
 
 - Licence: Apache-2.0
