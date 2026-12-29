@@ -1,11 +1,11 @@
-# Seoul first block — R-465, engine half
+# Seoul first block — R-465
 
 Version: `seoul-first-block-v1`. Module: `packages/avante-engine/src/seoul-first-block.js`.
 Built from the R-479 plan in [SEOUL-DISTRICT-GRAPH.md](SEOUL-DISTRICT-GRAPH.md).
 
-**Not playable on the site yet.** The Skyhouse lift is still sealed. The site half
-waits for R-348, R-464 and the R-393 to R-395 baseline. This file is the contract
-it will use.
+**Playable on the site** since shycodelix-site PR #104 (`9922515b`). This file is the
+contract the site uses. Checked on production on 2026-12-29: lift, lobby, street and
+exact return by keyboard, emulated touch and the map fallback.
 
 ## What it is
 
@@ -32,7 +32,8 @@ the host's own 60 Hz room step, as `createRainBlock` does. There is no second so
 
 Only Central Tower Hub. Every other building on the street is in `frontage` with
 `playable: false`; gaps between buildings are `barrier`. A host must not show a door
-prompt for either. A shop opens in R-466, after its own enter, use and return pass.
+prompt for either. The three R-466 venues are open through `seoul-services.js`; any other
+shop needs its own enter, use and return pass first.
 
 ## Rules for the host
 
@@ -43,14 +44,14 @@ prompt for either. A shop opens in R-466, after its own enter, use and return pa
 - Draw the lift door from `state.lift.door` and the street door from `state.street`,
   both 0 to 1.
 - Add a map fallback, touch controls, streaming and disposal in the site half. None is here.
+- When WebGL is lost, hide the canvas as well as showing the map. A lost canvas paints white
+  with a broken-picture mark, and a test that only checks the route will not see it.
 
 ## Known limits
 
-- **Corner hold in the host's room step.** A walker who leans diagonally into an outside
-  corner stays there until the stick moves. A single plain box does the same, so the
-  layout cannot fix it. R-495 tracks it, before the street is released.
-- The street is empty: no people, traffic, weather or shops.
-- No art, frame time, memory or device measurement exists for this space.
+- The corner hold in the host's room step is fixed (R-495, `4a9bd1fe`).
+- No people, traffic or weather.
+- No physical phone has been measured.
 
 ## Verification
 

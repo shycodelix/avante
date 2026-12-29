@@ -469,6 +469,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (64b0894)
 - rebuild the avante engine (4f61f39)
 - rebuild the avante engine (af01ecf)
 - rebuild the avante engine (b62ec3f)
@@ -1621,6 +1622,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-465 production proof and the map fallback fix (557130d)
 - claim R-465 release proof by claude (595577f)
 - queue R-609 named cron admission repair (6a4d497)
 - queue three pending free absorb rows (#207) (f4570f1)
@@ -2549,4 +2551,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3306 commits scanned -->
+<!-- 3308 commits scanned -->
