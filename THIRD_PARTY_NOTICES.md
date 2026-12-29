@@ -1895,6 +1895,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT jfromaniello/url-join repository at version 6.0.1 commit 55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a in vendor/url-join with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written local lane and Telegram URL joining in packages/avante-engine-sdk/src/local-lane.js and packages/avante-engine-sdk/src/telegram-bot.js with the adapter (pass 79).
 
+### validate-npm-package-name 8.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/npm/validate-npm-package-name/blob/f26d9a9778fcc47bd44fd65f9991c9960e67b282/LICENSE
+- Source: https://github.com/npm/validate-npm-package-name
+- Copyright: Copyright (c) 2015, npm, Inc
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC npm/validate-npm-package-name 8.0.0 repository at tag v8.0.0 with licence under vendor/validate-npm-package-name (R-621); separate Node-only adapter for deterministic package-name validation.
+
 ### word-wrap 1.2.5
 
 - Licence: MIT

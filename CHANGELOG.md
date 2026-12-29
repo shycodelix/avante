@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb ISC validate-npm-package-name 8.0.0 as adapter (R-621) (98085ad)
 - absorb MIT filenamify 7.0.3 with filename-reserved-regex as adapter (R-619) (0da7173)
 - absorb ISC ssri 14.0.0 with minipass as Node-only adapter (R-618) (b60e29d)
 - absorb ISC ini 7.0.0 as Node-only adapter (R-617) (6eab9a9)
@@ -485,6 +486,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-621 (ef584ac)
+- rebuild the avante engine (5034364)
 - rebuild the avante engine (e6c7c01)
 - refresh embedded and changelog after R-630 master merge (c201f1c)
 - rebuild the avante engine (3ee198d)
@@ -1675,6 +1678,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-621 validate-npm-package-name absorb (52a0e53)
+- claim R-621 validate-npm-package-name absorb (21f0538)
 - close R-630 by hosanna (4983d89)
 - record R-619/R-620 closure (af99664)
 - close R-619 filenamify and R-620 duplicate content-type; queue R-634..R-636 (cf2efdf)
@@ -2660,4 +2665,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3445 commits scanned -->
+<!-- 3451 commits scanned -->
