@@ -483,6 +483,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ca9265d)
 - rebuild the avante engine (6e0e4d0)
 - rebuild the avante engine (806d340)
 - rebuild the avante engine (2c0d08c)
@@ -1664,6 +1665,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-617/R-618 absorbs and queue R-631..R-633 (9e5439c)
 - refresh R-617/R-618 branch with latest master (6070275)
 - record R-618 ssri absorb (f41e8da)
 - queue R-630 Clipfarm timing pair preservation (5e96dde)
@@ -2641,4 +2643,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3420 commits scanned -->
+<!-- 3423 commits scanned -->
