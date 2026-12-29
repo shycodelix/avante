@@ -500,6 +500,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5008efe)
 - refresh embedded and changelog for R-636 (8ac4c8e)
 - rebuild the avante engine (7f78d59)
 - refresh embedded and changelog for R-635 (7242a13)
@@ -1727,6 +1728,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R638 by hosanna (42332d7)
 - close R-636 strip-indent absorb (bedd2cf)
 - claim R-636 strip-indent absorb (67ed6e1)
 - queue Ava journal ID high-water fix (R638) (167d781)
@@ -2748,4 +2750,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3553 commits scanned -->
+<!-- 3555 commits scanned -->
