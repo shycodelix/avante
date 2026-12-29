@@ -1155,6 +1155,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2 under vendor/ideogram4. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### indent-string 6.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/indent-string/blob/4d37be9198352c1ff458e377d60a88797f0cd666/license
+- Source: https://github.com/sindresorhus/indent-string
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/indent-string 6.0.0 repository at tag v6.0.0 with licence under vendor/indent-string (R-633); separate browser-safe ESM adapter for deterministic line indentation.
+
 ### Infinigen
 
 - Licence: BSD-3-Clause
