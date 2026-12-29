@@ -75875,6 +75875,37 @@
       },
       "count": 18,
       "bytes": 212763
+    },
+    {
+      "name": "decamelize",
+      "repo": "https://github.com/sindresorhus/decamelize",
+      "branch": "main",
+      "commit": "48866469ca1793e1f163a964fc77e839f5038a3f",
+      "folder": "vendor/decamelize",
+      "version": "7.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/decamelize repository at tag v7.0.0 commit 48866469ca1793e1f163a964fc77e839f5038a3f in vendor/decamelize; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/decamelize.js; test scripts/test-decamelize.mjs (R-629).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "f126c894978743b7200ba92c5e5aa02403b5446aeebfe3c2df5ee19ca5da3b88",
+        ".github/workflows/main.yml": "2b729c9e341fc1690f4e048e0bbeb336f1abf543805f3f41ba33a212d3f21e05",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "9ca91c297aad557e74e3a7c3c37350dbf474d7473835166aa9f0bdb99d9805c3",
+        "index.d.ts": "72578c8b42289bc8d4c0a2be27ac449b33895dc97cc3a3f12524f434e91ca5a4",
+        "index.js": "a96f3747d88c7ed7aa780f68cd80529dd2e5b673f626e2ad1369fae0f610ec7f",
+        "index.test-d.ts": "fe073dbd2ac63323fb8c71a34dd32b14c57120c1615b3b017bc65acc7bdb197c",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "928eccddc38af141c977106f374738d026139a4ab7d406661e18b7190b24544c",
+        "readme.md": "799e5981f68d289a995861c3b95b33d5aaef1650900b7891b959b888927e603b",
+        "test.js": "1dfd7fcadcf5d1fa2da73e1832f1859aacc1c7333043b29c8d904a4271ab6efb"
+      },
+      "count": 14,
+      "bytes": 38239
     }
   ]
 }

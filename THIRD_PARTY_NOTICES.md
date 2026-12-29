@@ -855,6 +855,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).
 
+### decamelize 7.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/decamelize/blob/48866469ca1793e1f163a964fc77e839f5038a3f/license
+- Source: https://github.com/sindresorhus/decamelize
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/decamelize 7.0.0 repository at tag v7.0.0 with licence under vendor/decamelize (R-629); separate browser-safe ESM adapter for deterministic camelCase-to-text conversion.
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT

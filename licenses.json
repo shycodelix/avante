@@ -2930,6 +2930,21 @@
       "paths": [
         "vendor/fresh/"
       ]
+    },
+    {
+      "id": "decamelize",
+      "name": "decamelize 7.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/decamelize/blob/48866469ca1793e1f163a964fc77e839f5038a3f/license",
+      "source": "https://github.com/sindresorhus/decamelize",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/decamelize 7.0.0 repository at tag v7.0.0 with licence under vendor/decamelize (R-629); separate browser-safe ESM adapter for deterministic camelCase-to-text conversion.",
+      "paths": [
+        "vendor/decamelize/"
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT decamelize 7.0.0 as adapter (R-629) (4bcf2e3)
 - absorb MIT fresh 3.0.0 with published dist as adapter (R-628) (94f1148)
 - absorb MIT etag 2.0.0 with published dist as adapter (R-627) (6dfae37)
 - absorb MIT vary 2.0.0 with published dist as adapter (R-626) (d7c1f23)
@@ -492,6 +493,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-629 (0322435)
+- rebuild the avante engine (8fbdb82)
 - refresh embedded and changelog for R-628 (38af00e)
 - rebuild the avante engine (79bbaae)
 - rebuild the avante engine (24d969e)
@@ -1699,6 +1702,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-629 decamelize absorb (2608a93)
 - close R-628 fresh absorb (127da13)
 - claim R-628 fresh absorb (ac7f5be)
 - close R-627 etag absorb (9dc0686)
@@ -2701,4 +2705,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3495 commits scanned -->
+<!-- 3499 commits scanned -->
