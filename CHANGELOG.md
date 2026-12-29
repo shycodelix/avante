@@ -1702,6 +1702,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-631 camelcase absorb (b706a0f)
 - close R-629 decamelize absorb (93c02fd)
 - claim R-629 decamelize absorb (2608a93)
 - close R-628 fresh absorb (127da13)
@@ -2706,4 +2707,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3501 commits scanned -->
+<!-- 3502 commits scanned -->

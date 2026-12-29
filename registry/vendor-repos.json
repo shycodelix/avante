@@ -75906,6 +75906,37 @@
       },
       "count": 14,
       "bytes": 38239
+    },
+    {
+      "name": "camelcase",
+      "repo": "https://github.com/sindresorhus/camelcase",
+      "branch": "main",
+      "commit": "78cb275991c513b7fc824a4ba8f6a99de021df57",
+      "folder": "vendor/camelcase",
+      "version": "10.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/camelcase repository at tag v10.0.1 commit 78cb275991c513b7fc824a4ba8f6a99de021df57 in vendor/camelcase; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/camelcase.js; test scripts/test-camelcase.mjs (R-631).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "7dafa88ff0a435e22d23fd24f453cf0a44449b0fa4ddfcfc9e3f66d51307f401",
+        ".github/workflows/main.yml": "2b729c9e341fc1690f4e048e0bbeb336f1abf543805f3f41ba33a212d3f21e05",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "b7c9e729dfffae1b5453751d69b5bf166f0c0c17c540a376fd8cb7f11e512970",
+        "index.d.ts": "bc3c22097e0f7ca16fb894b7af669dc781bea8ad0d4e9c39d317b04e1cb5bb81",
+        "index.js": "c61ad483ee82eca6ccc43325ef197d3cca2ca9420a5d9c8d657c172835128f01",
+        "index.test-d.ts": "ebae1052146617d140520296504c0eaa5dd70c628606d9b0f3d7a36f9b6d1d97",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "5b990a39e03ce107d074b6df152dc4ae3f9e2d5e7a6cb9b249e14b7bec852191",
+        "readme.md": "ea2a9a9da798ec0ce87fef34eec039106f93963390a8f03e942952bbf1c0890f",
+        "test.js": "bf67a2d04f4c79f6c654ceda417d76ecac20069ada7015b1dd3852a4e2429dd2"
+      },
+      "count": 14,
+      "bytes": 80994
     }
   ]
 }
