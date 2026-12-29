@@ -230,7 +230,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve pinned published files on re-vendor (08271c7)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
@@ -1635,7 +1634,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-607 and queue three pending absorb rows (f2ff14a)
+- close R-607 and queue three pending absorb rows (#215) (e5ab9e1)
 - record resolve-uri dist tracking fix (47a9e56)
 - queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
 - record R-607 resolve-uri absorb (65086a3)
@@ -2573,4 +2572,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3333 commits scanned -->
+<!-- 3331 commits scanned -->
