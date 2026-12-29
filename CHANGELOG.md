@@ -1649,6 +1649,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-612 branch with latest master (749a2d8)
 - record R-612 mime absorb (64409b9)
 - queue R-623 EDL getter compatibility repair (bafa8b7)
 - claim R-612 mime absorb (fbb27cc)
@@ -2603,4 +2604,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3371 commits scanned -->
+<!-- 3373 commits scanned -->
