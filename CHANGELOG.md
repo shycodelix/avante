@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT detect-indent 8.0.0 as adapter (R-634) (e9145b5)
 - absorb MIT indent-string 6.0.0 as adapter (R-633) (e5a797c)
 - absorb MIT trim-newlines 5.0.0 as adapter (R-632) (b745fd4)
 - absorb MIT camelcase 10.0.1 as adapter (R-631) (6f27827)
@@ -497,6 +498,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3929ee9)
+- refresh embedded and changelog for R-634 (1b291d8)
 - rebuild the avante engine (3d591ed)
 - refresh embedded and changelog for R-633 (01c1099)
 - rebuild the avante engine (1690ce8)
@@ -1717,6 +1720,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - close R637 by hosanna (0746a6d)
+- close R-634 detect-indent absorb (791647f)
+- claim R-634 detect-indent absorb (6f97d23)
 - close R-633 indent-string absorb (a91696f)
 - claim R-633 indent-string absorb (56d59c7)
 - close R-632 trim-newlines absorb (dad0821)
@@ -2728,4 +2733,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3528 commits scanned -->
+<!-- 3534 commits scanned -->
