@@ -611,3 +611,53 @@ for (const [name, graph, shortcuts] of r630Graphs) {
     assert.throws(() => graph.validatePlan(good, { timelineDuration: 11 }), /past timeline duration/);
   });
 }
+
+/* R-637: real keyboard edits below one display tenth must reach lastDiffLines. */
+for (const [name, edlGraph, editorGraph] of [
+  ["SDK", await import("../packages/avante-engine-sdk/src/edl.js"), { createClipEditor }],
+  ["embedded", await import("../packages/avante-embedded/src/edl.js"), await import("../packages/avante-embedded/src/editor-shortcuts.js")],
+]) {
+  test("R-637 " + name + ": fine I/O, undo and redo report distinct precise ranges in editor state", () => {
+    const failures = [];
+    for (const [list, a, b] of [["shots", "startS", "endS"], ["clips", "start", "end"], ["cuts", "sourceIn", "sourceOut"]]) {
+      const plan = { source: { path: "fixture.mp4", durationS: 120 }, media: { duration: 120 }, [list]: [{ id: "c1", [a]: 12.41, [b]: 18.04, title: "One", metadata: { keep: true } }] };
+      const original = JSON.parse(JSON.stringify(plan));
+      const afterIn = JSON.parse(JSON.stringify(plan)); afterIn[list][0][a] = 12.44;
+      const afterOut = JSON.parse(JSON.stringify(afterIn)); afterOut[list][0][b] = 18.01;
+      const history = edlGraph.createEdlHistory({ initial: plan, sourceDuration: 120 });
+      const editor = editorGraph.createClipEditor({ plan, history, now: () => 0 });
+      const check = (result, line, expected) => {
+        assert.equal(result.ok, true);
+        assert.deepEqual(result.diffLines, [line]);
+        assert.deepEqual(result.state.lastDiffLines, [line]);
+        assert.deepEqual(editor.snapshot().lastDiffLines, [line]);
+        assert.deepEqual(history.current(), expected);
+        assert.equal(result.state.range, "00:12.4-00:18.0");
+      };
+      try {
+        editor.seek(12.44);
+        const i = editor.key(keyEvent("i"));
+        check(i, "cut 1: 12.41s-18.04s -> 12.44s-18.04s", afterIn);
+        assert.equal(i.line, "in point 00:12.4");
+        editor.seek(18.01);
+        const o = editor.key(keyEvent("o"));
+        check(o, "cut 1: 12.44s-18.04s -> 12.44s-18.01s", afterOut);
+        assert.equal(o.line, "out point 00:18.0");
+        assert.equal(history.depth().undo, 2);
+        const noop = editor.key(keyEvent("o"));
+        assert.equal(noop.ok, false);
+        assert.deepEqual(noop.diffLines, ["no changes"]);
+        assert.equal(history.depth().undo, 2);
+        check(editor.key(keyEvent("z", { metaKey: true })), "cut 1: 12.44s-18.01s -> 12.44s-18.04s", afterIn);
+        check(editor.key(keyEvent("z", { metaKey: true })), "cut 1: 12.44s-18.04s -> 12.41s-18.04s", original);
+        assert.equal(history.depth().redo, 2);
+        check(editor.key(keyEvent("z", { metaKey: true, shiftKey: true })), "cut 1: 12.41s-18.04s -> 12.44s-18.04s", afterIn);
+        check(editor.key(keyEvent("z", { metaKey: true, shiftKey: true })), "cut 1: 12.44s-18.04s -> 12.44s-18.01s", afterOut);
+        assert.deepEqual(plan, original);
+      } catch (error) {
+        failures.push({ list, message: error.message });
+      }
+    }
+    assert.equal(failures.length, 0, JSON.stringify(failures));
+  });
+}

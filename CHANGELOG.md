@@ -249,6 +249,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- report fine EDL range edits hidden by rounded labels (R-637) (50747f6)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
@@ -495,6 +496,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d63dd82)
 - refresh embedded and changelog for R-632 (e9c05b8)
 - rebuild the avante engine (832eadd)
 - refresh embedded and changelog for R-631 (a2519e9)
@@ -1716,12 +1718,16 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - claim R-629 decamelize absorb (2608a93)
 - close R-628 fresh absorb (127da13)
 - claim R-628 fresh absorb (ac7f5be)
+- settle R-637 after R-626 refresh (5410545)
 - close R-627 etag absorb (9dc0686)
 - claim R-627 etag absorb (d7f4cca)
 - close R-626 vary absorb (a69ec01)
 - claim R-626 vary absorb (199d0f8)
+- settle R-637 after R-625 refresh (d43f276)
 - close R-625 range-parser absorb (ddc79a0)
 - claim R-625 range-parser absorb (de9d4a4)
+- settle R-637 after R-624 refresh (e77fb43)
+- record R-637 fine EDL range fidelity (7bce879)
 - claim R-637 by hosanna (e6dc04f)
 - close R-624 forwarded absorb (179db50)
 - claim R-624 forwarded absorb (e5661a1)
@@ -2716,4 +2722,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3513 commits scanned -->
+<!-- 3524 commits scanned -->

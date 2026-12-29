@@ -412,3 +412,188 @@ test("normalizePlan rejects non-object input", () => {
   assert.throws(() => normalizePlan([]), /plan must be a JSON object/);
   assert.throws(() => createEdlHistory().commit("bad", null), /plan must be a JSON object/);
 });
+
+/* R-637: tenth-second labels are presentation, not the EDL diff's numeric
+   equality. Keep those labels for ordinary changes, expose precise collisions. */
+const r637Graphs = [
+  ["SDK", await import("../packages/avante-engine-sdk/src/edl.js")],
+  ["embedded", await import("../packages/avante-embedded/src/edl.js")],
+];
+const r637Shapes = [["shots", "startS", "endS"], ["clips", "start", "end"], ["cuts", "sourceIn", "sourceOut"]];
+const r637Ranges = [
+  [12.41, 18.01, 12.44, 18.01],
+  [12.41, 18.01, 12.41, 18.04],
+  [12.41, 18.01, 12.44, 18.04],
+  [59.951, 61.001, 59.999, 61.001],
+  [2.001, 4.001, 2.002, 4.002],
+  [1, 3, 1 + Number.EPSILON, 3],
+  [0.5, 2, 0.5, 2 + 2 * Number.EPSILON],
+  [0, 1, Number.MIN_VALUE, 1],
+];
+const r637Clone = (plan) => JSON.parse(JSON.stringify(plan));
+const r637Label = (start, end) => String(start) + "s-" + String(end) + "s";
+
+function r637Plan(list, a, b, start, end) {
+  return {
+    source: { path: "fixture.mp4", durationS: 120 },
+    media: { duration: 120 },
+    metadata: { tag: "keep" },
+    [list]: [
+      { id: "c1", [a]: start, [b]: end, title: "One", settings: { quality: "balanced" } },
+      { id: "c2", [a]: 70, [b]: 74, title: "Keep" },
+    ],
+  };
+}
+
+function r637RangeRecord(kind, before, after) {
+  return { kind, action: "changed", index: 1, field: "range", before, after, line: kind + " 1: " + before + " -> " + after };
+}
+
+function r637CheckDiff(graph, before, after, record) {
+  assert.notEqual(record.before, record.after);
+  const diff = graph.diffPlans(before, after);
+  assert.deepEqual(diff.lines, [record.line]);
+  assert.deepEqual(diff.changes, [record]);
+  assert.equal(diff.changed, 1);
+  assert.equal(diff.added, 0);
+  assert.equal(diff.removed, 0);
+  assert.equal(diff.hasChanges, true);
+  assert.equal(diff.summary, "0 added · 0 removed · 1 changed");
+}
+
+function r637CheckHistory(graph, before, after, record) {
+  const h = graph.createEdlHistory({ initial: before, sourceDuration: 120 });
+  const commit = h.commit("fine trim", after);
+  assert.equal(commit.changed, true);
+  assert.deepEqual(commit.diffLines, [record.line]);
+  assert.deepEqual(commit.changes, [record]);
+  assert.equal(commit.summary, "0 added · 0 removed · 1 changed");
+  assert.deepEqual(h.state(), { present: after, undo: [{ label: "fine trim", plan: before }], redo: [] });
+  const same = h.commit("same", r637Clone(after));
+  assert.equal(same.changed, false);
+  assert.deepEqual(same.diffLines, ["no changes"]);
+  assert.equal(h.depth().undo, 1);
+
+  const reverse = r637RangeRecord(record.kind, record.after, record.before);
+  const undo = h.undo();
+  assert.equal(undo.ok, true);
+  assert.deepEqual(undo.diffLines, [reverse.line]);
+  assert.deepEqual(undo.changes, [reverse]);
+  assert.deepEqual(h.state(), { present: before, undo: [], redo: [{ label: "fine trim", plan: after }] });
+  const redo = h.redo();
+  assert.equal(redo.ok, true);
+  assert.deepEqual(redo.diffLines, [record.line]);
+  assert.deepEqual(redo.changes, [record]);
+  assert.deepEqual(h.state(), { present: after, undo: [{ label: "fine trim", plan: before }], redo: [] });
+}
+
+function r637Cases(shapes, run) {
+  const failed = [];
+  let checked = 0;
+  for (const [list, a, b] of shapes) {
+    for (const range of r637Ranges) {
+      checked++;
+      try {
+        run(list, a, b, range);
+      } catch (error) {
+        failed.push({ list, range, message: error.message });
+      }
+    }
+  }
+  assert.equal(checked, shapes.length * r637Ranges.length);
+  assert.equal(failed.length, 0, JSON.stringify(failed.slice(0, 3)));
+}
+
+for (const [name, graph] of r637Graphs) {
+  test("R-637 " + name + ": precise equal-rounded cut diffs retain exact history, including adjacent finite values", () => {
+    r637Cases(r637Shapes, (list, a, b, [start, end, nextStart, nextEnd]) => {
+      const before = r637Plan(list, a, b, start, end);
+      const original = r637Clone(before);
+      const after = graph.updateCutRange(before, 1, { start: nextStart, end: nextEnd });
+      const saved = r637Clone(after);
+      assert.equal(graph.validatePlan(before, { sourceDuration: 120 }).ok, true);
+      assert.equal(graph.validatePlan(after, { sourceDuration: 120 }).ok, true);
+      assert.equal(graph.normalizePlan(before).cuts[0].range, graph.normalizePlan(after).cuts[0].range);
+      assert.deepEqual([after[list][0][a], after[list][0][b]], [nextStart, nextEnd]);
+      const record = r637RangeRecord("cut", r637Label(start, end), r637Label(nextStart, nextEnd));
+      r637CheckDiff(graph, before, after, record);
+      r637CheckHistory(graph, before, after, record);
+      assert.deepEqual(before, original);
+      assert.deepEqual(after, saved);
+      assert.deepEqual(after[list][1], original[list][1]);
+    });
+  });
+
+  test("R-637 " + name + ": precise equal-rounded card ranges coexist with text diffs and undo/redo", () => {
+    r637Cases(r637Shapes.filter(([list]) => list !== "clips"), (list, a, b, [start, end, nextStart, nextEnd]) => {
+      const before = r637Plan(list, a, b, 0, 65);
+      before.captions = { burnIn: false, cards: [{ startS: start, endS: end, text: "Hello", speaker: "A" }, { startS: 70, endS: 71, text: "Keep" }] };
+      const original = r637Clone(before);
+      const after = r637Clone(before);
+      after.captions.cards[0].startS = nextStart;
+      after.captions.cards[0].endS = nextEnd;
+      const saved = r637Clone(after);
+      assert.equal(graph.normalizePlan(before).captions.cards[0].range, graph.normalizePlan(after).captions.cards[0].range);
+      const record = r637RangeRecord("caption", r637Label(start, end), r637Label(nextStart, nextEnd));
+      r637CheckDiff(graph, before, after, record);
+      r637CheckHistory(graph, before, after, record);
+
+      const mixed = r637Clone(after);
+      mixed.captions.cards[0].text = "Edited";
+      const diff = graph.diffPlans(before, mixed);
+      const textRecord = { kind: "caption", action: "changed", index: 1, field: "text", before: "Hello", after: "Edited", line: 'caption 1 text: "Hello" -> "Edited"' };
+      assert.deepEqual(diff.changes, [record, textRecord]);
+      assert.deepEqual(diff.lines, [record.line, textRecord.line]);
+      assert.equal(diff.changed, 2);
+      assert.equal(diff.summary, "0 added · 0 removed · 2 changed");
+      assert.deepEqual(before, original);
+      assert.deepEqual(after, saved);
+      assert.deepEqual(after.captions.cards[1], original.captions.cards[1]);
+    });
+  });
+
+  test("R-637 " + name + ": ordinary labels, no-op/alias fingerprints and invalid range behavior remain exact", () => {
+    assert.equal(graph.formatCutTime(12.44), "00:12.4");
+    assert.equal(graph.formatCutRange(12.41, 18.04), "00:12.4-00:18.0");
+    for (const [list, a, b] of r637Shapes) {
+      const before = r637Plan(list, a, b, 12.41, 18.04);
+      const ordinary = graph.updateCutRange(before, 1, { end: 16.9 });
+      r637CheckDiff(graph, before, ordinary, r637RangeRecord("cut", "00:12.4-00:18.0", "00:12.4-00:16.9"));
+      const equivalent = r637Clone(before);
+      delete equivalent[list][0][a]; delete equivalent[list][0][b];
+      equivalent[list][0].sourceIn = "12.410";
+      equivalent[list][0].sourceOut = "18.040";
+      assert.deepEqual(graph.diffPlans(before, equivalent).lines, ["no changes"]);
+      const history = graph.createEdlHistory({ initial: before });
+      assert.equal(history.commit("normalized equivalent", equivalent).changed, false);
+      assert.equal(history.depth().undo, 0);
+      assert.deepEqual(history.current(), before);
+      const invalidPairs = [
+        [-1, 18.04, -2, 18.01],
+        [12.44, 12.41, 12.43, 12.41],
+        [12.44, 12.44, 12.43, 12.43],
+        [null, 18.04, null, 18.01],
+        ["bad", 18.04, "unknown", 18.01],
+      ];
+      for (const [x, y, u, v] of invalidPairs) {
+        const prior = r637Plan(list, a, b, x, y);
+        const next = r637Clone(prior);
+        next[list][0][a] = u; next[list][0][b] = v;
+        const priorRange = graph.normalizePlan(prior).cuts[0].range, nextRange = graph.normalizePlan(next).cuts[0].range;
+        assert.equal(priorRange, nextRange);
+        assert.deepEqual(graph.diffPlans(prior, next).lines, ["no changes"]);
+      }
+    }
+    for (const [list, a, b] of r637Shapes.filter(([list]) => list !== "clips")) {
+      const before = r637Plan(list, a, b, 0, 65);
+      before.captions = { burnIn: false, cards: [{ startS: 12.41, endS: 18.04, words: [{ text: "Hello", startS: 12.41, endS: 18.04 }] }] };
+      const next = r637Clone(before); next.captions.cards[0].endS = 16.9;
+      r637CheckDiff(graph, before, next, r637RangeRecord("caption", "00:12.4-00:18.0", "00:12.4-00:16.9"));
+      const onlyWord = r637Clone(before); onlyWord.captions.cards[0].words[0].startS = 12.44;
+      assert.deepEqual(graph.diffPlans(before, onlyWord).lines, ["no changes"]);
+      const unknown = r637Clone(before); unknown.captions.cards[0].startS = null;
+      const unknownNext = r637Clone(unknown); unknownNext.captions.cards[0].endS = 18.01;
+      assert.deepEqual(graph.diffPlans(unknown, unknownNext).lines, ["no changes"]);
+    }
+  });
+}
