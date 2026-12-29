@@ -76229,6 +76229,38 @@
       },
       "count": 15,
       "bytes": 15133
+    },
+    {
+      "name": "map-obj",
+      "repo": "https://github.com/sindresorhus/map-obj",
+      "branch": "main",
+      "commit": "a5977f73a2b933443d849a897481dcf072344f21",
+      "folder": "vendor/map-obj",
+      "version": "7.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/map-obj repository at tag v7.0.0 commit a5977f73a2b933443d849a897481dcf072344f21 in vendor/map-obj; newest published version; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/map-obj.js; test scripts/test-map-obj.mjs (R-643).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "28ae98a16b121e27fe0a9e121799480242059a31376296194a188bff661e5889",
+        ".github/workflows/main.yml": "cabd73d26cbbc670a8a8bb332006ce7c9e7d87a7d5d3aafdfabcf252467c1f70",
+        ".github/workflows/test.yml": "2b729c9e341fc1690f4e048e0bbeb336f1abf543805f3f41ba33a212d3f21e05",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "fde88dec5e398fe44092625f9155b9fa11dc6df17c92670b9f5ab15f9dfa3984",
+        "index.d.ts": "171577f39a69aba0ffbebf19b2e1629e7a9946b41aace50a877afbec22bb098e",
+        "index.js": "e5d153eb14dc418cda1d65b0c11a97be44751ccb2d9dfe2722f879ec4ec94e15",
+        "index.test-d.ts": "f453a86746f356c88ecf0f7f139e1b0632f0426f5e9a6489445f5ddaa7dd3fe1",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "05ecfe08ab535124b548771d915164594b7c201988b0e78da82337306f499b0a",
+        "readme.md": "2693526a7c4231d927c0d489107e757bd1e93d455fb44755bc48f3eddc3fe1ec",
+        "test.js": "3d51b0beb4186f8a07b64dccd745d605fe17190fa0a9ee86faf2f7a656c66261"
+      },
+      "count": 15,
+      "bytes": 33137
     }
   ]
 }

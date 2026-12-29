@@ -1395,6 +1395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 2cb96aa98c8e15ceb1cdce19b116e5da610978be under vendor/coldforge. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### map-obj 7.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/map-obj/blob/a5977f73a2b933443d849a897481dcf072344f21/license
+- Source: https://github.com/sindresorhus/map-obj
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/map-obj 7.0.0 repository at tag v7.0.0 with licence under vendor/map-obj (R-643); separate browser-safe ESM adapter for object key and value mapping.
+
 ### marian42/wavefunctioncollapse
 
 - Licence: MIT
