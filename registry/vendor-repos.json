@@ -75999,6 +75999,48 @@
       },
       "count": 13,
       "bytes": 12405
+    },
+    {
+      "name": "detect-indent",
+      "repo": "https://github.com/sindresorhus/detect-indent",
+      "branch": "main",
+      "commit": "3391c3a1ef3cde3aa73c853230d7119802fa0d13",
+      "folder": "vendor/detect-indent",
+      "version": "8.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/detect-indent repository at tag v8.0.0 commit 3391c3a1ef3cde3aa73c853230d7119802fa0d13 in vendor/detect-indent including 12 upstream fixture files; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/detect-indent.js; test scripts/test-detect-indent.mjs (R-634).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "8c259fb15b8ef9d43f9a0af6c5b739a73aa7ee0b9f7898d048f7174bbb3de30f",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "afdf190eb041108c11e7980148aba9aaf58133f1cd2a95073b0c8f33010e34b0",
+        "fixture/fifty-fifty-space-first.js": "e98cef5eeb4cde788d315b15a50f070280e4a852c4e758dee6aecbf770728461",
+        "fixture/fifty-fifty-tab-first.js": "44afe445b8a5c8c79a36b5a6d14d8f5ff2f2bcf42bfd990ec2541b96d339bdaa",
+        "fixture/long-repeat.js": "5babddd6720309b6148f7f9e4c1aaf34f1b8d7d8946dc2344e42c3051dbe8e87",
+        "fixture/mixed-space.js": "bdc6e85420939c0f5e2d9c0c7065367a8259663df62838ee6e44f75d10e0f023",
+        "fixture/mixed-tab.js": "ebb19c8ad498894c698a7d7e50c8ce66450f236360d703ba13b441f65cb05519",
+        "fixture/single-space-ignore.js": "52250f09d148ec1e714f65c4cd41beb38725e0d0f2b646a12c99dfd0858b059e",
+        "fixture/single-space-only.js": "06e91461766946af6e98d950eede201a53ea2313da5664ee3f6148955fad5e8d",
+        "fixture/space-tab-last.js": "9dfa7cccfbb080b56e1201f1a81abfc6a3e500b46be5cbf3d3a6b0e0566b1e06",
+        "fixture/space.js": "73f2592133071eb10b2b596e394342e7c89bb940c5c62ce4c03b45ecd77dc03b",
+        "fixture/tab-four.js": "22162e143a70749429f9d3e3aee20a6d5298f6e6b04af4d6baa17e5abee2699d",
+        "fixture/tab.js": "88d8c413d6123ab3b9fbaae18acc3b06e335568dfbaf27dbe656d2797b24f6e6",
+        "fixture/vendor-prefixed-css.css": "5f592ac6c06fcdfdaad5117c186d69da76ab445a8ba10f09293f8b99071de7dc",
+        "index.d.ts": "c664fc2b75638ebb91e6f3f2d340dadd53abc8657d4ff9853be7b7b0f151380d",
+        "index.js": "a4dd2a9afd3353eb6dac26ef8b6d8271748dd1b166c8272ea5589ecfe198cc60",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "ee635bdc302205d21ee2d7a798398693e6350e453b1e3aa43627e3c7031046b6",
+        "readme.md": "c1b6fc70b6e830de573f77b627aab11dbb592e564524b57f08d85996c46e3393",
+        "test.js": "e15ea6ab64304f36c29feb009b8d1432e301409e073339aa8b614446c4027d08"
+      },
+      "count": 25,
+      "bytes": 25780
     }
   ]
 }

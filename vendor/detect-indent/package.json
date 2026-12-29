@@ -1,0 +1,46 @@
+{
+	"name": "detect-indent",
+	"version": "8.0.0",
+	"description": "Detect the indentation of code",
+	"license": "MIT",
+	"repository": "sindresorhus/detect-indent",
+	"funding": "https://github.com/sponsors/sindresorhus",
+	"author": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+	"type": "module",
+	"exports": {
+		"types": "./index.d.ts",
+		"default": "./index.js"
+	},
+	"sideEffects": false,
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"test": "xo && node --test"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts"
+	],
+	"keywords": [
+		"indent",
+		"indentation",
+		"detect",
+		"infer",
+		"identify",
+		"code",
+		"string",
+		"text",
+		"source",
+		"space",
+		"tab"
+	],
+	"devDependencies": {
+		"xo": "^5.0.1"
+	},
+	"xo": {
+		"ignores": [
+			"fixture"
+		]
+	}
+}
