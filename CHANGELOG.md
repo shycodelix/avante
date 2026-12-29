@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject malformed recognized named schedule fields (R-609) (abfac7e)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
 - run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
 - preserve courtesy task intent and professional drafts (R-593) (81adc6e)
@@ -469,6 +470,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8a25f24)
 - rebuild the avante engine (4aafa58)
 - rebuild the avante engine (64b0894)
 - rebuild the avante engine (4f61f39)
@@ -2553,4 +2555,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3310 commits scanned -->
+<!-- 3312 commits scanned -->
