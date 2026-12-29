@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb ISC ini 7.0.0 as Node-only adapter (R-617) (6eab9a9)
 - absorb MIT negotiator 1.1.0 with content-type as Node-only adapter (R-616) (61f3243)
 - absorb MIT is-ip 5.0.1 with nested deps as Node-only adapter (R-615) (eadc306)
 - absorb MIT mime 4.1.2 as separate vendor adapter (R-612) (e50b308)
@@ -481,6 +482,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b5aab95)
 - rebuild the avante engine (d1e05e6)
 - rebuild the avante engine (be410a5)
 - rebuild the avante engine (7ee9ace)
@@ -1658,6 +1660,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-617 ini absorb (2ba77f6)
+- close R-616 negotiator absorb and queue R-627..R-629 (4aa6e72)
 - refresh R-616 branch with latest master (cb00fe1)
 - record R-616 negotiator absorb (cd840bf)
 - claim R-616 negotiator absorb (60d82b9)
@@ -2627,4 +2631,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3403 commits scanned -->
+<!-- 3408 commits scanned -->
