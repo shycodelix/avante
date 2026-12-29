@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, sep } from "node:path";
@@ -73,5 +74,40 @@ test("counterexample: a temporary orphan guard script fails", () => {
     assert.deepEqual(unwiredGuards(root), ["scripts/check-orphan.mjs"]);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const REQUIRED_REGRESSIONS = ["scripts/test-desktop-pinned-bots.mjs", "scripts/test-embedded-extra.mjs"];
+
+function regressionWiringFaults(parts) {
+  return REQUIRED_REGRESSIONS.flatMap((script) => {
+    const matches = parts.flatMap((part) => part.command === "node" && part.args[0] === "--test"
+      ? part.args.filter((arg) => arg === script).map(() => part) : []);
+    if (matches.length !== 1) return [`${script}: expected one actual node --test argument, got ${matches.length}`];
+    if (matches[0].needs) return [`${script}: registration must not depend on optional ${matches[0].needs}`];
+    return [];
+  });
+}
+
+test("R-604 integrated argv registers both regression files exactly once, unconditionally", () => {
+  const inventory = JSON.parse(execFileSync(process.execPath, ["scripts/test-parts.mjs", "--inventory"], {
+    cwd: ROOT, encoding: "utf8",
+  }));
+  const faults = regressionWiringFaults(inventory);
+  assert.deepEqual(faults, [], faults.join("\n"));
+});
+
+test("R-604 counterexamples: either missing, duplicate or optional regression registration fails", () => {
+  const plan = [{ id: "cores", command: "node", args: ["--test", ...REQUIRED_REGRESSIONS] }];
+  assert.deepEqual(regressionWiringFaults(plan), []);
+  for (const script of REQUIRED_REGRESSIONS) {
+    const other = REQUIRED_REGRESSIONS.find((name) => name !== script);
+    const good = { id: "control", command: "node", args: ["--test", other] };
+    const missing = [{ id: "notes", command: "node", args: ["--test", other], comment: script }];
+    const duplicate = [...plan, { id: "duplicate", command: "node", args: ["--test", script] }];
+    const optional = [good, { id: "optional", command: "node", args: ["--test", script], needs: "cargo" }];
+    assert.deepEqual(regressionWiringFaults(missing), [`${script}: expected one actual node --test argument, got 0`]);
+    assert.deepEqual(regressionWiringFaults(duplicate), [`${script}: expected one actual node --test argument, got 2`]);
+    assert.deepEqual(regressionWiringFaults(optional), [`${script}: registration must not depend on optional cargo`]);
   }
 });
