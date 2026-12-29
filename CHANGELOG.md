@@ -1618,9 +1618,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-339 with browser and free-route proof (c9f6228)
-- cite vetted Kanda playtest evidence and current browser check (R-339) (b2f7223)
-- claim R-339 by buffy (c6837a7)
+- cite vetted Kanda playtest evidence and current browser check (R-339) (#206) (2d8a01d)
 - close R-605 with verified edit fingerprint parity (8eb7d42)
 - record R-477 nape and lounge regression proof (5b83d63)
 - claim R-605 by hosanna (5d312cd)
@@ -2545,4 +2543,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3302 commits scanned -->
+<!-- 3300 commits scanned -->
