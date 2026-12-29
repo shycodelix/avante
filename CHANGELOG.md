@@ -235,6 +235,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve native toJSON getter snapshot fidelity (R-623) (9d0fc21)
 - require trial-only cohort distribution (3acf819)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
@@ -479,6 +480,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (be410a5)
 - rebuild the avante engine (7ee9ace)
 - rebuild the avante engine (2edb065)
 - rebuild the avante engine (c762dc6)
@@ -2619,4 +2621,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3393 commits scanned -->
+<!-- 3395 commits scanned -->
