@@ -1708,6 +1708,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-632 trim-newlines absorb (dad0821)
 - claim R-632 trim-newlines absorb (0eff82e)
 - close R-631 camelcase absorb (fd511f8)
 - claim R-631 camelcase absorb (8d65955)
@@ -2715,4 +2716,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3511 commits scanned -->
+<!-- 3513 commits scanned -->
