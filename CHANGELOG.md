@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT devalue adapter with exact EDL JSON clone (R-606) (930705b)
+- absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
 - show truthful run continuity and handoff state (597baad)
 - evaluate source-bound creator trial results (R-580) (37e3e8d)
@@ -1628,9 +1628,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-606 devalue absorb (6aadc6a)
 - close R-609 by hosanna (38b500d)
-- claim R-606 devalue absorb (5eb6c1e)
 - claim R-609 by hosanna (0db4e42)
 - record R-465 production proof and the map fallback fix (557130d)
 - claim R-465 release proof by claude (595577f)
@@ -2561,4 +2559,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3319 commits scanned -->
+<!-- 3316 commits scanned -->
