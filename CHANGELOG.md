@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT resolve-uri adapter (R-607) (9d77a81)
 - absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
 - show truthful run continuity and handoff state (597baad)
@@ -2563,4 +2564,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3320 commits scanned -->
+<!-- 3321 commits scanned -->
