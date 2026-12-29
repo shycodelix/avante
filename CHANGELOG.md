@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT ansi-regex 6.6.0 as separate vendor adapter (R-611) (5a1ef5a)
 - absorb ISC semver 7.8.6 as separate vendor adapter (R-610) (e8050e1)
 - absorb ISC minimatch 9.0.9 as separate vendor adapter (R-608) (8da0fb1)
 - absorb MIT resolve-uri adapter (R-607) (9d77a81)
@@ -1644,8 +1643,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-611 ansi-regex absorb (7a16817)
-- close R-610 semver absorb (b09e27d)
 - record R-610 semver absorb (2544629)
 - claim R-610 semver absorb (381e48e)
 - close R-613 by hosanna (adcea43)
@@ -2592,4 +2589,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3356 commits scanned -->
+<!-- 3353 commits scanned -->
