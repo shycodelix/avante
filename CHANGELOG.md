@@ -1632,6 +1632,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record resolve-uri dist tracking fix (47a9e56)
 - record R-607 resolve-uri absorb (65086a3)
 - claim R-607 resolve-uri absorb (6f62396)
 - close R-606 and queue three pending absorb rows (f79d2f0)
@@ -2566,4 +2567,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3323 commits scanned -->
+<!-- 3324 commits scanned -->
