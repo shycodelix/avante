@@ -1727,6 +1727,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-636 strip-indent absorb (bedd2cf)
 - claim R-636 strip-indent absorb (67ed6e1)
 - queue Ava journal ID high-water fix (R638) (167d781)
 - correct R-635 claim commit (46b4377)
@@ -2747,4 +2748,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3551 commits scanned -->
+<!-- 3553 commits scanned -->
