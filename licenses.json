@@ -2495,6 +2495,21 @@
       "paths": [
         "vendor/devalue/"
       ]
+    },
+    {
+      "id": "resolve-uri",
+      "name": "resolve-uri 3.1.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jridgewell/resolve-uri/blob/74c25446288322038f23f3d0aa4cc7252f50ce0a/LICENSE",
+      "source": "https://github.com/jridgewell/resolve-uri",
+      "copyright": "Justin Ridgewell",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT jridgewell/resolve-uri repository at tag v3.1.3 commit 74c25446288322038f23f3d0aa4cc7252f50ce0a plus published v3.1.3 dist in vendor/resolve-uri with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Browser-safe URI resolution adapter (R-607).",
+      "paths": [
+        "vendor/resolve-uri/"
+      ]
     }
   ]
 }
