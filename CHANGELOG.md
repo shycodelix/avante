@@ -1669,7 +1669,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-619 filenamify and R-620 duplicate content-type; queue R-634..R-636 (cf2efdf)
 - claim R-630 by hosanna (bdf6fae)
 - claim R-620 content-type absorb (88562fa)
 - record R-619 filenamify absorb (b9d65e9)
@@ -2652,4 +2651,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3434 commits scanned -->
+<!-- 3433 commits scanned -->
