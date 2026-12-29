@@ -609,7 +609,7 @@ function expDistribution(raw) {
   if (!expClosed(raw, EXPERIMENT_DISTRIBUTION_KEYS)) return { status: "invalid" };
   const mode = expText(raw.mode, 64);
   if (!mode) return { status: "invalid" };
-  if (mode.toLowerCase() === "unknown" || raw.changedAtHour !== null || raw.stableThroughWindow !== true) return { status: "not-comparable" };
+  if (mode !== "trial-only" || raw.changedAtHour !== null || raw.stableThroughWindow !== true) return { status: "not-comparable" };
   return { status: "ok", mode };
 }
 function expSortRows(rows) {

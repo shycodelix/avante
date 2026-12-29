@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb ISC minimatch 9.0.9 as separate vendor adapter (R-608) (8da0fb1)
 - absorb MIT resolve-uri adapter (R-607) (9d77a81)
 - absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
@@ -231,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse matched non-trial distribution cohorts (R-613) (1bf0b70)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
@@ -474,6 +474,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (580c6da)
 - rebuild the avante engine (d0b5c2a)
 - rebuild the avante engine (d286886)
 - rebuild the avante engine (21fe92d)
@@ -1636,7 +1637,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-608 minimatch absorb (3f06476)
+- claim R-613 by hosanna (c5b194a)
 - close R-607 and queue three pending absorb rows (#215) (e5ab9e1)
 - record resolve-uri dist tracking fix (47a9e56)
 - queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
@@ -2575,4 +2576,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3334 commits scanned -->
+<!-- 3335 commits scanned -->
