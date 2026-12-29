@@ -498,6 +498,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4527838)
 - refresh embedded and changelog for R-634 (fc7b6df)
 - rebuild the avante engine (3929ee9)
 - refresh embedded and changelog for R-634 (1b291d8)
@@ -1720,6 +1721,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-635 is-obj absorb (d3b013d)
 - close R637 by hosanna (0746a6d)
 - close R-634 detect-indent absorb (791647f)
 - claim R-634 detect-indent absorb (6f97d23)
@@ -2734,4 +2736,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3536 commits scanned -->
+<!-- 3538 commits scanned -->
