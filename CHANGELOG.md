@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb ISC ssri 14.0.0 with minipass as Node-only adapter (R-618) (b60e29d)
+- absorb ISC ini 7.0.0 as Node-only adapter (R-617) (6eab9a9)
 - absorb MIT negotiator 1.1.0 with content-type as Node-only adapter (R-616) (61f3243)
 - absorb MIT is-ip 5.0.1 with nested deps as Node-only adapter (R-615) (eadc306)
 - absorb MIT mime 4.1.2 as separate vendor adapter (R-612) (e50b308)
@@ -481,6 +483,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6e0e4d0)
 - rebuild the avante engine (806d340)
 - rebuild the avante engine (2c0d08c)
 - rebuild the avante engine (b5aab95)
@@ -1661,8 +1664,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-618 ssri absorb (f41e8da)
 - queue R-630 Clipfarm timing pair preservation (5e96dde)
+- claim R-618 ssri absorb (465377d)
+- record R-617 ini absorb (8c1608d)
 - close R-623 by hosanna (297b513)
+- claim R-617 ini absorb (2ba77f6)
 - close R-616 negotiator absorb and queue R-627..R-629 (4aa6e72)
 - refresh R-616 branch with latest master (cb00fe1)
 - record R-616 negotiator absorb (cd840bf)
@@ -2633,4 +2640,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3410 commits scanned -->
+<!-- 3418 commits scanned -->
