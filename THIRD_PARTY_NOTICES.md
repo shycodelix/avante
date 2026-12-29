@@ -1935,6 +1935,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
 
+### trim-newlines 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/trim-newlines/blob/6980540ee683a660fd82cb1bda37bf1ebd989179/license
+- Source: https://github.com/sindresorhus/trim-newlines
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/trim-newlines 5.0.0 repository at tag v5.0.0 with licence under vendor/trim-newlines (R-632); separate browser-safe ESM adapter for deterministic leading/trailing newline removal.
+
 ### TypeChat 0.3.0 component
 
 - Licence: MIT

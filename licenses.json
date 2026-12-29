@@ -2960,6 +2960,21 @@
       "paths": [
         "vendor/camelcase/"
       ]
+    },
+    {
+      "id": "trim-newlines",
+      "name": "trim-newlines 5.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/trim-newlines/blob/6980540ee683a660fd82cb1bda37bf1ebd989179/license",
+      "source": "https://github.com/sindresorhus/trim-newlines",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/trim-newlines 5.0.0 repository at tag v5.0.0 with licence under vendor/trim-newlines (R-632); separate browser-safe ESM adapter for deterministic leading/trailing newline removal.",
+      "paths": [
+        "vendor/trim-newlines/"
+      ]
     }
   ]
 }
