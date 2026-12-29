@@ -2885,6 +2885,21 @@
       "paths": [
         "vendor/range-parser/"
       ]
+    },
+    {
+      "id": "vary",
+      "name": "vary 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jshttp/vary/blob/d31197cae861dccf2f635a805cc91a4aaf745eb5/LICENSE",
+      "source": "https://github.com/jshttp/vary",
+      "copyright": "Copyright (c) 2014-2017 Douglas Christopher Wilson",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT jshttp/vary 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/vary (R-626); separate browser-safe ESM adapter for deterministic Vary header handling.",
+      "paths": [
+        "vendor/vary/"
+      ]
     }
   ]
 }

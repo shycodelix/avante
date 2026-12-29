@@ -75770,6 +75770,41 @@
       },
       "count": 19,
       "bytes": 175359
+    },
+    {
+      "name": "vary",
+      "repo": "https://github.com/jshttp/vary",
+      "branch": "master",
+      "commit": "d31197cae861dccf2f635a805cc91a4aaf745eb5",
+      "folder": "vendor/vary",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400",
+      "date": "2026-12-29",
+      "note": "Whole MIT jshttp/vary repository at tag v2.0.0 commit d31197cae861dccf2f635a805cc91a4aaf745eb5 in vendor/vary plus 3 published dist files absent from git; upstream prepare build hook recorded, no install hook. Published vary 2.0.0 package files match upstream hashes. Adapter packages/avante-engine-sdk/src/vary.js; test scripts/test-vary.mjs (R-626).",
+      "files": {
+        ".github/workflows/ci.yml": "4fb0ebf26ded98c35fec31874d8e0c1dc73b1f008a564273f2a143d0319bf35b",
+        ".github/workflows/codeql.yml": "33825c0b2b364aa64ebf71f109bc50123434e70aa29ed2cee2e8c1e52101d60a",
+        ".github/workflows/release.yml": "033790049b24298b48ef9dc484c3b9797231a7006a6b55ceeaaf1c398743f7a2",
+        ".github/workflows/scorecard.yml": "e57c087bb8ade757eec9b4c1ac89f6c5dc5b0d3743bccc968854bc63100a357b",
+        ".gitignore": "64d21d8e8729daf2254c073c13793c143f8f28b70383384ea9de941297c4605d",
+        "AVANTE-PROVENANCE.md": "e3cb32e6f82c2c31de999f47fea8849908dda59eac6974c070c90d8051b60dec",
+        "LICENSE": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400",
+        "README.md": "3b1a2d1477cbf0d9821e4ab73c0f3994196b405e7025c32f11193c4157416275",
+        "dist/index.d.ts": "c393e3e8e5207c5a4c7db6c7f0537ab0cfaf627043e959bc9c34bde286a90679",
+        "dist/index.js": "848d24ce2b4be6945b3f5a1d5ca656232e598a23bac39002c0ce079988d6a190",
+        "dist/index.js.map": "b0a227bd7db3f3835bf82c4bc81a500a5786616ea003303479397b3d99f48aa7",
+        "package-lock.json": "9688b7978db917fe04173d8c25dd6bc48497733991b3ece6f7b704d58cc89a59",
+        "package.json": "f7ee81a17b4037dd498ffdb7ea2766c2aac3e2251d33cd2517915973381370f7",
+        "src/index.bench.ts": "3a831434bac6f47e1eb78e3176d8f8244666d48ceee9eaf773c079c26c90f9ff",
+        "src/index.spec.ts": "ebcd34a99ab3511d8e1c530c6ffdc021122177362c38910d3d0fd8323be1f6f6",
+        "src/index.ts": "e2c0253e56ef511f9c1fa491d020d46d8efc897eec2e40dd037bcefc99471823",
+        "tsconfig.build.json": "bf2365c93d7d693c886712423bcdcb8b8e07c5ad517297ca59fefb3c33bcb296",
+        "tsconfig.json": "2f71a686e6637308983238da64c4b08c3481b7c1ff511bfa306a1392afd79666"
+      },
+      "count": 18,
+      "bytes": 161136
     }
   ]
 }
