@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT negotiator 1.1.0 with content-type as Node-only adapter (R-616) (61f3243)
 - absorb MIT is-ip 5.0.1 with nested deps as Node-only adapter (R-615) (eadc306)
 - absorb MIT mime 4.1.2 as separate vendor adapter (R-612) (e50b308)
 - absorb MIT ansi-regex 6.6.0 as separate vendor adapter (R-611) (5a1ef5a)
@@ -236,6 +235,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
@@ -480,6 +480,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (be410a5)
 - rebuild the avante engine (7ee9ace)
 - rebuild the avante engine (2edb065)
 - rebuild the avante engine (c762dc6)
@@ -1655,8 +1656,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-616 negotiator absorb (60d82b9)
-- close R-615 is-ip absorb (71d2304)
 - refresh R-615 branch with latest master (b2d4e5d)
 - record R-615 is-ip absorb (21305e8)
 - claim R-623 by hosanna (5338b4b)
@@ -2622,4 +2621,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3396 commits scanned -->
+<!-- 3395 commits scanned -->
