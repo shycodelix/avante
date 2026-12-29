@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb ISC minimatch 9.0.9 as separate vendor adapter (R-608) (8da0fb1)
 - absorb MIT resolve-uri adapter (R-607) (9d77a81)
 - absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
@@ -1637,6 +1638,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-608 minimatch absorb (6ee17e3)
+- claim R-608 minimatch absorb (3f06476)
 - claim R-613 by hosanna (c5b194a)
 - close R-607 and queue three pending absorb rows (#215) (e5ab9e1)
 - record resolve-uri dist tracking fix (47a9e56)
@@ -2576,4 +2579,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3335 commits scanned -->
+<!-- 3339 commits scanned -->

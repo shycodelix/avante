@@ -67,6 +67,36 @@ function resolveImport(baseFile, spec) {
   return null;
 }
 
+/** Resolve a bare package specifier from vendor nested node_modules. */
+function resolveBareVendor(baseFile, spec, vendorRoot) {
+  if (!baseFile.startsWith(`${vendorRoot}${sep}`)) return null;
+  if (!spec || spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("node:")) return null;
+  const parts = spec.split("/");
+  const packageName = spec.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+  const subpath = spec.slice(packageName.length).replace(/^\//, "");
+  let dir = dirname(baseFile);
+  while (dir === vendorRoot || dir.startsWith(`${vendorRoot}${sep}`)) {
+    const packageDir = join(dir, "node_modules", packageName);
+    const packageJson = join(packageDir, "package.json");
+    if (existsSync(packageJson) && statSync(packageJson).isFile()) {
+      let main = "./index.js";
+      try {
+        const parsed = JSON.parse(readFileSync(packageJson, "utf8"));
+        if (typeof parsed.main === "string" && parsed.main.trim()) main = parsed.main;
+      } catch {
+        // A malformed package.json falls through to the default entry name.
+      }
+      const target = resolve(packageDir, subpath || main);
+      const candidates = [target];
+      if (!extname(target)) candidates.push(`${target}.js`, join(target, "index.js"));
+      for (const candidate of candidates) if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+    }
+    if (dir === vendorRoot) break;
+    dir = dirname(dir);
+  }
+  return null;
+}
+
 /** Rewrite repo-root vendor imports to the vendor folder inside the package. */
 export function rewriteVendorImports(text, relPath = "") {
   const here = posix.dirname(posix.join("src", relPath));
@@ -91,7 +121,7 @@ export function vendorFiles(root = ROOT) {
   const addVendorTargets = (file) => {
     const text = readFileSync(file, "utf8");
     for (const spec of [...importSpecifiers(text), ...requireSpecifiers(text), ...runtimeUrlSpecifiers(text)]) {
-      const target = resolveImport(file, spec);
+      const target = resolveImport(file, spec) || resolveBareVendor(file, spec, vendorRoot);
       if (!target) continue;
       if (target.startsWith(`${vendorRoot}${sep}`)) add(target);
     }
@@ -107,6 +137,7 @@ export function vendorFiles(root = ROOT) {
   }
   const extras = new Set();
   const topDirs = new Set();
+  const packageDirs = new Set();
   for (const file of seen) {
     const parts = relative(vendorRoot, file).split(sep);
     const top = join(vendorRoot, parts[0]);
@@ -114,7 +145,10 @@ export function vendorFiles(root = ROOT) {
     let dir = dirname(file);
     while (true) {
       const pkg = join(dir, "package.json");
-      if (existsSync(pkg)) extras.add(pkg);
+      if (existsSync(pkg)) {
+        extras.add(pkg);
+        packageDirs.add(dir);
+      }
       if (dir === top) break;
       const parent = dirname(dir);
       if (parent === dir || !parent.startsWith(`${vendorRoot}${sep}`)) break;
@@ -122,7 +156,7 @@ export function vendorFiles(root = ROOT) {
     }
   }
   const metadata = /^(?:licen[cs]e|copying|notice|avante-provenance)(?:[.-]|$)/i;
-  for (const top of topDirs) {
+  for (const top of new Set([...topDirs, ...packageDirs])) {
     if (!existsSync(top)) continue;
     for (const name of readdirSync(top)) {
       if (!metadata.test(name)) continue;
