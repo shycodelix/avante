@@ -1705,7 +1705,9 @@ Claimed by buffy as `r603-embedded-extra-files-20261229` at 2026-12-28T18:12Z (p
 Closed 2026-12-28T18:16Z (pass 99). Claim `cd7c0e997`; code `fcb68639f`. Extra files on disk are now a verify fault; fail-before 0/2, pass-after 2/2, related 10/10; guards 0; tracker 0 faults. Lines +22/-15 build-embedded, test +82, package +1/-1; no speed target.
 
 
-## R-604 — Run the R602 and R603 regressions in integrated CI and restore R602 ledger evidence (pending)
+## R-604 — Run the R602 and R603 regressions in integrated CI and restore R602 ledger evidence (claimed hosanna r604-regression-wiring-20261229 2026-12-29T00:11Z)
+
+Claim record: `hosanna r604-regression-wiring-20261229 2026-12-29T00:11Z` on fresh master `a670f4371efe48a80dedcf953a8752b8eb0c1685`. The sole other live claim is Codex R-477; preserve it and every other row. Pending intake #197 merged at `7538a144`; exact integrated General 52411511075 and Engine 52411511082 green, with normal dispatcher retry and metadata-only release treatment. Take only R604, preserve existing feature source R602/R603 and malformed R602 evidence until this claim is durably merged; then actual red-before/pass-after runner inventory and targeted row integrity, both suites with related controls, exact CI plus post-merge proof. No speed target, product runtime, consumer deployment, paid access or secrets.
 
 Intake only, not claimed. Independent audit at `e4f639d57bb1`: actual inert test-parts argument inventory contains neither R602's desktop pinned-bot suite nor R603's embedded-extra suite, though check:policy mentions both; the R602 ledger row splits into nine cells, truncates proof and displaces Needs despite zero current tracker faults. The existing feature source behavior has independent synthetic red/green support, not integrated test proof.
 
