@@ -1485,6 +1485,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT Ionică Bizău/regex-escape.js repository at version 5.0.0 commit 87eb8e3a16ae2f931638c701596404fd82fd9b21 in vendor/regex-escape with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written regex escape maps in packages/avante-engine-sdk/src/ai-cli.js and packages/avante-engine-sdk/src/ava-voice.js with the adapter (pass 78).
 
+### resolve-uri 3.1.3
+
+- Licence: MIT
+- Licence text: https://github.com/jridgewell/resolve-uri/blob/74c25446288322038f23f3d0aa4cc7252f50ce0a/LICENSE
+- Source: https://github.com/jridgewell/resolve-uri
+- Copyright: Justin Ridgewell
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jridgewell/resolve-uri repository at tag v3.1.3 commit 74c25446288322038f23f3d0aa4cc7252f50ce0a plus published v3.1.3 dist in vendor/resolve-uri with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Browser-safe URI resolution adapter (R-607).
+
 ### rfdc 1.4.1
 
 - Licence: MIT

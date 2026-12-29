@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT resolve-uri adapter (R-607) (9d77a81)
 - absorb MIT devalue adapter with exact EDL JSON clone (R-606) (6170fca)
 - parse month-name reminder dates as Manila time (R-583) (ca12636)
 - show truthful run continuity and handoff state (597baad)
@@ -229,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
 - run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
@@ -1630,7 +1632,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
+- record resolve-uri dist tracking fix (47a9e56)
+- record R-607 resolve-uri absorb (65086a3)
+- claim R-607 resolve-uri absorb (6f62396)
 - close R-606 and queue three pending absorb rows (f79d2f0)
 - close R-609 by hosanna (38b500d)
 - claim R-609 by hosanna (0db4e42)
@@ -2563,4 +2567,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3320 commits scanned -->
+<!-- 3324 commits scanned -->
