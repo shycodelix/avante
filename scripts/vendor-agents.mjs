@@ -148,6 +148,18 @@ export function vendorRepo({ root = ROOT, entry, source, registry = null } = {})
   if (entry.scope === "component") throw new Error(`vendor-agents: ${entry.name} is component-scoped; keeping its tracked component manifest instead of whole-vendoring`);
   if (!source) throw new Error(`vendor-agents: a checkout for ${entry.name} is required`);
   const target = join(root, entry.folder);
+  // Keep published files pinned in the existing manifest when the upstream
+  // git tree omits them (for example, a dist/ build ignored by .gitignore).
+  const preserved = [];
+  if (existsSync(target) && entry.files && typeof entry.files === "object") {
+    for (const [path, digest] of Object.entries(entry.files)) {
+      if (path === PROVENANCE_NAME || path === ".git" || path.startsWith(".git/") || path.startsWith("../") || path.startsWith("/")) continue;
+      const oldPath = join(target, path);
+      if (!existsSync(oldPath) || existsSync(join(source, path))) continue;
+      if (digestEntry(oldPath) !== digest) throw new Error(`vendor-agents: ${entry.name} existing ${path} changed since it was pinned`);
+      preserved.push({ path, bytes: readFileSync(oldPath) });
+    }
+  }
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
   // Copy through ordinary symlinks as before, but keep a symlink that points to
@@ -178,6 +190,11 @@ export function vendorRepo({ root = ROOT, entry, source, registry = null } = {})
     const dest = join(target, rel);
     mkdirSync(dirname(dest), { recursive: true });
     symlinkSync(link, dest);
+  }
+  for (const { path, bytes } of preserved) {
+    const dest = join(target, path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, bytes);
   }
   const licencePath = join(target, entry.licenseFile);
   if (!existsSync(licencePath)) throw new Error(`vendor-agents: ${entry.name} has no ${entry.licenseFile}`);

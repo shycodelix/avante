@@ -74579,6 +74579,11 @@
         "LICENSE": "b8778b155bfde5a28b023a558753c0fa058a52bb9de35c343c250be1bbcdedab",
         "README.md": "d134cc13b936d351377c52cf70551b3a1ebf50ba146360354c97ef9f919890c2",
         "code-of-conduct.md": "306455665de7f73b71d5536cb74e8d0fffa9798b5b9fd1b54c1850756076d27c",
+        "dist/resolve-uri.mjs": "a363be70b71dbaf1b3e6fd25c35e45e3cd8993104bc4d9551c0568b6fd76963b",
+        "dist/resolve-uri.mjs.map": "051fc70f73c3832db2644699172adb831a50ee125f97c04f198508bfeb182833",
+        "dist/resolve-uri.umd.js": "185ffb426c58c59031f890e262f162d75b82dfb8a96c529e191b28ab49582182",
+        "dist/resolve-uri.umd.js.map": "702e69ee8084da7b2c16ca9859b868aa3c622a0c731b3b9322db093afe8462e8",
+        "dist/types/resolve-uri.d.ts": "36fa2acbe42db6888b14a1202a9922a2532fae87f795ecc294d0884ed84a582b",
         "package-lock.json": "7df7fbabd6701fc9164f842c679090b3376b25935be55429b03c31d9edd4fe3e",
         "package.json": "3fa3e48e58f6b7d236fa98ca363a2cabf7132882fe2b3d8a2839f8dccecb8950",
         "prettier.config.js": "f6c3306f677ccd2549028ff6c1355b7f64daa2284825c67ba39a7f4039c9d3e3",
@@ -74599,8 +74604,8 @@
         "tsconfig.build.json": "62e5668b8f333c34b870c8da4315bd287a29ae6327bdedbb1de0264a9196fc14",
         "tsconfig.json": "f8c7d29df15ae434a01359160e8f8896a3bfa5333a04df10778f395b1a6fcdbc"
       },
-      "count": 28,
-      "bytes": 2438146
+      "count": 33,
+      "bytes": 2485543
     }
   ]
 }
