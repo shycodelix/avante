@@ -2172,12 +2172,30 @@ export function cronFieldMatches(field, value, [min, max]) {
   });
 }
 
-/** True when every field of a cron line can name at least one real value. */
+/* Admission only: aliases are allowed as whole endpoints, not fragments or
+   denominators. Preserve the permissive legacy matcher for saved expressions
+   and fields where the existing alias replacement makes no change. */
+function cronNamedFieldValid(field, min, max) {
+  if (cronFieldText(field, min, max) === field) return true;
+  const limit = min === 0 && max === 6 ? 7 : max;
+  return field.split(",").every((part) => {
+    const match = /^(\*|(?:\d+|[A-Za-z]{3})(?:-(?:\d+|[A-Za-z]{3}))?)(?:\/(\d+))?$/.exec(part);
+    if (!match || (match[2] !== undefined && !/[1-9]/.test(match[2]))) return false;
+    if (match[1] === "*") return true;
+    const [first, last = first] = match[1].split("-");
+    const lo = Number(cronFieldText(first, min, max));
+    const hi = Number(cronFieldText(last, min, max));
+    return min <= lo && lo <= hi && hi <= limit;
+  });
+}
+
+/** True when every field names a real value and recognized named fields are well formed. */
 export function cronValid(expression) {
   const fields = String(expression || "").trim().split(/\s+/);
   if (fields.length !== 5) return false;
   return fields.every((field, index) => {
     const [min, max] = CRON_RANGES[index];
+    if ((index === 3 || index === 4) && !cronNamedFieldValid(field, min, max)) return false;
     for (let value = min; value <= max; value += 1) {
       if (cronFieldMatches(field, value, [min, max])) return true;
     }
