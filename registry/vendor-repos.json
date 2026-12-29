@@ -75805,6 +75805,41 @@
       },
       "count": 18,
       "bytes": 161136
+    },
+    {
+      "name": "etag",
+      "repo": "https://github.com/jshttp/etag",
+      "branch": "master",
+      "commit": "ea49ad3e60e0642954d277f88d9db018038717bc",
+      "folder": "vendor/etag",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a7996721249a136fbcfc1c201bcb5f414f38a701d4a24f28abe65e16cfcce813",
+      "date": "2026-12-29",
+      "note": "Whole MIT jshttp/etag repository at tag v2.0.0 commit ea49ad3e60e0642954d277f88d9db018038717bc in vendor/etag plus 3 published dist files absent from git; upstream prepare build hook recorded, no install hook. Published etag 2.0.0 package files match upstream hashes. Node-only adapter packages/avante-engine-sdk/src/etag.js; test scripts/test-etag.mjs (R-627).",
+      "files": {
+        ".github/workflows/ci.yml": "67cda843f93981e8bc7b19b4d617af16355542a0512b699e29ae790236bb0ed6",
+        ".github/workflows/codeql.yml": "c7f804c8cc3799299492267fa77a075055f0e73175a0b17f4336b2aa34612eb8",
+        ".github/workflows/release.yml": "0617fa2be365b27c3db56e4b41f72fd57e0b37bab8cc5722f4f6d0d65ab763bc",
+        ".github/workflows/scorecard.yml": "cde14140c536167981d5beda24a5a5210ea8d992fe47ce298b2628055271d6e9",
+        ".gitignore": "301e2a0f8330c2dfc2af717fcfb73e0633d56d5a42af4466b669f78e6032471f",
+        "AVANTE-PROVENANCE.md": "59846d4af0fe8a6a0db450ea71e65bc22450a79e7c0255bcd39a5b3dd4fde1dc",
+        "LICENSE": "a7996721249a136fbcfc1c201bcb5f414f38a701d4a24f28abe65e16cfcce813",
+        "README.md": "2d594273adbcfa058a5dec777d834210dfeb317de57d8b1a672dcfa0a327e1d0",
+        "dist/index.d.ts": "a6e226e6d677d8f1181d898e5b923f8ab747666dde583ab55c8fd3cdb3b3b9b2",
+        "dist/index.js": "c7a1c45b97c14377a01ee74072694e901bb0fcb8cfaece4fa70a1d9b324ec9c0",
+        "dist/index.js.map": "60d275625bb544e139201545db6d425f7b9781f61092e5db9a69f9cc75e8f20b",
+        "package-lock.json": "798c110465ae3443df41851f957cafa81d022b624b38e211a1f9bdd553863109",
+        "package.json": "3e9d8ccd4ec4d7ac0ac218898b76876a6b36091bc1856c7c16f1132fe5706f22",
+        "src/index.bench.ts": "33a3c5dc63438b925a810f5ce45de7d957fe598abd7749aa5e78aaf31ac90419",
+        "src/index.spec.ts": "4b4fbc56a78ee45be5b0e43a4ad804628179d10f6b36c83aba8147c40c5f69c9",
+        "src/index.ts": "9a89f4f0fd6c448b29efe2f7fc91a5cf8d506ebe0af59ea302298d6a5629f3bc",
+        "tsconfig.build.json": "638790ab823b79df8b3c557e9dd206d04b9cec0890d78ef53674df5283886584",
+        "tsconfig.json": "2f71a686e6637308983238da64c4b08c3481b7c1ff511bfa306a1392afd79666"
+      },
+      "count": 18,
+      "bytes": 156032
     }
   ]
 }

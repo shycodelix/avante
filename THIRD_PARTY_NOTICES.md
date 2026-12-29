@@ -945,6 +945,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).
 
+### etag 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jshttp/etag/blob/ea49ad3e60e0642954d277f88d9db018038717bc/LICENSE
+- Source: https://github.com/jshttp/etag
+- Copyright: Copyright (c) 2014-2016 Douglas Christopher Wilson
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jshttp/etag 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/etag (R-627); separate Node-only ESM adapter for deterministic ETag generation.
+
 ### fast-json-stable-stringify 2.1.0
 
 - Licence: MIT
