@@ -336,8 +336,17 @@ test("R-491: actual Ava CLI retrieves the original Kanda radio fixture evidence,
 });
 
 test("R-339: playtest receipt is available for Kanda development, not travel or another game", (t) => {
-  const { run } = indexedLessonCli(t);
+  const { lessonsText, run } = indexedLessonCli(t);
   const id = "knowledge/LESSONS.md#k-0041";
+  const entry = knowledgeDocsFromParts({ lessonsText }).find(doc => doc.source === id);
+  assert.equal(entry?.verification, "verified");
+  assert.match(lessonsText, /MarkBai's 15-repo game-development post \(https:\/\/x\.com\/MarkBaii\/status\/2135318061641281725\)/);
+  assert.match(entry.text, /MarkBai's 15-repo game-development post/);
+  assert.match(entry.text, /greybox one playable room or street before adding art or expanding the map/i);
+  assert.match(entry.text, /playable, scripted and render-only proof separately/i);
+  assert.match(entry.text, /no engine migration, paid tool, new MCP authority, model, copied game asset or duplicate installer/i);
+  assert.match(entry.proof, /kanda-archive-browser/);
+  assert.match(entry.proof, /390 touch emulation is not a physical phone/i);
   for (const flags of [["--fresh"], []]) {
     const ask = (query) => JSON.parse(run("ask", query, "--json", ...flags));
     const answer = ask("How should we playtest the Kanda penthouse archive return before expanding the map?");
