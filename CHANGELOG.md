@@ -230,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
 - run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
@@ -1631,6 +1632,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-607 resolve-uri absorb (65086a3)
 - claim R-607 resolve-uri absorb (6f62396)
 - close R-606 and queue three pending absorb rows (f79d2f0)
 - close R-609 by hosanna (38b500d)
@@ -2564,4 +2566,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3321 commits scanned -->
+<!-- 3323 commits scanned -->
