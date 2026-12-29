@@ -1095,6 +1095,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
 
+### ini 7.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/npm/ini/blob/847941ced4fb8465f0ccb383fd8b15c7e5aa09fc/LICENSE
+- Source: https://github.com/npm/ini
+- Copyright: Isaac Z. Schlueter and Contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC npm/ini repository at tag v7.0.0 (R-617); separate adapter for deterministic INI parsing and stringify.
+
 ### inspicado/skills
 
 - Licence: MIT
