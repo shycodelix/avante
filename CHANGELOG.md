@@ -470,6 +470,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fdf4aad)
 - rebuild the avante engine (8a25f24)
 - rebuild the avante engine (4aafa58)
 - rebuild the avante engine (64b0894)
@@ -1625,6 +1626,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-609 by hosanna (38b500d)
 - claim R-609 by hosanna (0db4e42)
 - record R-465 production proof and the map fallback fix (557130d)
 - claim R-465 release proof by claude (595577f)
@@ -2555,4 +2557,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3312 commits scanned -->
+<!-- 3314 commits scanned -->
