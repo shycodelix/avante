@@ -411,13 +411,26 @@ export function updateCutRange(plan, index, { start, end } = {}) {
   }
   const next = clonePlan(plan);
   const target = (kind === "edit-plan-v1" ? next.shots : kind === "clipfarm-project" ? next.clips : next.cuts)[cutIndex - 1];
+  const pairs = [["sourceIn", "sourceOut"], ["inS", "outS"], ["startS", "endS"], ["in", "out"], ["start", "end"]];
+  const own = (key) => Object.prototype.hasOwnProperty.call(target, key);
+  const hasTiming = ([a, b]) => own(a) || own(b);
   let keys = ["sourceIn", "sourceOut"];
   if (kind === "edit-plan-v1") keys = ["startS", "endS"];
   else if (kind === "clipfarm-project") keys = ["start", "end"];
   else {
-    const pairs = [["sourceIn", "sourceOut"], ["inS", "outS"], ["startS", "endS"], ["in", "out"], ["start", "end"]];
-    const found = pairs.find(([a, b]) => Object.prototype.hasOwnProperty.call(target, a) || Object.prototype.hasOwnProperty.call(target, b));
+    const found = pairs.find(hasTiming);
     if (found) keys = found;
+  }
+  // Preserve one coherent existing numeric pair; leave legacy defaults for
+  // partial, conflicting, or malformed timing fields untouched.
+  if (target && typeof target === "object" && !Array.isArray(target)) {
+    const present = pairs.filter(hasTiming);
+    if (present.length === 1) {
+      const [a, b] = present[0];
+      if (own(a) && own(b) && Number.isFinite(target[a]) && Number.isFinite(target[b]) && target[a] >= 0 && target[b] > target[a]) {
+        keys = present[0];
+      }
+    }
   }
   const existing = normalizePlan(plan).cuts[cutIndex - 1];
   if (start !== undefined && start !== null) {

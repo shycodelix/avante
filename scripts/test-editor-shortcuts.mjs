@@ -432,3 +432,182 @@ test("editor view and Desktop OS model show the shortcut hint list and state whe
   assert.match(js, /editor-shortcuts/);
   assert.match(css, /\.ava-editor-shortcuts/);
 });
+
+/* R-630: a sole complete numeric timing pair is already part of the EDL's
+   public JSON shape. Trimming must update that pair, not introduce aliases. */
+const r630Pairs = [
+  ["sourceIn", "sourceOut"],
+  ["inS", "outS"],
+  ["startS", "endS"],
+  ["start", "end"],
+  ["in", "out"],
+];
+const r630Lists = ["shots", "clips", "cuts"];
+const r630Graphs = [
+  ["SDK", await import("../packages/avante-engine-sdk/src/edl.js"), { createClipEditor }],
+  ["embedded", await import("../packages/avante-embedded/src/edl.js"), await import("../packages/avante-embedded/src/editor-shortcuts.js")],
+];
+const r630Patches = [{ start: 13 }, { end: 16.9 }, { start: 13, end: 16.9 }];
+
+function r630Plan(list, timing) {
+  return {
+    ...(list === "shots" ? { schema: "edit-plan-v1" } : list === "clips" ? { schema_version: 1 } : { schema: "edl" }),
+    source: { path: "fixture.mp4", durationS: 60 },
+    media: { duration: 60 },
+    metadata: { author: "fixture", tags: ["keep"] },
+    [list]: [
+      { id: "c1", ...timing, title: "One", settings: { quality: "balanced" }, timelineIn: 0, timelineOut: 6 },
+      { id: "c2", ...timing, title: "Two", settings: { quality: "fast" }, timelineIn: 6, timelineOut: 12 },
+    ],
+  };
+}
+
+function r630Expected(plan, list, [a, b], { start, end }) {
+  const next = JSON.parse(JSON.stringify(plan));
+  if (start !== undefined) next[list][0][a] = start;
+  if (end !== undefined) next[list][0][b] = end;
+  return next;
+}
+
+function r630Cases(run) {
+  const failed = [];
+  let checked = 0;
+  for (const list of r630Lists) {
+    for (const pair of r630Pairs) {
+      const [a, b] = pair;
+      const plan = r630Plan(list, { [a]: 12.4, [b]: 18 });
+      checked += 1;
+      try {
+        run(plan, list, pair);
+      } catch (error) {
+        failed.push({ list, pair: pair.join("/"), message: error.message });
+      }
+    }
+  }
+  assert.equal(checked, 15);
+  assert.equal(failed.length, 0, JSON.stringify(failed.slice(0, 3)));
+}
+
+for (const [name, graph, shortcuts] of r630Graphs) {
+  test("R-630 " + name + ": direct start/end/both trims preserve each complete sole numeric timing pair", () => {
+    r630Cases((plan, list, pair) => {
+      const original = JSON.parse(JSON.stringify(plan));
+      assert.equal(graph.validatePlan(plan, { sourceDuration: 60, timelineDuration: 12 }).ok, true);
+      for (const patch of r630Patches) {
+        const actual = graph.updateCutRange(plan, 1, patch);
+        const expected = r630Expected(original, list, pair, patch);
+        assert.deepEqual(actual, expected);
+        assert.deepEqual(graph.normalizePlan(actual), graph.normalizePlan(expected));
+        const range = graph.normalizePlan(actual).cuts[0];
+        assert.equal(range.sourceIn, patch.start ?? 12.4);
+        assert.equal(range.sourceOut, patch.end ?? 18);
+        assert.equal(graph.validatePlan(actual, { sourceDuration: 60, timelineDuration: 12 }).ok, true);
+        assert.deepEqual(graph.diffPlans(original, actual).lines, ["cut 1: 00:12.4-00:18.0 -> " + range.range]);
+        assert.deepEqual(plan, original);
+      }
+    });
+  });
+
+  test("R-630 " + name + ": real I/O, undo/redo and inert export retain the raw and normalized cut", () => {
+    r630Cases((plan, list, pair) => {
+      const original = JSON.parse(JSON.stringify(plan));
+      const inPlan = r630Expected(original, list, pair, { start: 13 });
+      const bothPlan = r630Expected(original, list, pair, { start: 13, end: 16.9 });
+      const history = graph.createEdlHistory({ initial: plan, sourceDuration: 60, timelineDuration: 12 });
+      const exports = [];
+      const editor = shortcuts.createClipEditor({
+        plan, history, now: () => 0,
+        onExport(payload) { exports.push(payload); return { ok: true, line: "in-memory callback only" }; },
+      });
+      editor.seek(13);
+      const inResult = editor.key(keyEvent("i"));
+      assert.equal(inResult.ok, true);
+      assert.deepEqual(inResult.diffLines, ["cut 1: 00:12.4-00:18.0 -> 00:13.0-00:18.0"]);
+      assert.deepEqual(history.current(), inPlan);
+      editor.seek(16.9);
+      const outResult = editor.key(keyEvent("o"));
+      assert.equal(outResult.ok, true);
+      assert.deepEqual(outResult.diffLines, ["cut 1: 00:13.0-00:18.0 -> 00:13.0-00:16.9"]);
+      assert.deepEqual(history.current(), bothPlan);
+      assert.equal(history.depth().undo, 2);
+      assert.equal(editor.key(keyEvent("o")).ok, false);
+      assert.equal(history.depth().undo, 2);
+      assert.equal(editor.key(keyEvent("e", { metaKey: true })).ok, true);
+      assert.equal(exports.length, 1);
+      assert.deepEqual(exports[0].plan, bothPlan);
+      assert.equal(exports[0].inPoint, 13);
+      assert.equal(exports[0].outPoint, 16.9);
+      assert.equal(exports[0].range, "00:13.0-00:16.9");
+      assert.equal(graph.frameTimeForClip(bothPlan, { clipId: "c1", asset: "fixture.mp4", sourceTime: 13.5, timeAxis: "source" }), 0.5);
+      assert.equal(editor.key(keyEvent("z", { metaKey: true })).ok, true);
+      assert.deepEqual(history.current(), inPlan);
+      assert.equal(editor.key(keyEvent("z", { metaKey: true })).ok, true);
+      assert.deepEqual(history.current(), original);
+      assert.equal(editor.key(keyEvent("z", { metaKey: true, shiftKey: true })).ok, true);
+      assert.deepEqual(history.current(), inPlan);
+      assert.equal(editor.key(keyEvent("z", { metaKey: true, shiftKey: true })).ok, true);
+      assert.deepEqual(history.current(), bothPlan);
+      assert.deepEqual(plan, original);
+    });
+  });
+
+  test("R-630 " + name + ": a no-op preserves the raw plan and its history fingerprint", () => {
+    r630Cases((plan) => {
+      const original = JSON.parse(JSON.stringify(plan));
+      const history = graph.createEdlHistory({ initial: plan });
+      for (const patch of [{}, { start: 12.4 }, { end: 18 }, { start: 12.4, end: 18 }]) {
+        const same = graph.updateCutRange(plan, 1, patch);
+        assert.deepEqual(same, original);
+        assert.deepEqual(graph.diffPlans(original, same).lines, ["no changes"]);
+        assert.equal(history.commit("same", same).changed, false);
+        assert.equal(history.depth().undo, 0);
+        assert.deepEqual(history.current(), original);
+      }
+    });
+  });
+
+  test("R-630 " + name + ": preserve legacy fallback for mixed, partial, malformed, string and absent timing pairs", () => {
+    const cases = [
+      ["mixed complete", { sourceIn: 12.4, sourceOut: 18, startS: 12.4, endS: 18 }, [12.4, 18], ["sourceIn", "sourceOut"]],
+      ["mixed partial", { sourceIn: 12.4, endS: 18 }, [12.4, 18], ["sourceIn", "sourceOut"]],
+      ["partial", { sourceIn: 12.4 }, [12.4, null], ["sourceIn", "sourceOut"]],
+      ["partial alternate", { inS: 12.4 }, [12.4, null], ["inS", "outS"]],
+      ["numeric string", { sourceIn: "12.4", sourceOut: "18" }, [12.4, 18], ["sourceIn", "sourceOut"]],
+      ["numeric string alternate", { inS: "12.4", outS: "18" }, [12.4, 18], ["inS", "outS"]],
+      ["inverted", { sourceIn: 18, sourceOut: 12.4 }, [18, 12.4], ["sourceIn", "sourceOut"]],
+      ["zero duration", { sourceIn: 12.4, sourceOut: 12.4 }, [12.4, 12.4], ["sourceIn", "sourceOut"]],
+      ["negative", { sourceIn: -1, sourceOut: 18 }, [-1, 18], ["sourceIn", "sourceOut"]],
+      ["null", { sourceIn: null, sourceOut: 18 }, [null, 18], ["sourceIn", "sourceOut"]],
+      ["boolean", { sourceIn: true, sourceOut: 18 }, [1, 18], ["sourceIn", "sourceOut"]],
+      ["absent", {}, [null, null], ["sourceIn", "sourceOut"]],
+    ];
+    let checked = 0;
+    for (const list of r630Lists) {
+      for (const [label, timing, span, cutsPair] of cases) {
+        const plan = r630Plan(list, timing);
+        const original = JSON.parse(JSON.stringify(plan));
+        // Explicit legacy fallback names and normalized spans for these fixtures.
+        const [a, b] = list === "shots" ? ["startS", "endS"] : list === "clips" ? ["start", "end"] : cutsPair;
+        for (const patch of r630Patches) {
+          const expected = JSON.parse(JSON.stringify(plan));
+          const cut = expected[list][0];
+          if (patch.start !== undefined) cut[a] = patch.start;
+          else if (!Object.hasOwn(cut, a) && span[0] !== null) cut[a] = span[0];
+          if (patch.end !== undefined) cut[b] = patch.end;
+          else if (!Object.hasOwn(cut, b) && span[1] !== null) cut[b] = span[1];
+          assert.deepEqual(graph.updateCutRange(plan, 1, patch), expected, list + "/" + label);
+          assert.deepEqual(plan, original);
+          checked += 1;
+        }
+      }
+    }
+    assert.equal(checked, 108);
+    const good = r630Plan("shots", { startS: 12.4, endS: 18 });
+    assert.throws(() => graph.updateCutRange(good, 3, { start: 1 }), /out of range/);
+    assert.throws(() => graph.updateCutRange(good, 1, { start: -1 }), /non-negative number/);
+    assert.throws(() => graph.updateCutRange(good, 1, { end: Infinity }), /non-negative number/);
+    assert.throws(() => graph.validatePlan(graph.updateCutRange(good, 1, { end: 12.3 })), /inverted source span/);
+    assert.throws(() => graph.validatePlan(graph.updateCutRange(good, 1, { end: 61 }), { sourceDuration: 60 }), /past source duration/);
+    assert.throws(() => graph.validatePlan(good, { timelineDuration: 11 }), /past timeline duration/);
+  });
+}
