@@ -76103,6 +76103,37 @@
       },
       "count": 13,
       "bytes": 8449
+    },
+    {
+      "name": "uint8array-extras",
+      "repo": "https://github.com/sindresorhus/uint8array-extras",
+      "branch": "main",
+      "commit": "339e05832ab40e45f505980524f053405276702f",
+      "folder": "vendor/uint8array-extras",
+      "version": "1.6.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/uint8array-extras repository at tag v1.6.0 commit 339e05832ab40e45f505980524f053405276702f in vendor/uint8array-extras; newest published version; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/uint8array-extras.js; test scripts/test-uint8array-extras.mjs (R-639).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "43ce57a0f21d1d6ccca476c196963044aaf8858487b69c66c10d7b7217a61cee",
+        ".github/workflows/main.yml": "18a68e5a75d226534e857c6d2a19971faefce3339db30ec1b656cd1f7493476d",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "3681e43b6327ce0b93dada4bd044acc755c9e29d7116e2fe69d1a17b90f4e631",
+        "benchmark.mjs": "3bc017620c73422f9cef8bc046e1fe0fb95aa0cea661c9207305b7fca238f3b2",
+        "index.d.ts": "65e92c29d02a1e3d3921dfeeaee396dea3f49d96ae353c1aab959a0b0a787fa0",
+        "index.js": "1b241cb1c4a96ef7fcedd11687db6bf7fbf1cab5029977bd942e9af5c3345f1b",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "883937367ce5be56870e5bb6b064c55c9ce758af40b7dd884d5a7a3261d93013",
+        "readme.md": "e2bf879e02be0fb6c8e7ba45a7114edf73d183c33333972cd27fa6d842902fbc",
+        "test.js": "ae6c684ac061a56bc0751f76d4ddcd1f6deaba2aad7c189b0ee1d803ff87f8ea"
+      },
+      "count": 14,
+      "bytes": 47315
     }
   ]
 }
