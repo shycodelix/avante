@@ -241,6 +241,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- report fine EDL range edits hidden by rounded labels (R-637) (50747f6)
 - preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
@@ -487,6 +488,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8ed153d)
 - rebuild the avante engine (54a88e8)
 - refresh embedded and changelog after R-622 master merge (02608a0)
 - rebuild the avante engine (d665a0a)
@@ -2675,4 +2677,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3463 commits scanned -->
+<!-- 3465 commits scanned -->
