@@ -76075,6 +76075,36 @@
       "bytes": 5679
     },
     {
+      "name": "strip-indent",
+      "repo": "https://github.com/sindresorhus/strip-indent",
+      "branch": "main",
+      "commit": "102b553f9efaec1c2451cd9ac2385269768f1fed",
+      "folder": "vendor/strip-indent",
+      "version": "4.1.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/strip-indent repository at tag v4.1.1 commit 102b553f9efaec1c2451cd9ac2385269768f1fed in vendor/strip-indent; newest published version; no build hook; published 5 package files are a subset matching upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/strip-indent.js; test scripts/test-strip-indent.mjs (R-636).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "02ae710334cbbf7b75566146dcbf5a286be01d30de9cecb39b2bd731f7c32664",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "c4f5abef3e99b16be57818d47d48d82aff05244b108228894471746a46bbf8f7",
+        "index.d.ts": "26f42a11af5720ecc07d9b1455bd892cfa8d520c9f4a0770f5fd566a22ae8131",
+        "index.js": "5eb53600d7811bc658dca884da503ba7a565806f13ac2d3a19ee88744d60834f",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "8b3544b4f59e43c2e8582a025ccde68e8fcd19fa7e95bb5b42a20f54a3557b5c",
+        "readme.md": "c63f88a44bfbca082f92aae2ffc2a6082264712ddbdc77a28ab3cb03dc34771f",
+        "test.js": "ab76d8e08323b3d07c6cef901e3cb087464ea7f49e244b04e5d549c629927ef6"
+      },
+      "count": 13,
+      "bytes": 8449
+    },
+    {
       "name": "uint8array-extras",
       "repo": "https://github.com/sindresorhus/uint8array-extras",
       "branch": "main",

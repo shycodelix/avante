@@ -1925,6 +1925,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT strip-final-newline repository at version 4.0.0 commit 4e80ba16dc381d4b86f5fb686cf66805d83a9c12 in vendor/strip-final-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written trailing newline strip in ai-cli.js parseStructured (pass 55).
 
+### strip-indent 4.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/strip-indent/blob/102b553f9efaec1c2451cd9ac2385269768f1fed/license
+- Source: https://github.com/sindresorhus/strip-indent
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/strip-indent 4.1.1 repository at tag v4.1.1 with licence under vendor/strip-indent (R-636); separate browser-safe ESM adapter for deterministic leading indentation removal.
+
 ### suno-ai/bark
 
 - Licence: MIT
