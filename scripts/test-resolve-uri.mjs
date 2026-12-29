@@ -4,11 +4,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { readRegistry, verifyRepo } from "./vendor-agents.mjs";
+import { readRegistry, verifyRepo, vendorRepo } from "./vendor-agents.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (...parts) => readFileSync(new URL(parts.join("/"), ROOT), "utf8");
@@ -150,6 +152,45 @@ test("R-607 evaluation: no duplicate production call site exists; native URL is 
   }
   const cli = read("scripts/ava-video.mjs");
   assert.doesNotMatch(cli, /resolve-uri|resolveUri\(/, "CLI stays on its existing path resolution");
+});
+
+test("R-607 vendor fix: re-vendoring preserves pinned published dist files the upstream git tree omits", () => {
+  const root = mkdtempSync(join(tmpdir(), "avante-r607-vendor-"));
+  try {
+    const source = join(root, "clone");
+    const target = join(root, "vendor", "resolve-uri");
+    mkdirSync(join(source, "src"), { recursive: true });
+    mkdirSync(join(target, "src"), { recursive: true });
+    mkdirSync(join(target, "dist"), { recursive: true });
+    const licence = "MIT fixture licence\n";
+    writeFileSync(join(source, "LICENSE"), licence);
+    writeFileSync(join(target, "LICENSE"), licence);
+    writeFileSync(join(source, "src", "resolve-uri.ts"), "source-refresh\n");
+    writeFileSync(join(target, "src", "resolve-uri.ts"), "stale-source\n");
+    const published = {};
+    for (let index = 0; index < 16; index += 1) {
+      const path = `dist/file-${index}.mjs`;
+      const text = `published-${index}\n`;
+      mkdirSync(join(target, "dist"), { recursive: true });
+      writeFileSync(join(target, path), text);
+      published[path] = sha256(text);
+    }
+    const entry = {
+      name: "resolve-uri", repo: "https://github.com/jridgewell/resolve-uri", branch: "main",
+      commit: PIN, licence: "MIT", licenseFile: "LICENSE", licenseSha256: sha256(licence),
+      date: "2026-12-29", folder: "vendor/resolve-uri",
+      files: { ...published, LICENSE: sha256(licence), "src/resolve-uri.ts": sha256("stale-source\n") },
+    };
+    const next = vendorRepo({ root, entry, source });
+    assert.equal(readFileSync(join(target, "src", "resolve-uri.ts"), "utf8"), "source-refresh\n");
+    for (const [path, digest] of Object.entries(published)) {
+      assert.equal(next.files[path], digest, `${path} kept in manifest`);
+      assert.equal(sha256(readFileSync(join(target, path), "utf8")), digest, `${path} kept on disk`);
+    }
+    assert.deepEqual(verifyRepo({ root, entry: next }), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 async function browserProof() {

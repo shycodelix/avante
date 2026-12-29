@@ -67,12 +67,17 @@ existing stable JSON/EDL or URL behavior changed.
 ## Deletions and lines
 
 No production lines were deleted. The adapter adds 14 lines; the vendor tree,
-test and docs add the rest. Nothing could be safely halved because this row
+test and docs add the rest; `scripts/vendor-agents.mjs` adds 17 lines for the
+published-file preservation fix and its test adds one case. Nothing could be safely halved because this row
 adds a separate whole part and the evaluation found no duplicated resolver to
 remove.
 
 ## Scope and exclusions
 
-No bug fix was made, so no fail-before/pass-after bug test is claimed. No paid
-tools, new authority, consumer pin dispatch, Kanda row, protected row or PR was
-touched. No speed target.
+One vendor integration bug fix was made: `vendorRepo` now preserves files
+pinned in the existing manifest when the upstream git tree omits them (the
+`dist/` build here), so automatic re-vendoring keeps the 33-file manifest
+instead of dropping the five published files. `scripts/test-resolve-uri.mjs`
+covers this with a fail-before/pass-after property test over 16 synthetic
+published files. No paid tools, new authority, consumer pin dispatch, Kanda
+row, protected row or PR was touched. No speed target.
