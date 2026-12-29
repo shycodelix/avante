@@ -228,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve lexical JSON index-key order in browser fallback (01b5619)
 - run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
 - preserve courtesy task intent and professional drafts (R-593) (81adc6e)
 - group pinned bots under pinned (R-602) (04ce4bb)
@@ -468,6 +469,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c907f90)
 - rebuild the avante engine (dee72f6)
 - rebuild the avante engine (b9bc306)
 - rebuild the avante engine (a265330)
@@ -2535,4 +2537,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3292 commits scanned -->
+<!-- 3294 commits scanned -->
