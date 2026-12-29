@@ -471,6 +471,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5432c56)
 - rebuild the avante engine (8d317d5)
 - rebuild the avante engine (53a136a)
 - rebuild the avante engine (fdf4aad)
@@ -1629,6 +1630,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
 - close R-606 and queue three pending absorb rows (f79d2f0)
 - close R-609 by hosanna (38b500d)
 - claim R-609 by hosanna (0db4e42)
@@ -2561,4 +2563,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3318 commits scanned -->
+<!-- 3320 commits scanned -->
