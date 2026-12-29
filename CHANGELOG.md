@@ -469,6 +469,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (938d663)
 - rebuild the avante engine (c907f90)
 - rebuild the avante engine (dee72f6)
 - rebuild the avante engine (b9bc306)
@@ -1615,6 +1616,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 nape and lounge regression proof (5b83d63)
 - claim R-605 by hosanna (5d312cd)
 - queue R-605 browser EDL fingerprint parity (#201) (838dc03)
 - close R-604 by hosanna (#200) (baaff5d)
@@ -2537,4 +2539,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3294 commits scanned -->
+<!-- 3296 commits scanned -->
