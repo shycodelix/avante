@@ -228,7 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- reject malformed recognized named schedule fields (R-609) (abfac7e)
+- reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
 - run R602 and R603 regressions and restore R602 ledger proof (R-604) (#199) (e794a2c)
 - preserve courtesy task intent and professional drafts (R-593) (81adc6e)
