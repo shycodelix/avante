@@ -186,6 +186,17 @@ function diffFields(before, after, prefix, lines, changes, actionLabel = "field"
   changes.push({ kind: "field", action: "changed", path: prefix, before: clonePlan(before), after: clonePlan(after), line: lines[lines.length - 1] });
 }
 
+// Preserve the usual tenth-second text. When valid numeric ranges collide
+// at that precision, Number-to-string retains even adjacent finite values.
+function rangeDiffLabels(a, b) {
+  if (a.range !== b.range) return [a.range, b.range];
+  if (a.sourceIn === b.sourceIn && a.sourceOut === b.sourceOut) return null;
+  const valid = (cut) => Number.isFinite(cut.sourceIn) && Number.isFinite(cut.sourceOut) && cut.sourceIn >= 0 && cut.sourceOut > cut.sourceIn;
+  if (!valid(a) || !valid(b)) return null;
+  const exact = (cut) => `${cut.sourceIn}s-${cut.sourceOut}s`;
+  return [exact(a), exact(b)];
+}
+
 function diffCaptions(before, after, lines, changes) {
   if (!before && !after) return;
   if (!before && after) {
@@ -217,9 +228,11 @@ function diffCaptions(before, after, lines, changes) {
       changes.push({ kind: "caption", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
       continue;
     }
-    if (a.range !== b.range) {
-      lines.push(`caption ${n}: ${a.range} -> ${b.range}`);
-      changes.push({ kind: "caption", action: "changed", index: n, field: "range", before: a.range, after: b.range, line: lines[lines.length - 1] });
+    const range = rangeDiffLabels(a, b);
+    if (range) {
+      const [from, to] = range;
+      lines.push(`caption ${n}: ${from} -> ${to}`);
+      changes.push({ kind: "caption", action: "changed", index: n, field: "range", before: from, after: to, line: lines[lines.length - 1] });
     }
     if (a.text !== b.text) {
       lines.push(`caption ${n} text: ${brief(a.text)} -> ${brief(b.text)}`);
@@ -354,9 +367,11 @@ export function diffPlans(beforePlan, afterPlan) {
       changes.push({ kind: "cut", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
       continue;
     }
-    if (a.range !== b.range) {
-      lines.push(`cut ${n}: ${a.range} -> ${b.range}`);
-      changes.push({ kind: "cut", action: "changed", index: n, field: "range", before: a.range, after: b.range, line: lines[lines.length - 1] });
+    const range = rangeDiffLabels(a, b);
+    if (range) {
+      const [from, to] = range;
+      lines.push(`cut ${n}: ${from} -> ${to}`);
+      changes.push({ kind: "cut", action: "changed", index: n, field: "range", before: from, after: to, line: lines[lines.length - 1] });
     }
     if (a.text !== b.text) {
       lines.push(`cut ${n} ${b.textKey}: ${brief(a.text)} -> ${brief(b.text)}`);
