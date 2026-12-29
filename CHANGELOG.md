@@ -478,6 +478,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c762dc6)
+- rebuild the avante engine (73b5edf)
 - rebuild the avante engine (c174e98)
 - rebuild the avante engine (5342e68)
 - rebuild the avante engine (c756c4c)
@@ -1649,6 +1651,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-614 duplicate and queue R-624 through R-626 (4ad029f)
+- claim R-614 pretty-bytes absorb (7dd7c6e)
+- close R-612 mime absorb (1689722)
 - record R-477 apartment proof and outstanding Shy release checks (9388453)
 - refresh R-612 branch with latest master (749a2d8)
 - record R-612 mime absorb (64409b9)
@@ -2464,6 +2469,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh embedded mirror after second master merge (3cca2df)
+- refresh embedded mirror after roadmap merge (8f93164)
 - vendor the four absorbed agent and skill repos at their pinned commits (c183388)
 - include all merged release notes (e4b71b2)
 - add R-602 notes and keep the v0.4.0 heading (abfe2ee)
@@ -2605,4 +2612,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3374 commits scanned -->
+<!-- 3384 commits scanned -->
