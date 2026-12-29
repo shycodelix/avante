@@ -239,7 +239,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve complete cut timing pairs when trimming (R-630) (09b91e8)
+- preserve cut timing field pairs (R-630) (b3e007b)
 - avoid speculative toJSON getter access (dd7b341)
 - require trial-only cohort distribution (3acf819)
 - track resolve-uri published dist files (1f58aa8)
