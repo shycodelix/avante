@@ -1645,6 +1645,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-611 branch with latest master (80e0792)
 - record R-611 ansi-regex absorb (a84ccd5)
 - claim R-611 ansi-regex absorb (7a16817)
 - close R-610 semver absorb (b09e27d)
@@ -2594,4 +2595,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3359 commits scanned -->
+<!-- 3361 commits scanned -->
