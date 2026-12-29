@@ -1349,14 +1349,124 @@ test("R-580 ordinary brief has no calibrated recommendation; SDK/embedded evalua
   assert.deepEqual(sdkDraft, embeddedDraft);
 });
 
-test("R-580 actual CLI evaluates supplied synthetic observations with zero execution or persistent changes", () => {
+// R-613: a matching caller-supplied category is not enough: the supported
+// trial-only token, with affirmative continuous-window evidence, is required.
+const nonTrialModes = ["public", "public-feed", "followers", "everyone", "non-trial", "mixed-distribution", "arbitrary-category", "organic", "TRIAL-ONLY", "trial_only"];
+function withDistribution(experiment, distribution) {
+  const row = (entry) => ({ ...entry, distribution: { ...distribution } });
+  return { ...experiment, observations: experiment.observations.map(row), baseline: experiment.baseline.map(row) };
+}
+function assertInconclusiveTrial(draft, reason) {
+  const ev = draft.experimentEvaluation;
+  assert.equal(ev.decision, "inconclusive");
+  assert.equal(ev.ranked, false);
+  assert.equal(ev.winner, null);
+  assert.equal(ev.recommendation, null);
+  assert.deepEqual(ev.ranking, []);
+  assert.ok(ev.reasons.includes(reason), ev.reasons.join(","));
+  assert.equal(ev.learningLogDraft.status, "draft-only-private");
+  assert.equal(ev.learningLogDraft.private, true);
+  assert.equal(ev.learningLogDraft.winner, null);
+  assert.equal(ev.learningLogDraft.causalClaim, false);
+  assert.equal(ev.learningLogDraft.published || ev.learningLogDraft.reused, false);
+  assert.equal(ev.launched || ev.published || ev.rendered || ev.uploaded || ev.posted || ev.metricsWritten, false);
+  assert.equal(ev.queueEntries, 0);
+  assert.equal(ev.dms, 0);
+  assert.deepEqual(ev.predictions, []);
+  assert.equal(draft.status, "draft");
+  assert.equal(draft.exportPath, null);
+  assert.equal(draft.abHypotheses[0].launched, false);
+  assert.equal(draft.abHypotheses[0].winner, null);
+}
+for (const path of experimentModules) {
+  test(`R-613 ${path}: matched unsupported and noncanonical distribution modes never recommend`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const drafts = nonTrialModes.map((mode) => {
+      const experiment = withDistribution(experimentInput(), { ...experimentDistribution(), mode });
+      const input = briefInput({ experiment });
+      const before = JSON.stringify(input);
+      const draft = buildCreatorBrief(input);
+      assert.equal(JSON.stringify(input), before, mode);
+      const reversed = { ...experiment, observations: [...experiment.observations].reverse(), baseline: [...experiment.baseline].reverse() };
+      assert.deepEqual(buildCreatorBrief(briefInput({ experiment: reversed })), draft, mode);
+      return { mode, draft };
+    });
+    // Compare the entire table to show every failing category, rather than
+    // stopping at the first false recommendation.
+    assert.deepEqual(drafts.map(({ mode, draft }) => [mode, draft.experimentEvaluation.decision]),
+      nonTrialModes.map((mode) => [mode, "inconclusive"]));
+    for (const { draft } of drafts) {
+      assertInconclusiveTrial(draft, "distribution-not-comparable");
+      const ev = draft.experimentEvaluation;
+      assert.deepEqual(ev.reasons, ["distribution-not-comparable"]);
+      assert.equal(ev.baseline.rate, null, "ineligible baseline must not normalize lift");
+      assert.deepEqual(ev.comparison.map((row) => [row.variant, row.numerator, row.impressions, row.plays, row.rate, row.normalizedLift]),
+        [["A", 2400, 20000, 13000, 0.12, null], ["B", 3200, 20000, 8900, 0.16, null]]);
+      assert.deepEqual(ev.baseline.observations.map((row) => [row.observationId, row.numerator, row.impressions, row.rate]),
+        [["base-1", 1000, 10000, 0.1], ["base-2", 1400, 10000, 0.14]]);
+      assert.deepEqual(ev.evidence, {
+        observationIds: ["obs-a", "obs-b"],
+        sourceIds: ["src-a", "src-b", "src-base-1", "src-base-2"].sort(),
+        baselineObservationIds: ["base-1", "base-2"],
+      });
+      assert.deepEqual(ev.learningLogDraft.provenance, ev.evidence);
+      assert.ok(ev.comparison.every((row) => row.status === "invalid"));
+      assert.ok(ev.baseline.observations.every((row) => row.status === "invalid"));
+    }
+  });
+
+  test(`R-613 ${path}: missing, malformed, mismatched or unstable trial evidence remains inconclusive`, async () => {
+    const { buildCreatorBrief } = await import(path);
+    const cases = [
+      ["unknown", { ...experimentDistribution(), mode: "unknown" }, "distribution-not-comparable"],
+      ["blank", { ...experimentDistribution(), mode: "" }, "invalid-distribution"],
+      ["whitespace", { ...experimentDistribution(), mode: " trial-only " }, "invalid-distribution"],
+      ["missing descriptor", undefined, "invalid-distribution"],
+      ["extra field", { ...experimentDistribution(), shareToFeed: false }, "invalid-distribution"],
+      ["transition", { ...experimentDistribution(), changedAtHour: 10 }, "distribution-not-comparable"],
+      ["unstable", { ...experimentDistribution(), stableThroughWindow: false }, "distribution-not-comparable"],
+      ["missing transition", { mode: "trial-only", stableThroughWindow: true }, "distribution-not-comparable"],
+      ["missing stability", { mode: "trial-only", changedAtHour: null }, "distribution-not-comparable"],
+      ["non-trial", { ...experimentDistribution(), mode: "public" }, "distribution-not-comparable"],
+    ];
+    for (const [label, distribution, reason] of cases) {
+      for (const collection of ["observations", "baseline"]) {
+        for (const index of [0, 1]) {
+          const experiment = experimentInput();
+          if (distribution === undefined) delete experiment[collection][index].distribution;
+          else experiment[collection][index].distribution = distribution;
+          const input = briefInput({ experiment });
+          const before = JSON.stringify(input);
+          const draft = buildCreatorBrief(input);
+          assert.equal(draft.experimentEvaluation.decision, "inconclusive", `${label}: ${collection} ${index}`);
+          assertInconclusiveTrial(draft, reason);
+          assert.equal(JSON.stringify(input), before);
+        }
+      }
+    }
+    const experiment = experimentInput();
+    experiment.observations[0].shareToFeed = false;
+    delete experiment.observations[0].distribution;
+    assertInconclusiveTrial(buildCreatorBrief(briefInput({ experiment })), "invalid-distribution");
+  });
+}
+
+test("R-613 SDK and embedded produce identical results for stable trial and matched non-trial cohorts", async () => {
+  const [sdk, embedded] = await Promise.all(experimentModules.map((path) => import(path)));
+  for (const mode of ["trial-only", ...nonTrialModes, "unknown", "", " trial-only "]) {
+    const input = briefInput({ experiment: withDistribution(experimentInput(), { ...experimentDistribution(), mode }) });
+    assert.deepEqual(sdk.buildCreatorBrief(input), embedded.buildCreatorBrief(input), mode);
+  }
+});
+
+test("R-580 actual CLI evaluates supplied synthetic observations with zero execution or persistent changes; R-613 matched non-trial cohort is inconclusive", () => {
   const dir = mkdtempSync(join(tmpdir(), "r580-experiment-"));
   const home = join(dir, "home"), source = join(dir, "own-source.mp4"), briefFile = join(dir, "brief.json");
   const marker = join(dir, "clipfarm-ran");
   const sentinelBin = join(dir, "sentinel-clipfarm");
   mkdirSync(home); mkdirSync(join(home, "work")); mkdirSync(join(home, "out"));
   writeFileSync(source, "original synthetic descriptor bytes; not real media");
-  writeFileSync(sentinelBin, `#!/bin/sh\ntouch ${JSON.stringify(marker)}\nexit 99\n`);
+  writeFileSync(sentinelBin, `#!/bin/sh\ntouch ${JSON.stringify(marker)}\nexit 99\n`, { mode: 0o755 });
   const digest = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
   const sentinels = {
     jobs: join(home, "jobs.json"), metrics: join(home, "metrics.jsonl"),
@@ -1394,6 +1504,14 @@ test("R-580 actual CLI evaluates supplied synthetic observations with zero execu
   assert.equal(noWinner.decision, "inconclusive");
   assert.equal(noWinner.winner, null);
   assert.deepEqual(noWinner.ranking, []);
+  // Check the original sentinel state before and after the matched public case.
+  assert.equal(existsSync(marker), false, "clipfarm sentinel never ran");
+  assert.deepEqual(readdirSync(home).sort(), listing);
+  assert.deepEqual(Object.values(sentinels).map(digest), before.slice(2));
+  const publicCohort = { ...input, experiment: withDistribution(input.experiment, { ...experimentDistribution(), mode: "public" }) };
+  const publicResult = run(publicCohort);
+  assert.equal(publicResult.status, 0, publicResult.stderr);
+  assertInconclusiveTrial(JSON.parse(publicResult.stdout), "distribution-not-comparable");
   assert.equal(existsSync(marker), false, "clipfarm sentinel never ran");
   assert.deepEqual(readdirSync(home).sort(), listing);
   assert.deepEqual(Object.values(sentinels).map(digest), before.slice(2));
