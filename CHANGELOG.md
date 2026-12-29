@@ -230,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve pinned published files on re-vendor (08271c7)
 - track resolve-uri published dist files (1f58aa8)
 - reject malformed recognized named schedule fields (R-609) (ea15f64)
 - preserve stable numeric JSON key order in browser fallback (R-605) (524a838)
@@ -473,6 +474,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d286886)
 - rebuild the avante engine (21fe92d)
 - rebuild the avante engine (5432c56)
 - rebuild the avante engine (8d317d5)
@@ -1633,6 +1635,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-607 and queue three pending absorb rows (f2ff14a)
 - record resolve-uri dist tracking fix (47a9e56)
 - queue R-613 trial-only Clipfarm comparison guard (b7c21f9)
 - record R-607 resolve-uri absorb (65086a3)
@@ -2429,6 +2432,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (c183388)
 - include all merged release notes (e4b71b2)
 - add R-602 notes and keep the v0.4.0 heading (abfe2ee)
 - refresh the ledger digest in the embedded manifest (16fff85)
@@ -2569,4 +2573,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3328 commits scanned -->
+<!-- 3333 commits scanned -->
