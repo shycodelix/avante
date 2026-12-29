@@ -54,14 +54,33 @@ test("every digest matches its file", () => {
 
 test("invariant: every import in the embedded runtime resolves inside the packaged tree", () => {
   const outAbs = resolve(out);
+  function packagedTarget(rel, spec) {
+    const from = join(out, rel);
+    if (spec.startsWith(".")) return resolve(dirname(from), spec);
+    if (!from.startsWith(join(outAbs, "vendor") + sep)) return null;
+    let dir = dirname(from);
+    while (dir.startsWith(`${outAbs}${sep}`)) {
+      const pkgDir = join(dir, "node_modules", spec);
+      const pkgPath = join(pkgDir, "package.json");
+      if (existsSync(pkgPath)) {
+        const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+        let entry = typeof pkg.exports === "string" ? pkg.exports : pkg.exports?.["."] ?? pkg.main ?? "index.js";
+        if (entry && typeof entry === "object") entry = entry.import ?? entry.default ?? entry.require;
+        return entry ? resolve(pkgDir, entry) : null;
+      }
+      if (dir === outAbs) break;
+      dir = dirname(dir);
+    }
+    return null;
+  }
   let checked = 0;
   for (const rel of walk(out)) {
     if (!/\.(?:js|mjs|cjs|ts)$/.test(rel)) continue;
     const text = readFileSync(join(out, rel), "utf8");
     for (const spec of importSpecifiers(text)) {
       if (builtins.has(spec)) continue;
-      assert.ok(spec.startsWith("."), `${rel} imports bare specifier ${spec}`);
-      const target = resolve(dirname(join(out, rel)), spec);
+      const target = packagedTarget(rel, spec);
+      assert.ok(target, `${rel} imports unresolved specifier ${spec}`);
       assert.ok(target.startsWith(`${outAbs}${sep}`), `${rel} import ${spec} escapes the packaged tree`);
       assert.ok(existsSync(target), `${rel} import ${spec} does not resolve inside the packaged tree`);
       checked += 1;
