@@ -1619,7 +1619,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- queue three pending free absorb rows (a01d1a8)
+- queue three pending free absorb rows (#207) (f4570f1)
 - cite vetted Kanda playtest evidence and current browser check (R-339) (#206) (2d8a01d)
 - close R-605 with verified edit fingerprint parity (8eb7d42)
 - record R-477 nape and lounge regression proof (5b83d63)
