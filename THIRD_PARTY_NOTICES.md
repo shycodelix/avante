@@ -1095,6 +1095,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
 
+### ini 7.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/npm/ini/blob/847941ced4fb8465f0ccb383fd8b15c7e5aa09fc/LICENSE
+- Source: https://github.com/npm/ini
+- Copyright: Isaac Z. Schlueter and Contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC npm/ini repository at tag v7.0.0 (R-617); separate adapter for deterministic INI parsing and stringify.
+
 ### inspicado/skills
 
 - Licence: MIT
@@ -1294,6 +1304,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole ISC isaacs/minimatch repository at tag v9.0.9 commit 8a10e473e2e0ff03c2d4de308f257093af2bce21 plus the published v9.0.9 dist build in vendor/minimatch with LICENSE and AVANTE-PROVENANCE.md; nested MIT brace-expansion 2.0.2 and MIT balanced-match 1.0.2 are recorded separately. Separate part; no file enters or mixes with Avante MIT source. Deterministic glob-matching adapter (R-608).
+
+### minipass 7.0.3
+
+- Licence: ISC
+- Licence text: https://github.com/isaacs/minipass/blob/8d95dcac2d3e769bbb8e66d721ce8359a1380d42/LICENSE
+- Source: https://github.com/isaacs/minipass
+- Copyright: npm, Inc., Isaac Z. Schlueter, and Contributors
+- Modified: no
+- Added: 2026-12-29
+- Note: Nested ISC minipass 7.0.3 runtime dependency of ssri: whole repository plus 10 published dist files (R-618).
 
 ### MirrorNetworking/Mirror
 
@@ -1734,6 +1754,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
+### ssri 14.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/npm/ssri/blob/b70a4da34d0ead6cf258b5499298f727e3cbc4b5/LICENSE.md
+- Source: https://github.com/npm/ssri
+- Copyright: npm, Inc.
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole ISC npm/ssri repository at tag v14.0.0 with nested ISC minipass tree and licence under node_modules (R-618); separate adapter for deterministic Subresource Integrity hashes.
 
 ### string-truncate 1.0.0
 
