@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "a59f911877189ecd11d98192fbc6767b7f31a939d4aeb513054ec40b565f8034",
+    "sha256": "4a07ab9a64dec5dad3993b969d2fa53e6278b2d587be910678e35e5e2588fd96",
     "modules": [
       "index",
       "absorb-ledger",
@@ -209,6 +209,7 @@
       "isobject",
       "jobs",
       "jsdiff",
+      "json5",
       "kanda-practice-drive",
       "kdbush",
       "knowledge",
