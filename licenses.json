@@ -3950,6 +3950,36 @@
       "paths": [
         "vendor/is-var-name/"
       ]
+    },
+    {
+      "id": "is-fn",
+      "name": "is-fn 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-fn/blob/b836d524750a1688e1ac26ad02d0534005e87eb4/license",
+      "source": "https://github.com/sindresorhus/is-fn",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-fn (R-712); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-fn/"
+      ]
+    },
+    {
+      "id": "is-generator-fn",
+      "name": "is-generator-fn 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-generator-fn/blob/a0ca3f924419cc804e55fee55d9dcc95744bb8fe/license",
+      "source": "https://github.com/sindresorhus/is-generator-fn",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-generator-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-generator-fn (R-713); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-generator-fn/"
+      ]
     }
   ]
 }

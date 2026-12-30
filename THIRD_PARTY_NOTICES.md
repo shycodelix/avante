@@ -1445,6 +1445,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
 
+### is-fn 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-fn/blob/b836d524750a1688e1ac26ad02d0534005e87eb4/license
+- Source: https://github.com/sindresorhus/is-fn
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/is-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-fn (R-712); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-fullwidth-code-point 3.0.0
 
 - Licence: MIT
@@ -1464,6 +1474,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT grncdr/js-is-function 1.0.2 repository at tag v1.0.2 with licence under vendor/is-function (R-697); separate browser-safe ESM adapter for deterministic function checks in config and report inputs.
+
+### is-generator-fn 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-generator-fn/blob/a0ca3f924419cc804e55fee55d9dcc95744bb8fe/license
+- Source: https://github.com/sindresorhus/is-generator-fn
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/is-generator-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-generator-fn (R-713); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-hexadecimal 1.0.4
 
