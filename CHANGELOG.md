@@ -1832,6 +1832,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- resolve R-661 merge markers beside R-660 closure (3532f84)
 - claim R661 by hosanna (01d9825)
 - close R-660 lowercase-keys absorb (838d59b)
 - queue Telegram answer delivery status fix (R661) (12bdf21)
@@ -2910,4 +2911,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3758 commits scanned -->
+<!-- 3759 commits scanned -->
