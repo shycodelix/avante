@@ -78002,6 +78002,64 @@
       },
       "count": 12,
       "bytes": 83794
+    },
+    {
+      "name": "is-fn",
+      "repo": "https://github.com/sindresorhus/is-fn",
+      "branch": "main",
+      "commit": "b836d524750a1688e1ac26ad02d0534005e87eb4",
+      "folder": "vendor/is-fn",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-fn repository at tag `v3.0.0` commit b836d524750a1688e1ac26ad02d0534005e87eb4 in vendor/is-fn; published 3.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-712).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "9288e54c0d9361ea79e1a014b38790147db956ae62838d40e9d71f85f81c6459",
+        "index.js": "68db54dd0f8620b05163b65a7e764d56ec5255f522082fde1f97b0edb569accb",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "b662e80d1b89c790814ecce8d95ce202e3098fd92f72f2621a212715007bd8d7",
+        "readme.md": "d3926febf3ec944c36cce24f151b64355dfc78827d674645fe02d8a4d7139403",
+        "test.js": "2641e3e41004d626133712698d95c3e40fabfaf37bbf63ba1b9b6887325cbbe4"
+      },
+      "count": 11,
+      "bytes": 4399
+    },
+    {
+      "name": "is-generator-fn",
+      "repo": "https://github.com/sindresorhus/is-generator-fn",
+      "branch": "main",
+      "commit": "a0ca3f924419cc804e55fee55d9dcc95744bb8fe",
+      "folder": "vendor/is-generator-fn",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-generator-fn repository at tag `v3.0.0` commit a0ca3f924419cc804e55fee55d9dcc95744bb8fe in vendor/is-generator-fn; published 3.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-713).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "3defdc315c9a313c26cd54bb5d01cb6111956039b2439e634c73e640efba3016",
+        "index.d.ts": "c9c84081215d2f9732545e49a75355f4cbdfd144d024a202b714f398c9379882",
+        "index.js": "71c38ad972929b8d45929521c2c1938397e648ac8ef95e9886ee7a4203beee31",
+        "index.test-d.ts": "471daa278b8176d6d1f7202d87e9d89ea1349957192afa26b9b9b6fed7e5ee64",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "3421168977a225ff739e6fa5f77c8527e92a4213891f8fbfa87b0d53d9329c90",
+        "readme.md": "5dfd4ad86465da7cd1319da0544e0e1454d751c760676db29fc9e8ea72f0c2e2",
+        "test.js": "3203e9a4733984ac7c290550be107f04319203140041b42ae51d2f8ef22bfb6e"
+      },
+      "count": 13,
+      "bytes": 5126
     }
   ]
 }
