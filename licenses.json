@@ -3650,6 +3650,36 @@
       "paths": [
         "vendor/is-natural-number/"
       ]
+    },
+    {
+      "id": "filename-regex",
+      "name": "filename-regex 2.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/regexhq/filename-regex/blob/821fec482acdb1ce3f23a804ce8a86724d02b4e6/LICENSE",
+      "source": "https://github.com/regexhq/filename-regex",
+      "copyright": "Copyright (c) 2014-2015, 2017, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT regexhq/filename-regex 2.0.1 repository at tag 2.0.1 with licence under vendor/filename-regex (R-692); separate browser-safe ESM adapter for deterministic filename extraction in config and report inputs.",
+      "paths": [
+        "vendor/filename-regex/"
+      ]
+    },
+    {
+      "id": "arr-union",
+      "name": "arr-union 3.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/arr-union/blob/ede857f5d5082467534e372fd3da45ce5e782e93/LICENSE",
+      "source": "https://github.com/jonschlinkert/arr-union",
+      "copyright": "Copyright (c) 2014-2016, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/arr-union 3.1.0 repository at tag 3.1.0 with licence under vendor/arr-union (R-693); separate browser-safe ESM adapter for deterministic strict-equality array union in config and report inputs.",
+      "paths": [
+        "vendor/arr-union/"
+      ]
     }
   ]
 }
