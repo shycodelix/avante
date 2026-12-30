@@ -270,6 +270,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- report unconfirmed Telegram answer send (R661) (589af8c)
 - preserve explicit Telegram rate-limit metadata (R656) (813654d)
 - preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
@@ -523,6 +524,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c2949e1)
 - rebuild the avante engine (da33aad)
 - rebuild the avante engine (7a20a56)
 - refresh embedded and changelog after R-659 merge (1532665)
@@ -2904,4 +2906,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3750 commits scanned -->
+<!-- 3752 commits scanned -->
