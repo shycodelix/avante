@@ -714,3 +714,257 @@ for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-
     assert.equal(surface.settled.at(-1).text, "stopped: synthetic work failed");
   });
 }
+
+// R-655: the ordinary CLI parser numbers calls anew per model response. A
+// repeated raw ID belongs to a new visible occurrence, not an old tool bubble.
+function r655Surface({ held = false, rejectFirst = false } = {}) {
+  const started = r650Deferred();
+  const hold = held ? r650Deferred() : null;
+  const visible = new Map();
+  const calls = [];
+  let clock = 0, nextId = 800, firstTool = true, heldPending = false;
+  return {
+    visible, calls, started, hold,
+    get heldPending() { return heldPending; },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+    transport: {
+      async sendMessage(args) {
+        const id = ++nextId;
+        calls.push({ kind: "send", id, ...args });
+        if (firstTool && args.text.startsWith("reading ")) {
+          firstTool = false;
+          if (rejectFirst) throw Error("synthetic initial send rejection");
+          if (hold) {
+            heldPending = true;
+            started.release();
+            await hold.promise;
+            heldPending = false;
+          }
+        }
+        visible.set(id, args.text);
+        return { message_id: id };
+      },
+      async editMessageText(args) {
+        assert.ok(visible.has(args.messageId), "edit only an acknowledged synthetic message");
+        calls.push({ kind: "edit", id: args.messageId, ...args });
+        visible.set(args.messageId, args.text);
+        return { ok: true };
+      },
+      async pinChatMessage(args) { calls.push({ kind: "pin", ...args }); },
+      async unpinChatMessage(args) { calls.push({ kind: "unpin", ...args }); },
+    },
+  };
+}
+
+async function r655Fixture(handle, parse, {
+  rounds = 2, width = 1, parserMode = "json", failure = "ok",
+  timing = "fast", unique = false, explicitIds = null, rejectFirst = false,
+  stop = "answer",
+} = {}) {
+  const surface = r655Surface({ held: timing === "held", rejectFirst });
+  const expected = [], executed = [], events = [];
+  const answer = "All synthetic entries reviewed.";
+  let completions = 0, progressedWhileHeld = false;
+  if (explicitIds) rounds = explicitIds.length;
+  const cap = stop === "cap" ? rounds : rounds + 1;
+  const result = await handle({
+    message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: cap,
+    now: surface.now, sleep: surface.sleep,
+    complete: async () => {
+      const iteration = ++completions;
+      if (iteration > rounds) return stop === "error"
+        ? { ok: false, status: 400, error: "synthetic model failure" }
+        : { ok: true, text: answer };
+      const batch = Array.from({ length: explicitIds?.[iteration - 1].length ?? width },
+        (_, i) => ({ path: `sample-${iteration}-${i + 1}.txt` }));
+      const source = parserMode === "json"
+        ? JSON.stringify({ tool: "read_file", args: batch[0] })
+        : batch.map((args) => '<tool name="read_file">' + JSON.stringify(args) + '</tool>').join("\n");
+      const parsed = parse(source);
+      assert.deepEqual(parsed.toolCalls.map((call) => call.id), batch.map((_, i) => `call-${i + 1}`),
+        "actual parser still restarts raw IDs each response");
+      const toolCalls = parsed.toolCalls.map((call, i) => ({
+        ...call,
+        id: explicitIds?.[iteration - 1][i] ?? (unique ? `unique-${iteration}-${i + 1}` : call.id),
+      }));
+      expected.push(...toolCalls.map((call) => ({ id: call.id, path: call.args.path, iteration })));
+      return { ok: true, ...parsed, toolCalls };
+    },
+    tools: {
+      // No filesystem access: only return a synthetic receipt from the given string.
+      read_file: async ({ path }, { id, iteration }) => {
+        executed.push({ id, path, iteration });
+        if (surface.hold && executed.length === 1) await surface.started.promise;
+        if (failure === "throw") throw Error("synthetic read unavailable");
+        return { ok: failure === "ok", output: `contents of ${path}` };
+      },
+    },
+    onEvent(event) {
+      events.push(event);
+      if (surface.hold && (event.type === "answer" || event.type === "stop")) {
+        if (surface.heldPending) progressedWhileHeld = true;
+        surface.hold.release();
+      }
+    },
+  });
+  assert.equal(result.ok, stop === "answer");
+  assert.equal(completions, cap);
+  assert.equal(result.result.iterations, cap);
+  assert.deepEqual(executed, expected, "unchanged actual tool IDs, order, context and input");
+  assert.deepEqual(events.filter((entry) => entry.type === "tool_start").map((entry) => [entry.id, entry.args.path]),
+    expected.map((entry) => [entry.id, entry.path]), "external observer raw starts unchanged");
+  assert.deepEqual(events.filter((entry) => entry.type === "tool_end").map((entry) => [entry.id, entry.ok]),
+    expected.map((entry) => [entry.id, failure === "ok"]), "external raw completions unchanged");
+  if (surface.hold) assert.equal(progressedWhileHeld, true, "work advances while the first UI send is held");
+  assert.equal(surface.calls.filter((entry) => entry.kind === "pin").length, 1);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+  assert.equal(surface.calls.find((entry) => entry.kind === "unpin").messageId, R650_MESSAGE.message_id);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "send" && entry.text.startsWith("Working")).length, 1);
+  assert.equal(surface.visible.get(result.statusMessageId), result.summary);
+  if (stop === "answer") {
+    assert.equal(result.result.answer, answer);
+    assert.equal(surface.visible.get(result.answerMessageId), answer);
+  } else assert.equal(result.answerMessageId, null);
+
+  const records = result.messages.filter((entry) => entry.key?.startsWith("tool:"));
+  const sends = records.filter((entry) => entry.kind === "send");
+  const edits = records.filter((entry) => entry.kind === "edit");
+  const keys = new Set(records.map((entry) => entry.key));
+  const ids = new Set(records.map((entry) => entry.messageId));
+  const terminal = expected.map(({ path }) => `reading a file\n${failure === "ok" ? "" : "failed: "}${failure === "throw" ? "tool could not complete" : `contents of ${path}`}`);
+  let at = 0;
+  const paired = expected.map(({ id, path }, index) => {
+    if (index === 0 && rejectFirst) {
+      const completion = records[at++];
+      return completion?.kind === "send" && completion.text === terminal[index] &&
+        completion.silent === true && surface.visible.get(completion.messageId) === completion.text &&
+        completion.key === `tool:${id}`;
+    }
+    const start = records[at++], end = records[at++];
+    return start?.kind === "send" && end?.kind === "edit" && start.key === end.key &&
+      start.messageId === end.messageId && start.text === `reading ${path}` &&
+      end.text === terminal[index] && start.silent === true && end.silent === true &&
+      surface.visible.get(end.messageId) === end.text &&
+      (!unique && rounds !== 1 || start.key === `tool:${id}`);
+  }).every(Boolean);
+  const visible = [...ids].map((id) => surface.visible.get(id));
+  const ordered = records.every((row) => {
+    const wireIndex = surface.calls.findIndex((entry) => entry.kind === row.kind && entry.id === row.messageId && entry.text === row.text);
+    return wireIndex >= 0 && wireIndex < surface.calls.findIndex((entry) => entry.kind === "unpin");
+  });
+  const n = expected.length;
+  return {
+    expected: n, sends: sends.length, edits: edits.length, visible: ids.size, keys: [...keys],
+    good: paired && ordered && at === records.length && keys.size === n && ids.size === n &&
+      sends.length === n && edits.length === n - Number(rejectFirst) &&
+      JSON.stringify(visible) === JSON.stringify(terminal),
+  };
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const { handleTelegramMessage: handle } = await import(`../packages/${root}/src/telegram-bot.js`);
+  const { parseModelToolCalls: parse } = await import(`../packages/${root}/src/ava-agent.js`);
+  const shapes = [["json", 1], ["xml", 1], ["xml", 2], ["xml", 3]];
+  const failures = ["ok", "flag", "throw"];
+
+  for (const timing of ["fast", "held"]) {
+    test(`R-655 ${label}: ${timing} repeated parser IDs preserve every tool occurrence`, { timeout: 5000 }, async () => {
+      const rows = [];
+      for (const rounds of [2, 3, 4]) for (const [parserMode, width] of shapes) for (const failure of failures) {
+        rows.push(await r655Fixture(handle, parse, { rounds, parserMode, width, failure, timing }));
+      }
+      assert.equal(rows.length, 36);
+      assert.equal(rows.reduce((n, row) => n + row.expected, 0), 189);
+      const actual = rows.map(({ expected, sends, edits, visible, good }) => ({ expected, sends, edits, visible, good }));
+      assert.equal(rows.filter((row) => row.good).length, rows.length, JSON.stringify(actual));
+      for (const key of ["sends", "edits", "visible"]) assert.equal(rows.reduce((n, row) => n + row[key], 0), 189);
+    });
+  }
+
+  test(`R-655 ${label}: unique and single-response parser IDs retain existing raw message keys`, { timeout: 5000 }, async () => {
+    const rows = [];
+    for (const rounds of [1, 2, 3, 4]) for (const [parserMode, width] of shapes) for (const failure of failures) {
+      for (const timing of ["fast", "held"]) for (const unique of (rounds === 1 ? [false, true] : [true])) {
+        rows.push(await r655Fixture(handle, parse, { rounds, parserMode, width, failure, timing, unique }));
+      }
+    }
+    assert.equal(rows.length, 120);
+    assert.ok(rows.every((row) => row.good), JSON.stringify(rows.filter((row) => !row.good)));
+    for (const key of ["expected", "sends", "edits", "visible"]) assert.equal(rows.reduce((n, row) => n + row[key], 0), 462);
+  });
+
+  test(`R-655 ${label}: repeated IDs and suffix-looking explicit IDs never share a display key`, async () => {
+    const cohorts = [
+      [["call-1", "call-1#1", "call-2"], ["call-1", "call-2", "call-1#2"], ["call-1#1", "call-1", "call-2"]],
+      [["call-1", "call-2", "call-3"], ["call-1", "call-1#1", "call-2"], ["call-1#2", "call-1", "call-1#1"]],
+    ];
+    const rows = [];
+    for (const explicitIds of cohorts) rows.push(await r655Fixture(handle, parse, { explicitIds, parserMode: "xml" }));
+    assert.equal(rows.length, 2);
+    assert.ok(rows.every((row) => row.good), JSON.stringify(rows));
+    for (const key of ["expected", "sends", "edits", "visible"]) assert.equal(rows.reduce((n, row) => n + row[key], 0), 18);
+    for (let i = 0; i < rows.length; i++) assert.deepEqual(rows[i].keys.slice(0, 3), cohorts[i][0].map((id) => `tool:${id}`));
+  });
+
+  test(`R-655 ${label}: rejection fallback and repeated IDs keep earlier and later receipts distinct`, async () => {
+    const row = await r655Fixture(handle, parse, { rounds: 3, rejectFirst: true });
+    assert.equal(row.good, true, JSON.stringify(row));
+    assert.deepEqual([row.sends, row.edits, row.visible], [3, 2, 3]);
+  });
+
+  test(`R-655 ${label}: repeated IDs drain at terminal error or cap and reset for another turn`, async () => {
+    const rows = [];
+    for (const stop of ["error", "cap", "answer", "answer"]) rows.push(await r655Fixture(handle, parse, { rounds: 2, stop }));
+    assert.ok(rows.every((row) => row.good), JSON.stringify(rows));
+    assert.ok(rows.every((row) => row.keys[0] === "tool:call-1"), "separate turns retain first raw key");
+    for (const key of ["expected", "sends", "edits", "visible"]) assert.equal(rows.reduce((n, row) => n + row[key], 0), 8);
+  });
+
+  test(`R-655 ${label}: throwing external observers skip only that event and never cross-pair later tools`, async () => {
+    for (const unique of [true, false]) {
+      const surface = r655Surface();
+      let completions = 0, starts = 0, ends = 0;
+      const executed = [];
+      const result = await handle({
+        message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: 3,
+        now: surface.now, sleep: surface.sleep,
+        complete: async () => {
+          const iteration = ++completions;
+          if (iteration > 2) return { ok: true, text: R650_ANSWER };
+          const parsed = parse(JSON.stringify({ tool: "read_file", args: { path: `sample-${iteration}.txt` } }));
+          if (unique) parsed.toolCalls[0].id = `explicit-${iteration}`;
+          return { ok: true, ...parsed };
+        },
+        tools: {
+          read_file: async ({ path }, { id, iteration }) => {
+            executed.push({ path, id, iteration });
+            return `contents of ${path}`;
+          },
+        },
+        onEvent(event) {
+          if (event.type === "tool_start" && ++starts === 2) throw Error("synthetic observer start failure");
+          if (event.type === "tool_end" && ++ends === 1) throw Error("synthetic observer end failure");
+        },
+      });
+      assert.equal(result.ok, true);
+      assert.equal(completions, 3);
+      assert.deepEqual(executed, [1, 2].map((iteration) => ({
+        path: `sample-${iteration}.txt`, id: unique ? `explicit-${iteration}` : "call-1", iteration,
+      })));
+      assert.deepEqual([starts, ends], [2, 2]);
+      const records = result.messages.filter((entry) => entry.key?.startsWith("tool:"));
+      assert.deepEqual(records.map(({ kind, text }) => [kind, text]), [
+        ["send", "reading sample-1.txt"], ["send", "reading a file\ncontents of sample-2.txt"],
+      ], "only the failed observer callback is skipped, later completion gets its own fallback");
+      assert.equal(records[0].key, unique ? "tool:explicit-1" : "tool:call-1");
+      if (unique) assert.equal(records[1].key, "tool:explicit-2");
+      assert.notEqual(records[0].key, records[1].key);
+      assert.notEqual(records[0].messageId, records[1].messageId);
+      assert.ok(records.every((entry) => entry.silent && surface.visible.get(entry.messageId) === entry.text));
+      assert.equal(surface.visible.get(result.answerMessageId), R650_ANSWER);
+      assert.equal(surface.visible.get(result.statusMessageId), result.summary);
+      assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+    }
+  });
+}
