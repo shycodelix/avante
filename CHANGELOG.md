@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT js-string-escape 1.0.1 with adapter and property test (R-676) (21f2cc1)
 - add whole MIT is-primitive 3.0.1 with adapter and property test (R-673) (c2057f0)
 - add whole MIT is-extglob 2.1.1 with adapter and property test (R-672) (8758caf)
 - add whole MIT is-retry-allowed 3.0.0 with adapter and property test (R-671) (59db6a5)
@@ -541,6 +542,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-676 closure (b899280)
+- rebuild the avante engine (0bc92b9)
 - refresh embedded and changelog for R-676..R-679 proposals (e9d6a54)
 - rebuild the avante engine (43b629c)
 - refresh embedded and changelog for R-673 closure (b0ffabd)
@@ -1913,6 +1916,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-676 js-string-escape absorb with measurements (a4c1120)
+- claim R-676 js-string-escape absorb (07b34cb)
 - propose R-676 to R-679 permissive zero-dep absorbs (2aaa2de)
 - close R-673 is-primitive absorb with measurements (b85d141)
 - claim R-673 is-primitive absorb (f110079)
@@ -3027,4 +3032,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3903 commits scanned -->
+<!-- 3908 commits scanned -->
