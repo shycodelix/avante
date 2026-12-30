@@ -77892,6 +77892,60 @@
       },
       "count": 10,
       "bytes": 3738
+    },
+    {
+      "name": "is-base64",
+      "repo": "https://github.com/miguelmota/is-base64",
+      "branch": "master",
+      "commit": "d50ec27f0eb22b74c7c04c3374713d88b75d778a",
+      "folder": "vendor/is-base64",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "defeef50f92084933084afb33482f105809ed9f282c89bdd0e28022679e2b11d",
+      "date": "2026-12-30",
+      "note": "Whole MIT miguelmota/is-base64 repository at no release tag; pinned master commit commit d50ec27f0eb22b74c7c04c3374713d88b75d778a in vendor/is-base64; published 1.1.0, zero runtime dependencies, pure UMD main with no Node API; the separate CLI entry is not imported by the adapter, no install/prepare/prepublish hook (R-708).",
+      "files": {
+        ".editorconfig": "f38fcf37cbe74c88457fdfe9ef79f5474a2a689fea325e4a79c00cfefafd9e3f",
+        ".gitattributes": "3e9a3df1d86abd1baa13b36af1cd9df1bf7ae520d370e5263201d1a4d5299f09",
+        ".gitignore": "e28c3759fbe58c1bbe43dfad2643e92a8bf419ef3d3a37159c54f0401cfa172e",
+        ".jscsrc": "8719d8a523f1229a23f93935d4973f278130abede78d8e167d612af7e00ef082",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "20858a7bcc4ab2b0b72a46f4cfb15a4969ec4333038d57d0740dda3523fc03c1",
+        "CHANGELOG.md": "fd7e809b5467998486f2fa325ffc5a69f8aa6643a439c965fb942681c6dc7d0b",
+        "LICENSE.md": "defeef50f92084933084afb33482f105809ed9f282c89bdd0e28022679e2b11d",
+        "README.md": "58599b74fc22887ab596fd941476e47fd4995d4c44efed0abbd672f7a0fa2ab0",
+        "bin/is-base64": "b76f6d612f3c82f56bc302ca60bf2bd3182ffa6fe7ad79add062d78d82beea54",
+        "example/example.js": "bd4dbb55581260040e11babae67b9d217872ba33a2f3587f7ec64042c7b266cd",
+        "is-base64.js": "d3492719893a35e8e6352007102e5fe83546b031b0af6acf724568f96793af03",
+        "package.json": "98a8f01168c2aeca593784f6967ea27a3efd1e0e23bf924d36561ed4ccdb0498",
+        "test/is-base64.js": "c5e76ba05e0f6257ab2674cfcd0a62c8c4f99fbd912a7a9f8189605bcc0ca099"
+      },
+      "count": 14,
+      "bytes": 12849
+    },
+    {
+      "name": "is-domain-name",
+      "repo": "https://github.com/emilbayes/is-domain-name",
+      "branch": "master",
+      "commit": "dfc2cdb11e6cea752dec06745a0af7851a5bffae",
+      "folder": "vendor/is-domain-name",
+      "version": "1.0.1",
+      "licence": "ISC",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "7fe7c7caf20567222be41181726760fa469d0442c3c3de3b8f6c61cbec48a114",
+      "date": "2026-12-30",
+      "note": "Whole ISC emilbayes/is-domain-name repository at tag `v1.0.1` commit dfc2cdb11e6cea752dec06745a0af7851a5bffae in vendor/is-domain-name; published 1.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-709).",
+      "files": {
+        "AVANTE-PROVENANCE.md": "e015b39cf045a2db98440ede33a187f6d3c5b9d6c5d53c76a6f9fcf498c30147",
+        "LICENSE.md": "7fe7c7caf20567222be41181726760fa469d0442c3c3de3b8f6c61cbec48a114",
+        "README.md": "a2364c3041a4a0378c0eee61b8baf8686bd08d9591780fd51e42b81dca53781d",
+        "index.js": "216d855bdbb85ac2fdc05942d790c45178962adb25cced4774c9e96efc06fc46",
+        "package.json": "3c4e1f8086f820df4b58bfca4c69ea73885dee5b49c45497a2d2edc3c9bbcb37",
+        "test.js": "e53750e92a309f97eb3882e9803ec7c9b568ea47b4be8490db40fbbe050272a9"
+      },
+      "count": 6,
+      "bytes": 8570
     }
   ]
 }

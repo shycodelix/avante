@@ -3890,6 +3890,36 @@
       "paths": [
         "vendor/is-positive/"
       ]
+    },
+    {
+      "id": "is-base64",
+      "name": "is-base64 1.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/miguelmota/is-base64/blob/d50ec27f0eb22b74c7c04c3374713d88b75d778a/LICENSE.md",
+      "source": "https://github.com/miguelmota/is-base64",
+      "copyright": "Copyright (C) 2015 Miguel Mota",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT miguelmota/is-base64 1.1.0 repository at no release tag; pinned master commit with licence under vendor/is-base64 (R-708); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-base64/"
+      ]
+    },
+    {
+      "id": "is-domain-name",
+      "name": "is-domain-name 1.0.1",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/emilbayes/is-domain-name/blob/dfc2cdb11e6cea752dec06745a0af7851a5bffae/LICENSE.md",
+      "source": "https://github.com/emilbayes/is-domain-name",
+      "copyright": "Copyright (c) 2016, Emil Bay <github@tixz.dk>",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole ISC emilbayes/is-domain-name 1.0.1 repository at tag `v1.0.1` with licence under vendor/is-domain-name (R-709); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-domain-name/"
+      ]
     }
   ]
 }
