@@ -50,7 +50,14 @@ export function createTelegramBotTransport({
     let body = null;
     try { body = await response.json(); } catch { body = null; }
     if (!response.ok || body?.ok === false) {
-      throw new Error(`telegram ${method} failed: ${body?.description || `HTTP ${response.status}`}`);
+      const error = new Error(`telegram ${method} failed: ${body?.description || `HTTP ${response.status}`}`);
+      // Report a definite flood refusal to the caller; never retry or wait here.
+      if (response.ok === false && response.status === 429) {
+        error.status = 429;
+        const seconds = body?.ok === false ? body?.parameters?.retry_after : undefined;
+        if (Number.isSafeInteger(seconds) && seconds >= 0) error.retryAfterSeconds = seconds;
+      }
+      throw error;
     }
     return body?.result ?? body;
   };

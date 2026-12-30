@@ -268,6 +268,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- retain definite Telegram HTTP429 metadata (R656) (015221b)
 - preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
 - preserve Telegram UI callback order (R650) (2d560db)
@@ -520,6 +521,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9293576)
 - rebuild the avante engine (bd703c2)
 - refresh embedded and changelog after R-657 merge (6e9cea6)
 - rebuild the avante engine (14f8090)
@@ -2884,4 +2886,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3725 commits scanned -->
+<!-- 3727 commits scanned -->

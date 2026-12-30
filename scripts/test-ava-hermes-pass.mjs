@@ -968,3 +968,122 @@ for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-
     }
   });
 }
+
+// R-656: definite HTTP429 is a failed response, not an instruction to retry.
+// Preserve its numeric wait metadata only for the direct transport caller.
+const R656_METHODS = [
+  ["sendMessage", { chatId: 8, text: "sample note", silent: true, replyTo: 9, keyboard: { inline_keyboard: [] } },
+    { chat_id: 8, text: "sample note", disable_notification: true, reply_to_message_id: 9, reply_markup: { inline_keyboard: [] } }],
+  ["editMessageText", { chatId: 8, messageId: 10, text: "sample edit", silent: true },
+    { chat_id: 8, message_id: 10, text: "sample edit", disable_notification: true }],
+  ["pinChatMessage", { chatId: 8, messageId: 10 }, { chat_id: 8, message_id: 10, disable_notification: true }],
+  ["unpinChatMessage", { chatId: 8, messageId: 10 }, { chat_id: 8, message_id: 10 }],
+  ["answerCallbackQuery", { callbackQueryId: "sample", text: "sample response", showAlert: true },
+    { callback_query_id: "sample", text: "sample response", show_alert: true }],
+  ["getUpdates", { offset: 3, timeout: 0 }, { offset: 3, timeout: 0 }],
+];
+
+async function r656Request(create, variant, [method, args, payload]) {
+  const token = "synthetic-transport-token";
+  let attempts = 0, jsonReads = 0;
+  const observed = [];
+  const transport = create({
+    token, base: "https://example.test", timeoutMs: 30000,
+    fetchImpl: async (url, init) => {
+      attempts++;
+      observed.push({ url, method: init.method, headers: init.headers, payload: JSON.parse(init.body), signal: init.signal });
+      if (variant.throws) throw variant.throws;
+      return {
+        ok: variant.http >= 200 && variant.http < 300, status: variant.http,
+        json: async () => {
+          jsonReads++;
+          if (variant.bodyReject) throw Error("synthetic unreadable JSON");
+          return variant.body;
+        },
+      };
+    },
+  });
+  let caught, value;
+  try { value = await transport[method](args); } catch (error) { caught = error; }
+  assert.equal(attempts, 1, "one inert fetch, never a retry or resend");
+  assert.equal(jsonReads, variant.throws ? 0 : 1);
+  const [request] = observed;
+  assert.equal(request.url, `https://example.test/bot${token}/${method}`);
+  assert.equal(request.method, "POST");
+  assert.equal(request.headers["content-type"], "application/json");
+  assert.deepEqual(request.payload, payload);
+  assert.ok(request.signal instanceof AbortSignal);
+  assert.equal(request.signal.aborted, false);
+  if (variant.returned || variant.returnBody) {
+    assert.equal(caught, undefined);
+    assert.equal(value, variant.returnBody ? variant.body : variant.returned);
+    return { good: true, method, label: variant.label };
+  }
+  assert.ok(caught instanceof Error);
+  assert.equal(caught.name, "Error");
+  const message = variant.transportMessage
+    ? `telegram ${method} request failed: ${variant.transportMessage}`
+    : `telegram ${method} failed: ${variant.body?.description || `HTTP ${variant.http}`}`;
+  assert.equal(caught.message, message);
+  assert.equal(caught.message.includes(token), false);
+  const expectedKeys = [];
+  if (variant.wantStatus !== undefined) expectedKeys.push("status");
+  if (variant.wantDelay !== undefined) expectedKeys.push("retryAfterSeconds");
+  return {
+    method, label: variant.label, status: caught.status ?? null, seconds: caught.retryAfterSeconds ?? null,
+    good: caught.status === variant.wantStatus && caught.retryAfterSeconds === variant.wantDelay &&
+      JSON.stringify(Object.keys(caught).sort()) === JSON.stringify(expectedKeys.sort()),
+  };
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const { createTelegramBotTransport: create } = await import(`../packages/${root}/src/telegram-bot.js`);
+  test(`R-656 ${label}: definite HTTP429 retains exact safe integer seconds without replay`, async () => {
+    const cases = [];
+    for (const delay of [0, 1, 17, 60, 3600, 86400, Number.MAX_SAFE_INTEGER]) {
+      const variant = {
+        label: `valid ${delay}`, http: 429, body: { ok: false, error_code: 429, description: "Sample flood refusal", parameters: { retry_after: delay } },
+        wantStatus: 429, wantDelay: delay,
+      };
+      for (const method of R656_METHODS) cases.push(await r656Request(create, variant, method));
+    }
+    assert.equal(cases.length, 42);
+    assert.equal(cases.filter((row) => row.good).length, cases.length, JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-656 ${label}: definite HTTP429 with absent, invalid or unconfirmed wait retains status only`, async () => {
+    const packets = [undefined, null, "17", 1.5, -1, Number.MAX_SAFE_INTEGER + 1, true, {}, [], NaN, Infinity].map((delay, index) => ({
+      label: `invalid ${index}`, http: 429, body: { ok: false, error_code: 429, description: "Sample flood refusal", parameters: delay === undefined ? {} : { retry_after: delay } }, wantStatus: 429,
+    })); // NaN and Infinity are injected non-JSON controls; normal JSON cannot express them.
+    packets.push(
+      { label: "no parameters", http: 429, body: { ok: false, error_code: 429, description: "Sample flood refusal" }, wantStatus: 429 },
+      { label: "conflicting success body", http: 429, body: { ok: true, description: "Sample unexpected response", parameters: { retry_after: 17 } }, wantStatus: 429 },
+      { label: "no explicit failure flag", http: 429, body: { description: "Sample unexpected response", parameters: { retry_after: 17 } }, wantStatus: 429 },
+      { label: "unreadable body", http: 429, bodyReject: true, wantStatus: 429 },
+    );
+    const cases = [];
+    for (const variant of packets) for (const method of R656_METHODS) cases.push(await r656Request(create, variant, method));
+    assert.equal(cases.length, 90);
+    assert.equal(cases.filter((row) => row.good).length, cases.length, JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-656 ${label}: success, non429 and ambiguous transport errors retain old result/error contract`, async () => {
+    const success = { message_id: 77 };
+    const controls = [
+      { label: "success", http: 200, body: { ok: true, result: success }, returned: success },
+      { label: "successful body identity", http: 200, body: { ok: true, value: "sample" }, returnBody: true },
+      ...[400, 401, 403, 500, 503].map((http) => ({
+        label: `non429 ${http}`, http, body: { ok: false, error_code: http, description: "Sample ordinary failure", parameters: { retry_after: 17 } },
+      })),
+      { label: "body-only429", http: 200, body: { ok: false, error_code: 429, description: "Sample flood refusal", parameters: { retry_after: 17 } } },
+      { label: "body-only429 without wait", http: 200, body: { ok: false, error_code: 429, description: "Sample flood refusal" } },
+      { label: "network failure", throws: Object.assign(new Error("synthetic connection failure"), { status: 429, retryAfterSeconds: 17 }), transportMessage: "network error" },
+      { label: "abort", throws: Object.assign(new Error("synthetic interrupted fetch"), { name: "AbortError", status: 429, retryAfterSeconds: 17 }), transportMessage: "timeout" },
+      { label: "unreadable ordinary body", http: 503, bodyReject: true },
+    ];
+    const cases = [];
+    for (const variant of controls) for (const method of R656_METHODS) cases.push(await r656Request(create, variant, method));
+    assert.equal(cases.length, 72);
+    assert.ok(cases.every((row) => row.good), JSON.stringify(cases.filter((row) => !row.good)));
+  });
+}
