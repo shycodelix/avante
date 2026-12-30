@@ -113,12 +113,12 @@ test("R-677 upstream pin: MIT licence, zero deps/peers/optional, no install or p
 
 test("R-677 adapter: fixed POSIX bracket, plain class, mismatched delimiter and non-string cases", () => {
   for (const pattern of [
-    "[:alpha:]", "[.ch.]", "[=a=]", "x[[:digit:]]y", "[:alpha:]", "[::]", "[=a=][.b.]",
+    "[:alpha:]", "[.ch.]", "[=a=]", "x[[:digit:]]y", "[:alpha:]", "[::]", "[..]", "[==]", "[=a=][.b.]",
   ]) {
     assert.equal(isPosixBracket(pattern), true, pattern);
   }
   for (const pattern of [
-    "", "[]", "[a-z]", "[.=:]", "[[:]", "a[b]", "[.a=]", "[=a.]", "[:alpha]", "alpha:]", "[:]", "[..]",
+    "", "[]", "[a-z]", "[.=:]", "[[:]", "a[b]", "[.a=]", "[=a.]", "[:alpha]", "alpha:]", "[:]",
   ]) {
     assert.equal(isPosixBracket(pattern), false, pattern);
   }
