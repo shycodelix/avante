@@ -525,6 +525,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (93163a1)
 - rebuild the avante engine (d1e37d5)
 - rebuild the avante engine (5852700)
 - refresh embedded and changelog after R-661 merge (8737ad5)
@@ -1837,6 +1838,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-662 benchmark gate and R-663..R-665 absorb proposals (7278bd1)
 - close R661 by hosanna (3dcc8e5)
 - resolve R-661 merge markers beside R-660 closure (3532f84)
 - claim R661 by hosanna (01d9825)
@@ -2917,4 +2919,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3767 commits scanned -->
+<!-- 3770 commits scanned -->
