@@ -1305,6 +1305,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Nested MIT is-regexp runtime dependency of is-ip (R-615).
 
+### is-stream 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-stream/blob/0868e196b222faa5e4b58c86c5bc6c480a94a966/license
+- Source: https://github.com/sindresorhus/is-stream
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/is-stream 4.0.1 repository at tag v4.0.1 with licence under vendor/is-stream (R-648); separate browser-safe ESM adapter for stream shape checks.
+
 ### is-url-superb 6.1.0
 
 - Licence: MIT
