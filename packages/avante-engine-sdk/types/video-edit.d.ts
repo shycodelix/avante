@@ -28,6 +28,10 @@ export interface VideoRequest {
   args: Partial<VideoArgs>;
   missingSource: boolean;
   ask?: string;
+  /** The words contradict themselves; ask this instead of guessing. */
+  clarify?: string;
+  /** A draft that may not open the footage. */
+  strict?: boolean;
   /** Set when the request names exact times, follows an earlier edit or carries a plan. */
   direction?: VideoDirection;
   /** Whose edits a follow-up may change; "local" for the person at this computer. */
@@ -170,6 +174,8 @@ export interface VideoJob {
   outputs: VideoOutput[];
   cancelled: boolean;
   receipt?: VideoReceipt;
+  /** Which hand-over of files this job made, for recovery after a crash. */
+  delivery?: string;
   logs: string[];
   request: VideoRequest;
   metrics: VideoMetrics | null;
@@ -196,6 +202,12 @@ export interface VideoRunResult {
   outputs?: VideoRunOutput[];
   note?: string;
   error?: string;
+  /**
+   * Runs once every file has been handed over, and only then. It may not wait.
+   * If it throws, the files are taken back and the job fails.
+   */
+  commit?: (delivered: { delivery: string; outputs: VideoOutput[] }) => { receipt?: Partial<VideoReceipt>; note?: string } | void;
+  receipt?: Partial<VideoReceipt>;
   outputSeconds?: number | null;
   metrics?: { outputSeconds?: number | null };
 }
@@ -219,6 +231,12 @@ export interface VideoQueueOptions {
   jobs?: VideoJob[];
   prefix?: string;
   onChange?: ((job: VideoJob) => void) | null;
+  /** Names one hand-over of finished files, so a later process can recognise it. */
+  deliveryId?: (() => string) | null;
+  /** Runs before any file is handed over. If it throws, nothing is delivered. */
+  onDelivery?: ((job: VideoJob) => void) | null;
+  /** Removes a file again when the rest of its delivery failed. */
+  discardOutput?: ((job: VideoJob, output: VideoOutput) => void) | null;
   onFinish?: ((job: VideoJob) => void) | null;
   onMetrics?: ((record: VideoMetricsRecord) => void) | null;
   onPlan?: ((entry: VideoPlanChange, job: VideoJob) => VideoPlanSummary | null) | null;
@@ -247,6 +265,11 @@ export interface VideoHandleResult {
   /** Draft wording with a planner: the real plan, or why there is none yet. */
   proposal?: { plan: CutPlan; lines: string[] };
   proposalNote?: string;
+  /** The words contradict themselves; `line` is the one question to ask. */
+  clarify?: boolean;
+  /** A draft that did not open the footage, and what it could settle without it. */
+  strict?: boolean;
+  outline?: { lines: string[]; unchecked: string[] };
 }
 
 export interface VideoApiResponse {

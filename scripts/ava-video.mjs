@@ -18,9 +18,10 @@
      node scripts/ava-video.mjs edits [show|undo|redo]
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -38,6 +39,7 @@ import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief
 import { describeCutPlan } from "../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { createClipfarmRunner, sourceBindingForProject } from "./lib/video-runner.mjs";
 import { createCutRunner, createEditStore } from "./lib/video-cut-runner.mjs";
+import { createDelivery } from "./lib/video-delivery.mjs";
 import { askToStop, clearStop, closeInterrupted, currentWorker, replaceFile, requestAgain, stopAsked, takeWorker } from "./lib/video-worker.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,6 +109,8 @@ export function createVideoHost({
   // The folder a remote surface saves uploads to. Without it only the person at
   // this computer can cut files here.
   inbox = "",
+  // How a finished file is copied out; tests make it fail.
+  copyOutput = null,
   now = () => Date.now(),
 } = {}) {
   const paths = {
@@ -250,6 +254,7 @@ export function createVideoHost({
     const isCancelled = () => ctx.isCancelled() || stopAsked(home, job.id);
     return (exact(job.request) ? cutter : highlights)(job, { ...ctx, isCancelled, checkCancelled() { if (isCancelled()) throw new VideoCancelledError(); } });
   }, { prepareRequest: highlights.prepareRequest });
+  const delivery = createDelivery(paths.out, copyOutput ? { copy: copyOutput } : {});
   let queue;
   queue = createVideoQueue({
     runner,
@@ -262,18 +267,11 @@ export function createVideoHost({
     now,
     jobs: loadJobs(paths.jobs),
     onPlan,
-    writeOutput({ job, output, name }) {
-      mkdirSync(paths.out, { recursive: true });
-      // Job numbers start again if the job list is ever cleared. A finished
-      // video from before that is somebody's work, so it is never replaced.
-      const wanted = `${job.id}-${basename(name)}`, extension = extname(wanted);
-      for (let copy = 1; copy < 1000; copy += 1) {
-        const destination = join(paths.out, copy === 1 ? wanted : `${wanted.slice(0, wanted.length - extension.length)} (${copy})${extension}`);
-        try { copyFileSync(output.tempPath, destination, constants.COPYFILE_EXCL); return destination; }
-        catch (error) { if (error?.code !== "EEXIST") throw error; }
-      }
-      throw new Error(`the output folder already has too many files named ${wanted}`);
-    },
+    deliveryId: randomUUID,
+    // Unlike a progress note, this one has to reach the disk.
+    onDelivery: () => saveJobs(queue.list(), paths.jobs),
+    writeOutput: ({ job, output, name }) => delivery.write({ id: job.delivery, jobId: job.id, name, from: output.tempPath }),
+    discardOutput: (_job, entry) => rmSync(entry.path, { force: true, maxRetries: 10, retryDelay: 50 }),
     onChange() {
       saveJobs(queue.list(), paths.jobs);
     },
@@ -283,6 +281,7 @@ export function createVideoHost({
     },
     onFinish(job) {
       clearStop(home, job.id);
+      delivery.settle(job.delivery);
       rmSync(join(paths.work, job.id), { recursive: true, force: true });
     },
   });
@@ -420,8 +419,9 @@ function printPlanResult(result) {
 
 /** Close jobs whose worker died. Only safe while holding the folder. */
 function recover() {
-  const { jobs, closed } = closeInterrupted(loadJobs(), { home: VIDEO_HOME });
-  if (closed.length) saveJobs(jobs);
+  const delivery = createDelivery(join(VIDEO_HOME, "out")), edits = createEditStore(join(VIDEO_HOME, "edits.json"));
+  const { jobs, closed, finished } = closeInterrupted(loadJobs(), { home: VIDEO_HOME, delivered: edits.delivered, takeBack: (id) => delivery.takeBack(id), settle: (id) => delivery.settle(id) });
+  if (closed.length || finished.length) saveJobs(jobs);
   return closed;
 }
 
@@ -508,7 +508,7 @@ async function main(argv = process.argv.slice(2)) {
   if (request?.draft) return printResult(await cliVideoInvoke({ argv, propose: request.direction ? (draft) => createVideoHost().propose(draft) : null }));
   if (request?.kind === "cancel" && currentWorker(VIDEO_HOME)) return cancelElsewhere(request.args.jobId);
   // Looking at the list never waits, unless a dead worker left it out of date.
-  const looks = !request || request.missingSource || (request.kind === "status" && (currentWorker(VIDEO_HOME) || !loadJobs().some((job) => job.status === "running")));
+  const looks = !request || request.missingSource || request.clarify || (request.kind === "status" && (currentWorker(VIDEO_HOME) || !loadJobs().some((job) => job.status === "running")));
   const invoke = async ({ queue }) => printResult(await cliVideoInvoke({ argv, queue }));
   return looks ? invoke(createVideoHost()) : asWorker(invoke);
 }
@@ -518,7 +518,7 @@ function printResult(result) {
     console.log(result?.line || usage());
     return 0;
   }
-  if (result.missingSource) {
+  if (result.missingSource || result.clarify) {
     console.log(result.line || VIDEO_ASK_FOR_FILE);
     return 2;
   }
@@ -541,8 +541,14 @@ function printResult(result) {
     console.log(JSON.stringify(result.proposal.plan, null, 2));
     return 0;
   }
-  if (result.draft) {
+  if (result.outline) {
+    console.error(result.line);
+    for (const line of result.outline.lines) console.error(line);
+    console.error(`not looked at yet: ${result.outline.unchecked.join("; ")}`);
+  } else if (result.draft) {
     console.log(result.line);
+  }
+  if (result.draft) {
     if (result.proposalNote) console.error(`video: ${result.proposalNote}`);
     console.log(JSON.stringify(result.draftPlan, null, 2));
     return 0;

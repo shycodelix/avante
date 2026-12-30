@@ -8,7 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 
 const HEARTBEAT_MS = 2000;
@@ -22,6 +22,8 @@ const stopPath = (home, jobId) => join(home, `stop-${String(jobId).replace(/[^\w
 
 /** Swap a finished file into place. Windows refuses while somebody reads it. */
 export function replaceFile(temporary, path) {
+  const file = openSync(temporary, "r+");
+  try { fsyncSync(file); } finally { closeSync(file); }
   for (let attempt = 0; ; attempt += 1) {
     try { renameSync(temporary, path); return; }
     catch (error) {
@@ -90,18 +92,27 @@ export const INTERRUPTED = "interrupted: Ava closed before this finished. Nothin
  * Call while holding the folder: with no other worker alive, a job still marked
  * running belongs to one that died. It is closed honestly, never re-run unasked.
  */
-export function closeInterrupted(jobs, { home, now = () => Date.now() }) {
-  const closed = [];
+export function closeInterrupted(jobs, { home, now = () => Date.now(), delivered = () => null, takeBack = () => {}, settle = () => {} }) {
+  const closed = [], finished = [];
   const next = jobs.map((job) => {
     if (job.status !== "running") return job;
+    // Its files were handed over and its edit recorded; only the word "done" is missing.
+    const handed = delivered(job.delivery);
+    if (handed) {
+      finished.push(job.id);
+      settle(job.delivery);
+      rmSync(join(home, "work", job.id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      return { ...job, status: "done", progress: 100, statusLine: "done", outputs: handed.files, output: handed.files[0]?.path ?? "", finishedAt: now(), note: `${handed.edit}; Ava closed just after delivering this`, logs: [...(job.logs ?? []), `job ${job.id} done: found delivered after a restart`] };
+    }
     closed.push(job.id);
+    takeBack(job.delivery);
     // An encoder can outlive the process that started it and still hold a file.
     try { rmSync(join(home, "work", job.id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* the next job has its own folder */ }
     clearStop(home, job.id);
     const error = `${INTERRUPTED}; say "retry ${job.id}" to run it again`;
     return { ...job, status: "failed", error, finishedAt: now(), logs: [...(job.logs ?? []), `job ${job.id} failed: ${error}`] };
   });
-  return { jobs: next, closed };
+  return { jobs: next, closed, finished };
 }
 
 /** What the person asked for, without what preparing it had worked out. */

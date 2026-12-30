@@ -270,17 +270,23 @@ export const CAPTIONS_NEED_WORDS = "captions need the words: attach an SRT or We
 
 /** Settings a direction may change on a new plan or an old one. */
 function applySettings(plan, direction, { transcript = null, transcriptNote = "", brand = null } = {}) {
+  const refused = direction.refused?.aspects ?? [];
   if (direction.aspects?.length) plan.outputs = [...direction.aspects];
   if (direction.quality) plan.quality = direction.quality;
   if (direction.audioCleanup) {
     if (!plan.source.hasAudio) stop("this video has no sound to clean up");
     plan.audio = { ...plan.audio, cleanup: true };
-  }
+  } else if (direction.refused?.audioCleanup) plan.audio = { ...plan.audio, cleanup: false };
   if (direction.focus !== null && direction.focus !== undefined) for (const cut of plan.cuts) cut.focusX = direction.focus;
   if (direction.brand) {
     if (!brand && !plan.brand) stop("attach the brand kit: a JSON file with its colours, font, caption style, shape or loudness");
     if (brand) plan.brand = readBrand(brand);
-    if (plan.brand.aspect && !direction.aspects?.length) plan.outputs = [plan.brand.aspect];
+    if (plan.brand.aspect && !direction.aspects?.length && !refused.includes(plan.brand.aspect)) plan.outputs = [plan.brand.aspect];
+  }
+  if (refused.length) {
+    const filmed = aspectOf(plan.source.width, plan.source.height);
+    plan.outputs = plan.outputs.filter((aspect) => !refused.includes(aspect === "source" ? filmed : aspect));
+    if (!plan.outputs.length) stop(`which shape do you want instead: ${Object.keys(RATIOS).filter((aspect) => !refused.includes(aspect)).join(" or ")}?`);
   }
   if (direction.captions === false && plan.captions) plan.captions = { ...plan.captions, burnIn: false };
   if (direction.captions === true || (transcript && plan.captions?.burnIn)) {

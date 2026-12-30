@@ -139,7 +139,7 @@ export function createEditStore(path) {
     last, find, revisionOf,
     current: (edit) => edit?.history?.present ?? null,
     /** Record a rendered version. `editId` continues an edit; without it a new one starts. */
-    record({ editId = "", base = "", owner, plan, label, jobId, selected }) {
+    record({ editId = "", base = "", owner, plan, label, jobId, selected, delivery = null }) {
       const edits = load();
       let edit = editId ? edits.find((entry) => entry.id === editId && entry.owner === owner) : null;
       if (editId && !edit) throw new Error("the edit this follows is gone from the edit list");
@@ -149,10 +149,15 @@ export function createEditStore(path) {
         edit = { id: `edit-${next}`, owner, selected: "", jobs: [], history: null };
       } else edits.splice(edits.indexOf(edit), 1);
       const history = historyOf(edit), result = history.commit(label, plan), depth = history.depth();
-      Object.assign(edit, { history: history.state(), selected: selected || "", jobs: [...edit.jobs, jobId].slice(-50) });
+      Object.assign(edit, { history: history.state(), selected: selected || "", jobs: [...edit.jobs, jobId].slice(-50), ...(delivery?.id ? { deliveries: [...(edit.deliveries ?? []), delivery].slice(-50) } : {}) });
       // The edit worked on last is the one "the previous edit" means.
       save([...edits, edit]);
       return { id: edit.id, version: depth.undo + 1, lines: result.diffLines, undoLabel: history.undoLabel(), undoDepth: depth.undo, changes: result.changes, summary: result.summary };
+    },
+    /** The edit a delivery was recorded in, for a process that died just after. */
+    delivered(id) {
+      for (const edit of id ? load() : []) { const found = edit.deliveries?.find((entry) => entry.id === id); if (found) return { edit: edit.id, ...found }; }
+      return null;
     },
     undo: (owner = "local") => step(owner, "undo"),
     redo: (owner = "local") => step(owner, "redo"),
@@ -288,6 +293,7 @@ export function createCutRunner({
 
   /** Draft wording: look, plan, answer. Reads the source and writes nothing. */
   async function propose(request) {
+    if (request.strict) throw new CutPlanError("this draft was asked for without looking at the video");
     const ready = prepare(request.requestedKind ? { ...request, kind: request.requestedKind } : request);
     if (ready.cutPlan) return { plan: ready.cutPlan, lines: [...describeCutPlan(ready.cutPlan), ...notDone(request, ready.cutPlan)] };
     if (ready.direction.clips !== null) throw new CutPlanError("picking moments runs Clipfarm's analysis, which a draft does not start");
@@ -474,23 +480,31 @@ export function createCutRunner({
       }
       if (!sameFile(sourceFingerprint(plan.source.path), plan.source)) throw new Error("the video changed while it was being edited, so these files were not kept");
       ctx.checkCancelled();
-      const saved = edits.record({ editId: request.editId, base: request.base, owner: request.owner ?? "local", plan, label: request.label || "edit", jobId: job.id, selected: request.selected });
-      ctx.plan({ label: request.label || "edit", before: null, after: plan, edit: saved });
       const asked = request.direction?.clips;
+      // Recording waits until the queue has handed the files over. An edit nobody
+      // received must not become the one the next request changes.
+      const commit = ({ delivery, outputs }) => {
+        const saved = edits.record({ editId: request.editId, base: request.base, owner: request.owner ?? "local", plan, label: request.label || "edit", jobId: job.id, selected: request.selected, delivery: { id: delivery, files: outputs } });
+        try { ctx.plan({ label: request.label || "edit", before: null, after: plan, edit: saved }); } catch { /* the edit is recorded; its summary line is not worth losing it for */ }
+        return { receipt: { edit: saved.id, version: saved.version }, note: `${saved.id} version ${saved.version}; ${note}` };
+      };
+      const note = noteFor();
       return {
-        ok: true, receipt: { edit: saved.id, version: saved.version, source: { name: plan.source.name, sha256: plan.source.sha256, unchanged: true }, files: receipt },
+        ok: true, commit, receipt: { source: { name: plan.source.name, sha256: plan.source.sha256, unchanged: true }, files: receipt },
         outputs: receipt.flatMap((entry) => [`${entry.name}`, ...(existsSync(join(stage, entry.name.replace(/mp4$/, "srt"))) ? [entry.name.replace(/mp4$/, "srt")] : [])].map((name) => ({ tempPath: join(stage, name), name }))),
         outputSeconds: receipt.reduce((sum, entry) => sum + entry.seconds, 0),
         captionsBurnedIn: receipt.length > 0 && receipt.every((entry) => entry.captions),
-        note: [
-          `${saved.id} version ${saved.version}`,
+        note,
+      };
+      function noteFor() {
+        return [
           ...renders.map((render, index) => `${render.cut.replace("-", " ")} ${clockTime(render.segments[0][0])}–${clockTime(render.segments.at(-1)[1])} at ${receipt[index].width}×${receipt[index].height}, ${receipt[index].seconds.toFixed(1)} s${receipt[index].captions ? ", captions on screen" : ""}${receipt[index].check ? ` (Clipfarm notes: ${receipt[index].check})` : ""}`),
           ...(asked && plan.cuts.length < asked ? [`found ${plan.cuts.length} of the ${asked} clips you asked for`] : []),
           ...(plan.speechLock ? [plan.speechLock === "transcript" ? "pauses closed, every transcript word kept" : "pauses closed by sound level; no transcript to check words against"] : []),
           ...notDone(request, plan),
           "each file decoded and checked, source unchanged",
-        ].join("; "),
-      };
+        ].join("; ");
+      }
     } catch (error) {
       if (error instanceof VideoCancelledError || ctx.isCancelled()) throw new VideoCancelledError();
       return { ok: false, error: String(error?.message || error) };

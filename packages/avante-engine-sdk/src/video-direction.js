@@ -10,6 +10,8 @@
    not give stays null, and the cut plan decides (or asks) from there.
    --------------------------------------------------------------------------- */
 
+import { formatCutRange } from "./edl.js";
+
 const NUMBER_WORDS = Object.freeze({
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
@@ -75,30 +77,113 @@ export function readClipCount(text = "") {
   return count && count >= 1 ? Math.min(10, count) : null;
 }
 
+/* ---------- wanted or refused ---------- */
+
+const MAYBE = "(?:(?:please|ever|even|also|really|want\\s+(?:you\\s+)?to|need\\s+to|have\\s+to|bother\\s+(?:to|with)|try\\s+to|going\\s+to)\\s+)*";
+const DONT = "(?:do\\s+not|does\\s+not|should\\s+not|must\\s+not|never|(?:do|does|should|must)n['’]?t)";
+const REFUSAL = new RegExp([
+  `\\b(?<dont>${DONT})\\s+${MAYBE}(?<verb>\\w+)?`,
+  "\\b(?<not>not)\\b(?!\\s+(?:only|just|yet)\\b)",
+  "\\b(?<no>no|without|instead\\s+of|rather\\s+than|except(?:\\s+for)?|excluding)\\b",
+  "\\b(?<drop>remove|hide|drop|skip|omit|exclude|avoid|delete|disable|leave\\s+out|take\\s+out|turn\\s+off|get\\s+rid\\s+of)\\b",
+].join("|"), "gi");
+// "Don't cut mid-sentence in this vertical video" refuses a cut, not a shape.
+const MAKING = /^(?:make|create|add|put|include|use|want|need|do|export|render|give|generate|produce|crop|reframe|convert|turn|change|burn|show|apply|have|require|deliver|send|run|perform|touch)$/i;
+const NEW_CLAUSE = /[.;!?\n]|\b(?:but|with|just|only|then|however|make|add|give|use|export|render|keep|so)\b/i;
+const NOT_NEEDED = /^\s*(?:(?:version|copy|cut|one)s?\s*)?(?::\s*(?:no|off|none)\b|(?:turned\s+)?off\b|no\b|(?:(?:is|are)n['’]?t|(?:(?:is|are)\s+)?not)\s+(?:needed|wanted|necessary|required)\b)/i;
+const STARTS_WITH_VERB = /^(?:clean|remove|reduce|normali|de-?nois|cut|trim|close|delete|take|get|tighten|lower|kill)/i;
+
+/** The refusal that governs the words at `at`, or null. */
+function refusalBefore(text, at, words) {
+  const before = text.slice(0, at), found = [...before.matchAll(REFUSAL)].at(-1);
+  if (!found) return null;
+  const { dont, verb, not, no, drop } = found.groups, between = before.slice(found.index + found[0].length);
+  if (drop && new RegExp(`${DONT}\\s+${MAYBE}$`, "i").test(before.slice(0, found.index))) return null;
+  if (NEW_CLAUSE.test(between) || between.trim().split(/\s+/).length > 6) return null;
+  // "Don't add music, titles or captions" is one list; "no captions, vertical" is two wishes.
+  const comma = between.lastIndexOf(",");
+  if (comma >= 0 && !/^[^,.;!?\n]*\b(?:or|nor)\b/i.test(text.slice(found.index + found[0].length + comma + 1))) return null;
+  if (/\band\s*$/i.test(between) && STARTS_WITH_VERB.test(words)) return null;
+  // "Don't add captions to the vertical version" still wants that version, and
+  // "don't make the captions too big" still wants captions.
+  if (dont && /^(?:add|put|include|burn|show|apply)$/i.test(verb ?? "") && /\w\s+(?:to|on|in|for|from|over)\b/i.test(between)) return null;
+  if (dont && (/^\s+(?:too|so|that|quite|very)\b/i.test(text.slice(at + words.length)) || /\b(?:big|huge|large|small|tiny|long|flashy|ugly|loud|bright)\s+$/i.test(between))) return null;
+  if (dont) return !verb || MAKING.test(verb) ? { verb: (verb ?? "").toLowerCase() } : null;
+  if (/\band\b/i.test(between) || (!not && /\b(?:in|as|into|for|to)\b/i.test(between))) return null;
+  return { verb: "", noun: Boolean(no) };
+}
+
+/** Whether each thing a pattern finds was asked for or turned down. */
+function weigh(text, pattern) {
+  const out = { wanted: false, refused: false, at: -1 };
+  for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
+    if (refusalBefore(text, match.index, match[0]) || NOT_NEEDED.test(text.slice(match.index + match[0].length))) out.refused = true;
+    else { if (!out.wanted) out.at = match.index; out.wanted = true; }
+  }
+  return out;
+}
+
+/** Something nobody wants, like hiss: "no hiss" asks for work, "don't touch the hiss" does not. */
+function weighNuisance(text, pattern) {
+  const out = { wanted: false, refused: false };
+  for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
+    const before = text.slice(0, match.index);
+    const kept = /\b(?:keep|leave)\s+(?:(?:all|in|the|any|some|every)\s+)*(?:\w+\s+)?$/i.test(before) && !new RegExp(`${DONT}\\s+${MAYBE}(?:keep|leave)\\s+(?:\\w+\\s+){0,3}$`, "i").test(before);
+    if (kept || new RegExp(`${DONT}\\s+${MAYBE}(?!keep\\b|leave\\b)\\w+\\s+(?:\\w+\\s+){0,3}$`, "i").test(before)) out.refused = true;
+    else out.wanted = true;
+  }
+  return out;
+}
+
+const SHAPES = [
+  ["9:16", /\b(?:9:16|vertical|portrait|tiktok|tik tok|reels?|youtube shorts)\b/], ["16:9", /\b(?:16:9|landscape|horizontal|widescreen|wide)\b/], ["1:1", /\b(?:1:1|square)\b/],
+];
+const shapes = (text) => SHAPES.map(([aspect, pattern]) => ({ aspect, ...weigh(String(text ?? ""), pattern) }));
+
 /** Every shape asked for, in the order it was said, without repeats. */
 export function readAspects(text = "") {
-  const source = String(text ?? "").toLowerCase();
-  const found = [];
-  for (const [aspect, pattern] of [
-    ["9:16", /\b(?:9:16|vertical|portrait|tiktok|tik tok|reels?|youtube shorts)\b/g],
-    ["16:9", /\b(?:16:9|landscape|horizontal|widescreen|wide)\b/g],
-    ["1:1", /\b(?:1:1|square)\b/g],
-  ]) {
-    const match = pattern.exec(source);
-    if (match) found.push({ aspect, at: match.index });
-  }
-  return found.sort((a, b) => a.at - b.at).map((entry) => entry.aspect);
+  return shapes(text).filter((entry) => entry.wanted).sort((a, b) => a.at - b.at).map((entry) => entry.aspect);
 }
+
+/** The sentence without the shapes it turns down, for readers that only spot words. */
+export function withoutRefusedShapes(text = "") {
+  const said = String(text ?? "");
+  return SHAPES.reduce((left, [, pattern]) => left.replace(new RegExp(pattern.source, "gi"), (match, at) => refusalBefore(said, at, match) || NOT_NEEDED.test(said.slice(at + match.length)) ? " ".repeat(match.length) : match), said);
+}
+
+const CAPTION_WORDS = /\b(?:captions?|captioned|subtitles?|subtitled)\b/;
 
 /** true = wanted, false = refused, null = not mentioned. */
 export function readCaptions(text = "") {
-  const source = String(text ?? "");
-  if (/\b(?:no|without|hide|remove|drop|turn\s+off|skip)\s+(?:the\s+|any\s+)?(?:captions?|subtitles?)\b|\b(?:captions?|subtitles?)\s+off\b/i.test(source)) return false;
-  return /\b(?:captions?|captioned|subtitles?|subtitled)\b/i.test(source) ? true : null;
+  const { wanted, refused } = weigh(String(text ?? ""), CAPTION_WORDS);
+  return refused ? false : wanted ? true : null;
+}
+
+const NOISE = "(?:background\\s+|room\\s+|wind\\s+)?(?:noise|hum|hiss)";
+const CLEANING = new RegExp(`\\bclean(?:\\s*|-)(?:up\\s+)?(?:the\\s+|this\\s+|its\\s+|my\\s+)?(?:audio|sound|noise|voice)\\b|\\b(?:audio|sound)[\\s-]*clean(?:ed|ing)?(?:[\\s-]*up)?\\b|\\bde-?nois(?:e|ed|ing)\\b|\\bnoise\\s+(?:reduction|removal|suppression|clean-?\\s?up|filter(?:ing)?|gate)\\b|\\b(?:remove|reduce|cut|kill|lower|get\\s+rid\\s+of|take\\s+out)\\s+(?:the\\s+|any\\s+|all\\s+)?${NOISE}\\b`, "i");
+const LEVELLING = /\bnormali[sz](?:e|ed|ing|ation)\b(?:\s+(?:the\s+)?(?:loudness|volume|levels?))?|\bloudness\b/;
+
+function sound(text) {
+  const cleaning = weigh(text, CLEANING), rest = text.replace(new RegExp(CLEANING.source, "gi"), (match) => " ".repeat(match.length));
+  const nuisance = weighNuisance(rest, new RegExp(`\\b${NOISE}\\b`)), levelling = weigh(text, LEVELLING);
+  return { wanted: cleaning.wanted || nuisance.wanted, refused: cleaning.refused || nuisance.refused, levelling };
 }
 
 export function readAudioCleanup(text = "") {
-  return /\b(?:clean(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)|audio\s+clean(?:\s*|-)?(?:up)?|clean\s+(?:audio|sound)|(?:audio|sound)\s+cleaned|de-?noise|noise|normali[sz]e|loudness|remove\s+(?:the\s+)?(?:hum|hiss))\b/i.test(String(text ?? ""));
+  const { wanted, refused, levelling } = sound(String(text ?? ""));
+  return !refused && (wanted || levelling.wanted);
+}
+
+/** One question when the words ask for something and also turn it down. */
+export function readContradiction(text = "") {
+  const said = String(text ?? "");
+  const shape = shapes(said).find((entry) => entry.wanted && entry.refused);
+  if (shape) return `Do you want a ${shape.aspect} version or not?`;
+  const captions = weigh(said, CAPTION_WORDS), heard = sound(said);
+  if (captions.wanted && captions.refused) return "Do you want captions on this or not?";
+  if (heard.wanted && heard.refused) return "Should I clean up the sound or leave it as it was recorded?";
+  const spared = readTimeRanges(said).find((range) => new RegExp(`${DONT}\\s+${MAYBE}(?:cut|use|trim|clip|include|keep|export|render|remove|delete|touch)(?:\\s+(?:out|from|between|the\\s+part|the\\s+section))*\\s*$`, "i").test(said.slice(0, said.indexOf(range.said))));
+  return spared ? `Should I use ${spared.said} or leave it out?` : "";
 }
 
 const PREVIOUS = /\b(?:(?:the\s+|my\s+|that\s+|your\s+)?(?:previous|last|earlier)\s+(?:edit|cut|clip|version|render|video|one)|(?:the\s+|that\s+|this\s+)?selected\s+(?:cut|clip|edit|version)|that\s+(?:edit|cut|version)|(?:the\s+)?same\s+(?:edit|cut|clip))\b/i;
@@ -138,18 +223,19 @@ export function readRevision(text = "") {
   const change = readLengthChange(source);
   const edge = readEdgeMove(source);
   const makes = /\b(?:version|alternates?|variants?|export|render|again|redo|re-?export|re-?render)\b/i.test(source)
-    || readAspects(source).length > 0 || readCaptions(source) !== null || readAudioCleanup(source) || readBrandKit(source) || readTighten(source);
+    || shapes(source).some((entry) => entry.wanted || entry.refused) || readCaptions(source) !== null || readAudioCleanup(source) || sound(source).refused || readBrandKit(source) || readTighten(source);
   if (!change && !edge && !makes) return null;
   return { cut: reference ? numberOf(reference[1] ?? reference[2]) : null, change, edge };
 }
 
 export function readBrandKit(text = "") {
-  return /\bbrand(?:ing)?\s*(?:kit|preset|style|guide)?\b/i.test(String(text ?? ""));
+  return weigh(String(text ?? ""), /\bbrand(?:ing)?\s*(?:kit|preset|style|guide)?\b/).wanted;
 }
 
 /** "Remove dead air": close the pauses, keep the words. */
 export function readTighten(text = "") {
-  return /\bdead[- ]?air\b|\b(?:remove|cut|trim|close|delete|take\s+out|get\s+rid\s+of|tighten)\s+(?:up\s+)?(?:out\s+)?(?:all\s+)?(?:the\s+)?(?:long\s+|awkward\s+)?(?:silences?|silent\s+(?:parts?|bits?|gaps?)|pauses?|gaps?)\b/i.test(String(text ?? ""));
+  const said = String(text ?? ""), air = weighNuisance(said, /\bdead[- ]?air\b/), pauses = weigh(said, /\b(?:remove|cut|trim|close|delete|take\s+out|get\s+rid\s+of|tighten)\s+(?:up\s+)?(?:out\s+)?(?:all\s+)?(?:the\s+)?(?:long\s+|awkward\s+)?(?:silences?|silent\s+(?:parts?|bits?|gaps?)|pauses?|gaps?)\b/);
+  return (air.wanted || pauses.wanted) && !air.refused && !pauses.refused;
 }
 
 export function readFocus(text = "") {
@@ -194,7 +280,7 @@ export function isVideoDirection(text = "", { hasFootage = false } = {}) {
 
 /** A teaser and its length in seconds; `seconds` stays null when nobody said. */
 export function readTeaser(text = "") {
-  if (!/\b(?:teaser|trailer|sizzle(?:\s+reel)?)s?\b/i.test(text)) return null;
+  if (!weigh(text, /\b(?:teaser|trailer|sizzle(?:\s+reel)?)s?\b/).wanted) return null;
   const length = /\b(\d+(?:\.\d+)?)[\s-]*(?:s|secs?|seconds?)\b/i.exec(text);
   return { seconds: length ? Number(length[1]) : null };
 }
@@ -208,10 +294,45 @@ const NOT_YET = [
 
 /** Things asked for that no renderer here can do, so the answer can say so. */
 export function readUnsupported(text = "") {
-  return NOT_YET.filter(([, pattern]) => {
-    const found = pattern.exec(text);
-    return found && !/\b(?:no|not|without|don['’]?t(?:\s+\w+)?|remove|skip)\s+(?:\w+\s+){0,2}$/i.test(text.slice(0, found.index));
-  }).map(([name]) => name);
+  const said = String(text ?? "");
+  return [...NOT_YET.filter(([, pattern]) => weigh(said, pattern).wanted).map(([name]) => name), ...(weigh(said, LEVELLING).refused ? ["keeping the original loudness"] : [])];
+}
+
+const THE_WORK = "(?:(?:\\s+(?:on|with))?\\s+(?:any\\s?thing|any|it|this|that|(?:the|this|any)\\s+(?:video|footage|file|clip|job|work|render|edit|export|tools?)))?";
+const NOT_A_FINGER = new RegExp([
+  "\\bno\\s+(?:processing|execution|analysis)\\b", "\\bnothing\\s+yet\\b", "[,;.]\\s*(?:but\\s+)?not\\s+yet\\b", "\\bhold\\s+(?:off|fire)\\b", "\\bhold\\s+on\\s*(?:$|[.,;!?]|for\\s+now\\b|a\\s+(?:sec(?:ond)?|minute|moment|bit)\\b)",
+  `\\b${DONT}\\s+${MAYBE}(?:process|execute|analy[sz]e|probe|scan|transcribe|inspect)\\b`,
+  `\\b${DONT}\\s+${MAYBE}(?:start|begin|run|launch|open|touch|do|read|look\\s+at)${THE_WORK}\\s*(?:$|[.,;!?]|\\b(?:yet|now|until|for\\s+now|before|just\\s+yet)\\b)`,
+].join("|"), "i");
+
+/** "Do not process yet": not even a look at the file. "Show me the plan" may look. */
+export function isStrictDraft(text = "") {
+  return NOT_A_FINGER.test(String(text ?? ""));
+}
+
+/**
+ * What the words alone settle, for a draft that may not open the footage, and
+ * what has to wait until it may.
+ */
+export function outlineDirection(direction) {
+  const { ranges, aspects, captions, audioCleanup, refused, tighten, teaser, clips, revision, brand, unsupported } = direction;
+  const lines = [], unchecked = ["whether the file opens, and its length, shape and sound"];
+  for (const range of ranges) {
+    const fault = range.start === null || range.end === null ? "is not a time I can read" : range.end <= range.start ? "ends before it starts" : "";
+    lines.push(fault ? `${range.said} ${fault}` : `${range.remove ? "leave out" : "cut"} ${formatCutRange(range.start, range.end)}, ${Math.round((range.end - range.start) * 1000) / 1000} s`);
+  }
+  if (ranges.length) unchecked.push("whether those times are inside the video, and the exact frames");
+  if (teaser) { lines.push(`a teaser of ${teaser.seconds ?? "about 15"} s`); unchecked.push("which moments to use"); }
+  if (clips) { lines.push(`${clips} clip${clips === 1 ? "" : "s"}`); unchecked.push("which moments to use"); }
+  if (tighten) { lines.push("close the long pauses, keep every word"); unchecked.push("where the pauses are"); }
+  if (revision) { lines.push(revision.cut ? `change cut ${revision.cut} of the last edit` : "change the last edit"); unchecked.push("which edit that is, and that its video has not changed"); }
+  lines.push(`shape: ${aspects.length ? aspects.join(" and ") : "as filmed"}${refused.aspects.length ? `, not ${refused.aspects.join(" or ")}` : ""}`);
+  lines.push(`captions: ${captions ? "yes" : "none"}`);
+  if (captions) unchecked.push("where the caption words come from");
+  lines.push(`sound: ${audioCleanup ? "noise reduced" : "no noise reduction"}`);
+  if (brand) unchecked.push("the brand kit");
+  if (unsupported.length) lines.push(`not supported yet: ${unsupported.join(", ")}`);
+  return { lines, unchecked: [...new Set(unchecked)] };
 }
 
 /**
@@ -236,6 +357,8 @@ export function readVideoDirection(text = "") {
     aspects: readAspects(said),
     captions: readCaptions(said),
     audioCleanup: readAudioCleanup(said),
+    refused: { aspects: shapes(said).filter((entry) => entry.refused).map((entry) => entry.aspect), audioCleanup: sound(said).refused },
+    clarify: readContradiction(said),
     quality: readQuality(said),
     focus: readFocus(said),
     brand: readBrandKit(said),
