@@ -35,7 +35,7 @@ test("R-568 vendor: p-map whole tree, MIT licence, provenance, registry and noti
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const entry = registry.repos.find((item) => item.name === "p-map");
   assert.ok(entry, "p-map is registered");
-  assert.equal(registry.repos.length, 167);
+  assert.equal(registry.repos.length, 168);
   assert.equal(entry.repo, "https://github.com/sindresorhus/p-map");
   assert.equal(entry.branch, "main");
   assert.equal(entry.commit, "0efc93a561d6b6953153eca1b610d3cf3488a95d");
@@ -70,7 +70,7 @@ test("R-568 vendor: p-map whole tree, MIT licence, provenance, registry and noti
   }
   assert.ok(!existsSync(join(ROOT, "vendor", "p-map", ".git")), "no git metadata is vendored");
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(licences.entries.length, 228);
+  assert.equal(licences.entries.length, 229);
   assert.ok(licences.entries.some((item) => item.id === "p-map" && item.licence === "MIT" && item.paths.includes("vendor/p-map/")));
   assert.ok(read("THIRD_PARTY_NOTICES.md").includes("p-map 7.1.2"));
   assert.ok(read("docs", "absorb-p-map.md").includes("vendor/p-map"));

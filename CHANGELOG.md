@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-retry-allowed 3.0.0 with adapter and property test (R-671) (59db6a5)
 - add whole MIT decode-uri-component 0.5.1 with adapter and property test (R-670) (117a945)
 - add whole MIT object-assign 4.1.1 with adapter and property test (R-665) (4a7adf5)
 - add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
@@ -277,8 +278,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- take back only what was handed over, and ask when a refusal is unclear (R-674) (f982775)
-- refuse what was refused, look only when allowed, count only what was delivered (R-674) (f4979fb)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -540,11 +539,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- refresh the engine stamp and mirror (R-674) (ea39181)
+- rebuild the avante engine (c7ab197)
 - rebuild the avante engine (5535985)
 - rebuild the avante engine (f0eaafc)
-- regenerate the changelog (R-674) (b6f8bc1)
-- refresh the engine stamp and mirror (R-674) (615b31e)
 - rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
 - refresh the engine stamp and mirror (R-669) (2264f6b)
@@ -1908,6 +1905,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R675 by hosanna (b9f63d1)
+- close R-671 is-retry-allowed absorb with measurements (a5c360d)
+- correct R-671 proposal to is-retry-allowed and claim (7f70596)
 - propose R675 preserve literal enum settings intent (dfe664c)
 - claim R-674 by claude (ed60722)
 - close R-670 decode-uri-component absorb with measurements (ffdc202)
@@ -3014,4 +3014,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3888 commits scanned -->
+<!-- 3887 commits scanned -->

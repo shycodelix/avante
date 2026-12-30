@@ -3365,6 +3365,21 @@
       "paths": [
         "vendor/decode-uri-component/"
       ]
+    },
+    {
+      "id": "is-retry-allowed",
+      "name": "is-retry-allowed 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-retry-allowed/blob/6f5ef8c4b28d9d333f9a796d31ec68377a0c826e/license",
+      "source": "https://github.com/sindresorhus/is-retry-allowed",
+      "copyright": "Copyright (c) Vsevolod Strukchinsky <floatdrop@gmail.com> (github.com/floatdrop)\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-retry-allowed 3.0.0 repository at tag v3.0.0 with licence under vendor/is-retry-allowed (R-671); separate browser-safe ESM adapter for deterministic request retry classification in report inputs.",
+      "paths": [
+        "vendor/is-retry-allowed/"
+      ]
     }
   ]
 }

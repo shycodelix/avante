@@ -76865,6 +76865,38 @@
       },
       "count": 15,
       "bytes": 18699
+    },
+    {
+      "name": "is-retry-allowed",
+      "repo": "https://github.com/sindresorhus/is-retry-allowed",
+      "branch": "main",
+      "commit": "6f5ef8c4b28d9d333f9a796d31ec68377a0c826e",
+      "folder": "vendor/is-retry-allowed",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "f1a592365975e533851daadd56db86e5739764b713a3afba65dd660415832243",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-retry-allowed repository at tag v3.0.0 commit 6f5ef8c4b28d9d333f9a796d31ec68377a0c826e in vendor/is-retry-allowed; newest published 3.0.0, zero runtime dependencies, pure ESM browser-safe default export, no install/prepare/prepublish hook (R-671).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "84c45e6bc53b14aaca66deea414b385ffdc9e96aec6fe0dae31ad02c8b3f7978",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "49138e2d29085627c15c4cc076906784db682a385090e54666dcc0aa87e03fb9",
+        "index.d.ts": "58b8ad85d63100cd4572b30f3d2e5c962c310eee31055d3b76e8f3b1e77b8a7e",
+        "index.js": "5b4fea2c622ff3bc2d2b0b2b5ea866d7c20782bc787c187796c2c47fdb7c9d7f",
+        "index.test-d.ts": "284193169d70642741eb6eb7c58c87e288617e93bec36dc71878bee26a9fec27",
+        "license": "f1a592365975e533851daadd56db86e5739764b713a3afba65dd660415832243",
+        "package.json": "ed45f18903e14473493e6d7bc1fac4acc43963a75ebbf5ff9a886b8a6dab1e70",
+        "readme.md": "ceb3257c52a5f044ba54848b74e63e561a7b0820eb211aee30292c8e540d2746",
+        "test.js": "4639b90ef394190392cae1ae4e944be65a39c755b0eed95e0c3483e03358645f"
+      },
+      "count": 15,
+      "bytes": 8567
     }
   ]
 }
