@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT lowercase-keys 4.0.1 as R-660 (6210396)
 - absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
 - absorb MIT leven 4.1.0 as R-658 (aeb864a)
 - absorb MIT strip-json-comments 5.1.0 as R-657 (f61263f)
@@ -1828,7 +1827,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-660 lowercase-keys absorb (758d161)
+- queue Telegram answer delivery status fix (R661) (12bdf21)
 - close R-659 escape-goat absorb (6a4e2e9)
 - close R656 by hosanna (b000c83)
 - claim R-659 escape-goat absorb (e890e7d)
@@ -2903,4 +2902,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3749 commits scanned -->
+<!-- 3748 commits scanned -->
