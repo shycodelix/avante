@@ -1798,6 +1798,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-653 isobject absorb (9cced76)
 - claim R655 by hosanna (bd5b9e0)
 - claim R-653 isobject absorb (e8652f4)
 - close R-652 fast-deep-equal absorb (0064897)
@@ -2856,4 +2857,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3688 commits scanned -->
+<!-- 3690 commits scanned -->
