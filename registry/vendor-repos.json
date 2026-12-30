@@ -76984,6 +76984,35 @@
       },
       "count": 9,
       "bytes": 6023
+    },
+    {
+      "name": "is-posix-bracket",
+      "repo": "https://github.com/jonschlinkert/is-posix-bracket",
+      "branch": "master",
+      "commit": "0de773f0d2dbc37f8a71667025809225f9a8e38c",
+      "folder": "vendor/is-posix-bracket",
+      "version": "0.1.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "7c780ed6eea810915c06e5db8718d6fa770c251824ea2578562f68b7becfc528",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-posix-bracket repository at branch master commit 0de773f0d2dbc37f8a71667025809225f9a8e38c (no git tag exists; npm version 0.1.1) in vendor/is-posix-bracket; zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-677).",
+      "files": {
+        ".editorconfig": "b4b60d3abaf4ac25ab70fd5624b1044c9586621b6d16ced905c7bce44ef0b748",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "207ce78763e0a12909d851809776aa6b263690fb93abcac4156b81722bf4567b",
+        ".gitignore": "beaad65843a69dc185b228511768125da39cea04ab74a99426c4c30cd77fc15b",
+        ".travis.yml": "5dad6c06d1b30ea5068394ee5cac43c9d582e038802daf000fdf6bdebbca16c4",
+        ".verb.md": "f60a9629f63d0e6c0500185d445c79941ed7d658d7aa86fb57f0df53174e497d",
+        "AVANTE-PROVENANCE.md": "f0ba1426bc01bfea8dc4d19484555258cb859af5d1ced03091dc86da7526c4c4",
+        "LICENSE": "7c780ed6eea810915c06e5db8718d6fa770c251824ea2578562f68b7becfc528",
+        "README.md": "afaa4ba31456ff2ea8142759d9151c8c38930a53594e049eafd701a37868377d",
+        "index.js": "70511307e78c8733ed06ba86df090173f6be04bb02a8cb28e9b7a3b97daa701e",
+        "package.json": "2c63cf83ea967194bba47483bdb5aa009c7f2fe587caba1d2a030863be1288e1",
+        "test.js": "40f27bf9e015c4fdce98ce5d2711d466e3520447a3e39dd1e039800a65789f03"
+      },
+      "count": 12,
+      "bytes": 17602
     }
   ]
 }

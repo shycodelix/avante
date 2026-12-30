@@ -1355,6 +1355,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.
 
+### is-posix-bracket 0.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-posix-bracket/blob/0de773f0d2dbc37f8a71667025809225f9a8e38c/LICENSE
+- Source: https://github.com/jonschlinkert/is-posix-bracket
+- Copyright: Copyright (c) 2015-2016, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-posix-bracket 0.1.1 repository at commit 0de773f0d2dbc37f8a71667025809225f9a8e38c with licence under vendor/is-posix-bracket (R-677); separate browser-safe ESM adapter for deterministic POSIX bracket detection in config path inputs.
+
 ### is-primitive 3.0.1
 
 - Licence: MIT

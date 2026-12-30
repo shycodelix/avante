@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-posix-bracket 0.1.1 with adapter and property test (R-677) (97a9cf6)
 - add whole MIT js-string-escape 1.0.1 with adapter and property test (R-676) (21f2cc1)
 - add whole MIT is-primitive 3.0.1 with adapter and property test (R-673) (c2057f0)
 - add whole MIT is-extglob 2.1.1 with adapter and property test (R-672) (8758caf)
@@ -542,6 +543,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-677 closure (4aafdf2)
+- rebuild the avante engine (fa4636b)
 - refresh embedded and changelog for R-676 closure (a43d190)
 - rebuild the avante engine (0bc92b9)
 - refresh embedded and changelog for R-676..R-679 proposals (e9d6a54)
@@ -1916,6 +1919,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-677 is-posix-bracket absorb with measurements (d40911f)
+- claim R-677 is-posix-bracket absorb (3bbc697)
 - close R-676 js-string-escape absorb with measurements (a4c1120)
 - claim R-676 js-string-escape absorb (07b34cb)
 - propose R-676 to R-679 permissive zero-dep absorbs (2aaa2de)
@@ -2797,6 +2802,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- fix R-677 empty-body POSIX bracket fixture (abf9769)
 - prove Ctrl+C stops a render cleanly (R-669) (384c899)
 - allow forwarded upstream master branch name (R-624) (7aa843d)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
@@ -3032,4 +3038,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3909 commits scanned -->
+<!-- 3915 commits scanned -->
