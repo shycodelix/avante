@@ -77013,6 +77013,36 @@
       },
       "count": 12,
       "bytes": 17602
+    },
+    {
+      "name": "longest",
+      "repo": "https://github.com/jonschlinkert/longest",
+      "branch": "master",
+      "commit": "ac972ba4b20a4eb44ef119b8bc88cf20fa1aef22",
+      "folder": "vendor/longest",
+      "version": "2.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "f4a48aa8354a257785aa534bab2ac5ff2c2a98cd59cdf4a637bb68ee185683f7",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/longest repository at tag 2.0.1 commit ac972ba4b20a4eb44ef119b8bc88cf20fa1aef22 in vendor/longest; newest published 2.0.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-678).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "2bc760f0191a245e19a5ca63f1548c31d5ca0936c3e92e96afe8d4b8fb6ccbc8",
+        ".travis.yml": "f2b23f0c66157d1b22cea25b51d9d9a7ec311d79556664c799dc2fb9f9f0a6b3",
+        ".verb.md": "0935c8e59151ab40930a7981cb163dab9d4506d11a39478840b3dd3cb9821f55",
+        "AVANTE-PROVENANCE.md": "3cdfb6a385cd44033c9bedacebc2a90fbda7638ad5af8b4acd68b4119634820c",
+        "LICENSE": "f4a48aa8354a257785aa534bab2ac5ff2c2a98cd59cdf4a637bb68ee185683f7",
+        "README.md": "acbcba23ea743094ee973a6d72d91ea192678eb62b94b4bc9ab62e27f17ddb82",
+        "bower.json": "bf9bad6908cc381dcd0ae7db21b9e19ba19cc1f5af61fc3ce88cce18351baa3f",
+        "index.js": "ad164ca8cc4a261cb282fed663afab9be1c5624594e91ebae384803bbfd23956",
+        "package.json": "72338d57d9a949c984975229b1fcc5a71488cc49d299c84b181bbf2ba1da8605",
+        "test.js": "381585d2bad1812f4f63e1b89ca08aabd2f1e04f876be35b5f7d6ab8d746b60a"
+      },
+      "count": 13,
+      "bytes": 12695
     }
   ]
 }
