@@ -268,7 +268,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- retain definite Telegram HTTP429 metadata (R656) (015221b)
+- preserve explicit Telegram rate-limit metadata (R656) (813654d)
 - preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
 - preserve Telegram UI callback order (R650) (2d560db)
