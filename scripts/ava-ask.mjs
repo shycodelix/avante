@@ -28,6 +28,7 @@ import {
   indexToJson,
   searchKnowledge,
 } from "../packages/avante-engine-sdk/src/ava-index.js";
+import { LESSONS_JOURNAL_PATH, lessonState } from "../packages/avante-engine-sdk/src/lessons.js";
 import { collectKnowledgeDocs, collectKnowledgeIndex, collectKnowledgeParts } from "./lib/knowledge-sources.mjs";
 import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
 
@@ -98,13 +99,33 @@ function scopedDocs(docs, question) {
   });
 }
 
+// R668: an explicit stale mark removes the corresponding cached journal lesson
+// from retrieval, not from the append-only journal or stored cache. Missing or
+// malformed current journals keep the previous cache-hit behavior.
+function withoutStaleJournalLessons(docs, journal) {
+  let lessons;
+  try {
+    lessons = lessonState(journal).lessons;
+  } catch {
+    return docs;
+  }
+  const staleSources = new Set(lessons.filter(lesson => lesson.stale === true)
+    .map(lesson => `${LESSONS_JOURNAL_PATH}#${lesson.id}`));
+  return staleSources.size
+    ? docs.filter(doc => !(doc?.kind === "lesson" && staleSources.has(doc.source)))
+    : docs;
+}
+
 export function loadOrBuildIndex(root, { fresh = false, nightDir = "", question = "" } = {}) {
   const cache = join(root, KNOWLEDGE_INDEX_PATH);
   if (!fresh && existsSync(cache)) {
     try {
       const stored = JSON.parse(readIf(root, KNOWLEDGE_INDEX_PATH, "{}"));
-      if (Array.isArray(stored.docs)) stored.docs = scopedDocs(stored.docs, question);
-      return { index: indexFromJson(stored), cached: true, parts: collectKnowledgeParts({ root, nightDir }) };
+      const parts = collectKnowledgeParts({ root, nightDir });
+      if (Array.isArray(stored.docs)) {
+        stored.docs = scopedDocs(withoutStaleJournalLessons(stored.docs, parts.lessonsJournal), question);
+      }
+      return { index: indexFromJson(stored), cached: true, parts };
     } catch {
       /* a broken cache is rebuilt, never trusted */
     }
