@@ -513,6 +513,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bc83025)
 - refresh embedded and changelog for R-649 (977a5ac)
 - rebuild the avante engine (1bf1166)
 - refresh embedded and changelog for R-649 (ce03630)
@@ -1781,6 +1782,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue four MIT absorb candidates (R651-R654) (eb06d10)
 - close R-649 is-docker absorb (1cf17c4)
 - claim R-649 is-docker absorb (da7cad1)
 - claim R650 by hosanna (9b1bce2)
@@ -2830,4 +2832,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3657 commits scanned -->
+<!-- 3659 commits scanned -->
