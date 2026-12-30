@@ -275,7 +275,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
 - refuse local paths from remote senders in every video command (R-667) (7d29f51)
 - keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
@@ -535,9 +534,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c72c8e8)
 - rebuild the avante engine (84d066d)
-- add the R-669 fix to the changelog (984fb1f)
-- refresh the engine stamp for R-669 (2e3f337)
 - regenerate after merging master (R-667) (6a2cb69)
 - rebuild the avante engine (2a5ff4d)
 - regenerate after merging master (R-667) (1e6fba6)
@@ -1881,6 +1879,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 native basin timing and reverse-order check (d8fe9f5)
+- claim R668 by hosanna (e209b8e)
 - close R-667 and claim R-669 by claude (a5b6807)
 - propose R668 exclude revoked lessons from cached local Ava search (1c533ba)
 - close R-664 kind-of absorb with measurements (824c21d)
@@ -2741,7 +2741,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
-- prove Ctrl+C stops a render cleanly (R-669) (384c899)
 - allow forwarded upstream master branch name (R-624) (7aa843d)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
@@ -2976,4 +2975,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3842 commits scanned -->
+<!-- 3839 commits scanned -->
