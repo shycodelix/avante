@@ -76526,6 +76526,38 @@
       },
       "count": 15,
       "bytes": 9739
+    },
+    {
+      "name": "is-plain-object",
+      "repo": "https://github.com/jonschlinkert/is-plain-object",
+      "branch": "master",
+      "commit": "74620fdf57c9d2809c6b0d112bb12ceaae3d7308",
+      "folder": "vendor/is-plain-object",
+      "version": "5.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "4cd903859549d4b20b571041f96dfae1136ed079c476126268f9d7cc1b611150",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-plain-object repository at tag v5.1.0 commit 74620fdf57c9d2809c6b0d112bb12ceaae3d7308 in vendor/is-plain-object, plus the generated runtime files dist/is-plain-object.js and dist/is-plain-object.mjs from the published 5.1.0 npm tarball because the tag repository builds them at prepare with rollup and does not track them; newest published version; zero runtime deps/peers/optional and no install hook, but a prepare build hook exists and was not run. Browser-safe ESM adapter packages/avante-engine-sdk/src/is-plain-object.js; test scripts/test-is-plain-object.mjs (R-654).",
+      "files": {
+        ".editorconfig": "3d21b96431d6ac4a323107527468f8419150c7692f52c408012cee59190cbff4",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".github/workflows/ci.yml": "ca25b24bf3801c13bfbb9226a6f825f9e573e73375e2c019dcc5bbc4cc14d59e",
+        ".github/workflows/release.yml": "f514d07bd10269787f7fea631511cf4bd0683cd4f19b868ea0801ac0c3ca803a",
+        ".gitignore": "61ea9cea1942d30f3a84f63869a0e06dc364699b80ba46697d09bf35f693a944",
+        "AVANTE-PROVENANCE.md": "0e431560735e3216898c4843f3708976d27f3b18bd7b0abbc8d9daa9c46d7511",
+        "LICENSE": "4cd903859549d4b20b571041f96dfae1136ed079c476126268f9d7cc1b611150",
+        "README.md": "3a208d33ee1f573845153ac82c1aff1e36d76100e9f3580bcd5b73eea6c331fd",
+        "SECURITY.md": "f2f9da097e8e63ab0060d1b781b92912826e277edb57315c0545fcd73ddf247b",
+        "dist/is-plain-object.js": "082f1a1eee67eba44f6413fccdb61c226a35ca32c4e75bb0a5d41ee1dea57b5f",
+        "dist/is-plain-object.mjs": "ba930f668f29f986a803ed543170019ea98abbb6819b751eb9c3c97e704c20c9",
+        "is-plain-object.d.ts": "73d60e193751a2530e453e1deeb6939e1d185bbca6da682712f1c423fcf1d420",
+        "is-plain-object.js": "a8376c49d639d8b358033f58b750d33936c7402e094ef9a5f60ff442a032b42a",
+        "package.json": "0fe1587ff3b255249a880f58ab02fa29ecb384438adac241724ae28c1434a9ff",
+        "test.js": "9ea1afa0f298e0e41a2b2414c293241f69e7623d778e2183e70ee78639a2b8e0"
+      },
+      "count": 15,
+      "bytes": 11954
     }
   ]
 }

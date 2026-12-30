@@ -3230,6 +3230,21 @@
       "paths": [
         "vendor/isobject/"
       ]
+    },
+    {
+      "id": "is-plain-object",
+      "name": "is-plain-object 5.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/is-plain-object/blob/74620fdf57c9d2809c6b0d112bb12ceaae3d7308/LICENSE",
+      "source": "https://github.com/jonschlinkert/is-plain-object",
+      "copyright": "Copyright (c) 2014-2017, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.",
+      "paths": [
+        "vendor/is-plain-object/"
+      ]
     }
   ]
 }
