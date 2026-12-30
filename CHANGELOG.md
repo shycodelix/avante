@@ -277,6 +277,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- take back only what was handed over, and ask when a refusal is unclear (R-674) (f982775)
+- refuse what was refused, look only when allowed, count only what was delivered (R-674) (f4979fb)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -538,7 +540,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh the engine stamp and mirror (R-674) (ea39181)
+- rebuild the avante engine (5535985)
 - rebuild the avante engine (f0eaafc)
+- regenerate the changelog (R-674) (b6f8bc1)
+- refresh the engine stamp and mirror (R-674) (615b31e)
 - rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
 - refresh the engine stamp and mirror (R-669) (2264f6b)
@@ -3008,4 +3014,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3880 commits scanned -->
+<!-- 3888 commits scanned -->
