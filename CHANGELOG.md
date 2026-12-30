@@ -529,6 +529,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c5f3ec)
 - refresh embedded and changelog for R-664 closure (71876e2)
 - refresh embedded and changelog for R-664 (43eaa0e)
 - rebuild the avante engine (9ebde87)
@@ -1862,6 +1863,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose R668 exclude revoked lessons from cached local Ava search (1c533ba)
 - close R-664 kind-of absorb with measurements (824c21d)
 - claim R-664 kind-of absorb (104a764)
 - close R-663 json5 absorb with measurements (f3a8513)
@@ -2954,4 +2956,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3813 commits scanned -->
+<!-- 3815 commits scanned -->
