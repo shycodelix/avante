@@ -545,6 +545,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0f61cd0)
 - rebuild the avante engine (cdb055f)
 - refresh embedded and changelog for R-679 (ff5e427)
 - rebuild the avante engine (3070cfa)
@@ -1926,6 +1927,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 landscape PC and six-room return evidence (16fcfe6)
 - record R-477 lift approach and return proof (cc6399a)
 - close R-679 is-arrayish absorb with measurements (3d7c341)
 - claim R-679 is-arrayish absorb (b9efce7)
@@ -3050,4 +3052,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3930 commits scanned -->
+<!-- 3932 commits scanned -->
