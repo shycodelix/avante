@@ -2065,6 +2065,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/strip-indent 4.1.1 repository at tag v4.1.1 with licence under vendor/strip-indent (R-636); separate browser-safe ESM adapter for deterministic leading indentation removal.
 
+### strip-json-comments 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/strip-json-comments/blob/fb80504e71684a1e61eafc619edd8ba357c05470/license
+- Source: https://github.com/sindresorhus/strip-json-comments
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/strip-json-comments 5.1.0 repository at tag v5.1.0 with licence under vendor/strip-json-comments (R-657); separate browser-safe ESM adapter for stripping comments from JSONC config input.
+
 ### suno-ai/bark
 
 - Licence: MIT

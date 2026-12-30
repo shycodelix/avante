@@ -76558,6 +76558,39 @@
       },
       "count": 15,
       "bytes": 11954
+    },
+    {
+      "name": "strip-json-comments",
+      "repo": "https://github.com/sindresorhus/strip-json-comments",
+      "branch": "main",
+      "commit": "fb80504e71684a1e61eafc619edd8ba357c05470",
+      "folder": "vendor/strip-json-comments",
+      "version": "5.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/strip-json-comments repository at tag v5.1.0 commit fb80504e71684a1e61eafc619edd8ba357c05470 in vendor/strip-json-comments; newest published version; zero runtime deps/peers/optional and no install or prepare hook; all 5 published package files match upstream hashes. Browser-safe ESM adapter packages/avante-engine-sdk/src/strip-json-comments.js; test scripts/test-strip-json-comments.mjs (R-657).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "407bed942e88a2b193bd9520a8f372c5e77aed67dba65fbb4b6d5a2d43dfc7be",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "35b78f17b3d1cc9ce32469a5182c4f7bec3eb03ce0ac040106645555b54f8378",
+        "benchmark.js": "0a8f6aef7777919a48d901aba60956c6db45e02aeffe365fbf08c68c16907ae6",
+        "index.d.ts": "669578df94938827e8bc570f904f75d255140d01c82d963458a178b71c4ac363",
+        "index.js": "59893d867389476781e259225efcc132c50ef2a3e827ab5f9aeaa255bfc3d6b8",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "286b20c63a7176c148e421a7f552fffb24da892c143e22a50f665d5f32670975",
+        "readme.md": "2b62630fdec65078a32592fab01c9c4844c8e092e777aa158f5c2326f0cfd679",
+        "sample-big.json": "572468a225bd8abc7d3c181ee11ab4d0ea33aa993022ec53727d335fee2b3fc7",
+        "sample.json": "b8b887ab60578c8b12a9597e1f457bc4801b3f020422fc04d7092316bdf9c227",
+        "test.js": "dc413c35bc760bc7ebc366c650bccd0ec775839771c901f36f432e4db28f46c6"
+      },
+      "count": 16,
+      "bytes": 779552
     }
   ]
 }
