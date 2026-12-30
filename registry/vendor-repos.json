@@ -76927,6 +76927,37 @@
       },
       "count": 13,
       "bytes": 16981
+    },
+    {
+      "name": "is-primitive",
+      "repo": "https://github.com/jonschlinkert/is-primitive",
+      "branch": "master",
+      "commit": "b22c524da5cbac075f14145780ec4b3637afd7dc",
+      "folder": "vendor/is-primitive",
+      "version": "3.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-primitive repository at tag 3.0.1 commit b22c524da5cbac075f14145780ec4b3637afd7dc in vendor/is-primitive; newest published 3.0.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-673).",
+      "files": {
+        ".editorconfig": "3d21b96431d6ac4a323107527468f8419150c7692f52c408012cee59190cbff4",
+        ".eslintrc.json": "da0ae7f8c82ae996ad8e1e4172ed41ee9a6ec237e4f524dcd4e97a07b9f67629",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "f32334cdd977602b3cce99461242d9a2dc1208ec94b071e43ae61218a0dcdc7a",
+        ".npmrc": "bb86f50ed938dde85fe15920dabc48dfe1afb043178f76cb24086e1a57fe3275",
+        ".travis.yml": "99f2c647bb977fb006c9f607cb93d158abcd3cc4942809935ec2b58d56ae980b",
+        ".verb.md": "70d03c7d5b729a36acbbd4b4b08dbab97ba03ca630565cc3f614a4b468ce4102",
+        "AVANTE-PROVENANCE.md": "fe20b7ab331ed59bd1ce1cf35aadfa87ddc04017aebf098123bfcb71e24e0368",
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2",
+        "README.md": "9126dc03409fe5917875dcd6c7ad261ea290e7a632f781d09b12c32f4ec815ed",
+        "bench.js": "e742eacf4663d34d923a9648a37d7bb0ff2e81be0e50e6ae6e8fc1a70947a5b8",
+        "index.js": "42ec208ad01bce89d35d3445745be9f485a1fa85d199c2eb13e50ce8c40006e4",
+        "package.json": "ab634f88b258231648da09967fdeb31ab493391e41d2426a3e8ee3db174ddba9",
+        "test.js": "e4628e7bed52ea2088ed8abf6549810b47da0c5b4155aae4e2fbb8c66b6a1b0e"
+      },
+      "count": 14,
+      "bytes": 17589
     }
   ]
 }

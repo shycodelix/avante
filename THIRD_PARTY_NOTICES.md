@@ -1355,6 +1355,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.
 
+### is-primitive 3.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-primitive/blob/b22c524da5cbac075f14145780ec4b3637afd7dc/LICENSE
+- Source: https://github.com/jonschlinkert/is-primitive
+- Copyright: Copyright (c) 2014-present, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-primitive 3.0.1 repository at tag 3.0.1 with licence under vendor/is-primitive (R-673); separate browser-safe ESM adapter for deterministic primitive checks in config and report values.
+
 ### is-regexp 3.1.0
 
 - Licence: MIT
