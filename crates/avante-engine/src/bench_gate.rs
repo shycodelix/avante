@@ -24,6 +24,9 @@ pub const CALIBRATION: &str = "cpu calibration";
 
 /// A regression has to be this much slower than the baseline before it fails.
 pub const REGRESSION: f64 = 1.25;
+/// The CPU rows above 150 ns keep the 25 % limit; the memory class below keeps
+/// its 60 % limit. `step_body` at 128 walls and above is in the memory class
+/// (R-662); its 16-wall row is still cheap.
 /// The same limit for a row this repository reads through the cache: measured
 /// hosts differ by about 28 % on these rows with the same CPU speed, so one
 /// committed number cannot hold 25 % across the fleet. 1.60 still catches a
@@ -34,8 +37,16 @@ pub const MEMORY_REGRESSION: f64 = 1.60;
 /// measurement: 707 066 ns on the 0.80x host of run 49138650447 and 1 173 502 ns
 /// on the 1.00x host of run 49142754669, so the row moves 66 % while the CPU
 /// calibration says the two hosts run one instruction stream at the same speed.
-/// A row joins this list with a measurement like that, never by opinion.
-pub const MEMORY_ROWS: &[&str] = &["raycast", "caption lines"];
+/// `step_body` joined them on 2026-12-30 (R-662): every call scans all supplied
+/// wall boxes, so at 128..10000 walls it is a linear memory scan. Three CI heads
+/// failed at +25.0..+25.8 % on the 4096/10000 rows while the CPU calibration read
+/// 2837 ns against 2965 ns (0.957x) and ray rows read +27..+32 % under their 60 %
+/// limit; the same three commits passed on retry with baseline-like calibration
+/// and `step_body` at +0.0..+3.4 %. The old 25 % CPU limit was wrong because a
+/// faster-calibrated host scanned slower. The 60 % memory limit passes those
+/// observed hosts and still fails a planted doubling. A row joins this list with
+/// a measurement like that, never by opinion.
+pub const MEMORY_ROWS: &[&str] = &["raycast", "caption lines", "step_body"];
 /// ...and this much in absolute terms, so a 6 ns query does not fail on noise.
 pub const FLOOR_NS: f64 = 2.0;
 /// Below this the measurement is mostly the cost of the call, so cheap rows are

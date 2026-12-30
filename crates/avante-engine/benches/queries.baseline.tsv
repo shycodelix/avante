@@ -19,6 +19,20 @@
 # "caption lines" joined the memory class with its own measurement: 707066 ns on
 # the 0.80x host of run 49138650447 and 1173502 ns on the 1.00x host of run
 # 49142754669, a 66% move with the CPU calibration equal.
+# R-662 (2026-12-30): step_body rows joined the memory class at 60%. The old 25%
+# CPU limit was wrong for them: on three separate PR heads (36fe01d34,
+# cadff8d1f and the R-661 docs closure) the engine job failed all four step_body
+# rows at 4096/10000 at +25.0..+25.8%, while the CPU calibration row read 2837 ns
+# against this file's 2965 ns (0.957x, faster than baseline) and ray rows read
+# +27..+32% under their existing 60% limit. The same three commits passed on
+# retry with calibration about 2964 ns and step_body at -0.0..+3.4%. A local
+# 12-run pass sequence on master bcfaa13fa also showed a wide shared-container
+# spread: step_body without contact @4096 ranged 9073-26654 ns (median 15074),
+# calibration ranged 2243-7472 ns, and every run has the same code. The cause is
+# a host memory-bandwidth class (the wall scan reads every box every call), not
+# a code regression: the CPU calibration can read faster while memory-bound rows
+# read slower. 60% covers the observed +25% host class and still fails a planted
+# doubling; the 25% limit could not hold on the fleet.
 cpu calibration	0	2965.382
 raycast miss	16	26.247
 raycast hit	16	120.595
