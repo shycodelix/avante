@@ -79,7 +79,7 @@ export function readClipCount(text = "") {
 
 /* ---------- wanted or refused ---------- */
 
-const MAYBE = "(?:(?:please|ever|even|also|really|want(?:\\s+(?:you\\s+)?to|\\s+you\\s+to)?|need\\s+to|have\\s+to|bother\\s+(?:to|with)|try\\s+to|going\\s+to)\\s+)*";
+const MAYBE = "(?:(?:please|ever|even|also|really|want\\s+(?:you\\s+)?to|need\\s+to|have\\s+to|bother\\s+(?:to|with)|try\\s+to|going\\s+to)\\s+)*";
 const DONT = "(?:do\\s+not|does\\s+not|should\\s+not|must\\s+not|never|(?:do|does|should|must)n['’]?t)";
 const REFUSAL = new RegExp([
   `\\b(?<dont>${DONT})\\s+${MAYBE}(?<verb>\\w+)?`,
@@ -104,6 +104,10 @@ function refusalBefore(text, at, words) {
   const comma = between.lastIndexOf(",");
   if (comma >= 0 && !/^[^,.;!?\n]*\b(?:or|nor)\b/i.test(text.slice(found.index + found[0].length + comma + 1))) return null;
   if (/\band\s*$/i.test(between) && STARTS_WITH_VERB.test(words)) return null;
+  // "Don't add captions to the vertical version" still wants that version, and
+  // "don't make the captions too big" still wants captions.
+  if (dont && /^(?:add|put|include|burn|show|apply)$/i.test(verb ?? "") && /\w\s+(?:to|on|in|for|from|over)\b/i.test(between)) return null;
+  if (dont && (/^\s+(?:too|so|that|quite|very)\b/i.test(text.slice(at + words.length)) || /\b(?:big|huge|large|small|tiny|long|flashy|ugly|loud|bright)\s+$/i.test(between))) return null;
   if (dont) return !verb || MAKING.test(verb) ? { verb: (verb ?? "").toLowerCase() } : null;
   if (/\band\b/i.test(between) || (!not && /\b(?:in|as|into|for|to)\b/i.test(between))) return null;
   return { verb: "", noun: Boolean(no) };
@@ -296,7 +300,7 @@ export function readUnsupported(text = "") {
 
 const THE_WORK = "(?:(?:\\s+(?:on|with))?\\s+(?:any\\s?thing|any|it|this|that|(?:the|this|any)\\s+(?:video|footage|file|clip|job|work|render|edit|export|tools?)))?";
 const NOT_A_FINGER = new RegExp([
-  "\\bno\\s+(?:processing|execution|analysis)\\b", "\\bnothing\\s+yet\\b", "[,;.]\\s*(?:but\\s+)?not\\s+yet\\b", "\\bhold\\s+(?:off|on|fire)\\b",
+  "\\bno\\s+(?:processing|execution|analysis)\\b", "\\bnothing\\s+yet\\b", "[,;.]\\s*(?:but\\s+)?not\\s+yet\\b", "\\bhold\\s+(?:off|fire)\\b", "\\bhold\\s+on\\s*(?:$|[.,;!?]|for\\s+now\\b|a\\s+(?:sec(?:ond)?|minute|moment|bit)\\b)",
   `\\b${DONT}\\s+${MAYBE}(?:process|execute|analy[sz]e|probe|scan|transcribe|inspect)\\b`,
   `\\b${DONT}\\s+${MAYBE}(?:start|begin|run|launch|open|touch|do|read|look\\s+at)${THE_WORK}\\s*(?:$|[.,;!?]|\\b(?:yet|now|until|for\\s+now|before|just\\s+yet)\\b)`,
 ].join("|"), "i");
