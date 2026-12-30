@@ -775,6 +775,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Nested MIT convert-hrtime runtime dependency of is-ip (R-615).
 
+### cssesc 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/mathiasbynens/cssesc/blob/cb894eb42f27c8d3cd793f16afe35b3ab38000a1/LICENSE-MIT.txt
+- Source: https://github.com/mathiasbynens/cssesc
+- Copyright: Copyright Mathias Bynens <https://mathiasbynens.be/>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT mathiasbynens/cssesc 3.0.0 repository at tag v3.0.0 with licence under vendor/cssesc (R-681); separate browser-safe ESM adapter for deterministic CSS identifier escaping in config and report inputs.
+
 ### cu.css token abstracts
 
 - Licence: MIT
@@ -1024,6 +1034,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT fast-json-stable-stringify repository at tag v2.1.0 commit b3ab8bdfb91cb182c93475c2c3518d6224672bb4 in vendor/fast-json-stable-stringify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stableStringify in apps.js (pass 41).
+
+### fast-safe-stringify 2.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/davidmarkclements/fast-safe-stringify/blob/98076ea2d8719e0c95c5d056ffd61f16ca53dbae/LICENSE
+- Source: https://github.com/davidmarkclements/fast-safe-stringify
+- Copyright: Copyright (c) 2016 David Mark Clements; 2017 David Mark Clements & Matteo Collina; 2018 David Mark Clements, Matteo Collina & Ruben Bridgewater
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT davidmarkclements/fast-safe-stringify 2.1.1 repository at tag v2.1.1 with licence under vendor/fast-safe-stringify (R-680); separate browser-safe ESM adapter for deterministic safe JSON-like stringification in report and config inputs.
 
 ### filename-reserved-regex 4.1.0
 
