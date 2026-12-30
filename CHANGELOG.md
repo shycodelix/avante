@@ -275,6 +275,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- exclude explicitly stale journal lessons from cached local retrieval (R668) (026e94e)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
 - refuse local paths from remote senders in every video command (R-667) (7d29f51)
 - keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
@@ -534,6 +535,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a17b5a5)
+- rebuild the avante engine (bc2d127)
 - rebuild the avante engine (c72c8e8)
 - rebuild the avante engine (84d066d)
 - regenerate after merging master (R-667) (6a2cb69)
@@ -2975,4 +2978,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3839 commits scanned -->
+<!-- 3842 commits scanned -->
