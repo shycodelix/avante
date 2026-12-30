@@ -88,7 +88,7 @@ const MAYBE = "(?:(?:please|ever|even|also|really|actually|want\\s+(?:you\\s+)?t
 const unquoted = (text) => String(text ?? "").replace(/"[^"\n]{0,200}"|“[^”\n]{0,200}”/g, (match) => " ".repeat(match.length));
 
 const SHAPES = [
-  ["9:16", /\b(?:9:16|vertical|portrait|tiktok|tik tok|reels?|youtube shorts)\b/], ["16:9", /\b(?:16:9|landscape|horizontal|widescreen|wide)\b/], ["1:1", /\b(?:1:1|square)\b/],
+  ["9:16", /\b(?:9:16|9\s?x\s?16|vert|vertical(?!\s+(?:jump|leap|drop|climb))|portrait(?!\s+(?:photo\w*|painting|artist|of)\b)|tall(?=\s*(?:$|[.,;]|(?:one|version|copy|crop|for|and)\b))|tiktok|tik tok|reels?|youtube shorts)\b/], ["16:9", /\b(?:16:9|16\s?x\s?9|landscape(?!\s+(?:photo\w*|garden\w*|painting)\b)|horizontal|widescreen|wide(?!\s+(?:smiles?|grin|awake|open|angle|shots?|eyed|range|variety|receiver|lens)\b))\b/], ["1:1", /\b(?:1:1|1\s?x\s?1|(?<!\b(?:times|trafalgar|union|leicester|town|city|main|market|red|portland)\s)square(?!\s+(?:roots?|feet|foot|met(?:er|re)s?|miles?)\b))\b/],
 ];
 const shapes = (text) => {
   const found = readShapes(unquoted(text), SHAPES);
@@ -117,13 +117,16 @@ export function readCaptions(text = "") {
   return refused ? false : wanted ? true : null;
 }
 
-const NOISE = /\b(?:background\s+|room\s+|wind\s+)?(?:noise|noisy|hum|hiss)\b/;
-const CLEANING = /\bclean(?:ing)?(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)\b|\b(?:audio|sound)[\s-]*clean(?:ed|ing)?(?:[\s-]*up)?\b|\bde-?nois(?:e|ed|ing)\b|\bnoise\s+(?:reduction|removal|suppression|clean-?\s?up|filter(?:ing)?|gate)\b|\bnoise[\s-]?free\b/;
+const NOISE = /\b(?:background\s+|room\s+|wind\s+)?(?:noise|noisy|hum|humming|hiss|buzz|buzzing)\b|\bwind(?=\s+out\b)/;
+const CLEANING = /\b(?:clean|tidy)(?:ing)?(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)\b|\b(?:audio|sound)[\s-]*clean(?:ed|ing)?(?:[\s-]*up)?\b|\bde-?nois(?:e|ed|ing)\b|\bnoise\s+(?:reduction|removal|suppression|clean-?\s?up|filter(?:ing)?|gate)\b|\bnoise[\s-]?free\b/;
 const LEVELLING = /\bnormali[sz](?:e|ed|ing|ation)\b(?:\s+(?:the\s+)?(?:loudness|volume|levels?))?|\bloudness\b/;
 
 function sound(text) {
   const cleaning = weigh(text, CLEANING, { kind: "sound" }), rest = text.replace(new RegExp(CLEANING.source, "gi"), (match) => " ".repeat(match.length));
   const nuisance = weighNuisance(rest, NOISE), levelling = weigh(text, LEVELLING, { kind: "sound" });
+  // "The audio is a bit rough, clean it up."
+  const it = /\b(?:audio|sound|voice|mic)\b[^.;!?\n]{0,60}\b(?:clean|tidy)\s+(?:it|that)\b/i.exec(rest);
+  if (it && !isTurnedDown(rest, it.index + it[0].search(/\b(?:clean|tidy)\b/i))) cleaning.wanted = true;
   return { wanted: cleaning.wanted || nuisance.wanted, refused: cleaning.refused || nuisance.refused, unclear: cleaning.unclear, levelling };
 }
 
@@ -221,7 +224,7 @@ const NEW_EDIT = [
   // Turn/make/cut … stream … into … clips.
   new RegExp(`^\\s*${ASK}(?:turn|make|cut|create|split|chop|pull|find|get|give\\s+me)\\b[^.?!]*\\b${FOOTAGE}\\b[^.?!]*\\b(?:clips?|shorts?|reels?|highlights?|teaser|trailer)\\b`, "i"),
 ];
-const NEEDS_FOOTAGE = new RegExp(`^\\s*${ASK}(?:turn|make|cut|create|trim|clean|add|remove|edit|export|render|crop|tighten|give\\s+me|pull|find|get|keep|caption|subtitle|reframe)\\b`, "i");
+const NEEDS_FOOTAGE = new RegExp(`^\\s*${ASK}(?:turn|make|cut|clip|grab|redo|create|trim|clean|add|remove|edit|export|render|crop|tighten|give\\s+me|pull|find|get|keep|caption|subtitle|reframe)\\b`, "i");
 
 /**
  * Is this sentence an editing direction at all? `hasFootage` is true when a
@@ -276,6 +279,8 @@ const NOT_A_FINGER = new RegExp([
   // "Don't start yet", "don't do anything yet". A cut "now" is a moment in the video.
   `\\b${DONT}\\s+${MAYBE}(?:start|begin|run|launch|open|touch|do|read|look\\s+at|proceed|continue|go\\s+ahead|kick|edit|queue)(?:\\s+(?:with|on|off|it|this|that|any\\s?thing|any|the|video|footage|file|clip|job|edit|cut|work|part|of|(?:${WORKING})\\w*)){0,5}\\s+(?:${LATER}|${SAYS})`,
   `\\b${DONT}\\s+${MAYBE}(?:make|cut)(?:\\s+(?:it|this|that|any\\s?thing|the|video|footage|file|clip)){0,3}\\s+(?:yet|for\\s+now)${DONE}`,
+  // The same, until something outside the video happens: "don't touch the file until I reply".
+  `\\b${DONT}\\s+${MAYBE}(?:run|touch|do|launch|queue)(?:\\s+(?:with|on|it|this|that|any\\s?thing|any|the|video|file|job|edit|work)){0,5}\\s+(?:until|till|til)\\s+(?:i|i['’]ve|we|we['’]ve|tomorrow|tonight|later|monday)\\b`,
   // Nothing after it: "but don't start." With more words it is about the picture.
   `\\b${DONT}\\s+${MAYBE}(?:start|begin|proceed|go\\s+ahead|do\\s+(?:it|this|any\\s?thing))\\s*(?:$|[.,;!?]|${SAYS})`,
   "\\bask\\s+(?:me\\s+)?(?:first|before\\s+(?:you\\s+)?(?:start|begin|do|process|touch|run)\\w*)\\b",
@@ -292,6 +297,7 @@ const ASKS_FIRST = new RegExp([
   "\\b(?:until|till|til)\\s+(?:my\\s+|i\\s+)(?:ok(?:ay)?|go[- ]ahead|approv(?:al|e)|confirm(?:ation)?|say(?:\\s+so)?)(?=\\s*(?:$|[.,;!?]|(?:and|but|it|the\\s+(?:plan|cuts?))\\b))",
   `\\blet\\s+me\\s+(?:approve|review|check|see|confirm|look\\s+at)\\s+${THE_JOB}\\s+first\\b`, "\\b(?:check|confirm)\\s+with\\s+me\\s+(?:first|before)\\b",
   "\\brun\\s+(?:it|this|that|the\\s+plan)\\s+(?:by|past)\\s+me\\b", "\\b(?:see|show\\s+me|send\\s+me|give\\s+me|look\\s+at)\\s+(?:the|a|your)\\s+(?:plan|cuts|timings)\\s+(?:first|before)\\b",
+  "\\bnothing\\s+(?:should|is\\s+to|gets?)\\s+(?:be\\s+)?(?:rendered|exported)\\b", "\\b(?:just|only)\\s+(?:a|the|your)\\s+plan\\b", "\\bplan\\s+it(?:\\s+out)?\\s+(?:first|and\\s+i)\\b",
   `\\bbefore\\s+(?:you\\s+)?(?:render|export)(?:ing)?(?:\\s+${THE_JOB})?${DONE}`,
   `\\b${DONT}\\s+${MAYBE}(?:render|export)\\b(?:\\s+(?:${THE_JOB}))?\\s*(?:yet|for\\s+now|now|$|[.,;!?])`,
 ].join("|"), "i");

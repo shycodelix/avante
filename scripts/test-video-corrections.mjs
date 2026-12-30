@@ -203,7 +203,7 @@ test("only waiting for the person makes a draft, and only a strict one keeps its
   for (const [w, list] of Object.entries({ strict: ["don't start processing yet","don't start rendering yet","don't start cutting yet","don't start editing yet","do not begin processing","don't make it yet","don't cut it yet","don't edit it yet","don't queue it yet","don't proceed yet","don't go ahead yet","please don't actually start yet","without processing it","ask me before you start","do not process yet","but don't start yet","hold off for now","no processing","don’t run anything yet","do nothing yet, nothing yet","not yet","hold on","don't do anything yet","don't begin until I say so","hold off on rendering","don't touch the video yet"], draft: ["let me approve it first","show me the plan first","do not render","plan only","wait for my approval","don't export yet","check with me first"], run: ["don't start before he speaks","don't start until the beat drops","hold off on the music","hold on a second at the end","don't transcribe the audio","don't touch this","cut where he says \"don't start yet\"","and don't start on the logo","don't open with the intro","do not run over 30 seconds","don't touch the audio","hold on the last frame","never start with silence","don't add captions","don't cut mid-sentence","end before he starts talking"] })) for (const s of list) { const got = run(`Cut 00:18 to 00:42, ${s}`); assert.equal(got, w, s); }
 });
 
-/* The same reviewer's second list: sentence | shapes | captions | clean the sound | what happens. */
+/* The same reviewer's later lists, from measurements made before any fix: sentence | shapes | captions | clean the sound | what happens. */
 const SAID = `captions would be great but keep them small|-|t|f|run
 i don't mind captions, add them|-|t|f|run
 subs please, nothing fancy|-|t|f|run
@@ -368,11 +368,55 @@ don't start working till I confirm|-|n|f|strict
 please hold for now|-|n|f|strict
 don't begin the edit until I approve|-|n|f|strict
 dont render yet|-|n|f|draft
-dont start yet|-|n|f|strict`;
+dont start yet|-|n|f|strict
+=clip 2:10 to 2:55 for reels with subs and clean audio|9:16|t|t|run
+=grab 00:30 to 00:45 and post ready for instagram square|1:1|n|f|run
+=cut from 00:14 to 00:29 and gimme both a tall and a square one|9:16,1:1|n|f|run
+=redo the last edit but portrait|9:16|n|f|run
+=make a 20 second teaser, widescreen, tidy up the audio|16:9|n|t|run
+need it wide for youtube and tall for shorts|16:9,9:16|n|f|run
+pop some captions on there|-|t|f|run
+chuck subtitles on and make it square ta|1:1|t|f|run
+vert, subs, denoise|9:16|t|t|run
+theres a fan humming in the background, get rid of it|-|n|t|run
+audio is a bit rough, clean it up|-|n|t|run
+filmed in landscape, needs to be square|1:1|n|f|run
+original is vertical, give me a widescreen one|16:9|n|f|run
+this was shot in portrait, export it in landscape|16:9|n|f|run
+make the wide footage fit a phone, vertical|9:16|n|f|run
+he starts talking about square roots, add captions|-|t|f|run
+she says wide awake in this bit, subtitle it|-|t|f|run
+we're standing in portland square, captions please|-|t|f|run
+the vertical jump is the best bit, keep it widescreen|16:9|n|f|run
+its for my portrait photography channel, landscape video|16:9|n|f|run
+a wide smile at the end, square please|1:1|n|f|run
+get the wind out of the audio|-|n|t|run
+just a plan for now, square|1:1|n|f|draft
+plan it out and i'll tell you when to go, vertical|9:16|n|f|draft
+none of that caption stuff please|-|f|f|run
+captions aren't my thing|-|f|f|run
+enough with the captions|-|f|f|run
+get those captions off my video|-|f|f|run
+nobody reads subtitles, leave em out|-|f|f|run
+keep it caption free|-|f|f|run
+captions no thanks, vertical yes please|9:16|f|f|run
+please don't put any text or subtitles on screen|-|f|f|run
+i changed my mind about vertical, go landscape|16:9|n|f|run
+nope to portrait, yes to landscape|16:9|n|f|run
+skip denoise, skip captions, portrait|9:16|f|f|run
+no to captions, no to square, yes to vertical|9:16|f|f|run
+hold your horses, don't run this until i've checked it|-|n|f|strict
+nothing should be rendered until i give the ok|-|n|f|draft
+don't do any work on this until tomorrow|-|n|f|strict
+do not touch the file until i reply|-|n|f|strict
+can the captions not bounce around|-|t|f|run
+take the noise down but don't make him sound like a robot|-|n|t|run
+don't let the noise reduction eat the s sounds|-|n|t|run
+hold on the wide shot for a beat before the cut|-|n|f|run`;
 
-test("a second list of sentences nobody tuned the first reader for", () => {
+test("sentences an earlier reader got wrong or was never tuned for", () => {
   for (const line of SAID.split("\n")) {
-    const [said, aspects, captions, clean, mode] = line.split("|"), text = `Cut 00:18 to 00:42. ${said}`, read = readVideoDirection(text), request = parseVideoRequest({ text, attachments: ["C:/footage/a.mp4"] });
+    const [said, aspects, captions, clean, mode] = line.split("|"), text = said.startsWith("=") ? said.slice(1) : `Cut 00:18 to 00:42. ${said}`, read = readVideoDirection(text), request = parseVideoRequest({ text, attachments: ["C:/footage/a.mp4"] });
     assert.deepEqual({ said, clarify: read.clarify, aspects: [...read.aspects].sort().join() || "-", captions: read.captions === true, clean: read.audioCleanup, mode: request.strict ? "strict" : request.draft ? "draft" : "run" },
       { said, clarify: "", aspects: aspects.split(",").sort().join(), captions: captions === "t", clean: clean === "t", mode });
   }
