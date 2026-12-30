@@ -278,7 +278,8 @@ test("every entry point reaches the same job path: same request, same job, same 
   const results = [answerTelegram, answerDesktop, answerCli, { ...answerApi.body, surface: "api", files: answerApi.body.job?.outputs }];
   const first = results[0];
   for (const result of results) {
-    assert.deepEqual(result.request, first.request, "same normalized request from every surface");
+    const { owner: _, ...request } = result.request, { owner: __, ...firstRequest } = first.request;
+    assert.deepEqual(request, firstRequest, "same normalized request from every surface");
     assert.equal(result.job.id, first.job.id, "same job id");
     assert.equal(result.job.status, "done");
     assert.deepEqual(result.job.logs, first.job.logs, "same logs");
@@ -289,6 +290,8 @@ test("every entry point reaches the same job path: same request, same job, same 
     assert.equal(result.job.instruction, "the best bit");
   }
   assert.deepEqual([answerTelegram.surface, answerDesktop.surface, answerCli.surface, answerApi.body.job ? "api" : ""], ["telegram", "desktop", "cli", "api"]);
+  // Who asked is the one difference: no owner means the person at this computer.
+  assert.deepEqual(results.map((result) => result.request.owner), ["telegram", undefined, undefined, "api"]);
   assert.equal(telegram.writes.length, 1);
   assert.equal(desktop.writes.length, 1);
   assert.equal(cli.writes.length, 1);

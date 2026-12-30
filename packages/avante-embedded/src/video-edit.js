@@ -227,6 +227,9 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
  */
 function directed(request, said, { attachments = [], owner = "", cutPlan = null, plain = false } = {}) {
   if (!request || request.kind === "status" || request.kind === "cancel" || request.referenceOnly) return request;
+  // Every request says who sent it, so the host can refuse a stranger's paths
+  // whichever renderer the request goes to.
+  if (owner) request.owner = owner;
   const direction = readVideoDirection(said);
   if (!direction.exact && !cutPlan && !(plain && direction.clips !== null)) return request;
   const kind = request.requestedKind || request.kind;

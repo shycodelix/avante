@@ -196,8 +196,9 @@ export function createCutRunner({
    * sender's text, attachment name or plan says, their files must sit in the
    * folder the host saves uploads to, and without such a folder there are none.
    */
-  function assertReachable(owner, files) {
+  function assertReachable({ owner = "local", source, cutPlan, sidecars = [] }) {
     if (owner === "local") return;
+    const files = [source, cutPlan?.source?.path, ...sidecars].filter(Boolean);
     for (const file of files) {
       const real = inbox && existsSync(file) ? relative(realpathSync(inbox), realpathSync(file)) : "..";
       if (!real || isAbsolute(real) || /^\.\.(?:[\\/]|$)/.test(real)) throw new CutPlanError("I can only edit files you send here, and this Ava is not set up to receive them yet");
@@ -213,7 +214,7 @@ export function createCutRunner({
    */
   function prepare(request) {
     const { direction, owner = "local" } = request;
-    assertReachable(owner, [request.source, request.cutPlan?.source?.path, ...(request.sidecars ?? [])].filter(Boolean));
+    assertReachable(request);
     const extras = readSidecars(request.sidecars);
     if (request.cutPlan) {
       const plan = checkCutPlan(JSON.parse(JSON.stringify(request.cutPlan)));
@@ -495,5 +496,5 @@ export function createCutRunner({
     }
   }
 
-  return Object.assign(runJob, { prepareRequest: prepare, propose });
+  return Object.assign(runJob, { prepareRequest: prepare, propose, assertReachable });
 }

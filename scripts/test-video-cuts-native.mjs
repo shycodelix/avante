@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createVideoHost } from "./ava-video.mjs";
-import { handleVideoRequest } from "../packages/avante-engine-sdk/src/video-edit.js";
+import { handleVideoRequest, videoApiHandler } from "../packages/avante-engine-sdk/src/video-edit.js";
 
 const clipfarm = process.env.R667_CLIPFARM_BIN ? resolve(process.env.R667_CLIPFARM_BIN) : "";
 assert.ok(clipfarm && existsSync(clipfarm), "set R667_CLIPFARM_BIN to the locked vendored Clipfarm build");
@@ -270,4 +270,22 @@ test("asking for clips renders each ranked moment and says so when there are few
   assert.ok(cuts.every((cut) => cut.reasons.length > 0), "each moment carries its evidence");
   if (cuts.length < 3) assert.match(job.note, new RegExp(`found ${cuts.length} of the 3 clips`));
   for (const entry of job.outputs) assert.deepEqual([video(entry.path).width, video(entry.path).height], [202, 360]);
+});
+
+test("the older commands cannot reach this computer's files for a remote sender either", { timeout: 60000 }, async () => {
+  const inbox = join(root, "older-inbox"), refusal = /only edit files you send here/;
+  mkdirSync(inbox);
+  for (const host of [newHost(), newHost(undefined, { inbox })]) {
+    for (const [text, attachments] of [[`/edit ${moving}`, []], ["/clip make it 10 seconds", [moving]], [`/captions ${moving}`, []], [`/reframe ${moving} square`, []], ["edit this video", [moving]]]) {
+      for (const owner of ["telegram:9:7", "api"]) {
+        const result = await say(host, text, attachments, owner);
+        assert.equal(result.ok, false, `${owner}: ${text}`);
+        assert.match(result.job?.error ?? result.line, refusal, `${owner}: ${text}`);
+      }
+    }
+    const api = await videoApiHandler({ body: { command: "clip", source: moving, instruction: "" }, queue: host.queue });
+    assert.equal(api.body.ok, false);
+    assert.match(JSON.stringify(api.body), refusal);
+    assert.equal(existsSync(host.paths.out), false);
+  }
 });

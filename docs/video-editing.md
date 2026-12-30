@@ -95,7 +95,8 @@ How it fits together:
   while it waited, it is refused instead of undoing the newer change.
 - Only the person at this computer can name a file on it. For anybody else the
   host must pass `createVideoHost({ inbox })`, the folder it saves their uploads
-  to. No host does yet, so exact cuts from Telegram or the API are refused.
+  to. No host does yet, so Telegram and API requests are refused, slash commands
+  included.
 - Versions live in `~/.avante/video/edits.json`. A follow-up changes only the
   last edit by the same person: Telegram chat and sender, the API host's
   `owner`, or this computer. Finished files are never replaced.

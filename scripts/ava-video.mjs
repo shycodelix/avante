@@ -240,7 +240,12 @@ export function createVideoHost({
     workspaceRoot: paths.work,
     now,
   });
-  const runner = Object.assign((job, ctx) => (exact(job.request) ? cutter : highlights)(job, ctx), { prepareRequest: highlights.prepareRequest });
+  const runner = Object.assign(async (job, ctx) => {
+    // A selected cut (R-411) is refused by its own renderer unless its project
+    // and source were matched first, so it cannot point anywhere new.
+    if (!Object.hasOwn(job.request, "creativeSelection")) cutter.assertReachable(job.request);
+    return (exact(job.request) ? cutter : highlights)(job, ctx);
+  }, { prepareRequest: highlights.prepareRequest });
   let queue;
   queue = createVideoQueue({
     runner,

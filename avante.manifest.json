@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "66df847f6e5c5b879c8c952d4762e19f64fb115af3d5f976458084b0a2e26023",
+    "sha256": "b94f2e8b8a2e9e96322277afacb28236ec6577f9eea434058f7f0ff9ed83dcf6",
     "modules": [
       "index",
       "absorb-ledger",
