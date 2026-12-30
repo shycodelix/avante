@@ -510,6 +510,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0882450)
 - refresh embedded and changelog for R-647 (83c84b0)
 - rebuild the avante engine (5032b87)
 - refresh embedded and changelog for R-647 (d2f1657)
@@ -1770,6 +1771,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R650 by hosanna (9b1bce2)
 - close R-647 path-key absorb (41568b0)
 - queue Telegram UI callback ordering fix (R650) (86f4171)
 - claim R-647 path-key absorb (63e49d9)
@@ -2815,4 +2817,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3638 commits scanned -->
+<!-- 3640 commits scanned -->
