@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-whitespace 0.3.0 and is-lowercase 1.0.0 with adapters and tests (R-694, R-695) (af41195)
 - add whole MIT filename-regex 2.0.1 and arr-union 3.1.0 with adapters and tests (R-692, R-693) (8375bed)
 - add whole MIT is-word-character 1.0.4 and is-natural-number 4.0.1 with adapters and tests (R-690, R-691) (6b95bd9)
 - add whole MIT is-alphabetical 1.0.4 and is-decimal 1.0.4 with adapters and tests (R-688, R-689) (adf4f0a)
@@ -552,6 +553,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-694 and R-695 closure (6ef4fee)
+- rebuild the avante engine (74cf8ff)
 - refresh embedded and changelog for R-692 and R-693 closure (e730009)
 - rebuild the avante engine (9d9bc9e)
 - refresh embedded and changelog for R-690 and R-691 closure (2484487)
@@ -1949,7 +1952,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- propose and claim R-694 is-whitespace and R-695 is-lowercase absorbs (067ad84)
+- close R-694 is-whitespace and R-695 is-lowercase absorbs (ed6e1c1)
+- propose and claim R-694 is-whitespace and R-695 is-lowercase absorbs (5479d79)
 - close R-692 filename-regex and R-693 arr-union absorbs (50daa29)
 - propose and claim R-692 filename-regex and R-693 arr-union absorbs (44fa41d)
 - close R-690 is-word-character and R-691 is-natural-number absorbs (7dc2248)
@@ -3088,4 +3092,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3974 commits scanned -->
+<!-- 3979 commits scanned -->
