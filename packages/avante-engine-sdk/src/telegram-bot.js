@@ -147,13 +147,14 @@ export async function handleTelegramMessage({
     now,
     ...(sleep ? { sleep } : {}),
   });
-  const pending = [];
-  const push = (fn) => { pending.push(Promise.resolve().then(fn).catch(() => {})); };
+  // Queue UI acknowledgements in event order without waiting inside the model loop.
+  let pending = Promise.resolve();
+  const push = (fn) => { pending = pending.then(fn).catch(() => {}); };
   try {
     const result = await turn.run({
       userMessageId: parsed.messageId,
       work: async (ui) => {
-        const run = await runAgentTurn({
+        return runAgentTurn({
           prompt: parsed.text,
           complete,
           tools,
@@ -178,9 +179,7 @@ export async function handleTelegramMessage({
               });
             }
           },
-        });
-        await Promise.all(pending);
-        return run;
+        }).finally(() => pending); // Drain even when work throws, before the turn summary and unpin.
       },
     });
     const safeRun = result.result && typeof result.result === "object"
