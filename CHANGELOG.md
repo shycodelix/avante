@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT filename-regex 2.0.1 and arr-union 3.1.0 with adapters and tests (R-692, R-693) (8375bed)
 - add whole MIT is-word-character 1.0.4 and is-natural-number 4.0.1 with adapters and tests (R-690, R-691) (6b95bd9)
 - add whole MIT is-alphabetical 1.0.4 and is-decimal 1.0.4 with adapters and tests (R-688, R-689) (adf4f0a)
 - add whole MIT is-hexadecimal 1.0.4 and is-whitespace-character 1.0.4 with adapters and tests (R-686, R-687) (9860e1b)
@@ -551,6 +552,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-692 and R-693 closure (d3d10f6)
+- rebuild the avante engine (9d9bc9e)
 - refresh embedded and changelog for R-690 and R-691 closure (2484487)
 - rebuild the avante engine (c3f0351)
 - refresh embedded and changelog for R-688 and R-689 closure (f07af89)
@@ -1946,7 +1949,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- propose and claim R-692 filename-regex and R-693 arr-union absorbs (6898277)
+- close R-692 filename-regex and R-693 arr-union absorbs (50daa29)
+- propose and claim R-692 filename-regex and R-693 arr-union absorbs (44fa41d)
 - close R-690 is-word-character and R-691 is-natural-number absorbs (7dc2248)
 - claim R-690 and R-691 absorbs (29dc992)
 - close R-688 is-alphabetical and R-689 is-decimal absorbs (3126f42)
@@ -3083,4 +3087,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3968 commits scanned -->
+<!-- 3973 commits scanned -->
