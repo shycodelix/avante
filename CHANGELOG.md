@@ -275,7 +275,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- exclude explicitly stale journal lessons from cached local retrieval (R668) (026e94e)
+- exclude stale journal lessons from cached local search (R668) (760f7b2)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
 - refuse local paths from remote senders in every video command (R-667) (7d29f51)
 - keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
@@ -1884,7 +1884,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - record R-477 west kitchen contact, fallback and frame proof (f78f3fe)
-- record R668 cached local lesson retrieval (b0ec2fe)
 - record R-477 native basin timing and reverse-order check (d8fe9f5)
 - claim R668 by hosanna (e209b8e)
 - close R-667 and claim R-669 by claude (a5b6807)
@@ -2981,4 +2980,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3846 commits scanned -->
+<!-- 3844 commits scanned -->
