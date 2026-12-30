@@ -16,7 +16,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -34,6 +34,7 @@ import {
   summarizeFeed,
 } from "../packages/avante-engine-sdk/src/feeds.js";
 import {
+  KNOWLEDGE_INDEX_PATH,
   answerFromParts,
   answerQuestion,
   buildKnowledgeIndex,
@@ -105,7 +106,7 @@ import { collect } from "./bot-status.mjs";
 import { readEntryContext, readIf, readLessonBlock, runApprovalEntry, runLessonEntry, runRulesEntry, writeAt } from "./lib/ava-entry.mjs";
 import { nightSelfImprove } from "./lib/self-improve-runner.mjs";
 import { runFeedEntry, feedCli } from "./ava-feed.mjs";
-import { runAsk, askCli, buildIndexFile } from "./ava-ask.mjs";
+import { runAsk, askCli, buildIndexFile, loadOrBuildIndex } from "./ava-ask.mjs";
 import { recordLessonEntry, learnCli } from "./ava-learn.mjs";
 import { selfImproveCli } from "./ava-self-improve.mjs";
 import { agentCli } from "./ava-agent.mjs";
@@ -1227,4 +1228,182 @@ test("property: no secret survives a user lesson or a proposal draft", () => {
 
 function LEARNED_SENTINEL() {
   return ANDREW_RULES_PATH === "docs/andrew-rules.md";
+}
+
+/* ---------------------------------------- R668 cached stale lessons --- */
+
+const r668Source = id => `memory/lessons.jsonl#${id}`;
+const r668Control = "ordinary compass mosaic orchard";
+const r668Cohorts = [
+  ["amber violin lantern", "cobalt telescope melody", "silver orchard pebble"],
+  ["violet canoe meadow", "copper sundial ribbon", "indigo pottery bridge"],
+  ["marble comet horizon", "quartz compass cedar", "saffron meadow cushion"],
+];
+
+function r668Fixture(t, phrases = r668Cohorts[0]) {
+  const root = tempRoot();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const lessons = [];
+  let journal = "";
+  for (const phrase of phrases) {
+    const added = recordLesson(journal, {
+      task: phrase, worked: `Practice ${phrase}`, rule: phrase,
+      source: "synthetic review", day: "2026-12-16", proof: "local fixture",
+    });
+    assert.equal(added.created, true);
+    journal = added.text;
+    lessons.push({ id: added.id, phrase, source: r668Source(added.id) });
+  }
+  writeAt(root, LESSONS_JOURNAL_PATH, journal);
+  writeAt(root, "docs/r668-control.md", `# Ordinary note\n\n${r668Control}.\n`);
+  const built = buildIndexFile({ root });
+  const cachePath = join(root, KNOWLEDGE_INDEX_PATH);
+  const controlSource = built.index.docs.find(doc => doc.source.startsWith("docs/r668-control.md#")).source;
+  return { root, lessons, journal, cachePath, controlSource };
+}
+
+function r668Stamp(path) {
+  const { ino, size, mtimeNs, ctimeNs } = statSync(path, { bigint: true });
+  return { ino, size, mtimeNs, ctimeNs, bytes: readFileSync(path) };
+}
+
+function r668Retrieve(root, question, fresh = false) {
+  const loaded = loadOrBuildIndex(root, { fresh, question });
+  assert.equal(loaded.cached, !fresh);
+  const run = runAsk({ root, question, fresh, limit: 20 });
+  assert.equal(run.cached, !fresh);
+  const cli = verb => {
+    const out = capture();
+    assert.equal(askCli([verb, question, "--limit", "20", "--json", ...(fresh ? ["--fresh"] : [])], {
+      root, stdout: out.stdout, stderr: out.stderr,
+    }), 0);
+    const value = JSON.parse(out.text());
+    assert.equal(value.cached, !fresh);
+    return verb === "ask" ? value.sources : value.hits;
+  };
+  return { index: indexToJson(loaded.index).docs, run: run.sources, ask: cli("ask"), search: cli("search") };
+}
+
+function r668Mark(root, mode, id, repeat = false) {
+  if (mode === "entry") {
+    const out = runLessonEntry({ root, surface: "telegram", text: `/lesson stale ${id} reviewed`, day: "2026-12-17" });
+    assert.equal(out.ok, true);
+    assert.equal(out.changed, !repeat);
+  } else {
+    const out = capture();
+    assert.equal(learnCli(["stale", id, "reviewed", "--day", "2026-12-17"], { root, stdout: out.stdout, stderr: out.stderr }), 0);
+    assert.ok(out.text().includes(`${repeat ? "already stale" : "marked stale"} ${id}`));
+  }
+}
+
+for (const mode of ["cli", "entry"]) {
+  for (const count of [1, 2]) {
+    test(`R668: cached index and local ask/search exclude ${count} lesson(s) marked stale through ${mode}`, t => {
+      const staleHits = [];
+      const parityMismatches = [];
+      for (const phrases of r668Cohorts) {
+        const { root, lessons, journal, cachePath, controlSource } = r668Fixture(t, phrases);
+        const cacheBefore = r668Stamp(cachePath);
+        const selected = lessons.slice(0, count);
+        const retained = lessons.slice(count);
+        const checks = [...lessons.map(item => [item.phrase, item.source]), [r668Control, controlSource]];
+        for (const [question, source] of checks) {
+          const before = r668Retrieve(root, question);
+          assert.deepEqual(before, r668Retrieve(root, question, true));
+          for (const docs of Object.values(before)) assert.ok(docs.some(doc => doc.source === source));
+        }
+        for (const { id } of selected) r668Mark(root, mode, id);
+        const afterJournal = readIf(root, LESSONS_JOURNAL_PATH, "");
+        assert.ok(afterJournal.startsWith(journal));
+        assert.equal(lessonState(afterJournal).records.length, lessons.length + count);
+        assert.deepEqual(lessonState(afterJournal).live.map(item => item.id), retained.map(item => item.id));
+        const journalPath = join(root, LESSONS_JOURNAL_PATH);
+        const journalAfter = r668Stamp(journalPath);
+        for (const { id } of selected) r668Mark(root, mode, id, true);
+        assert.deepEqual(r668Stamp(journalPath), journalAfter);
+        assert.equal(loadOrBuildIndex(root).parts.lessonsJournal, afterJournal);
+        for (const [question, source] of checks) {
+          const cached = r668Retrieve(root, question);
+          const fresh = r668Retrieve(root, question, true);
+          for (const [surface, docs] of Object.entries(cached)) {
+            assert.ok(fresh[surface].every(doc => !selected.some(item => item.source === doc.source)));
+            if (selected.some(item => item.source === source)) {
+              if (docs.some(doc => doc.source === source)) staleHits.push(`${surface}: ${question}`);
+            } else assert.ok(docs.some(doc => doc.source === source), `${surface}: retained ${source}`);
+          }
+          if (JSON.stringify(cached) !== JSON.stringify(fresh)) parityMismatches.push(question);
+        }
+        assert.deepEqual(r668Stamp(cachePath), cacheBefore);
+        assert.deepEqual(r668Stamp(journalPath), journalAfter);
+      }
+      assert.deepEqual(staleHits, [], "no explicitly stale source in any local cached retrieval surface");
+      assert.deepEqual(parityMismatches, [], "cached and fresh remaining results and metadata agree");
+    });
+  }
+}
+
+test("R668: only the exact stale lesson source leaves a cached index; unrelated docs and existing query scope stay", t => {
+  const { root, lessons, cachePath } = r668Fixture(t);
+  const target = lessons[0];
+  const unknown = "l-9999";
+  const stored = JSON.parse(readFileSync(cachePath, "utf8"));
+  const extras = [
+    ["doc", target.source], ["feed", target.source], ["lesson", `knowledge/LESSONS.md#${target.id}`],
+    ["lesson", `${target.source}-extra`], ["lesson", r668Source(unknown)],
+    ["doc", "docs/PROJECT-ENGINEERING-CONTRACT.md#r668-scope"],
+  ].map(([kind, source], n) => ({ id: `r668-control-${n}`, kind, source, title: "Control", text: `Synthetic rosemary note ${n}`, day: "2026-12-16", proof: "keep", verification: "verified" }));
+  stored.docs.push(...extras);
+  writeFileSync(cachePath, JSON.stringify(stored), "utf8");
+  const cacheBefore = r668Stamp(cachePath);
+  const query = "ordinary rosemary note";
+  const scopedQuery = "Avante architecture review rosemary note";
+  const before = indexToJson(loadOrBuildIndex(root, { question: query }).index).docs;
+  const scopedBefore = indexToJson(loadOrBuildIndex(root, { question: scopedQuery }).index).docs;
+  assert.equal(before.some(doc => doc.id === extras.at(-1).id), false);
+  assert.equal(scopedBefore.some(doc => doc.id === extras.at(-1).id), true);
+  r668Mark(root, "cli", target.id);
+  let journal = readIf(root, LESSONS_JOURNAL_PATH, "") + JSON.stringify({ op: "stale", id: unknown }) + "\n";
+  const added = recordLesson(journal, { task: "new uncached graphite fern", worked: "new fact", day: "2026-12-17" });
+  journal = added.text;
+  writeAt(root, LESSONS_JOURNAL_PATH, journal);
+  assert.equal(lessonState(journal).byId.has(unknown), false);
+  assert.ok(lessonState(journal).live.some(lesson => lesson.id === added.id));
+  const expected = docs => docs.filter(doc => !(doc.kind === "lesson" && doc.source === target.source));
+  for (const [question, prior] of [[query, before], [scopedQuery, scopedBefore]]) {
+    const loaded = loadOrBuildIndex(root, { question });
+    assert.equal(loaded.cached, true);
+    assert.equal(loaded.parts.lessonsJournal, journal);
+    assert.deepEqual(indexToJson(loaded.index).docs, expected(prior));
+    assert.equal(loaded.index.docs.some(doc => doc.source === r668Source(added.id)), false);
+  }
+  assert.ok(loadOrBuildIndex(root, { fresh: true }).index.docs.some(doc => doc.source === r668Source(added.id)));
+  assert.deepEqual(r668Stamp(cachePath), cacheBefore);
+});
+
+for (const variant of ["missing", "empty", "unknown stale-only", "malformed", "known stale followed by malformed", "no stale"]) {
+  test(`R668: ${variant} current lesson journal keeps the existing cached contract`, t => {
+    const { root, journal, lessons, cachePath } = r668Fixture(t);
+    const journalPath = join(root, LESSONS_JOURNAL_PATH);
+    const question = lessons[0].phrase;
+    const before = r668Retrieve(root, question);
+    const cacheBefore = r668Stamp(cachePath);
+    if (variant === "missing") rmSync(journalPath);
+    else if (variant === "empty") writeAt(root, LESSONS_JOURNAL_PATH, "");
+    else if (variant === "unknown stale-only") writeAt(root, LESSONS_JOURNAL_PATH, JSON.stringify({ op: "stale", id: lessons[0].id }) + "\n");
+    else if (variant === "malformed") writeAt(root, LESSONS_JOURNAL_PATH, "{not json\n");
+    else if (variant === "known stale followed by malformed") {
+      writeAt(root, LESSONS_JOURNAL_PATH, markLessonStale(journal, lessons[0].id).text + "{not json\n");
+    }
+    const journalAfter = variant === "missing" ? null : r668Stamp(journalPath);
+    const loaded = loadOrBuildIndex(root, { question });
+    assert.equal(loaded.cached, true);
+    assert.equal(loaded.parts.lessonsJournal, readIf(root, LESSONS_JOURNAL_PATH, ""));
+    assert.deepEqual(r668Retrieve(root, question), before);
+    assert.deepEqual(r668Stamp(cachePath), cacheBefore);
+    if (journalAfter) assert.deepEqual(r668Stamp(journalPath), journalAfter);
+    else assert.equal(existsSync(journalPath), false);
+    if (variant.includes("malformed")) assert.throws(() => loadOrBuildIndex(root, { fresh: true }), /lessons: line/);
+    else if (variant === "no stale") assert.deepEqual(r668Retrieve(root, question, true), before);
+    else assert.equal(loadOrBuildIndex(root, { fresh: true }).index.docs.some(doc => doc.source.startsWith("memory/lessons.jsonl#")), false);
+  });
 }
