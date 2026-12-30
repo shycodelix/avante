@@ -76494,6 +76494,38 @@
       },
       "count": 30,
       "bytes": 47680
+    },
+    {
+      "name": "isobject",
+      "repo": "https://github.com/jonschlinkert/isobject",
+      "branch": "master",
+      "commit": "5095eb3cd1de505ef4ba6924a2d3cef4908902e6",
+      "folder": "vendor/isobject",
+      "version": "4.1.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "0ead7e8cd8b0bc66a981ee69acaf1297ffa838cfce1b156a039bb24f997c0a27",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/isobject repository at tag 4.1.1 commit 5095eb3cd1de505ef4ba6924a2d3cef4908902e6 in vendor/isobject, plus the generated CommonJS runtime file index.cjs.js from the published 4.1.1 npm tarball because the tag repository builds it at prepublish with rollup and does not track it; newest published version; zero runtime deps/peers/optional and no install or prepare hook. Node-only ESM interop adapter packages/avante-engine-sdk/src/isobject.js; test scripts/test-isobject.mjs (R-653).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".gitattributes": "207ce78763e0a12909d851809776aa6b263690fb93abcac4156b81722bf4567b",
+        ".github/FUNDING.yml": "9802df79ba3bbd1c57056de7b54befd5dcb6c65285e41ef4ef6c1441ccc67e71",
+        ".github/workflows/ci.yml": "efe104a513a39896c4e38d3fa15ccb80af247ee7fa08917a3a4f4524b41e73a1",
+        ".github/workflows/release.yml": "8cff7a734154b4891ce815865d82ed79ebf189adff11eb517ed4dfb76586e899",
+        ".gitignore": "eb34e153a15da1e262b20566c68909d7295f53ff485053364448f497b8e934ab",
+        "AVANTE-PROVENANCE.md": "134d7941cf85dbd958535fd5f6e6df35fe237f26c3aca4647a262e8fcb09facf",
+        "LICENSE": "0ead7e8cd8b0bc66a981ee69acaf1297ffa838cfce1b156a039bb24f997c0a27",
+        "README.md": "562a51c00284afac54f136ab94bf0e3f736707e2c6a8d9906cd0d390e7d65785",
+        "SECURITY.md": "f2f9da097e8e63ab0060d1b781b92912826e277edb57315c0545fcd73ddf247b",
+        "index.cjs.js": "f155abdee20b2c6f5e8036286b8a27ab3db17279ba3942d8f14ad05bc9d47561",
+        "index.d.ts": "6d280ca7f4b91de7d59ef038d626ec1b3eec5cfb690144ae634171f19473f49a",
+        "index.js": "bb675c2c98dfc55009fafe3c9518d428374b4d269a92533460020686911c7f5f",
+        "package.json": "b53ac8386496d645bfa0e2d0f38c257d113106e316bc6d1b24c4d60dbb964935",
+        "test.js": "1b5d943cb8b3ff51335fd9963a00f954fefdc57fa9c70f43f13d9cf1d68c97d2"
+      },
+      "count": 15,
+      "bytes": 9739
     }
   ]
 }

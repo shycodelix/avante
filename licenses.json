@@ -3215,6 +3215,21 @@
       "paths": [
         "vendor/fast-deep-equal/"
       ]
+    },
+    {
+      "id": "isobject",
+      "name": "isobject 4.1.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/isobject/blob/5095eb3cd1de505ef4ba6924a2d3cef4908902e6/LICENSE",
+      "source": "https://github.com/jonschlinkert/isobject",
+      "copyright": "Copyright (c) 2014-2017, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/isobject 4.1.1 repository at tag 4.1.1 plus generated CommonJS runtime file from the published npm tarball with licence under vendor/isobject (R-653); separate Node-only ESM interop adapter for object checks.",
+      "paths": [
+        "vendor/isobject/"
+      ]
     }
   ]
 }

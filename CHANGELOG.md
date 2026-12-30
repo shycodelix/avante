@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT isobject 4.1.1 as R-653 (7debbf9)
 - absorb MIT fast-deep-equal 3.1.5 as R-652 (29efdcc)
 - absorb MIT ms 2.1.3 as R-651 (5f94539)
 - absorb MIT is-docker 4.0.0 as R-649 (5c6d974)
@@ -516,6 +517,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a667682)
+- refresh embedded and changelog for R-653 (3992aab)
 - rebuild the avante engine (809bd66)
 - refresh embedded and changelog after R-652 merge (883a236)
 - rebuild the avante engine (9fd27ab)
@@ -1796,6 +1799,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - claim R655 by hosanna (bd5b9e0)
+- claim R-653 isobject absorb (e8652f4)
 - close R-652 fast-deep-equal absorb (0064897)
 - queue distinct Telegram display occurrences (R655) (e036a41)
 - claim R-652 fast-deep-equal absorb (0bf12d5)
@@ -2852,4 +2856,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3683 commits scanned -->
+<!-- 3688 commits scanned -->
