@@ -1435,6 +1435,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at d8f56150214ac5f89f3f6f5fc10e9254e84ec567 under vendor/laravel-crm. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### leven 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/leven/blob/235e7758c8ec95fc3a30ef32528ce1fa409c040a/license
+- Source: https://github.com/sindresorhus/leven
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/leven 4.1.0 repository at tag v4.1.0 with licence under vendor/leven (R-658); separate browser-safe ESM adapter for Levenshtein edit distance in text and reports.
+
 ### LumixEngine
 
 - Licence: MIT

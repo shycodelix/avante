@@ -76591,6 +76591,37 @@
       },
       "count": 16,
       "bytes": 779552
+    },
+    {
+      "name": "leven",
+      "repo": "https://github.com/sindresorhus/leven",
+      "branch": "main",
+      "commit": "235e7758c8ec95fc3a30ef32528ce1fa409c040a",
+      "folder": "vendor/leven",
+      "version": "4.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/leven repository at tag v4.1.0 commit 235e7758c8ec95fc3a30ef32528ce1fa409c040a in vendor/leven; newest published version; zero runtime deps/peers/optional and no install or prepare hook; all 5 published package files match upstream hashes. Browser-safe ESM adapter packages/avante-engine-sdk/src/leven.js; test scripts/test-leven.mjs (R-658).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "3642a3fa71fc76d99d35fc45fad51a330c4d1e010c24ab8445053540e23c200c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "9f8cbb140075dffa5fddbe57e87e07443c061883bca75e6c1b40469cd54b9f9a",
+        "bench.js": "7c66828a8b126802d44f3df50f05111e80f2487f7794451d5d15e6c5f28613c3",
+        "index.d.ts": "48b0891376f2a8687928b9b17bca4a6a059ceeea1c5c63047fd6b26ef03591c3",
+        "index.js": "5ac05fb8f8cefd0dba12c21863ff917e93af8dc2a8f781d57bee15bb84b8d2f1",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "6fb3e25043bb2111315da5444045acf6f339b03f9d1cc7c2d858cd05e20dbbf5",
+        "readme.md": "ef5cfcbd1f3c858b2bce2af09bb708798122c8aecd563ce73ce70b27d96f5bec",
+        "test.js": "eae476cb36323b37013ec1c909f00ceab78625a100adedb56b36b3b20e910832"
+      },
+      "count": 14,
+      "bytes": 20568
     }
   ]
 }
