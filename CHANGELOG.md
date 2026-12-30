@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT fast-safe-stringify 2.1.1 and cssesc 3.0.0 with adapters and tests (R-680, R-681) (ed718d7)
 - add whole MIT is-arrayish 0.3.4 with adapter and property test (R-679) (75d0df6)
 - add whole MIT longest 2.0.1 with adapter and property test (R-678) (277a1e8)
 - add whole MIT is-posix-bracket 0.1.1 with adapter and property test (R-677) (97a9cf6)
@@ -545,6 +546,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-680 and R-681 closure (69ba913)
+- rebuild the avante engine (f053127)
 - rebuild the avante engine (6ee6e6f)
 - rebuild the avante engine (0f61cd0)
 - rebuild the avante engine (cdb055f)
@@ -1928,6 +1931,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-680 fast-safe-stringify and R-681 cssesc absorbs (24e7a78)
+- claim R-680 to R-687 batch absorb rows (63ca724)
 - record R-477 cartridge clipping and paddle proof (9ac49e9)
 - record R-477 landscape PC and six-room return evidence (16fcfe6)
 - record R-477 lift approach and return proof (cc6399a)
@@ -3054,4 +3059,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3934 commits scanned -->
+<!-- 3939 commits scanned -->
