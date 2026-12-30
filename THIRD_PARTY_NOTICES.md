@@ -1355,6 +1355,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 4f9edcc9d0fcf46b15cccdb64314d80c0fe11ee3 under vendor/presentation-md. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### isobject 4.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/isobject/blob/5095eb3cd1de505ef4ba6924a2d3cef4908902e6/LICENSE
+- Source: https://github.com/jonschlinkert/isobject
+- Copyright: Copyright (c) 2014-2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/isobject 4.1.1 repository at tag 4.1.1 plus generated CommonJS runtime file from the published npm tarball with licence under vendor/isobject (R-653); separate Node-only ESM interop adapter for object checks.
+
 ### joshpuckett/dialkit
 
 - Licence: MIT
