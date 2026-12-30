@@ -1295,6 +1295,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-absolute-url 5.0.0 repository at tag v5.0.0 with licence under vendor/is-absolute-url (R-622); separate browser-safe ESM adapter for deterministic absolute-URL checks.
 
+### is-alphabetical 1.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/is-alphabetical/blob/a2b5486bec2543d16782b2d56f79e70bd1075c51/license
+- Source: https://github.com/wooorm/is-alphabetical
+- Copyright: Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT wooorm/is-alphabetical 1.0.4 repository at tag 1.0.4 with licence under vendor/is-alphabetical (R-688); separate browser-safe ESM adapter for deterministic alphabetic character checks in config and report inputs.
+
 ### is-arrayish 0.3.4
 
 - Licence: MIT
@@ -1314,6 +1324,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT Feross/is-buffer 2.0.5 repository at commit ec4bf3415108e8971375e6717ad63dde752faebf with licence under vendor/is-buffer (R-684); separate browser-safe ESM adapter for deterministic Buffer-like value checks in config and report inputs.
+
+### is-decimal 1.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/is-decimal/blob/eccc588e219ad3067099fc5f5f2e3950eccdc41e/license
+- Source: https://github.com/wooorm/is-decimal
+- Copyright: Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT wooorm/is-decimal 1.0.4 repository at tag 1.0.4 with licence under vendor/is-decimal (R-689); separate browser-safe ESM adapter for deterministic decimal digit checks in config and report inputs.
 
 ### is-docker 4.0.0
 
