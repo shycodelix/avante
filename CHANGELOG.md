@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-arrayish 0.3.4 with adapter and property test (R-679) (75d0df6)
 - add whole MIT longest 2.0.1 with adapter and property test (R-678) (277a1e8)
 - add whole MIT is-posix-bracket 0.1.1 with adapter and property test (R-677) (97a9cf6)
 - add whole MIT js-string-escape 1.0.1 with adapter and property test (R-676) (21f2cc1)
@@ -544,6 +545,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-679 (ff5e427)
+- rebuild the avante engine (3070cfa)
 - refresh embedded and changelog for R-678 closure (a5693dc)
 - rebuild the avante engine (8cd9e06)
 - refresh embedded and changelog for R-677 closure (a972c79)
@@ -1922,6 +1925,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-679 is-arrayish absorb with measurements (653b692)
+- claim R-679 is-arrayish absorb (b9efce7)
 - close R-678 longest absorb with measurements (ea85856)
 - claim R-678 longest absorb (51e054f)
 - close R-677 is-posix-bracket absorb with measurements (d40911f)
@@ -3043,4 +3048,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3922 commits scanned -->
+<!-- 3927 commits scanned -->
