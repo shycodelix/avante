@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-word-character 1.0.4 and is-natural-number 4.0.1 with adapters and tests (R-690, R-691) (6b95bd9)
 - add whole MIT is-alphabetical 1.0.4 and is-decimal 1.0.4 with adapters and tests (R-688, R-689) (adf4f0a)
 - add whole MIT is-hexadecimal 1.0.4 and is-whitespace-character 1.0.4 with adapters and tests (R-686, R-687) (9860e1b)
 - add whole MIT is-buffer 2.0.5 and is-fullwidth-code-point 3.0.0 with adapters and tests (R-684, R-685) (469490e)
@@ -1944,6 +1945,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-690 is-word-character and R-691 is-natural-number absorbs (7dc2248)
 - claim R-690 and R-691 absorbs (29dc992)
 - close R-688 is-alphabetical and R-689 is-decimal absorbs (3126f42)
 - propose R-688 to R-691 and claim R-688/R-689 absorbs (c3774de)
@@ -3079,4 +3081,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3964 commits scanned -->
+<!-- 3966 commits scanned -->
