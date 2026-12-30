@@ -459,3 +459,258 @@ test("property: public-only research never accepts a banned lookup in a plan or 
   });
   assert.match(noSource.confidence, /missing proof/);
 });
+
+// R-650: event callbacks must not race the message ID returned by a send.
+// The actual handler and agent loop run against inert in-memory fixtures only.
+function r650Deferred() {
+  let release;
+  const promise = new Promise((resolve) => { release = resolve; });
+  return { promise, release };
+}
+
+function r650Surface({ holdStart = null, holdStatus = null, rejectFirstStart = false } = {}) {
+  const calls = [];
+  const visible = new Map();
+  let next = 0;
+  let clock = 0;
+  let held = false;
+  let heldPending = false;
+  let rejected = false;
+  const started = r650Deferred();
+  const statusStarted = r650Deferred();
+  const settled = [];
+  const transport = {
+    async sendMessage(args) {
+      const id = ++next;
+      calls.push({ kind: "send", id, ...args });
+      if (args.text === "using fixture_summary") {
+        if (rejectFirstStart && !rejected) {
+          rejected = true;
+          throw Error("synthetic send rejection");
+        }
+        if (holdStart && !held) {
+          held = true;
+          heldPending = true;
+          started.release();
+          await holdStart.promise;
+          heldPending = false;
+        }
+      }
+      visible.set(id, args.text);
+      settled.push({ kind: "send", id, ...args });
+      return { message_id: id };
+    },
+    async editMessageText(args) {
+      calls.push({ kind: "edit", id: args.messageId, ...args });
+      if (holdStatus && args.text.includes("iteration 2/3")) {
+        statusStarted.release();
+        await holdStatus.promise;
+      }
+      if (!visible.has(args.messageId)) throw Error("unknown synthetic message ID");
+      visible.set(args.messageId, args.text);
+      settled.push({ kind: "edit", id: args.messageId, ...args });
+      return { ok: true };
+    },
+    async pinChatMessage(args) { calls.push({ kind: "pin", ...args }); return { ok: true }; },
+    async unpinChatMessage(args) { calls.push({ kind: "unpin", ...args }); return { ok: true }; },
+  };
+  return {
+    transport, calls, visible, settled, started, statusStarted,
+    get heldPending() { return heldPending; },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  };
+}
+
+const R650_ANSWER = "The synthetic fixtures are summarized.";
+const R650_MESSAGE = Object.freeze({ message_id: 77, chat: { id: 123 }, text: "Summarize the synthetic fixture." });
+function r650FinalText(item, failure) {
+  return `using fixture_summary\n${failure === "ok" ? "" : "failed: "}${failure === "throw" ? "tool could not complete" : `synthetic result for fixture ${item}`}`;
+}
+
+async function r650Ordinary(handle, { timing, count, failure }) {
+  const holdStart = timing === "held-send" ? r650Deferred() : null;
+  const surface = r650Surface({ holdStart });
+  let completions = 0;
+  let executed = 0;
+  let advancedWhileHeld = false;
+  const eventTypes = [];
+  const result = await handle({
+    message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: 3,
+    now: surface.now, sleep: surface.sleep,
+    complete: async () => ++completions === 1
+      ? { ok: true, text: "", toolCalls: Array.from({ length: count }, (_, i) => ({
+        id: `fixture-${i + 1}`, name: "fixture_summary", args: { item: i + 1 },
+      })) }
+      : { ok: true, text: R650_ANSWER },
+    tools: {
+      fixture_summary: async ({ item }) => {
+        executed++;
+        // Hold the first synthetic send until the model reaches its answer,
+        // ensuring the UI queue does not block actual loop progress.
+        if (holdStart && item === 1) await surface.started.promise;
+        if (timing === "settled-send") await new Promise((resolve) => setImmediate(resolve));
+        if (failure === "throw") throw Error("synthetic ordinary tool failure");
+        return { ok: failure === "ok", output: `synthetic result for fixture ${item}` };
+      },
+    },
+    onEvent(event) {
+      eventTypes.push(event.type);
+      if (holdStart && event.type === "answer") {
+        advancedWhileHeld = surface.heldPending;
+        holdStart.release();
+      }
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.result.answer, R650_ANSWER);
+  assert.equal(result.result.iterations, 2);
+  assert.equal(executed, count);
+  assert.equal(completions, 2);
+  assert.equal(eventTypes.filter((type) => type === "tool_start").length, count);
+  assert.equal(eventTypes.filter((type) => type === "tool_end").length, count);
+  if (holdStart) assert.equal(advancedWhileHeld, true, "agent still completes while a send is pending");
+  assert.equal(surface.calls.filter((entry) => entry.kind === "pin").length, 1);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+  assert.equal(surface.calls.find((entry) => entry.kind === "unpin").messageId, R650_MESSAGE.message_id);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "send" && entry.text.startsWith("Working")).length, 1);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "send" && entry.text === R650_ANSWER).length, 1);
+  assert.equal(surface.calls.filter((entry) => entry.kind === "edit" && entry.text === R650_ANSWER).length, 1);
+  assert.equal(surface.visible.get(result.statusMessageId), result.summary);
+  assert.equal(surface.visible.get(result.answerMessageId), R650_ANSWER);
+  const toolRecords = result.messages.filter((entry) => entry.key?.startsWith("tool:"));
+  const toolSends = surface.calls.filter((entry) => entry.kind === "send" && entry.text.startsWith("using fixture_summary"));
+  const toolEdits = surface.calls.filter((entry) => entry.kind === "edit" && entry.text.startsWith("using fixture_summary"));
+  const visibleTools = [...surface.visible.values()].filter((text) => text.startsWith("using fixture_summary"));
+  const sameIds = Array.from({ length: count }, (_, i) => {
+    const rows = toolRecords.filter((entry) => entry.key === `tool:fixture-${i + 1}`);
+    return rows.length === 2 && rows[0].kind === "send" && rows[1].kind === "edit" &&
+      rows[0].messageId === rows[1].messageId && rows.every((entry) => entry.silent === true) &&
+      rows[0].text === "using fixture_summary" && rows[1].text === r650FinalText(i + 1, failure) &&
+      surface.visible.get(rows[0].messageId) === rows[1].text;
+  }).every(Boolean);
+  const toolSettlements = surface.settled.flatMap((entry, index) => entry.text.startsWith("using fixture_summary") ? [index] : []);
+  const iterationOne = surface.settled.findIndex((entry) => entry.text.includes("iteration 1/3"));
+  const iterationTwo = surface.settled.findIndex((entry) => entry.text.includes("iteration 2/3"));
+  const answerSend = surface.settled.findIndex((entry) => entry.kind === "send" && entry.text === R650_ANSWER);
+  const ordered = iterationOne >= 0 && iterationOne < toolSettlements[0] &&
+    toolSettlements.at(-1) < iterationTwo && iterationTwo < answerSend &&
+    surface.settled.at(-1).text === result.summary;
+  return {
+    count, failure, sends: toolSends.length, edits: toolEdits.length,
+    stale: visibleTools.filter((text) => !text.includes("\n")).length, ordered,
+    good: sameIds && ordered && toolSends.length === count && toolEdits.length === count && visibleTools.length === count,
+  };
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const { handleTelegramMessage: handle } = await import(`../packages/${root}/src/telegram-bot.js`);
+
+  for (const timing of ["fast", "held-send", "settled-send"]) {
+    test(`R-650 ${label}: ${timing} tool callbacks produce one completed bubble per unique call`, { timeout: 5000 }, async () => {
+      const cases = [];
+      for (const count of [1, 2, 3, 4]) {
+        for (const failure of ["ok", "flag", "throw"]) cases.push(await r650Ordinary(handle, { timing, count, failure }));
+      }
+      assert.equal(cases.length, 12);
+      const errors = cases.filter((fixture) => !fixture.good);
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      assert.equal(cases.reduce((n, row) => n + row.sends, 0), 30);
+      assert.equal(cases.reduce((n, row) => n + row.edits, 0), 30);
+      assert.equal(cases.reduce((n, row) => n + row.stale, 0), 0);
+    });
+  }
+
+  test(`R-650 ${label}: a rejected start callback leaves fallback completion and later events intact`, async () => {
+    const surface = r650Surface({ rejectFirstStart: true });
+    let completions = 0;
+    let executed = 0;
+    const result = await handle({
+      message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: 3,
+      now: surface.now, sleep: surface.sleep,
+      complete: async () => ++completions === 1 ? {
+        ok: true, text: "", toolCalls: [1, 2].map((item) => ({ id: `fixture-${item}`, name: "fixture_summary", args: { item } })),
+      } : { ok: true, text: R650_ANSWER },
+      tools: {
+        fixture_summary: async ({ item }) => {
+          executed++;
+          await new Promise((resolve) => setImmediate(resolve));
+          return `synthetic result for fixture ${item}`;
+        },
+      },
+    });
+    assert.equal(result.ok, true);
+    assert.equal(executed, 2);
+    assert.equal(completions, 2);
+    const first = result.messages.filter((entry) => entry.key === "tool:fixture-1");
+    const second = result.messages.filter((entry) => entry.key === "tool:fixture-2");
+    assert.equal(first.length, 1, "rejected start is not a successful send record");
+    assert.equal(first[0].kind, "send");
+    assert.equal(first[0].text, r650FinalText(1, "ok"));
+    assert.equal(second.length, 2);
+    assert.equal(second[0].kind, "send");
+    assert.equal(second[1].kind, "edit");
+    assert.equal(second[0].messageId, second[1].messageId);
+    assert.equal(surface.visible.get(second[1].messageId), r650FinalText(2, "ok"));
+    assert.equal(surface.visible.get(result.answerMessageId), R650_ANSWER);
+    assert.equal(surface.visible.get(result.statusMessageId), result.summary);
+    assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+  });
+
+  test(`R-650 ${label}: no-tool answers, model failures and turn cap retain final status and pin lifecycle`, async () => {
+    for (const mode of ["answer", "model-error", "cap"]) {
+      const surface = r650Surface();
+      let completions = 0;
+      let executed = 0;
+      const result = await handle({
+        message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: 2,
+        now: surface.now, sleep: surface.sleep,
+        complete: async () => {
+          completions++;
+          if (mode === "answer") return { ok: true, text: R650_ANSWER };
+          if (mode === "model-error") return { ok: false, status: 400, error: "synthetic model error" };
+          return { ok: true, text: "", toolCalls: [{ id: `fixture-${completions}`, name: "fixture_summary", args: { item: completions } }] };
+        },
+        tools: { fixture_summary: async ({ item }) => { executed++; await new Promise((resolve) => setImmediate(resolve)); return `synthetic result for fixture ${item}`; } },
+      });
+      assert.equal(result.ok, mode === "answer");
+      assert.equal(completions, mode === "cap" ? 2 : 1);
+      assert.equal(executed, mode === "cap" ? 2 : 0);
+      assert.equal(surface.calls.filter((entry) => entry.kind === "pin").length, 1);
+      assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+      assert.equal(surface.calls.filter((entry) => entry.kind === "send" && entry.text.startsWith("Working")).length, 1);
+      assert.equal(surface.visible.get(result.statusMessageId), result.summary);
+      if (mode === "answer") assert.equal(surface.visible.get(result.answerMessageId), R650_ANSWER);
+      else assert.equal(result.answerMessageId, null);
+    }
+  });
+
+  test(`R-650 ${label}: exceptional work drains outstanding iteration before unpin and final summary`, { timeout: 5000 }, async () => {
+    const holdStatus = r650Deferred();
+    const surface = r650Surface({ holdStatus });
+    let completions = 0;
+    let settled = false;
+    const work = handle({
+      message: R650_MESSAGE, transport: surface.transport, env: {}, turnCap: 3,
+      now: surface.now, sleep: surface.sleep,
+      complete: async () => ++completions === 1
+        ? { ok: true, text: "", toolCalls: [{ id: "fixture-1", name: "fixture_summary", args: { item: 1 } }] }
+        // Exception after an already-observed iteration; no new validation contract.
+        : { ok: true, get text() { throw Error("synthetic work failed"); } },
+      tools: { fixture_summary: async () => { await new Promise((resolve) => setImmediate(resolve)); return "synthetic result for fixture 1"; } },
+    }).then((result) => { settled = true; return result; });
+    await surface.statusStarted.promise;
+    await new Promise((resolve) => setImmediate(resolve));
+    const premature = settled || surface.calls.some((entry) => entry.kind === "unpin" || entry.text?.startsWith("stopped:"));
+    holdStatus.release();
+    const result = await work;
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(premature, false, "no unpin or final summary while an earlier UI callback is outstanding");
+    assert.equal(result.ok, false);
+    assert.equal(completions, 2);
+    assert.match(result.error, /synthetic work failed/);
+    assert.equal(surface.calls.filter((entry) => entry.kind === "unpin").length, 1);
+    assert.equal(surface.visible.get(result.statusMessageId), "stopped: synthetic work failed");
+    assert.equal(surface.settled.at(-1).text, "stopped: synthetic work failed");
+  });
+}
