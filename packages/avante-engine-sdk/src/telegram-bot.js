@@ -150,6 +150,15 @@ export async function handleTelegramMessage({
   // Queue UI acknowledgements in event order without waiting inside the model loop.
   let pending = Promise.resolve();
   const push = (fn) => { pending = pending.then(fn).catch(() => {}); };
+  // Parser IDs may repeat across responses; each sequential tool occurrence owns a UI key.
+  const displayIds = new Set();
+  let displaySerial = 0, activeDisplayId = null;
+  const reserveDisplayId = (raw) => {
+    let id = raw;
+    while (displayIds.has(id)) id = `${raw}#${++displaySerial}`;
+    displayIds.add(id);
+    return id;
+  };
   try {
     const result = await turn.run({
       userMessageId: parsed.messageId,
@@ -163,14 +172,22 @@ export async function handleTelegramMessage({
           system,
           maxIterations: cap,
           onEvent: (event) => {
-            onEvent(event);
+            try { onEvent(event); } catch (error) {
+              // The agent loop already isolates failed observers; don't reuse a skipped pair.
+              activeDisplayId = null;
+              throw error;
+            }
             if (event.type === "iteration") push(() => ui.onIteration(event.iteration));
             else if (event.type === "tool_start") {
+              const id = reserveDisplayId(event.id);
+              activeDisplayId = id;
               const intent = intentLine(event.name, event.args);
-              push(() => ui.onToolStart({ id: event.id, name: event.name, args: event.args, intent }));
+              push(() => ui.onToolStart({ id, name: event.name, args: event.args, intent }));
             } else if (event.type === "tool_end") {
+              const id = activeDisplayId ?? reserveDisplayId(event.id);
+              activeDisplayId = null;
               const intent = intentLine(event.name, event.args);
-              push(() => ui.onToolEnd({ id: event.id, name: event.name, args: event.args, intent, ok: event.ok !== false, summary: toolSummary(event.output) }));
+              push(() => ui.onToolEnd({ id, name: event.name, args: event.args, intent, ok: event.ok !== false, summary: toolSummary(event.output) }));
             } else if (event.type === "answer") {
               // Send the answer once, then edit that same bubble as final.
               push(async () => {
