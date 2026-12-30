@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT decode-uri-component 0.5.1 with adapter and property test (R-670) (117a945)
 - add whole MIT object-assign 4.1.1 with adapter and property test (R-665) (4a7adf5)
 - add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
 - plan a teaser from measured moments and name what is missing (R-667) (0d75bbc)
@@ -536,6 +537,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-670 closure (ae01052)
+- rebuild the avante engine (2fa5dce)
 - refresh embedded and changelog for R-670..R-673 proposals (0e9a422)
 - rebuild the avante engine (ff2f60e)
 - rebuild the avante engine (980f4ff)
@@ -1889,6 +1892,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-670 decode-uri-component absorb with measurements (ffdc202)
+- claim R-670 decode-uri-component absorb (b581a8e)
 - propose R-670 to R-673 permissive zero-dep absorbs (4da05b8)
 - close R668 by hosanna (979affb)
 - close R-665 object-assign absorb with measurements (021e82e)
@@ -2990,4 +2995,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3856 commits scanned -->
+<!-- 3861 commits scanned -->
