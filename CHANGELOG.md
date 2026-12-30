@@ -278,6 +278,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep what the old reader got right, and wait in more words (R-674) (200c06a)
 - read wishes word by word and ask about verbs it does not know (R-674) (6da68ba)
 - take back only what was handed over, and ask when a refusal is unclear (R-674) (f982775)
 - refuse what was refused, look only when allowed, count only what was delivered (R-674) (f4979fb)
@@ -542,6 +543,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh the engine stamp and mirror (R-674) (35d012f)
+- regenerate the changelog (R-674) (1ca1cf5)
 - refresh the engine stamp and mirror (R-674) (8762ca5)
 - rebuild the avante engine (9b0f2a8)
 - rebuild the avante engine (c7ab197)
@@ -3023,4 +3026,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3899 commits scanned -->
+<!-- 3902 commits scanned -->
