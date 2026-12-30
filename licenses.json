@@ -3125,6 +3125,21 @@
       "paths": [
         "vendor/is-number/"
       ]
+    },
+    {
+      "id": "shebang-regex",
+      "name": "shebang-regex 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/shebang-regex/blob/a2e85dfd79f7c6d45b2d63ba4989d245e5f8b64a/license",
+      "source": "https://github.com/sindresorhus/shebang-regex",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/shebang-regex 4.0.0 repository at tag v4.0.0 with licence under vendor/shebang-regex (R-646); separate browser-safe ESM adapter for shebang line matching.",
+      "paths": [
+        "vendor/shebang-regex/"
+      ]
     }
   ]
 }

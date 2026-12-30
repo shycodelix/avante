@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT shebang-regex 4.0.0 as R-646 (7dd0855)
 - absorb MIT is-number 7.0.0 as R-644 (cd53a58)
 - absorb MIT map-obj 7.0.0 as R-643 (85b883b)
 - absorb MIT filter-obj 6.1.0 as R-642 (34b00d0)
@@ -508,6 +509,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-646 (30dab5f)
+- rebuild the avante engine (06a677b)
+- refresh embedded and changelog for R-646 (0d49188)
 - rebuild the avante engine (28ee4cb)
 - refresh embedded and changelog for R646-R649 proposals (4642892)
 - rebuild the avante engine (b350b76)
@@ -1761,7 +1765,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-646 shebang-regex absorb (227f717)
 - close R645 by hosanna (c432e2d)
+- claim R-646 shebang-regex absorb (09462de)
 - queue four MIT absorb candidates (R646-R649) (a9b70ad)
 - close R-644 is-number absorb (7e3f3bf)
 - claim R645 by hosanna (66ff844)
@@ -2801,4 +2807,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3620 commits scanned -->
+<!-- 3628 commits scanned -->

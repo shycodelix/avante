@@ -76294,6 +76294,38 @@
       },
       "count": 16,
       "bytes": 25209
+    },
+    {
+      "name": "shebang-regex",
+      "repo": "https://github.com/sindresorhus/shebang-regex",
+      "branch": "main",
+      "commit": "a2e85dfd79f7c6d45b2d63ba4989d245e5f8b64a",
+      "folder": "vendor/shebang-regex",
+      "version": "4.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/shebang-regex repository at tag v4.0.0 commit a2e85dfd79f7c6d45b2d63ba4989d245e5f8b64a in vendor/shebang-regex; newest published version; no build hook; published 5 package files match upstream hashes. Browser-safe pure ESM adapter packages/avante-engine-sdk/src/shebang-regex.js; test scripts/test-shebang-regex.mjs (R-646).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "1f5b81b76d9d5c437e0c7286902d39f893d3657b9f14ec5384d83b32613a6f4b",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "b2a49ff94ad0a1c198971efb2663f20785e15570fe6baeb6a5b1af0c4cdc78ab",
+        "index.d.ts": "0e9e232f3d9e848d761cab6a108aafe83a0895d74e43bcba431c1c07771ac347",
+        "index.js": "b48109f8a536fb8fa7280a37b1dcc2576a702527da33fd8cb0c15a643a3898ab",
+        "index.test-d.ts": "e2db6a98eb2a38e7d4d4ab3e795d1f0dab064e9c3d974e2e0c637892bc3ba3bb",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "48834a563449da1dbb5ab50808caefedac1c4f444b1891d76ee23d9d3909fe75",
+        "readme.md": "b7eb19670f3b140017a569f26968ab0006bc6b4325f005b403626edf77c1f217",
+        "test.js": "4e65d585b91d386936015270f3f5cf10372e12dcc0602117748e627d761f5afe"
+      },
+      "count": 15,
+      "bytes": 5110
     }
   ]
 }
