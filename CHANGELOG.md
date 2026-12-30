@@ -266,7 +266,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve distinct Telegram tool occurrences across repeated IDs (R655) (fdc9e7b)
+- preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
 - preserve Telegram UI callback order (R650) (2d560db)
 - reject unverified candidate recommendations (R645) (27dfd25)
@@ -1800,7 +1800,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R655 Telegram tool display fix (aec8523)
 - close R-653 isobject absorb (9cced76)
 - claim R655 by hosanna (bd5b9e0)
 - claim R-653 isobject absorb (e8652f4)
@@ -2716,7 +2715,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
-- refresh R655 feature with current master (43d46f9)
 - refresh mergeability for R-633 (b0ddfa8)
 - refresh embedded mirror after second master merge (3cca2df)
 - refresh embedded mirror after roadmap merge (8f93164)
@@ -2861,4 +2859,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3694 commits scanned -->
+<!-- 3692 commits scanned -->
