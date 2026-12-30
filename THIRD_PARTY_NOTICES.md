@@ -875,6 +875,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/decamelize 7.0.0 repository at tag v7.0.0 with licence under vendor/decamelize (R-629); separate browser-safe ESM adapter for deterministic camelCase-to-text conversion.
 
+### decode-uri-component 0.5.1
+
+- Licence: MIT
+- Licence text: https://github.com/SamVerschueren/decode-uri-component/blob/58ed85f5adc7cfaee5e49e4d52b067f172d0bcb6/license
+- Source: https://github.com/SamVerschueren/decode-uri-component
+- Copyright: Copyright (c) 2017, Sam Verschueren <sam.verschueren@gmail.com> (github.com/SamVerschueren)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT SamVerschueren/decode-uri-component 0.5.1 repository at tag v0.5.1 with licence under vendor/decode-uri-component (R-670); separate browser-safe ESM adapter for deterministic URL percent decoding in config inputs.
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT
