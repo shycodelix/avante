@@ -77193,6 +77193,64 @@
       },
       "count": 11,
       "bytes": 8793
+    },
+    {
+      "name": "is-buffer",
+      "repo": "https://github.com/Feross/is-buffer",
+      "branch": "master",
+      "commit": "ec4bf3415108e8971375e6717ad63dde752faebf",
+      "folder": "vendor/is-buffer",
+      "version": "2.0.5",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac",
+      "date": "2026-12-30",
+      "note": "Whole MIT Feross/is-buffer repository at commit ec4bf3415108e8971375e6717ad63dde752faebf (no git tag) in vendor/is-buffer; published 2.0.5, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-684).",
+      "files": {
+        ".airtap.yml": "1a530c82e6a6b26fdd2c231435dfe0565dd6bab58ac58bc4efc46a8112843663",
+        ".github/FUNDING.yml": "69dafb7c11d482397bcde5f2726413ec675b2314b82921c163ac169b21a7bf86",
+        ".npmignore": "0ad04c9b74d8fa279503a88b7a8869e3993d9b6f7c764353bdf1f3831a65e0f6",
+        ".travis.yml": "d52130f55ac287409a2d3948f955dffc15e9e912e9e93a19712c4ed781c3f0c4",
+        "AVANTE-PROVENANCE.md": "1d2e2c2d9df70fd7806a9b69c6624327adfee59866b8e8138c2beff0f48ae3ac",
+        "LICENSE": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac",
+        "README.md": "46944eb7e983a4de439ec7ae80901fe1ff9a00eb66f8ff220c4eeba5d93e685f",
+        "index.d.ts": "9eedfaf8d87e3ba1eb9930e7b16b61660688a524b76748e44763a5471b9bb5db",
+        "index.js": "ac6e4f458a75a01d177462b89912166e53c6adeb55d7ddbc25991c11501722fb",
+        "package.json": "79325587cb7a4e56a8bb43343b6cc98ebed94f36f79ec9f10baad9deef52bfda",
+        "test/basic.js": "1d583b722b4769fb13d6b5eca0dc5c44ef489e6433192197ee596bbbe4a03d3f"
+      },
+      "count": 11,
+      "bytes": 7126
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "repo": "https://github.com/sindresorhus/is-fullwidth-code-point",
+      "branch": "main",
+      "commit": "80e5e314d86e5f76bd1b0573aa9d33e615a372db",
+      "folder": "vendor/is-fullwidth-code-point",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-fullwidth-code-point repository at tag v3.0.0 commit 80e5e314d86e5f76bd1b0573aa9d33e615a372db in vendor/is-fullwidth-code-point; published 3.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-685).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".travis.yml": "e5b607464f033bb9a1b9def21f1e70bd72ff1335b2544039d56f02034ee9dbf6",
+        "AVANTE-PROVENANCE.md": "b13edc6eeca4837a2f5e94f137d589760daf8080a39685da1d19aca7d4dcae08",
+        "index.d.ts": "9a3e6bdffd8335b7d29c1d578ef7411703c57d07aff959bda92b27110f868532",
+        "index.js": "7db24c9c5d58273ba32eee1bec3dfebd393fdeddd0b5879ef01dc595476e6979",
+        "index.test-d.ts": "f00fd0208c85d020b7db6eb6b608ba35ba5490af8b79143bd807ab7cd826c610",
+        "license": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+        "package.json": "5b48496ca129073ed44a677b777ea3b91366c8bc228bc75fe858749a78ac1a32",
+        "readme.md": "17df4cd59773b379650f1d15fb4e4333a1c7ff9e391a91b99961f65eed39384a",
+        "test.js": "59d69c4ed6c30ab5d6672ac6a5e5f221a9cbfbc68d25968969810b0144245e07"
+      },
+      "count": 13,
+      "bytes": 6474
     }
   ]
 }

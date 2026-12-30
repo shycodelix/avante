@@ -1305,6 +1305,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT qix-/node-is-arrayish 0.3.4 repository at tag 0.3.4 with licence under vendor/is-arrayish (R-679); separate browser-safe ESM adapter for deterministic array-like value checks in config and report inputs.
 
+### is-buffer 2.0.5
+
+- Licence: MIT
+- Licence text: https://github.com/Feross/is-buffer/blob/ec4bf3415108e8971375e6717ad63dde752faebf/LICENSE
+- Source: https://github.com/Feross/is-buffer
+- Copyright: Copyright (c) Feross Aboukhadijeh
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT Feross/is-buffer 2.0.5 repository at commit ec4bf3415108e8971375e6717ad63dde752faebf with licence under vendor/is-buffer (R-684); separate browser-safe ESM adapter for deterministic Buffer-like value checks in config and report inputs.
+
 ### is-docker 4.0.0
 
 - Licence: MIT
@@ -1334,6 +1344,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
+
+### is-fullwidth-code-point 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-fullwidth-code-point/blob/80e5e314d86e5f76bd1b0573aa9d33e615a372db/license
+- Source: https://github.com/sindresorhus/is-fullwidth-code-point
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/is-fullwidth-code-point 3.0.0 repository at tag v3.0.0 with licence under vendor/is-fullwidth-code-point (R-685); separate browser-safe ESM adapter for deterministic wide-character width checks in report and config inputs.
 
 ### is-ip 5.0.1
 
