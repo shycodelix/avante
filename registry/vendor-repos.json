@@ -77138,6 +77138,61 @@
       },
       "count": 21,
       "bytes": 96658
+    },
+    {
+      "name": "array-find-index",
+      "repo": "https://github.com/sindresorhus/array-find-index",
+      "branch": "main",
+      "commit": "983f4c827ad22fa0353182b1ddcbfaecd4412859",
+      "folder": "vendor/array-find-index",
+      "version": "1.0.2",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/array-find-index repository at tag v1.0.2 commit 983f4c827ad22fa0353182b1ddcbfaecd4412859 in vendor/array-find-index; published 1.0.2, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-682).",
+      "files": {
+        ".editorconfig": "3651eedb9f659d440bfa565c0d5056aad0ee58bd352e25ada6ce100c12f63105",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "f37d66cd06965205b05dff0fa7806bb8f6ce6d21acff60e19129e6bec399b7a6",
+        "AVANTE-PROVENANCE.md": "db47b98fc57fff0834dc897603381c424d9b3b7a95ded769780626b5c08b4461",
+        "index.js": "f0401d794cda27d9da1eedc08818407c0f92b8afe5e363ea4325cc93daf8eefa",
+        "license": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+        "package.json": "881204a5a2364fbad562ddfe80b74f7af27ad4ebb67d0b4d060e7fdb5ca6c317",
+        "readme.md": "b04b9b8a714758cab86d844eba105e2538bea07089f2313b984ca7e83679b267",
+        "test.js": "a12f4754c79bbe637e8f7e49adff7f329c70cb21e34945d3879388a79a9b9693"
+      },
+      "count": 10,
+      "bytes": 4065
+    },
+    {
+      "name": "isarray",
+      "repo": "https://github.com/juliangruber/isarray",
+      "branch": "master",
+      "commit": "63ea4ca0a0d6b0574d6a470ebd26880c3026db4a",
+      "folder": "vendor/isarray",
+      "version": "2.0.5",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14",
+      "date": "2026-12-30",
+      "note": "Whole MIT juliangruber/isarray repository at tag v2.0.5 commit 63ea4ca0a0d6b0574d6a470ebd26880c3026db4a in vendor/isarray; published 2.0.5, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-683).",
+      "files": {
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "685cea4fbf1a014b9e8bc4dc2fa116fb26690d61711d200349486dca5feef55e",
+        "AVANTE-PROVENANCE.md": "c830e91439117dd495778723b1eac63ef02aedcda4a2bd7dcce5a039297e64fc",
+        "LICENSE": "68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14",
+        "Makefile": "928dc8c1df0d6ff86d985f520278a4c83498aa6353ff3d942270aa117397a8d1",
+        "README.md": "a262a04ce7a41ff46a2dc873aa6b5c93e6397ebd7ee620d711b8d4e24467d5ac",
+        "component.json": "f9e5ef95d8e8f65a5dcd3a200b38e5a13461ed95114dac053d908c391c12d731",
+        "index.js": "9b8c691372802da788c9c5f4e1ca2f1ed0b88ab8722176c2aea15e38ec86d249",
+        "package-lock.json": "ad5b1a2174efc732d4d2c95385a20f39f9c241d0faded131663d67080acf6756",
+        "package.json": "b0802c09bce6bf067d3e5f52390ea26972e11c88bb6ae38991316ac83ca14127",
+        "test.js": "2949977380f79ac244cbb6e52e5bb49e016b283b2fffffe3d3fa6d49e4d4d75c"
+      },
+      "count": 11,
+      "bytes": 8793
     }
   ]
 }
