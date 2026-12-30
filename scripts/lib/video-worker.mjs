@@ -91,25 +91,27 @@ export const INTERRUPTED = "interrupted: Ava closed before this finished. Nothin
 /**
  * Call while holding the folder: with no other worker alive, a job still marked
  * running belongs to one that died. It is closed honestly, never re-run unasked.
+ * Save the result before clearing anything up, so dying here changes nothing.
  */
-export function closeInterrupted(jobs, { home, now = () => Date.now(), delivered = () => null, takeBack = () => {}, settle = () => {} }) {
+export function closeInterrupted(jobs, { home, now = () => Date.now(), delivered = () => null, takeBack = () => null }) {
   const closed = [], finished = [];
   const next = jobs.map((job) => {
     if (job.status !== "running") return job;
-    // Its files were handed over and its edit recorded; only the word "done" is missing.
-    const handed = delivered(job.delivery);
+    // Its files were handed over and that was written down; only the word "done" is missing.
+    const handed = delivered(job.delivery, job);
+    clearStop(home, job.id);
     if (handed) {
       finished.push(job.id);
-      settle(job.delivery);
-      rmSync(join(home, "work", job.id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-      return { ...job, status: "done", progress: 100, statusLine: "done", outputs: handed.files, output: handed.files[0]?.path ?? "", finishedAt: now(), note: `${handed.edit}; Ava closed just after delivering this`, logs: [...(job.logs ?? []), `job ${job.id} done: found delivered after a restart`] };
+      const note = `${handed.edit ? `${handed.edit}; ` : ""}Ava closed just after delivering this`;
+      return { ...job, status: "done", progress: 100, statusLine: "done", outputs: handed.files, output: handed.files[0]?.path ?? "", finishedAt: now(), note, logs: [...(job.logs ?? []), `job ${job.id} done: found delivered after a restart`] };
     }
     closed.push(job.id);
-    takeBack(job.delivery);
-    // An encoder can outlive the process that started it and still hold a file.
-    try { rmSync(join(home, "work", job.id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* the next job has its own folder */ }
-    clearStop(home, job.id);
-    const error = `${INTERRUPTED}; say "retry ${job.id}" to run it again`;
+    const { kept = [], stuck = [] } = (job.delivery && takeBack(job.delivery)) || {};
+    const what = [
+      kept.length ? `You had already renamed or moved ${kept.join(", ")}, so it was left alone, but it does not count as an edit` : "",
+      stuck.length ? `${stuck.join(", ")} is open in another program; it does not count as an edit and is removed once it is closed` : "",
+    ].filter(Boolean).join(". ");
+    const error = `${what ? `interrupted: Ava closed before this finished. ${what}` : INTERRUPTED}; say "retry ${job.id}" to run it again`;
     return { ...job, status: "failed", error, finishedAt: now(), logs: [...(job.logs ?? []), `job ${job.id} failed: ${error}`] };
   });
   return { jobs: next, closed, finished };

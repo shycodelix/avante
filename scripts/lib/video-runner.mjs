@@ -294,7 +294,12 @@ export function createClipfarmRunner({
       const stagePercent = { ingest: 15, refine: 40, export: 70, thumbnail: 82, audio: 88 };
       for (let index = 0; index < plan.steps.length; index += 1) {
         ctx.checkCancelled();
-        const step = plan.steps[index];
+        let step = plan.steps[index];
+        if (step.argv.includes("{clip}")) {
+          const count = readProjectPlan(projectId).plan?.clips?.length || 1;
+          plan.steps.splice(index, 1, ...Array.from({ length: count }, (_, clip) => ({ ...step, argv: step.argv.map((arg) => (arg === "{clip}" ? String(clip + 1) : arg)) })));
+          step = plan.steps[index];
+        }
         if (selection) verifySelected(selection.prepared);
         const argv = step.argv.map((arg) => String(arg).replace(/\{project\}/g, projectId));
         const command = step.tool === "ffmpeg" ? ffmpegCommand : clipfarmCommand;

@@ -4,7 +4,8 @@
    are inert and counted; real renders are in test-video-cuts-native.mjs. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createVideoQueue, handleVideoRequest, parseVideoRequest } from "../packages/avante-engine-sdk/src/video-edit.js";
@@ -14,7 +15,7 @@ import { buildCutPlan, checkCutPlan, cutPlanRenders, prepareArgs, reviseCutPlan 
 import { createEditStore } from "./lib/video-cut-runner.mjs";
 import { createDelivery } from "./lib/video-delivery.mjs";
 import { closeInterrupted } from "./lib/video-worker.mjs";
-import { createVideoHost, loadJobs } from "./ava-video.mjs";
+import { createVideoHost, loadJobs, recoverVideoHome } from "./ava-video.mjs";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "video-corrections-")));
 test.after(() => rmSync(root, { recursive: true, force: true }));
@@ -179,6 +180,29 @@ test("ordinary wording near a refusal keeps its meaning", () => {
   }
 });
 
+/* Found by an independent reviewer who set out to break the reader. */
+test("a remark about how something looks is not a refusal of it", () => {
+  const d = readVideoDirection;
+  const check = (text, want) => {
+    const read = d(`Cut 00:18 to 00:42. ${text}`), got = { a: read.aspects.join(), c: read.captions, n: read.audioCleanup, q: Boolean(read.clarify) };
+    for (const [key, value] of Object.entries({ q: false, ...want })) assert.equal(got[key], value, `${text}: ${JSON.stringify(got)}`);
+  };
+  for (const s of ["Don't use emojis in captions","Don't use yellow for the captions","Don't show the captions until he speaks","Don't put the captions at the top","Don't change the captions","Avoid cutting off the captions","Remove the ums from the captions","Don't make the captions too big","don't let the captions cover faces","Don't forget the captions","no music but add captions","without music, with captions","Don't miss the captions","Don't take the captions out","Remove the intro and add captions","Don't use big captions","Do not lose any words and add captions","There are no captions on it, add some captions","captions, no music"]) check(s, { c: true });
+  for (const s of ["No need for captions","Leave the captions out","Take the captions out","I don't think we need captions","captions aren't really needed","captions disabled","Stop adding captions","Captions? No.","Don't add captions","don't add any captions","no captions","without captions","captions off","captions: none","Never add music or captions","Don't add music, titles or captions","I don't want subtitles","skip the captions","turn off the captions","turn the captions off","don't add captions in this one","remove the captions","no subtitles please","without adding captions","I do not need captions","please don't put captions on it","Do not burn in captions","hide the captions"]) check(s, { c: false });
+  check("don't add captions to the vertical version", { c: false, a: "9:16" });
+  for (const [s, a] of [["Remove black bars from the vertical version","9:16"],["Don't change the vertical crop","9:16"],["I want to drop this on TikTok","9:16"],["No need for a vertical version, just landscape","16:9"],["Neither vertical nor square, landscape","16:9"],["Forget the vertical version, landscape only","16:9"],["Don't put it in portrait",""],["It's not vertical yet, make it vertical","9:16"],["Do not make a vertical copy, landscape only","16:9"],["Landscape only. Do not make a vertical copy.","16:9"],["Horizontal instead of vertical","16:9"],["not vertical, make it square","1:1"],["not only vertical but also square","9:16,1:1"],["Don't crop it to portrait",""],["Never crop it square",""],["I do not want a square one, I want landscape","16:9"],["Portrait not landscape","9:16"],["Don't make it vertical or square, landscape instead","16:9"],["no captions, vertical","9:16"],["No captions and vertical","9:16"],["vertical, no black bars","9:16"],["Don't cut mid-sentence in this vertical video","9:16"],["Do not crop my face, vertical please","9:16"],["both vertical and square","9:16,1:1"],["no more than 30 seconds, vertical","9:16"],["don't convert the video to vertical",""],["everything except vertical",""],["skip the vertical one, square is enough","1:1"],["remove dead air in vertical","9:16"],["don't stretch the vertical version","9:16"]]) check(s, { a });
+  for (const s of ["No need for noise reduction","audio cleanup disabled","Keep the original audio, no noise reduction","Do not clean up the audio","Leave the audio unchanged","don't remove the background noise","without any denoise","don't normalize the loudness","the hum of the crowd is great","don't touch the noise","keep the background noise","skip the noise reduction","don't denoise it"]) check(s, { n: false });
+  for (const s of ["Clean the audio but keep the crowd noise","I don't want any background noise","no background noise","without hiss","don't leave any hum","remove the noise","reduce the hiss","clean up the audio","No captions and clean the audio","Don't add music and clean up the audio","denoise it","normalize the audio","get rid of the background noise"]) check(s, { n: true });
+  for (const s of ["add captions but no captions","in vertical. Do not make a vertical copy","clean up the audio, do not clean up the audio","Don't add wobbly karaoke captions"]) check(s, { q: true });
+  const part = d("Cut 00:10 to 01:00 but don't include 00:18 to 00:42");
+  assert.deepEqual([part.clarify, part.ranges[1].remove], ["", true]);
+});
+
+test("only waiting for the person makes a draft, and only a strict one keeps its hands off", () => {
+  const run = (s) => { const r = parseVideoRequest({ text: s, attachments: ["C:/x/a.mp4"] }); return r?.strict ? "strict" : r?.draft ? "draft" : "run"; };
+  for (const [w, list] of Object.entries({ strict: ["don't start processing yet","don't start rendering yet","don't start cutting yet","don't start editing yet","do not begin processing","don't make it yet","don't cut it yet","don't edit it yet","don't queue it yet","don't proceed yet","don't go ahead yet","please don't actually start yet","without processing it","ask me before you start","do not process yet","but don't start yet","hold off for now","no processing","don’t run anything yet","do nothing yet, nothing yet","not yet","hold on","don't do anything yet","don't begin until I say so","hold off on rendering","don't touch the video yet"], draft: ["let me approve it first","show me the plan first","do not render","plan only","wait for my approval","don't export yet","check with me first"], run: ["don't start before he speaks","don't start until the beat drops","hold off on the music","hold on a second at the end","don't transcribe the audio","don't touch this","cut where he says \"don't start yet\"","and don't start on the logo","don't open with the intro","do not run over 30 seconds","don't touch the audio","hold on the last frame","never start with silence","don't add captions","don't cut mid-sentence","end before he starts talking"] })) for (const s of list) { const got = run(`Cut 00:18 to 00:42, ${s}`); assert.equal(got, w, s); }
+});
+
 /* ---------- B. delivered or it did not happen ---------- */
 
 const words = { captions: null };
@@ -192,7 +216,7 @@ function desk(name, { copyOutput = null, finish = null } = {}) {
   queue = createVideoQueue({
     jobs: loadJobs(join(home, "jobs.json")), onChange: save, deliveryId: () => `${name}-${turn += 1}`, onDelivery: save,
     writeOutput: ({ job, output, name: file }) => delivery.write({ id: job.delivery, jobId: job.id, name: file, from: output.tempPath }),
-    discardOutput: (_job, entry) => rmSync(entry.path, { force: true }), onFinish: (job) => delivery.settle(job.delivery),
+    discardOutput: (_job, entry) => rmSync(entry.path, { force: true }), onFinish: (job) => (job.status === "done" ? delivery.settle(job.delivery) : delivery.takeBack(job.delivery)),
     runner: async (job, ctx) => {
       const edit = job.request.editId ? edits.find(job.request.editId, "local") : null, base = edits.revisionOf(edit);
       const outputs = ["a.mp4", "a.srt"].map((file) => { const tempPath = join(root, `${name}-${job.id}-${file}`); writeFileSync(tempPath, `${file} ${job.request.start}`); return { name: file, tempPath }; });
@@ -267,7 +291,7 @@ test("a crash during the hand-over is settled one way or the other", () => {
   // Somebody's earlier file, byte for byte the same, under the name this job wants.
   writeFileSync(old, "same bytes");
   const plan = planFor("Cut 00:01 to 00:03"), running = (delivery) => [{ id: "vid-1", status: "running", delivery, logs: [] }];
-  const recover = (jobs) => closeInterrupted(jobs, { home: host.home, delivered: host.edits.delivered, takeBack: (id) => host.delivery.takeBack(id), settle: (id) => host.delivery.settle(id) });
+  const recover = (jobs) => { const out = closeInterrupted(jobs, { home: host.home, delivered: host.edits.delivered, takeBack: (id) => host.delivery.takeBack(id) }); host.delivery.sweep(out.jobs, host.edits.delivered); return out; };
 
   const path = host.delivery.write({ id: "one", jobId: "vid-1", name: "a.mp4", from });
   assert.notEqual(path, old);
@@ -284,4 +308,114 @@ test("a crash during the hand-over is settled one way or the other", () => {
   assert.equal(saved.jobs[0].status, "done");
   assert.equal(saved.jobs[0].output, kept);
   assert.deepEqual(files(host.out), ["vid-1-a (2).mp4", "vid-1-a.mp4"], "delivered files stay and the hidden copies go");
+});
+
+test("recovery keeps a renamed file, waits for an open one, and clears old leftovers", () => {
+  const out = join(root, "owned"), from = join(root, "owned.mp4");
+  writeFileSync(from, "a finished video");
+  let open = "";
+  const delivery = createDelivery(out, { remove(path, options) { if (open && path.endsWith(open)) throw Object.assign(new Error("EPERM"), { code: "EPERM" }); rmSync(path, options); } });
+  const close = (id) => closeInterrupted([{ id: "vid-1", status: "running", delivery: id, logs: [] }], { home: out, takeBack: (which) => delivery.takeBack(which) }).jobs;
+
+  const [mine, other] = ["a.mp4", "b.mp4"].map((name) => delivery.write({ id: "one", jobId: "vid-1", name, from }));
+  renameSync(mine, join(out, "my final.mp4"));
+  let jobs = close("one");
+  assert.match(jobs[0].error, /renamed or moved my final\.mp4, so it was left alone/);
+  assert.equal(existsSync(other), false);
+  assert.deepEqual(files(out), ["my final.mp4"]);
+
+  delivery.write({ id: "two", jobId: "vid-1", name: "a.mp4", from });
+  open = "vid-1-a.mp4";
+  jobs = close("two");
+  assert.match(jobs[0].error, /vid-1-a\.mp4 is open in another program/);
+  assert.equal(existsSync(join(out, "vid-1-a.mp4")), true);
+  open = "";
+  delivery.sweep(jobs);
+  assert.deepEqual(files(out), ["my final.mp4"], "removed once it is closed");
+
+  delivery.write({ id: "three", jobId: "vid-2", name: "a.mp4", from });
+  delivery.sweep([{ id: "vid-2", status: "done", delivery: "three" }]);
+  assert.deepEqual(files(out), ["my final.mp4", "vid-2-a.mp4"], "a finished job keeps its file and loses the hidden copy");
+});
+
+test("a drive without second names never shows half a video", () => {
+  const out = join(root, "card"), from = join(root, "card.mp4"), link = () => { throw Object.assign(new Error("EPERM"), { code: "EPERM" }); };
+  writeFileSync(from, "a finished video");
+  const plain = createDelivery(out, { link });
+  const older = plain.write({ id: "old", jobId: "vid-1", name: "a.mp4", from });
+  plain.settle("old");
+  let copies = 0;
+  const cut = createDelivery(out, { link, copy(source, target) { copies += 1; writeFileSync(target, copies === 2 ? "a fini" : readFileSync(source)); if (copies === 2) throw new Error("the card was pulled out"); } });
+  assert.throws(() => cut.write({ id: "new", jobId: "vid-1", name: "a.mp4", from }), /pulled out/);
+  assert.deepEqual(files(out).filter((name) => !name.startsWith(".")), ["vid-1-a.mp4"]);
+  // Killed between reserving the name and swapping the video into it.
+  writeFileSync(join(out, "vid-1-a (2).mp4"), "");
+  plain.takeBack("new");
+  assert.deepEqual(files(out), ["vid-1-a.mp4"]);
+  plain.write({ id: "next", jobId: "vid-1", name: "a.mp4", from });
+  plain.takeBack("next");
+  assert.deepEqual(files(out), ["vid-1-a.mp4"]);
+  assert.equal(readFileSync(older, "utf8"), "a finished video");
+});
+
+/* The older highlight path, with a stand-in for Clipfarm that makes three clips. */
+const clipfarmStandIn = join(root, "clipfarm.mjs");
+writeFileSync(clipfarmStandIn, `
+  import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { randomUUID } from "node:crypto"; import { join } from "node:path";
+  const args = process.argv.slice(2), store = join(process.env.CLIPFARM_HOME, "projects"), after = (flag) => args[args.indexOf(flag) + 1];
+  mkdirSync(store, { recursive: true }); appendFileSync(join(process.env.CLIPFARM_HOME, "calls.txt"), JSON.stringify(args) + "\\n");
+  if (args[0] === "ingest") { const id = randomUUID(); writeFileSync(join(store, id + ".json"), JSON.stringify({ id, name: args[1], clips: [0, 10, 20].map((start, n) => ({ id: "c" + n, start, end: start + 8, title: args[1] })) })); console.log(JSON.stringify([{ id, clips: 3 }])); }
+  if (args[0] === "export") writeFileSync(after("--out"), "video");
+  if (args[0] === "export-all") writeFileSync(join(after("--out"), "clip-1.mp4"), "video");
+`);
+const highlightHost = (home, extra = {}) => createVideoHost({ home, clipfarmHome: join(home, "clipfarm"), clipfarm: [process.execPath, clipfarmStandIn], ffmpeg: [process.execPath, clipfarmStandIn], ...extra });
+const edit = (host, text, source) => handleVideoRequest({ text: `/edit ${text}`, attachments: [source], owner: "local" }, { queue: host.queue });
+
+test("no captions on three highlights means none on any of them", async () => {
+  const home = join(root, "three");
+  const done = await edit(highlightHost(home), "3 best clips, no need for captions", "C:/footage/talk.mp4");
+  assert.equal(done.ok, true, done.job?.error);
+  const calls = readFileSync(join(home, "clipfarm", "calls.txt"), "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter(([name]) => name === "refine");
+  assert.deepEqual(calls.map((args) => args[2]), ["1", "2", "3"]);
+  for (const args of calls) assert.match(args[3], /captions off/);
+});
+
+test("a highlight that could not be handed over does not become the current plan", async () => {
+  const home = join(root, "highlight");
+  assert.equal((await edit(highlightHost(home), "best moment", "C:/footage/first.mp4")).ok, true);
+  const before = readFileSync(join(home, "plan-history.json"), "utf8");
+  const full = highlightHost(home, { copyOutput() { throw new Error("ENOSPC: no space left on device"); } });
+  assert.equal((await edit(full, "best moment", "C:/footage/second.mp4")).ok, false);
+  assert.equal(readFileSync(join(home, "plan-history.json"), "utf8"), before);
+  assert.equal(full.edl.state().plan.name, "C:/footage/first.mp4");
+  // The same window can carry on, and two at once take turns.
+  const host = highlightHost(home);
+  const both = await Promise.all(["third", "fourth"].map((name) => edit(host, "best moment", `C:/footage/${name}.mp4`)));
+  assert.deepEqual(both.map(({ ok }) => ok), [true, true]);
+  assert.equal(host.edl.state().plan.name, "C:/footage/fourth.mp4");
+});
+
+test("a highlight handed over just before a crash is found again", async () => {
+  for (const mode of ["unsaved", "killed"]) {
+    const home = join(root, `found-${mode}`);
+    const code = `
+      import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module";
+      const { writeFileSync, renameSync } = fs;
+      fs.writeFileSync = (path, text, ...rest) => { if (${JSON.stringify(mode)} === "unsaved" && /jobs\\.json\\./.test(path) && /"status": "done"/.test(text)) throw new Error("ENOSPC"); return writeFileSync(path, text, ...rest); };
+      fs.renameSync = (from, to) => { if (${JSON.stringify(mode)} === "killed" && String(to).endsWith("plan-history.json")) process.kill(process.pid, "SIGKILL"); return renameSync(from, to); };
+      syncBuiltinESMExports();
+      const { createVideoHost } = await import(${JSON.stringify(new URL("./ava-video.mjs", import.meta.url).href)});
+      const { handleVideoRequest } = await import(${JSON.stringify(new URL("../packages/avante-engine-sdk/src/video-edit.js", import.meta.url).href)});
+      const tool = [process.execPath, ${JSON.stringify(clipfarmStandIn)}];
+      const host = createVideoHost({ home: ${JSON.stringify(home)}, clipfarmHome: ${JSON.stringify(join(home, "clipfarm"))}, clipfarm: tool, ffmpeg: tool });
+      await handleVideoRequest({ text: "/edit best moment", attachments: ["C:/footage/talk.mp4"], owner: "local" }, { queue: host.queue });`;
+    spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
+    assert.equal(loadJobs(join(home, "jobs.json"))[0].status, "running", `${mode}: the list is out of date`);
+    assert.deepEqual(recoverVideoHome(home), []);
+    const [job] = loadJobs(join(home, "jobs.json"));
+    assert.equal(job.status, "done", `${mode}: ${job.error}`);
+    assert.deepEqual(files(join(home, "out")), ["vid-1-edit.mp4"]);
+    assert.equal(existsSync(join(home, "work", "vid-1")), false);
+    assert.equal(highlightHost(home).edl.state().plan.name, "C:/footage/talk.mp4");
+  }
 });

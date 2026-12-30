@@ -14,7 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { diffPlans, frameTimeForClip } from "./edl.js";
-import { isStrictDraft, isVideoDirection, outlineDirection, readAspects, readAudioCleanup, readCaptions, readClipCount, readVideoDirection, withoutRefusedShapes } from "./video-direction.js";
+import { isStrictDraft, isVideoDirection, outlineDirection, readAspects, readAudioCleanup, readCaptions, readClipCount, readVideoDirection, wantsApproval, withoutRefusedShapes } from "./video-direction.js";
 export { frameTimeForClip } from "./edl.js";
 
 /** The skill name registered in registry/skills.json. */
@@ -94,7 +94,7 @@ export function videoHelpText() {
 const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+|a\s+)?(?:proposed\s+)?plan\s+(?:first|before\s+(?:you\s+)?(?:export|render)(?:ing)?))\b/i;
 
 function isDraftIntent(text) {
-  return DRAFT_INTENT_RE.test(String(text ?? "")) || isStrictDraft(text) || /\b(?:wait\s+(?:for|until)|(?:un)?til)\s+(?:my\s+|i\s+)(?:ok(?:ay)?|go[- ]ahead|approv(?:al|e)|confirm(?:ation)?|say(?:\s+so)?)\b/i.test(String(text ?? ""));
+  return DRAFT_INTENT_RE.test(String(text ?? "")) || isStrictDraft(text) || wantsApproval(text);
 }
 
 function isReferenceIntent(text) {
@@ -455,15 +455,17 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
     ],
   });
   const refine = refineInstructionFor(request.kind, request.instruction, args);
+  const every = args.clips > 1 && args.aspect === "9:16";
   if (!selected && refine) {
     steps.push({
       stage: "refine",
       tool: "clipfarm",
       category: request.kind === "reframe" ? "reframe" : "cut",
-      argv: ["refine", projectId, "1", refine],
+      // How many clips there are is only known after ingest, so the runner repeats this.
+      argv: ["refine", projectId, every ? "{clip}" : "1", refine],
     });
   }
-  if (args.clips > 1 && args.aspect === "9:16") {
+  if (every) {
     steps.push({
       stage: "export",
       tool: "clipfarm",

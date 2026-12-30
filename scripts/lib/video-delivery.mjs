@@ -3,13 +3,13 @@
 
    A file is copied beside its destination, read back, flushed, and only then
    given its real name, so nobody ever sees half a video. The hidden copy stays
-   until the edit is recorded: it is the same file under a second name, which is
-   how a later process can tell a file this delivery made from one that merely
-   looks the same, and take back only its own.
+   until the job is saved as finished, and carries the exact name it was given:
+   `.deliver-<delivery>~<number>~<name>`. A later process can therefore take
+   back that file and no other. A file somebody has renamed is theirs.
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
-import { closeSync, constants, copyFileSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statSync } from "node:fs";
+import { closeSync, constants, copyFileSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
 const NO_LINKS = new Set(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EINVAL", "EISDIR", "UNKNOWN"]);
@@ -23,43 +23,88 @@ function digest(path, flush = false) {
   return hash.digest("hex");
 }
 
-export function createDelivery(folder, { copy = copyFileSync } = {}) {
-  const partsOf = (id) => id && existsSync(folder) ? readdirSync(folder).filter((name) => name.startsWith(`.deliver-${id}-`)).map((name) => join(folder, name)) : [];
-  return {
+/** Windows refuses to remove a file somebody has open. False means it is still there. */
+function removed(path, remove) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try { remove(path, { force: true }); return true; }
+    catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); }
+  }
+  return false;
+}
+
+export function createDelivery(folder, { copy = copyFileSync, link = linkSync, remove = rmSync } = {}) {
+  const hidden = (id, number, name = "") => join(folder, `.deliver-${id}~${number}~${name}`);
+  const parts = (id = "") => (existsSync(folder) ? readdirSync(folder) : [])
+    .map((file) => [file, /^\.deliver-([^~]+)~(\d+s?)~(.*)$/.exec(file)])
+    .filter(([, found]) => found && (!id || found[1] === id))
+    .map(([file, [, owner, number, name]]) => ({ path: join(folder, file), id: owner, number, name }));
+  const delivery = {
+    /** Every delivery that still has hidden copies here. */
+    ids: () => [...new Set(parts().map(({ id }) => id))],
     /** Put one finished file in the folder under the first free name. */
     write({ id, jobId, name, from }) {
       mkdirSync(folder, { recursive: true });
-      const part = join(folder, `.deliver-${id}-${partsOf(id).length}`);
+      const number = parts(id).filter((part) => !part.number.endsWith("s")).length;
+      let part = hidden(id, number);
       copy(from, part, constants.COPYFILE_EXCL);
       if (digest(part, true) !== digest(from)) throw new Error(`${basename(name)} did not copy correctly`);
       // Job numbers start again if the job list is ever cleared. A finished
       // video from before that is somebody's work, so it is never replaced.
       const wanted = `${jobId}-${basename(name)}`, extension = extname(wanted);
       for (let copyNumber = 1; copyNumber < 1000; copyNumber += 1) {
-        const destination = join(folder, copyNumber === 1 ? wanted : `${wanted.slice(0, wanted.length - extension.length)} (${copyNumber})${extension}`);
-        try { linkSync(part, destination); return destination; }
+        const chosen = copyNumber === 1 ? wanted : `${wanted.slice(0, wanted.length - extension.length)} (${copyNumber})${extension}`;
+        const destination = join(folder, chosen);
+        if (existsSync(destination)) continue;
+        // The name goes on the hidden copy first, so a crash after this line can be undone.
+        renameSync(part, hidden(id, number, chosen));
+        part = hidden(id, number, chosen);
+        try { link(part, destination); return destination; }
         catch (error) {
           if (error?.code === "EEXIST" || existsSync(destination)) continue;
           if (!NO_LINKS.has(error?.code)) throw error;
-          // Some memory cards have no second names. The copy is still never over another file.
-          copyFileSync(part, destination, constants.COPYFILE_EXCL);
-          return destination;
         }
+        // Some memory cards have no second names. Reserve the name with an empty
+        // file, then swap a complete copy into it.
+        const spare = hidden(id, `${number}s`);
+        rmSync(spare, { force: true });
+        copy(part, spare, constants.COPYFILE_EXCL);
+        if (digest(spare, true) !== digest(part)) throw new Error(`${basename(name)} did not copy correctly`);
+        try { closeSync(openSync(destination, "wx")); }
+        catch (error) { if (error?.code === "EEXIST") continue; throw error; }
+        renameSync(spare, destination);
+        return destination;
       }
       throw new Error(`the output folder already has too many files named ${wanted}`);
     },
     /** The files are somebody's now: forget the hidden copies. */
-    settle(id) { for (const part of partsOf(id)) rmSync(part, { force: true, maxRetries: 10, retryDelay: 50 }); },
-    /** This delivery did not happen: remove what it made and nothing else. */
+    settle(id) { for (const part of parts(id)) removed(part.path, remove); },
+    /**
+     * This delivery did not happen: remove what it made and nothing else.
+     * `kept` were renamed or moved by somebody; `stuck` are open in another program.
+     */
     takeBack(id) {
-      const parts = partsOf(id), made = parts.map((part) => statSync(part, { bigint: true }));
-      if (made.some(({ nlink }) => nlink > 1n)) {
-        for (const name of readdirSync(folder)) {
-          const path = join(folder, name), file = statSync(path, { bigint: true });
-          if (file.isFile() && !parts.includes(path) && made.some(({ dev, ino }) => dev === file.dev && ino === file.ino)) rmSync(path, { force: true, maxRetries: 10, retryDelay: 50 });
+      const kept = [], stuck = [];
+      for (const part of parts(id)) {
+        const mine = statSync(part.path, { bigint: true }), target = part.name && join(folder, part.name);
+        const there = target && existsSync(target) ? statSync(target, { bigint: true }) : null;
+        const same = there?.isFile() && (mine.nlink > 1n ? there.dev === mine.dev && there.ino === mine.ino
+          : there.size === 0n || (there.size === mine.size && digest(target) === digest(part.path)));
+        if (same && !removed(target, remove)) { stuck.push(part.name); continue; }
+        if (!same && mine.nlink > 1n) {
+          kept.push(readdirSync(folder).find((name) => { const file = statSync(join(folder, name), { bigint: true }); return join(folder, name) !== part.path && file.dev === mine.dev && file.ino === mine.ino; }) ?? part.name);
         }
+        removed(part.path, remove);
       }
-      this.settle(id);
+      return { kept, stuck };
+    },
+    /** Clear what earlier processes left, once the job list says how they ended. */
+    sweep(jobs, delivered = () => null) {
+      for (const id of delivery.ids()) {
+        const job = jobs.find((entry) => entry.delivery === id);
+        if (!job || job.status === "done" || delivered(id)) delivery.settle(id);
+        else if (job.status !== "running") delivery.takeBack(id);
+      }
     },
   };
+  return delivery;
 }
