@@ -1355,6 +1355,17 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Nested MIT is-regexp runtime dependency of is-ip (R-615).
 
+### is-retry-allowed 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-retry-allowed/blob/6f5ef8c4b28d9d333f9a796d31ec68377a0c826e/license
+- Source: https://github.com/sindresorhus/is-retry-allowed
+- Copyright: Copyright (c) Vsevolod Strukchinsky <floatdrop@gmail.com> (github.com/floatdrop)
+Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/is-retry-allowed 3.0.0 repository at tag v3.0.0 with licence under vendor/is-retry-allowed (R-671); separate browser-safe ESM adapter for deterministic request retry classification in report inputs.
+
 ### is-stream 4.0.1
 
 - Licence: MIT
