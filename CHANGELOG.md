@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- cut the times people name and check every file (R-667) (57e1d82)
+- add whole MIT json5 2.2.3 with adapter and property test (R-663) (63cf460)
 - absorb MIT lowercase-keys 4.0.1 as R-660 (6210396)
 - absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
 - absorb MIT leven 4.1.0 as R-658 (aeb864a)
@@ -272,7 +272,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
 - gate step_body scans with memory-class limit (R-662) (1d7cfe3)
 - preserve project location on blank update (R666) (97d9c4d)
 - report unconfirmed Telegram answer send (R661) (c4c1ffd)
@@ -529,8 +528,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- restore the full changelog after a shallow regenerate (R-667) (2a01b7e)
-- refresh the changelog and engine stamp for R-667 (8b41337)
+- refresh embedded and changelog for R-663 (da5bb0a)
 - rebuild the avante engine (91515d4)
 - rebuild the avante engine (19631b4)
 - refresh embedded and changelog for R-662 closure (4a56da5)
@@ -1859,6 +1857,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-663 json5 absorb with measurements (f3a8513)
+- claim R-663 json5 absorb (09657b6)
 - claim R-667 by claude (12b8218)
 - close R-662 with host-class measurements (6892d87)
 - claim R-662 step_body benchmark gate (f6bf806)

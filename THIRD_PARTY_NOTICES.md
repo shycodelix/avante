@@ -1405,6 +1405,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-26
 - Note: Whole BSD-3-Clause kpdecker/jsdiff repository at version 1.4.0 commit 27a750e9116e6ade6303bc24a9be72f6845e00ed in vendor/jsdiff with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs ordered line counts and hunk-only unified patches in diffCard (pass 76).
 
+### json5 2.2.3
+
+- Licence: MIT
+- Licence text: https://github.com/json5/json5/blob/c3a75242772a5026a49c4017a16d9b3543b62776/LICENSE.md
+- Source: https://github.com/json5/json5
+- Copyright: Copyright (c) 2012-2018 Aseem Kishore, and [others].
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT json5/json5 2.2.3 repository at tag v2.2.3 with licence under vendor/json5 (R-663); separate Node-only ESM adapter for deterministic JSON5 config parsing; four generated dist/* files from the npm pack are not vendored.
+
 ### jsonrepair 3.15.0
 
 - Licence: ISC
