@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-base64 1.1.0 and ISC is-domain-name 1.0.1 with adapters and tests (R-708, R-709) (e93b23e)
 - add whole MIT is-object-like 1.0.1 and is-positive 3.1.0 with adapters and tests (R-706, R-707) (27222d0)
 - add whole MIT is-iterable 1.1.2 and is-negated-glob 1.0.0 with adapters and tests (R-704, R-705) (fea2c77)
 - add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (b50a9b5)
@@ -1980,6 +1981,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-708 is-base64 and R-709 is-domain-name absorbs (b40782d)
 - propose and claim R-708 is-base64 and R-709 is-domain-name absorbs (2c374bc)
 - point R-706 and R-707 closure at rebased feature commit (0e1d74e)
 - close R-706 is-object-like and R-707 is-positive absorbs (76f36ad)
@@ -3140,4 +3142,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4034 commits scanned -->
+<!-- 4036 commits scanned -->
