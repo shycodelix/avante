@@ -519,6 +519,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c3c54e6)
 - rebuild the avante engine (00c6f21)
 - rebuild the avante engine (561f9e4)
 - refresh embedded and changelog after R-654 merge (5f6ae0d)
@@ -1808,6 +1809,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 rain shower proof and desktop repeat handoff (0b7a8c9)
 - queue R-657..R-660 absorb proposals (835987f)
 - queue Telegram rate-limit metadata fix (R656) (a5f6f5d)
 - close R-654 is-plain-object absorb (1e697c5)
@@ -2872,4 +2874,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3710 commits scanned -->
+<!-- 3712 commits scanned -->
