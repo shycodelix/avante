@@ -265,6 +265,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
 - preserve Telegram UI callback order (R650) (2d560db)
 - reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
@@ -515,6 +516,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-652 (cfecde1)
 - rebuild the avante engine (9831eca)
 - rebuild the avante engine (9f4cfc8)
 - refresh embedded and changelog for R-651 (a2f9e7b)
@@ -2843,4 +2845,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3672 commits scanned -->
+<!-- 3674 commits scanned -->
