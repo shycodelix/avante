@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (8d19b95)
+- add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (b50a9b5)
 - add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (fb999b8)
 - add whole MIT is-valid-glob 1.0.0 and is-url 1.2.4 with adapters and tests (R-698, R-699) (dedf26d)
 - add whole MIT is-uppercase 1.0.0 and is-function 1.0.2 with adapters and tests (R-696, R-697) (326d02f)
@@ -1963,6 +1963,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-702 is-alphanumeric and R-703 is-es2016-keyword absorbs (38f2946)
 - propose and claim R-702 is-alphanumeric and R-703 is-es2016-keyword absorbs (df9e40f)
 - close R-700 is-typedarray and R-701 is-error absorbs (25bd447)
 - propose and claim R-700 is-typedarray and R-701 is-error absorbs (fe8b3b0)
@@ -3111,4 +3112,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4002 commits scanned -->
+<!-- 4003 commits scanned -->
