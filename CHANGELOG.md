@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT fast-deep-equal 3.1.5 as R-652 (29efdcc)
 - absorb MIT ms 2.1.3 as R-651 (5f94539)
 - absorb MIT is-docker 4.0.0 as R-649 (5c6d974)
 - absorb MIT is-stream 4.0.1 as R-648 (f2f6bad)
@@ -514,6 +515,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9831eca)
 - rebuild the avante engine (9f4cfc8)
 - refresh embedded and changelog for R-651 (a2f9e7b)
 - rebuild the avante engine (72c7c95)
@@ -1787,6 +1789,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-652 fast-deep-equal absorb (0bf12d5)
 - close R650 by hosanna (b083d13)
 - close R-651 ms absorb (a451b7f)
 - claim R-651 ms absorb (6e78ba8)
@@ -2840,4 +2843,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3669 commits scanned -->
+<!-- 3672 commits scanned -->
