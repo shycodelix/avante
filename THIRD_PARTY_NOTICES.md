@@ -1536,6 +1536,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/leven 4.1.0 repository at tag v4.1.0 with licence under vendor/leven (R-658); separate browser-safe ESM adapter for Levenshtein edit distance in text and reports.
 
+### longest 2.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/longest/blob/ac972ba4b20a4eb44ef119b8bc88cf20fa1aef22/LICENSE
+- Source: https://github.com/jonschlinkert/longest
+- Copyright: Copyright (c) 2014-2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/longest 2.0.1 repository at tag 2.0.1 with licence under vendor/longest (R-678); separate browser-safe ESM adapter for deterministic longest-item layout in report inputs.
+
 ### lowercase-keys 4.0.1
 
 - Licence: MIT
