@@ -192,7 +192,7 @@ test("a remark about how something looks is not a refusal of it", () => {
   check("don't add captions to the vertical version", { c: false, a: "9:16" });
   for (const [s, a] of [["Remove black bars from the vertical version","9:16"],["Don't change the vertical crop","9:16"],["I want to drop this on TikTok","9:16"],["No need for a vertical version, just landscape","16:9"],["Neither vertical nor square, landscape","16:9"],["Forget the vertical version, landscape only","16:9"],["Don't put it in portrait",""],["It's not vertical yet, make it vertical","9:16"],["Do not make a vertical copy, landscape only","16:9"],["Landscape only. Do not make a vertical copy.","16:9"],["Horizontal instead of vertical","16:9"],["not vertical, make it square","1:1"],["not only vertical but also square","9:16,1:1"],["Don't crop it to portrait",""],["Never crop it square",""],["I do not want a square one, I want landscape","16:9"],["Portrait not landscape","9:16"],["Don't make it vertical or square, landscape instead","16:9"],["no captions, vertical","9:16"],["No captions and vertical","9:16"],["vertical, no black bars","9:16"],["Don't cut mid-sentence in this vertical video","9:16"],["Do not crop my face, vertical please","9:16"],["both vertical and square","9:16,1:1"],["no more than 30 seconds, vertical","9:16"],["don't convert the video to vertical",""],["everything except vertical",""],["skip the vertical one, square is enough","1:1"],["remove dead air in vertical","9:16"],["don't stretch the vertical version","9:16"]]) check(s, { a });
   for (const s of ["No need for noise reduction","audio cleanup disabled","Keep the original audio, no noise reduction","Do not clean up the audio","Leave the audio unchanged","don't remove the background noise","without any denoise","don't normalize the loudness","the hum of the crowd is great","don't touch the noise","keep the background noise","skip the noise reduction","don't denoise it"]) check(s, { n: false });
-  for (const s of ["Clean the audio but keep the crowd noise","I don't want any background noise","no background noise","without hiss","don't leave any hum","remove the noise","reduce the hiss","clean up the audio","No captions and clean the audio","Don't add music and clean up the audio","denoise it","normalize the audio","get rid of the background noise"]) check(s, { n: true });
+  for (const s of ["Clean the audio but keep the crowd noise","I don't want any background noise","no background noise","without hiss","don't leave any hum","remove the noise","reduce the hiss","clean up the audio","No captions and clean the audio","noise-free audio","crisp noise free","too noisy, fix the noise","Don't add music and clean up the audio","denoise it","normalize the audio","get rid of the background noise"]) check(s, { n: true });
   for (const s of ["add captions but no captions","in vertical. Do not make a vertical copy","clean up the audio, do not clean up the audio","Don't add wobbly karaoke captions"]) check(s, { q: true });
   const part = d("Cut 00:10 to 01:00 but don't include 00:18 to 00:42");
   assert.deepEqual([part.clarify, part.ranges[1].remove], ["", true]);
@@ -201,6 +201,188 @@ test("a remark about how something looks is not a refusal of it", () => {
 test("only waiting for the person makes a draft, and only a strict one keeps its hands off", () => {
   const run = (s) => { const r = parseVideoRequest({ text: s, attachments: ["C:/x/a.mp4"] }); return r?.strict ? "strict" : r?.draft ? "draft" : "run"; };
   for (const [w, list] of Object.entries({ strict: ["don't start processing yet","don't start rendering yet","don't start cutting yet","don't start editing yet","do not begin processing","don't make it yet","don't cut it yet","don't edit it yet","don't queue it yet","don't proceed yet","don't go ahead yet","please don't actually start yet","without processing it","ask me before you start","do not process yet","but don't start yet","hold off for now","no processing","don’t run anything yet","do nothing yet, nothing yet","not yet","hold on","don't do anything yet","don't begin until I say so","hold off on rendering","don't touch the video yet"], draft: ["let me approve it first","show me the plan first","do not render","plan only","wait for my approval","don't export yet","check with me first"], run: ["don't start before he speaks","don't start until the beat drops","hold off on the music","hold on a second at the end","don't transcribe the audio","don't touch this","cut where he says \"don't start yet\"","and don't start on the logo","don't open with the intro","do not run over 30 seconds","don't touch the audio","hold on the last frame","never start with silence","don't add captions","don't cut mid-sentence","end before he starts talking"] })) for (const s of list) { const got = run(`Cut 00:18 to 00:42, ${s}`); assert.equal(got, w, s); }
+});
+
+/* The same reviewer's second list: sentence | shapes | captions | clean the sound | what happens. */
+const SAID = `captions would be great but keep them small|-|t|f|run
+i don't mind captions, add them|-|t|f|run
+subs please, nothing fancy|-|t|f|run
+big bold captions, no emojis, vertical|9:16|t|f|run
+vertical for tiktok, subtitles at the bottom, not centre|9:16|t|f|run
+square for the feed and don't you dare crop her head off|1:1|n|f|run
+could you make it square, I don't need sound cleanup|1:1|n|f|run
+no subtitles on this one mate|-|f|f|run
+don't want subs or captions|-|f|f|run
+i dont want captions|-|f|f|run
+dont add captions|-|f|f|run
+dont make it vertical|-|n|f|run
+pls no captions thx|-|f|f|run
+captions? nah|-|f|f|run
+captions: nope|-|f|f|run
+captions not required|-|f|f|run
+please keep captions off this one|-|f|f|run
+this one doesn't need captions|-|f|f|run
+it doesn't need captions|-|f|f|run
+the video doesn't need subtitles, it's all music|-|f|f|run
+the client doesn't want captions|-|f|f|run
+the client does not want a vertical version|-|n|f|run
+she hates subtitles so leave them off|-|f|f|run
+we already have subtitles so don't add any|-|f|f|run
+make it without subtitles|-|f|f|run
+export clean, no captions, no titles, no music|-|f|f|run
+just the raw clip, no captions or anything|-|f|f|run
+nothing extra, no captions, no crop|-|f|f|run
+no captions at all please|-|f|f|run
+absolutely no captions|-|f|f|run
+never ever add captions|-|f|f|run
+under no circumstances add captions|-|f|f|run
+there should be no captions|-|f|f|run
+there should not be any captions|-|f|f|run
+I'd prefer no captions|-|f|f|run
+prefer it without captions|-|f|f|run
+go without captions|-|f|f|run
+captions can go|-|f|f|run
+kill the captions|-|f|f|run
+strip the captions|-|f|f|run
+cut the captions|-|f|f|run
+clear out the captions|-|f|f|run
+bin the subtitles|-|f|f|run
+no auto captions|-|f|f|run
+no burned-in captions|-|f|f|run
+no english subtitles|-|f|f|run
+don't add auto-generated captions|-|f|f|run
+don't add english subtitles|-|f|f|run
+Don't add any burned-in captions please|-|f|f|run
+captions in white, not yellow|-|t|f|run
+white captions rather than yellow ones|-|t|f|run
+captions without a background box|-|t|f|run
+captions but no profanity|-|t|f|run
+make captions not cover his mouth|-|t|f|run
+don't let captions go off screen|-|t|f|run
+don't make captions all caps|-|t|f|run
+don't add punctuation to the captions|-|t|f|run
+don't animate the captions|-|t|f|run
+don't centre the captions|-|t|f|run
+do not use a serif font for the captions|-|t|f|run
+do not translate the captions|-|t|f|run
+never put captions over his face|-|t|f|run
+avoid captions covering the scoreboard|-|t|f|run
+avoid all caps in the captions|-|t|f|run
+remove the full stops from the captions|-|t|f|run
+skip the ums in the captions|-|t|f|run
+keep captions away from the edges|-|t|f|run
+keep the captions out of the bottom third|-|t|f|run
+take the captions off the bottom and put them on top|-|t|f|run
+leave the captions as they are|-|t|f|run
+turn the captions on|-|t|f|run
+don't turn the captions off|-|t|f|run
+make sure captions aren't too small|-|t|f|run
+I don't care about the font, just add captions|-|t|f|run
+without fail add captions|-|t|f|run
+no problem with captions, go ahead and add them|-|t|f|run
+no matter what, add captions|-|t|f|run
+not a problem if captions overlap the logo|-|t|f|run
+vertical, no zooms|9:16|n|f|run
+vertical, no letterbox, no captions|9:16|f|f|run
+make it vertical without cutting off the scoreboard|9:16|n|f|run
+make a vertical one but don't zoom in|9:16|n|f|run
+vertical not horizontal please|9:16|n|f|run
+don't leave it landscape, make it vertical|9:16|n|f|run
+don't keep it horizontal, go vertical|9:16|n|f|run
+stop giving me landscape, I need vertical|9:16|n|f|run
+instead of the usual landscape do square|1:1|n|f|run
+swap landscape for vertical|9:16|n|f|run
+it was landscape, now make it square|1:1|n|f|run
+change it from landscape to square|1:1|n|f|run
+convert this horizontal video to vertical|9:16|n|f|run
+turn the landscape footage into a vertical clip|9:16|n|f|run
+crop the widescreen footage to square|1:1|n|f|run
+it's going on instagram so not widescreen|-|n|f|run
+not going on tiktok so leave it wide|16:9|n|f|run
+no tiktok crop|-|n|f|run
+don't do the tiktok crop|-|n|f|run
+don't do vertical this time|-|n|f|run
+don't go vertical|-|n|f|run
+don't bother with a square one|-|n|f|run
+don't bother making a square one|-|n|f|run
+don't bother making it vertical|-|n|f|run
+leave it as is, don't reframe|-|n|f|run
+vertical is a must, square is not|9:16|n|f|run
+I need vertical, I don't need square|9:16|n|f|run
+square yes, vertical no|1:1|n|f|run
+vertical and square, no captions on either|9:16,1:1|f|f|run
+both shapes, landscape and vertical, no noise reduction|16:9,9:16|n|f|run
+keep the wind noise, it sets the mood|-|n|f|run
+the wind noise is awful, get rid of it|-|n|t|run
+can you get the hum out|-|n|t|run
+there's a hum, please remove it|-|n|t|run
+there is a lot of hiss, clean it up|-|n|t|run
+the audio is noisy, please clean it|-|n|t|run
+don't leave the hum in|-|n|t|run
+don't let me hear the hum|-|n|t|run
+no more hiss please|-|n|t|run
+less background noise please|-|n|t|run
+the background noise is fine|-|n|f|run
+I love the background noise|-|n|f|run
+background noise stays|-|n|f|run
+don't worry about background noise|-|n|f|run
+ignore the background noise|-|n|f|run
+make some noise for the crowd moment|-|n|f|run
+end when the crowd makes noise|-|n|f|run
+end on the noise of the engine|-|n|f|run
+start when the noise dies down|-|n|f|run
+denoise but don't make it robotic|-|n|t|run
+clean audio, don't over-process it|-|n|t|run
+clean the audio without killing the bass|-|n|t|run
+remove the hum but not the crowd|-|n|t|run
+don't cut the intro, clean the audio|-|n|t|run
+no need to touch the audio|-|n|f|run
+don't bother cleaning the audio|-|n|f|run
+please avoid noise reduction, it sounds weird|-|n|f|run
+noise reduction makes it sound weird so don't use it|-|n|f|run
+I'm happy with the sound, no denoise|-|n|f|run
+don't start with the intro, vertical please|9:16|n|f|run
+don't start until the music kicks in, captions|-|t|f|run
+don't stop before he finishes the sentence|-|n|f|run
+don't make it start abruptly|-|n|f|run
+don't cut now, wait for the punchline|-|n|f|run
+don't cut it right now at the laugh, let it breathe|-|n|f|run
+do not cut away yet when she smiles|-|n|f|run
+don't open the clip on black|-|n|f|run
+hold on her face at the end|-|n|f|run
+end before I say goodbye|-|n|f|run
+stop until I say so in the video|-|n|f|run
+cut before I say thanks|-|n|f|run
+make sure it ends before you render the logo|-|n|f|run
+don't rush the ending|-|n|f|run
+don't process it until I get back to you|-|n|f|strict
+hang on, don't do it yet|-|n|f|strict
+not now, just tell me the plan|-|n|f|strict
+don't render anything, just show me the timings|-|n|f|draft
+can I see the plan first|-|n|f|draft
+send me the plan before doing anything|-|n|f|draft
+don't touch it till I say|-|n|f|strict
+wait for me to confirm|-|n|f|draft
+run it by me first|-|n|f|draft
+don't start working till I confirm|-|n|f|strict
+please hold for now|-|n|f|strict
+don't begin the edit until I approve|-|n|f|strict
+dont render yet|-|n|f|draft
+dont start yet|-|n|f|strict`;
+
+test("a second list of sentences nobody tuned the first reader for", () => {
+  for (const line of SAID.split("\n")) {
+    const [said, aspects, captions, clean, mode] = line.split("|"), text = `Cut 00:18 to 00:42. ${said}`, read = readVideoDirection(text), request = parseVideoRequest({ text, attachments: ["C:/footage/a.mp4"] });
+    assert.deepEqual({ said, clarify: read.clarify, aspects: [...read.aspects].sort().join() || "-", captions: read.captions === true, clean: read.audioCleanup, mode: request.strict ? "strict" : request.draft ? "draft" : "run" },
+      { said, clarify: "", aspects: aspects.split(",").sort().join(), captions: captions === "t", clean: clean === "t", mode });
+  }
+});
+
+test("a verb the reader does not know gets a question, and a long paste stays quick", () => {
+  for (const text of ["yeet the captions", "obliterate those subtitles", "sunset the vertical version"]) assert.match(readVideoDirection(`Cut 00:18 to 00:42. ${text}`).clarify, /Do you want/, text);
+  const started = performance.now();
+  for (const part of ["don't add music, or titles, or loud wobbly karaoke captions ", "a or b or ", "don't ", "it's not square, ", "please please "]) readVideoDirection(`Cut 00:18 to 00:42. ${part.repeat(5000 / part.length)}captions`);
+  assert.ok(performance.now() - started < 3000, "the old pattern took minutes on far shorter text");
 });
 
 /* ---------- B. delivered or it did not happen ---------- */
@@ -291,7 +473,7 @@ test("a crash during the hand-over is settled one way or the other", () => {
   // Somebody's earlier file, byte for byte the same, under the name this job wants.
   writeFileSync(old, "same bytes");
   const plan = planFor("Cut 00:01 to 00:03"), running = (delivery) => [{ id: "vid-1", status: "running", delivery, logs: [] }];
-  const recover = (jobs) => { const out = closeInterrupted(jobs, { home: host.home, delivered: host.edits.delivered, takeBack: (id) => host.delivery.takeBack(id) }); host.delivery.sweep(out.jobs, host.edits.delivered); return out; };
+  const recover = (jobs) => { const out = closeInterrupted(jobs, { home: host.home, delivered: host.edits.delivered, takeBack: host.delivery.takeBack }); host.delivery.sweep(out.jobs, host.edits.delivered); return out; };
 
   const path = host.delivery.write({ id: "one", jobId: "vid-1", name: "a.mp4", from });
   assert.notEqual(path, old);
@@ -315,13 +497,15 @@ test("recovery keeps a renamed file, waits for an open one, and clears old lefto
   writeFileSync(from, "a finished video");
   let open = "";
   const delivery = createDelivery(out, { remove(path, options) { if (open && path.endsWith(open)) throw Object.assign(new Error("EPERM"), { code: "EPERM" }); rmSync(path, options); } });
-  const close = (id) => closeInterrupted([{ id: "vid-1", status: "running", delivery: id, logs: [] }], { home: out, takeBack: (which) => delivery.takeBack(which) }).jobs;
+  const close = (id) => closeInterrupted([{ id: "vid-1", status: "running", delivery: id, logs: [] }], { home: out, takeBack: delivery.takeBack }).jobs;
 
   const [mine, other] = ["a.mp4", "b.mp4"].map((name) => delivery.write({ id: "one", jobId: "vid-1", name, from }));
   renameSync(mine, join(out, "my final.mp4"));
   let jobs = close("one");
   assert.match(jobs[0].error, /renamed or moved my final\.mp4, so it was left alone/);
   assert.equal(existsSync(other), false);
+  assert.match(close("one")[0].error, /renamed or moved my final\.mp4/, "dying before that is saved does not change the answer");
+  delivery.sweep(jobs);
   assert.deepEqual(files(out), ["my final.mp4"]);
 
   delivery.write({ id: "two", jobId: "vid-1", name: "a.mp4", from });

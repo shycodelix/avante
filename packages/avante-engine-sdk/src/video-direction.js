@@ -11,6 +11,7 @@
    --------------------------------------------------------------------------- */
 
 import { formatCutRange } from "./edl.js";
+import { isTurnedDown, readShapes, weigh, weighNuisance } from "./video-wishes.js";
 
 const NUMBER_WORDS = Object.freeze({
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -78,90 +79,10 @@ export function readClipCount(text = "") {
   return count && count >= 1 ? Math.min(10, count) : null;
 }
 
-/* ---------- wanted or refused ----------
-   A refusal has to act on the thing itself: "don't add captions", "no need for
-   captions", "leave the captions out". A remark about how it should look
-   ("don't use emojis in the captions") still wants it. Words that look like a
-   refusal and fit neither are "unclear", and the person is asked. */
+/* ---------- wanted or refused (see video-wishes.js) ---------- */
 
-const MAYBE = "(?:(?:please|ever|even|also|really|actually|want\\s+(?:you\\s+)?to|need\\s+to|have\\s+to|bother\\s+(?:to|with)|try\\s+to|going\\s+to)\\s+)*";
 const DONT = "(?:do\\s+not|does\\s+not|should\\s+not|must\\s+not|never|(?:do|does|should|must)n['’]?t)";
-const MAKE = "make|create|add|put|include|burn|show|use|want|need|do|have|require|export|render|give(?:\\s+me)?|generate|produce|crop|reframe|convert|turn|deliver|send|perform|run|apply";
-const MAKING = "making|creating|adding|putting|including|burning|showing|using|exporting|rendering|generating|producing|cropping|applying|doing|having";
-const DROP = "remove|hide|drop|skip|omit|exclude|avoid|delete|disable|forget|scrap|ditch|lose|(?:turn|switch)\\s+off|leave\\s+out|take\\s+out|get\\s+rid\\s+of";
-const REFUSAL = new RegExp([
-  `\\b(?<doubt>${DONT}\\s+think\\s+(?:\\w+\\s+){1,2}(?:needs?|wants?|should\\s+(?:have|add|use)|requires?))\\b`,
-  `\\b(?<dont>${DONT})\\s+${MAYBE}(?:(?<make>${MAKE})\\b|(?<other>\\w+))?`,
-  "\\b(?<not>not)\\b(?!\\s+(?:only|just|yet)\\b)",
-  `\\b(?<no>(?:stop|avoid|skip|quit|without)\\s+(?:${MAKING})|(?:no|without)(?:\\s+(?:any\\s+)?(?:need|use|point)\\s+(?:for|of|in))?|instead\\s+of|rather\\s+than|except(?:\\s+for)?|excluding|neither)\\b`,
-  `\\b(?<drop>${DROP})\\b`,
-].join("|"), "gi");
-const DESCRIBING = "a|an|the|any|my|its|this|that|these|those|more|some|extra|all|other|another|separate|burned-in|burnt-in|on-screen";
-// Nothing but articles, "it in" and the earlier items of one list may stand between.
-const DIRECT = new RegExp(`^\\s*(?:(?:it|this|that|them|(?:the|this|my)\\s+(?:video|clip|footage|cut|edit|one))\\s+(?:(?:in|into|to|as)\\s+)?|(?:in|into|to|as)\\s+)?(?:(?:${DESCRIBING})\\s+)*(?:(?:[\\w:-]+\\s+){0,2}[\\w:-]+\\s*(?:,\\s*(?:or\\s+|and\\s+|nor\\s+)?|\\s(?:or|and|nor)\\s+)(?:(?:${DESCRIBING})\\s+)*)*$`, "i");
-const STYLED = /\b(?:in|on|to|from|of|for|over|behind|under|with|off|around|near|between)\s+(?:\w+\s+){0,2}$/i;
-const STYLE_AFTER = /^\s+(?:too|so|that|quite|very|until|before|while|when|during|over|at\s+the|on\s+top|cover|overlap|block)\b/i;
-const STYLE_WORD = /\b(?:big|huge|large|small|tiny|long|short|flashy|ugly|loud|bright|fancy|yellow|white|coloured|colored|animated)\s+$/i;
-const PLACED = /^(?:put|show|use|make|have)$/i;
-const NEW_CLAUSE = /[.;!?\n]|\b(?:but|with|just|only|then|however|instead|make|add|give|export|render|keep|so)\b/i;
-const REFUSED_AFTER = /^\s*(?:(?:version|copy|cut|one)s?\s*)?(?:(?:[:,?–—-]\s*)?(?:turned\s+|switched\s+)?(?:off|disabled|no|none|nope)(?=\s*(?:[.,;!?]|$))|(?:(?:is|are)n['’]?t|(?:(?:is|are)\s+)?not)\s+(?:\w+ly\s+)?(?:needed|wanted|necessary|required)\b)/i;
-const STARTS_WITH_VERB = /^(?:clean|remove|reduce|normali|de-?nois|cut|trim|close|delete|take|get|tighten|lower|kill)/i;
-
-/** "refused", "unclear", "aside" (only described) or "" for the words at `at`. */
-function standing(text, at, words) {
-  const before = text.slice(0, at), after = text.slice(at + words.length);
-  if (REFUSED_AFTER.test(after)) return "refused";
-  if (/^\s*(?:out|away|off)\b(?!\s+of\b)/i.test(after) && /\b(?:leave|take|turn|switch|keep)\s+(?:the\s+|any\s+|all\s+)?$/i.test(before)) {
-    return new RegExp(`${DONT}\\s+${MAYBE}(?:leave|take|turn|switch|keep)\\s+(?:the\\s+|any\\s+|all\\s+)?$`, "i").test(before) ? "" : "refused";
-  }
-  if (/\b(?:there\s+(?:is|are)|(?:it|this|that|video|clip)\s+has|(?:it|this|that)\s+had)\s+(?:currently\s+)?no\s+(?:\w+\s+)?$/i.test(before) || (/\bnot\s+(?:\w+\s+)?$/i.test(before) && /^\s+(?:yet|right\s+now|at\s+the\s+moment)\b/i.test(after))) return "aside";
-  const found = [...before.matchAll(REFUSAL)].at(-1);
-  if (!found) return "";
-  const { doubt, dont, make, other, not, no, drop } = found.groups, between = before.slice(found.index + found[0].length);
-  if (NEW_CLAUSE.test(between)) return "";
-  // "Don't forget the captions" wants them.
-  if (drop && new RegExp(`${DONT}\\s+${MAYBE}$`, "i").test(before.slice(0, found.index))) return "";
-  if (other) return "";
-  const comma = between.lastIndexOf(",");
-  // "Don't add music, titles or captions" is one list; "no captions, vertical" is two wishes.
-  if (comma >= 0 && !/^[^,.;!?\n]*\b(?:or|nor)\b/i.test(text.slice(found.index + found[0].length + comma + 1))) return "";
-  if (/\band\s*$/i.test(between) && (STARTS_WITH_VERB.test(words) || no || not || drop)) return "";
-  if (dont && !make && between.trim() && !DIRECT.test(between)) return "";
-  if (dont && PLACED.test(make ?? "") && (STYLE_AFTER.test(after) || (/^(?:put|show)$/i.test(make) && /^\s+(?:at|on|in|over|near|under|behind)\b(?!\s+(?:it|this|that|there|(?:the|this|my)\s+(?:video|clip|cut|edit|one))\b)/i.test(after)))) return "";
-  if (dont && STYLE_AFTER.test(after) && /^\s+(?:too|so|that|quite|very)\b/i.test(after)) return "";
-  if (STYLE_WORD.test(between)) return "";
-  if (DIRECT.test(between)) return "refused";
-  if (STYLED.test(between) || between.trim().split(/\s+/).length > 4) return "";
-  return dont || doubt || no || not ? "unclear" : "";
-}
-
-/** Whether each thing a pattern finds was asked for or turned down. */
-function weigh(text, pattern) {
-  const out = { wanted: false, refused: false, unclear: false, at: -1 };
-  for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
-    const how = standing(text, match.index, match[0]);
-    if (how === "aside") continue;
-    if (how) out[how] = true;
-    else { if (!out.wanted) out.at = match.index; out.wanted = true; }
-  }
-  return out;
-}
-
-/** Something nobody wants, like hiss: "no hiss" asks for work, "don't touch the hiss" does not. */
-function weighNuisance(text, pattern) {
-  const out = { wanted: false, refused: false };
-  const leave = "(?:keep|leave|want|need|have|like|let)";
-  for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
-    const before = text.slice(0, match.index);
-    // A crowd's roar is part of the recording, not a fault in it.
-    if (/^\s+of\s+(?:the|a)\b/i.test(text.slice(match.index + match[0].length)) || /\b(?:crowd|audience|stadium|engine|traffic|street|ambient|game|city|rain)\s+$/i.test(before)) continue;
-    const dontLeave = new RegExp(`${DONT}\\s+(?:${MAYBE})${leave}\\s+(?:\\w+\\s+){0,3}$`, "i").test(before);
-    const kept = !dontLeave && /\b(?:keep|leave|want|like)\s+(?:(?:all|in|the|any|some|every)\s+)*(?:\w+\s+)?$/i.test(before);
-    if (kept || (!dontLeave && new RegExp(`${DONT}\\s+${MAYBE}\\w+\\s+(?:\\w+\\s+){0,3}$`, "i").test(before))) out.refused = true;
-    else out.wanted = true;
-  }
-  return out;
-}
+const MAYBE = "(?:(?:please|ever|even|also|really|actually|want\\s+(?:you\\s+)?to|need\\s+to|have\\s+to|bother\\s+(?:to|with)|try\\s+to|going\\s+to)\\s+){0,4}";
 
 // Words in quotation marks are what somebody says in the video, not a direction.
 const unquoted = (text) => String(text ?? "").replace(/"[^"\n]{0,200}"|“[^”\n]{0,200}”/g, (match) => " ".repeat(match.length));
@@ -169,34 +90,40 @@ const unquoted = (text) => String(text ?? "").replace(/"[^"\n]{0,200}"|“[^”\
 const SHAPES = [
   ["9:16", /\b(?:9:16|vertical|portrait|tiktok|tik tok|reels?|youtube shorts)\b/], ["16:9", /\b(?:16:9|landscape|horizontal|widescreen|wide)\b/], ["1:1", /\b(?:1:1|square)\b/],
 ];
-const shapes = (text) => SHAPES.map(([aspect, pattern]) => ({ aspect, ...weigh(unquoted(text), pattern) }));
+const shapes = (text) => {
+  const found = readShapes(unquoted(text), SHAPES);
+  return SHAPES.map(([aspect]) => {
+    const mine = found.filter((entry) => entry.aspect === aspect), has = (how) => mine.some((entry) => entry.how === how);
+    return { aspect, wanted: has("wanted"), refused: has("refused"), unclear: has("unclear"), at: mine.find((entry) => entry.how === "wanted")?.at ?? -1 };
+  });
+};
 
 /** Every shape asked for, in the order it was said, without repeats. */
 export function readAspects(text = "") {
   return shapes(text).filter((entry) => entry.wanted).sort((a, b) => a.at - b.at).map((entry) => entry.aspect);
 }
 
-/** The sentence without the shapes it turns down, for readers that only spot words. */
+/** The sentence with only the shapes it asks for, for readers that just spot words. */
 export function withoutRefusedShapes(text = "") {
   const said = String(text ?? "");
-  return SHAPES.reduce((left, [, pattern]) => left.replace(new RegExp(pattern.source, "gi"), (match, at) => standing(said, at, match) === "refused" ? " ".repeat(match.length) : match), said);
+  return readShapes(unquoted(said), SHAPES).filter(({ how }) => how !== "wanted").reduce((left, { at, end }) => left.slice(0, at) + " ".repeat(end - at) + left.slice(end), said);
 }
 
-const CAPTION_WORDS = /\b(?:captions?|captioned|subtitles?|subtitled)\b/;
+const CAPTION_WORDS = /\b(?:captions?|captioned|subtitles?|subtitled|subs)\b/;
 
 /** true = wanted, false = refused, null = not mentioned. */
 export function readCaptions(text = "") {
-  const { wanted, refused } = weigh(unquoted(text), CAPTION_WORDS);
+  const { wanted, refused } = weigh(unquoted(text), CAPTION_WORDS, { kind: "words" });
   return refused ? false : wanted ? true : null;
 }
 
-const NOISE = "(?:background\\s+|room\\s+|wind\\s+)?(?:noise|hum|hiss)";
-const CLEANING = new RegExp(`\\bclean(?:\\s*|-)(?:up\\s+)?(?:the\\s+|this\\s+|its\\s+|my\\s+)?(?:audio|sound|noise|voice)\\b|\\b(?:audio|sound)[\\s-]*clean(?:ed|ing)?(?:[\\s-]*up)?\\b|\\bde-?nois(?:e|ed|ing)\\b|\\bnoise\\s+(?:reduction|removal|suppression|clean-?\\s?up|filter(?:ing)?|gate)\\b|\\b(?:remove|reduce|cut|kill|lower|get\\s+rid\\s+of|take\\s+out)\\s+(?:the\\s+|any\\s+|all\\s+)?${NOISE}\\b`, "i");
+const NOISE = /\b(?:background\s+|room\s+|wind\s+)?(?:noise|noisy|hum|hiss)\b/;
+const CLEANING = /\bclean(?:ing)?(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)\b|\b(?:audio|sound)[\s-]*clean(?:ed|ing)?(?:[\s-]*up)?\b|\bde-?nois(?:e|ed|ing)\b|\bnoise\s+(?:reduction|removal|suppression|clean-?\s?up|filter(?:ing)?|gate)\b|\bnoise[\s-]?free\b/;
 const LEVELLING = /\bnormali[sz](?:e|ed|ing|ation)\b(?:\s+(?:the\s+)?(?:loudness|volume|levels?))?|\bloudness\b/;
 
 function sound(text) {
-  const cleaning = weigh(text, CLEANING), rest = text.replace(new RegExp(CLEANING.source, "gi"), (match) => " ".repeat(match.length));
-  const nuisance = weighNuisance(rest, new RegExp(`\\b${NOISE}\\b`)), levelling = weigh(text, LEVELLING);
+  const cleaning = weigh(text, CLEANING, { kind: "sound" }), rest = text.replace(new RegExp(CLEANING.source, "gi"), (match) => " ".repeat(match.length));
+  const nuisance = weighNuisance(rest, NOISE), levelling = weigh(text, LEVELLING, { kind: "sound" });
   return { wanted: cleaning.wanted || nuisance.wanted, refused: cleaning.refused || nuisance.refused, unclear: cleaning.unclear, levelling };
 }
 
@@ -205,15 +132,20 @@ export function readAudioCleanup(text = "") {
   return !refused && (wanted || levelling.wanted);
 }
 
+const spares = (before) => {
+  const act = /\b(?:cut|trim|clip|remove|delete|touch)(?:\s+(?:out|from|between|the\s+part|the\s+section)){0,3}\s*$/i.exec(before);
+  return act !== null && isTurnedDown(before, act.index);
+};
+
 /** One question when the words ask for something and also turn it down. */
 export function readContradiction(text = "") {
   const said = unquoted(text);
   const shape = shapes(said).find((entry) => entry.unclear || (entry.wanted && entry.refused));
   if (shape) return `Do you want a ${shape.aspect} version or not?`;
-  const captions = weigh(said, CAPTION_WORDS), heard = sound(said);
+  const captions = weigh(said, CAPTION_WORDS, { kind: "words" }), heard = sound(said);
   if (captions.unclear || (captions.wanted && captions.refused)) return "Do you want captions on this or not?";
   if (heard.unclear || (heard.wanted && heard.refused)) return "Should I clean up the sound or leave it as it was recorded?";
-  const spared = readTimeRanges(said).find((range) => new RegExp(`${DONT}\\s+${MAYBE}(?:cut|trim|clip|remove|delete|touch)(?:\\s+(?:out|from|between|the\\s+part|the\\s+section))*\\s*$`, "i").test(said.slice(0, said.indexOf(range.said))));
+  const spared = readTimeRanges(said).find((range) => spares(said.slice(0, said.indexOf(range.said))));
   return spared ? `Should I use ${spared.said} or leave it out?` : "";
 }
 
@@ -260,12 +192,13 @@ export function readRevision(text = "") {
 }
 
 export function readBrandKit(text = "") {
-  return weigh(unquoted(text), /\bbrand(?:ing)?\s*(?:kit|preset|style|guide)?\b/).wanted;
+  const { wanted, unclear } = weigh(unquoted(text), /\bbrand(?:ing)?\s*(?:kit|preset|style|guide)?\b/);
+  return wanted || unclear;
 }
 
 /** "Remove dead air": close the pauses, keep the words. */
 export function readTighten(text = "") {
-  const said = unquoted(text), air = weighNuisance(said, /\bdead[- ]?air\b/), pauses = weigh(said, /\b(?:remove|cut|trim|close|delete|take\s+out|get\s+rid\s+of|tighten)\s+(?:up\s+)?(?:out\s+)?(?:all\s+)?(?:the\s+)?(?:long\s+|awkward\s+)?(?:silences?|silent\s+(?:parts?|bits?|gaps?)|pauses?|gaps?)\b/);
+  const said = unquoted(text), air = weighNuisance(said, /\bdead[- ]?air\b/, { bare: true }), pauses = weigh(said, /\b(?:remove|cut|trim|close|delete|take\s+out|get\s+rid\s+of|tighten)\s+(?:up\s+)?(?:out\s+)?(?:all\s+)?(?:the\s+)?(?:long\s+|awkward\s+)?(?:silences?|silent\s+(?:parts?|bits?|gaps?)|pauses?|gaps?)\b/, { kind: "act" });
   return (air.wanted || pauses.wanted) && !air.refused && !pauses.refused;
 }
 
@@ -326,20 +259,25 @@ const NOT_YET = [
 /** Things asked for that no renderer here can do, so the answer can say so. */
 export function readUnsupported(text = "") {
   const said = unquoted(text);
-  return [...NOT_YET.filter(([, pattern]) => weigh(said, pattern).wanted).map(([name]) => name), ...(weigh(said, LEVELLING).refused ? ["keeping the original loudness"] : [])];
+  return [...NOT_YET.filter(([, pattern]) => { const { wanted, unclear } = weigh(said, pattern); return wanted || unclear; }).map(([name]) => name), ...(weigh(said, LEVELLING, { kind: "sound" }).refused ? ["keeping the original loudness"] : [])];
 }
 
 const WORKING = "process|render|export|edit|cut|work|analy[sz]|execut|queu";
-const LATER = "(?:just\\s+)?(?:yet|for\\s+now|right\\s+now|now|at\\s+this\\s+point)";
+const DONE = "(?=\\s*(?:$|[.,;!?]|(?:and|but|please|just|until|till|i|we|let|show|thanks)\\b))";
+const LATER = "(?:just\\s+)?(?:yet|for\\s+now|right\\s+now|now|at\\s+this\\s+point)" + DONE;
+const SAYS = "(?:until|till|til|before)\\s+(?:i|we)\\s+(?:say|confirm|approve|agree|ok|okay|give|check|tell|get\\s+back|come\\s+back)\\b(?!\\s+(?:so\\s+)?(?:in|on|at|thanks|goodbye|hello)\\b)";
 const NOT_A_FINGER = new RegExp([
-  "\\bno\\s+(?:processing|execution|analysis)\\b", "\\bnothing\\s+yet\\b", "[,;.]\\s*(?:but\\s+)?not\\s+yet\\b", `\\bwithout\\s+(?:processing|executing|analy[sz]ing|opening)\\b`,
-  "\\bhold\\s+(?:off|fire|on)(?:\\s+a\\s+(?:sec(?:ond)?|minute|moment|bit))?\\s*(?:$|[.,;!?]|for\\s+now\\b|until\\s+(?:i|we)\\b)", `\\bhold\\s+off\\s+on\\s+(?:it|this|that|the\\s+(?:edit|video|job|work)|(?:${WORKING})\\w*)\\b`,
+  "\\bno\\s+(?:processing|execution|analysis)\\b", "\\bnothing\\s+yet\\b", "(?:^|[,;.]|\\bjust\\b|\\bbut\\b)\\s*not\\s+(?:yet|now)" + DONE,
+  "\\bwithout\\s+(?:processing|executing|analy[sz]ing|opening|starting)(?:\\s+(?:it|this|that|anything|the\\s+(?:video|edit|job|file)))?" + DONE,
+  "\\bhold\\s+(?:off|fire|on)(?:\\s+a\\s+(?:sec(?:ond)?|minute|moment|bit))?\\s*(?:$|[.;!?]|,(?!\\s*(?:an?|one|two|\\d+)\\b)|for\\s+now\\b|until\\s+(?:i|we)\\b)", "\\bhold\\s+for\\s+now\\b",
+  `\\bhold\\s+off\\s+on\\s+(?:it|this|that|the\\s+(?:edit|video|job|work)|(?:${WORKING})\\w*)\\b`,
   `\\b${DONT}\\s+${MAYBE}(?:process|execute|analy[sz]e|probe|scan|inspect)\\b`,
   `\\b${DONT}\\s+${MAYBE}(?:start|begin)\\s+(?:any\\s+|the\\s+)?(?:${WORKING})\\w*\\b`,
-  // "Don't start yet", "don't cut it for now", "don't do anything yet".
-  `\\b${DONT}\\s+${MAYBE}(?:start|begin|run|launch|open|touch|do|read|look\\s+at|proceed|continue|go\\s+ahead|make|cut|edit|queue)(?:\\s+(?:with|on|it|this|that|any\\s?thing|any|the|video|footage|file|clip|job|edit|cut|work|part|of|(?:${WORKING})\\w*)){0,5}\\s+${LATER}\\b`,
+  // "Don't start yet", "don't do anything yet". A cut "now" is a moment in the video.
+  `\\b${DONT}\\s+${MAYBE}(?:start|begin|run|launch|open|touch|do|read|look\\s+at|proceed|continue|go\\s+ahead|kick|edit|queue)(?:\\s+(?:with|on|off|it|this|that|any\\s?thing|any|the|video|footage|file|clip|job|edit|cut|work|part|of|(?:${WORKING})\\w*)){0,5}\\s+(?:${LATER}|${SAYS})`,
+  `\\b${DONT}\\s+${MAYBE}(?:make|cut)(?:\\s+(?:it|this|that|any\\s?thing|the|video|footage|file|clip)){0,3}\\s+(?:yet|for\\s+now)${DONE}`,
   // Nothing after it: "but don't start." With more words it is about the picture.
-  `\\b${DONT}\\s+${MAYBE}(?:start|begin|proceed|go\\s+ahead|do\\s+(?:it|this|any\\s?thing))\\s*(?:$|[.,;!?]|(?:until|before)\\s+(?:i|we)\\s+(?:say|confirm|approve|agree|ok|give|check|tell)\\b)`,
+  `\\b${DONT}\\s+${MAYBE}(?:start|begin|proceed|go\\s+ahead|do\\s+(?:it|this|any\\s?thing))\\s*(?:$|[.,;!?]|${SAYS})`,
   "\\bask\\s+(?:me\\s+)?(?:first|before\\s+(?:you\\s+)?(?:start|begin|do|process|touch|run)\\w*)\\b",
 ].join("|"), "i");
 
@@ -348,9 +286,19 @@ export function isStrictDraft(text = "") {
   return NOT_A_FINGER.test(unquoted(text));
 }
 
+const THE_JOB = "(?:it|this|that|any\\s?thing|the\\s+(?:plan|cuts?|edit|video|clip|final|file)|a\\s+plan)";
+const ASKS_FIRST = new RegExp([
+  "\\bwait\\s+(?:for|until|till)\\s+(?:my\\s+|i\\s+|me\\s+to\\s+)(?:ok(?:ay)?|go[- ]ahead|approv(?:al|e)|confirm(?:ation)?|say|check|look)\\b",
+  "\\b(?:until|till|til)\\s+(?:my\\s+|i\\s+)(?:ok(?:ay)?|go[- ]ahead|approv(?:al|e)|confirm(?:ation)?|say(?:\\s+so)?)(?=\\s*(?:$|[.,;!?]|(?:and|but|it|the\\s+(?:plan|cuts?))\\b))",
+  `\\blet\\s+me\\s+(?:approve|review|check|see|confirm|look\\s+at)\\s+${THE_JOB}\\s+first\\b`, "\\b(?:check|confirm)\\s+with\\s+me\\s+(?:first|before)\\b",
+  "\\brun\\s+(?:it|this|that|the\\s+plan)\\s+(?:by|past)\\s+me\\b", "\\b(?:see|show\\s+me|send\\s+me|give\\s+me|look\\s+at)\\s+(?:the|a|your)\\s+(?:plan|cuts|timings)\\s+(?:first|before)\\b",
+  `\\bbefore\\s+(?:you\\s+)?(?:render|export)(?:ing)?(?:\\s+${THE_JOB})?${DONE}`,
+  `\\b${DONT}\\s+${MAYBE}(?:render|export)\\b(?:\\s+(?:${THE_JOB}))?\\s*(?:yet|for\\s+now|now|$|[.,;!?])`,
+].join("|"), "i");
+
 /** Waiting for a yes: plan it, show it, render nothing. */
 export function wantsApproval(text = "") {
-  return /\b(?:wait\s+(?:for|until)|(?:un)?til)\s+(?:my\s+|i\s+)(?:ok(?:ay)?|go[- ]ahead|approv(?:al|e)|confirm(?:ation)?|say(?:\s+so)?)\b|\blet\s+me\s+(?:approve|review|check|see|confirm|look\s+at)\s+(?:it|this|that|the\s+(?:plan|cuts?|edit))\s+first\b|\b(?:check|confirm)\s+with\s+me\s+(?:first|before)\b|\bbefore\s+(?:you\s+)?(?:render|export)(?:ing)?\b/i.test(unquoted(text));
+  return ASKS_FIRST.test(unquoted(text));
 }
 
 /**

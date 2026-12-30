@@ -81,8 +81,10 @@ export function createDelivery(folder, { copy = copyFileSync, link = linkSync, r
     /**
      * This delivery did not happen: remove what it made and nothing else.
      * `kept` were renamed or moved by somebody; `stuck` are open in another program.
+     * With `explain`, the hidden copy that shows a file was kept stays for `sweep`,
+     * so dying before the answer is saved does not change the answer.
      */
-    takeBack(id) {
+    takeBack(id, { explain = false } = {}) {
       const kept = [], stuck = [];
       for (const part of parts(id)) {
         const mine = statSync(part.path, { bigint: true }), target = part.name && join(folder, part.name);
@@ -92,6 +94,7 @@ export function createDelivery(folder, { copy = copyFileSync, link = linkSync, r
         if (same && !removed(target, remove)) { stuck.push(part.name); continue; }
         if (!same && mine.nlink > 1n) {
           kept.push(readdirSync(folder).find((name) => { const file = statSync(join(folder, name), { bigint: true }); return join(folder, name) !== part.path && file.dev === mine.dev && file.ino === mine.ino; }) ?? part.name);
+          if (explain) continue;
         }
         removed(part.path, remove);
       }

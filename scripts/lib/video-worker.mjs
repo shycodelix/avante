@@ -58,7 +58,7 @@ function create(path, text) {
 function clearDead(home) {
   const guard = `${lockPath(home)}.clearing`;
   if (!create(guard, "")) {
-    try { if (Date.now() - statSync(guard).mtimeMs > 10000) rmSync(guard, { force: true }); } catch { /* the other waiter finished */ }
+    try { if (Date.now() - statSync(guard).mtimeMs > 2000) rmSync(guard, { force: true }); } catch { /* the other waiter finished */ }
     return;
   }
   try { if (existsSync(lockPath(home)) && !currentWorker(home)) rmSync(lockPath(home), { force: true }); }
@@ -106,7 +106,7 @@ export function closeInterrupted(jobs, { home, now = () => Date.now(), delivered
       return { ...job, status: "done", progress: 100, statusLine: "done", outputs: handed.files, output: handed.files[0]?.path ?? "", finishedAt: now(), note, logs: [...(job.logs ?? []), `job ${job.id} done: found delivered after a restart`] };
     }
     closed.push(job.id);
-    const { kept = [], stuck = [] } = (job.delivery && takeBack(job.delivery)) || {};
+    const { kept = [], stuck = [] } = (job.delivery && takeBack(job.delivery, { explain: true })) || {};
     const what = [
       kept.length ? `You had already renamed or moved ${kept.join(", ")}, so it was left alone, but it does not count as an edit` : "",
       stuck.length ? `${stuck.join(", ")} is open in another program; it does not count as an edit and is removed once it is closed` : "",

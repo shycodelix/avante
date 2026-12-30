@@ -19,7 +19,7 @@
    --------------------------------------------------------------------------- */
 
 import { randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -464,9 +464,11 @@ export function recoverVideoHome(home = VIDEO_HOME) {
       return note;
     } catch (error) { if (error?.code === "ENOENT" || error instanceof SyntaxError) return null; throw error; }
   };
-  const { jobs, closed, finished } = closeInterrupted(loadJobs(list), { home, delivered, takeBack: (id) => delivery.takeBack(id) });
+  const { jobs, closed, finished } = closeInterrupted(loadJobs(list), { home, delivered, takeBack: delivery.takeBack });
   if (closed.length || finished.length) saveJobs(jobs, list);
   delivery.sweep(jobs, delivered);
+  // Half-written lists from a process that died; nobody else writes while this one holds the folder.
+  for (const name of existsSync(home) ? readdirSync(home) : []) if (/^(?:jobs|edits|plan-history)\.json\.\d+\.tmp$/.test(name)) rmSync(join(home, name), { force: true });
   // An encoder can outlive the process that started it and still hold a file.
   for (const job of jobs) if (["done", "failed", "cancelled"].includes(job.status)) { try { rmSync(dirname(deliveredNote(home, job.id)), { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* the next start tries again */ } }
   return closed;
