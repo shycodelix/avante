@@ -541,6 +541,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-676..R-679 proposals (e9d6a54)
 - rebuild the avante engine (43b629c)
 - refresh embedded and changelog for R-673 closure (b0ffabd)
 - rebuild the avante engine (e10f00e)
@@ -1912,6 +1913,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose R-676 to R-679 permissive zero-dep absorbs (2aaa2de)
 - close R-673 is-primitive absorb with measurements (b85d141)
 - claim R-673 is-primitive absorb (f110079)
 - close R-672 is-extglob absorb with measurements (9a7e404)
@@ -3025,4 +3027,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3900 commits scanned -->
+<!-- 3903 commits scanned -->
