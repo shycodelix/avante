@@ -509,6 +509,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2a20a43)
 - refresh embedded and changelog for R-646 (30dab5f)
 - rebuild the avante engine (06a677b)
 - refresh embedded and changelog for R-646 (0d49188)
@@ -1765,6 +1766,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Telegram UI callback ordering fix (R650) (86f4171)
 - close R-646 shebang-regex absorb (227f717)
 - close R645 by hosanna (c432e2d)
 - claim R-646 shebang-regex absorb (09462de)
@@ -2807,4 +2809,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3628 commits scanned -->
+<!-- 3630 commits scanned -->
