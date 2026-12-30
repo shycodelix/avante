@@ -270,7 +270,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- report unconfirmed Telegram answer send (R661) (589af8c)
+- report unconfirmed Telegram answer send (R661) (c4c1ffd)
 - preserve explicit Telegram rate-limit metadata (R656) (813654d)
 - preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
