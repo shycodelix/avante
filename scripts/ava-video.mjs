@@ -13,16 +13,20 @@
      node scripts/ava-video.mjs status [job-id]
      node scripts/ava-video.mjs cancel [job-id]
      node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
+     node scripts/ava-video.mjs say "cut 00:18 to 00:42 and add captions" --attach talk.mp4 --attach talk.srt
+     node scripts/ava-video.mjs render <plan.json>     (a plan you reviewed)
+     node scripts/ava-video.mjs edits [show|undo|redo]
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
   VIDEO_ASK_FOR_FILE,
   cliVideoInvoke,
+  handleVideoRequest,
   parseCliVideoArgs,
   parseVideoRequest,
   createVideoQueue,
@@ -30,7 +34,9 @@ import {
 } from "../packages/avante-engine-sdk/src/video-edit.js";
 import { createEdlHistory, diffPlans, formatPlanLines, normalizePlan, validatePlan, frameTimeForClip } from "../packages/avante-engine-sdk/src/edl.js";
 import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief.js";
+import { describeCutPlan } from "../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { createClipfarmRunner, sourceBindingForProject } from "./lib/video-runner.mjs";
+import { createCutRunner, createEditStore } from "./lib/video-cut-runner.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const VIDEO_HOME = process.env.AVANTE_VIDEO_HOME || join(homedir(), ".avante", "video");
@@ -96,6 +102,9 @@ export function createVideoHost({
   ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
   ffprobe = process.env.CLIPFARM_FFPROBE || process.env.CLIPFARM_FFPROBE_PATH || "ffprobe",
   clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
+  // The folder a remote surface saves uploads to. Without it only the person at
+  // this computer can cut files here.
+  inbox = "",
   now = () => Date.now(),
 } = {}) {
   const paths = {
@@ -105,7 +114,11 @@ export function createVideoHost({
     work: join(home, "work"),
     metrics: join(home, "metrics.jsonl"),
     plan: join(home, "plan-history.json"),
+    edits: join(home, "edits.json"),
   };
+  const edits = createEditStore(paths.edits);
+  const cutter = createCutRunner({ clipfarm, ffmpeg, ffprobe, workspaceRoot: paths.work, inbox, edits, now });
+  const exact = (request) => Boolean(request?.direction || request?.cutPlan);
   const savedPlan = loadPlanHistory(paths.plan);
   let currentProjectFile = savedPlan?.projectFile || "";
   let currentBinding = savedPlan?.sourceBinding || null;
@@ -184,6 +197,12 @@ export function createVideoHost({
     return true;
   };
   const onPlan = (entry) => {
+    // Exact cuts keep their own versions; the Clipfarm project history below
+    // belongs to the highlight path and must not be reset by them.
+    if (entry.edit) {
+      const { version, lines, changes, summary, undoDepth, undoLabel } = entry.edit;
+      return { label: entry.label, changed: changes.length, diffLines: version > 1 ? lines : describeCutPlan(entry.after), changes, summary, initial: version === 1, cuts: entry.after.cuts.length, undoDepth, redoDepth: 0, undoLabel, redoLabel: "" };
+    }
     const label = String(entry?.label || "edit");
     if (!entry.projectFile || basename(entry.projectFile) !== `${entry.after.id}.json` ||
         resolve(entry.projectFile) !== resolve(clipfarmHome, "projects", basename(entry.projectFile))) {
@@ -213,7 +232,7 @@ export function createVideoHost({
       throw error;
     }
   };
-  const runner = createClipfarmRunner({
+  const highlights = createClipfarmRunner({
     clipfarm,
     ffmpeg,
     ffprobe,
@@ -221,10 +240,17 @@ export function createVideoHost({
     workspaceRoot: paths.work,
     now,
   });
+  const runner = Object.assign(async (job, ctx) => {
+    // A selected cut (R-411) is refused by its own renderer unless its project
+    // and source were matched first, so it cannot point anywhere new.
+    if (!Object.hasOwn(job.request, "creativeSelection")) cutter.assertReachable(job.request);
+    return (exact(job.request) ? cutter : highlights)(job, ctx);
+  }, { prepareRequest: highlights.prepareRequest });
   let queue;
   queue = createVideoQueue({
     runner,
     prepareRequest(request) {
+      if (exact(request)) return cutter.prepareRequest(request);
       const prepared = runner.prepareRequest(request);
       if (currentBinding?.projectId === prepared.sourceBinding.projectId) assertSameSource(prepared.sourceBinding, currentBinding);
       return prepared;
@@ -234,9 +260,15 @@ export function createVideoHost({
     onPlan,
     writeOutput({ job, output, name }) {
       mkdirSync(paths.out, { recursive: true });
-      const destination = join(paths.out, `${job.id}-${basename(name)}`);
-      copyFileSync(output.tempPath, destination);
-      return destination;
+      // Job numbers start again if the job list is ever cleared. A finished
+      // video from before that is somebody's work, so it is never replaced.
+      const wanted = `${job.id}-${basename(name)}`, extension = extname(wanted);
+      for (let copy = 1; copy < 1000; copy += 1) {
+        const destination = join(paths.out, copy === 1 ? wanted : `${wanted.slice(0, wanted.length - extension.length)} (${copy})${extension}`);
+        try { copyFileSync(output.tempPath, destination, constants.COPYFILE_EXCL); return destination; }
+        catch (error) { if (error?.code !== "EEXIST") throw error; }
+      }
+      throw new Error(`the output folder already has too many files named ${wanted}`);
     },
     onChange() {
       saveJobs(queue.list(), paths.jobs);
@@ -313,7 +345,7 @@ export function createVideoHost({
       return { ...result, label: result.label, state: edl.state(), line: `${stateLine(edl.state())}` };
     },
   };
-  return { queue, paths, runner, edl };
+  return { queue, paths, runner, edl, edits, propose: cutter.propose };
 }
 
 export function usage() {
@@ -324,7 +356,10 @@ export function usage() {
     "     node scripts/ava-video.mjs plan [show [file]] | diff [a.json] [b.json] | undo | redo",
     "     node scripts/ava-video.mjs brief <brief.json>  (draft only: no queue, render, upload or post)",
     "     node scripts/ava-video.mjs --text \"edit this video\" --attach <file>",
-    "env: CLIPFARM_BIN (overrides vendor/clipfarm/target/release/clipfarm), CLIPFARM_FFMPEG, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
+    "     node scripts/ava-video.mjs say \"cut 00:18 to 00:42 and add captions\" --attach <video> [--attach <captions.srt>]",
+    "     node scripts/ava-video.mjs render <plan.json>  (render a plan you reviewed)",
+    "     node scripts/ava-video.mjs edits [show | undo | redo]  (versions of the last exact edit)",
+    "env: CLIPFARM_BIN (overrides vendor/clipfarm/target/release/clipfarm), CLIPFARM_FFMPEG, CLIPFARM_FFPROBE, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
   ].join("\n");
 }
 
@@ -395,10 +430,36 @@ async function main(argv = process.argv.slice(2)) {
       return 2;
     }
   }
+  if (argv[0] === "edits") {
+    const { edits } = createVideoHost();
+    const move = argv[1] || "show";
+    if (move === "undo" || move === "redo") {
+      const out = edits[move]("local");
+      for (const line of out.lines) console.log(line);
+      return out.ok ? 0 : 2;
+    }
+    const plan = edits.current(edits.last("local"));
+    if (!plan || move !== "show") { console.log(plan ? "use: edits show | undo | redo" : "there is no edit yet"); return 2; }
+    console.log(`${edits.last("local").id} · ${plan.source.name}`);
+    for (const line of describeCutPlan(plan)) console.log(line);
+    return 0;
+  }
+  if (argv[0] === "say") argv = ["--text", ...argv.slice(1)];
+  if (argv[0] === "render") {
+    const host = createVideoHost();
+    // A draft prints { plan }; a bare plan works too.
+    const saved = readPlanFile(argv[1]);
+    const result = await handleVideoRequest({ command: "edit", instruction: "", cutPlan: saved.plan ?? saved }, { queue: host.queue, surface: "cli" });
+    return printResult(result);
+  }
   // Drafts are pure and should not depend on a job store, previous history, or runner.
   const request = parseVideoRequest(parseCliVideoArgs(argv));
   const queue = request?.draft ? undefined : createVideoHost().queue;
-  const result = await cliVideoInvoke({ argv, queue });
+  const propose = request?.draft && request.direction ? (draft) => createVideoHost().propose(draft) : null;
+  return printResult(await cliVideoInvoke({ argv, queue, propose }));
+}
+
+function printResult(result) {
   if (!result || result.kind === "help") {
     console.log(result?.line || usage());
     return 0;
@@ -419,13 +480,22 @@ async function main(argv = process.argv.slice(2)) {
     printPlanResult(result);
     return result.ok ? 0 : 2;
   }
+  if (result.proposal) {
+    // The review goes to stderr, so `> plan.json` keeps a clean plan to render.
+    console.error(result.line);
+    for (const line of result.proposal.lines) console.error(line);
+    console.log(JSON.stringify(result.proposal.plan, null, 2));
+    return 0;
+  }
   if (result.draft) {
     console.log(result.line);
+    if (result.proposalNote) console.error(`video: ${result.proposalNote}`);
     console.log(JSON.stringify(result.draftPlan, null, 2));
     return 0;
   }
   if (result.ok) {
-    console.log(result.output || result.line);
+    const files = (result.files || []).map((file) => file.path);
+    console.log(files.length > 1 ? files.join("\n") : result.output || result.line);
     if (result.note) console.log(result.note);
     if (result.metricsLine) console.log(result.metricsLine);
     printPlanResult(result);

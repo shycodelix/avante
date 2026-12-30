@@ -45,6 +45,8 @@
     "./game-studio": { "types": "./types/game-studio.d.ts", "default": "./src/game-studio.js" },
     "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" },
     "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" },
+    "./video-direction": { "types": "./types/video-direction.d.ts", "default": "./src/video-direction.js" },
+    "./video-cut-plan": { "types": "./types/video-cut-plan.d.ts", "default": "./src/video-cut-plan.js" },
     "./edl": { "types": "./types/edl.d.ts", "default": "./src/edl.js" },
     "./editor-shortcuts": { "types": "./types/editor-shortcuts.d.ts", "default": "./src/editor-shortcuts.js" },
     "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" },
