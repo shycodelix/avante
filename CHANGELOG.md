@@ -559,6 +559,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (08bf645)
+- rebuild the avante engine (dd5c48d)
 - refresh embedded and changelog for R-704 and R-705 closure (743a803)
 - rebuild the avante engine (74e4f6b)
 - rebuild the avante engine (5cf6be6)
@@ -1971,6 +1973,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 in-world kiosk proof and pacing hold (68c3c56)
 - record R-477 café contact fix and #118 compatibility proof (6264d08)
 - close R-704 is-iterable and R-705 is-negated-glob absorbs (3a44cf8)
 - propose and claim R-704 is-iterable and R-705 is-negated-glob absorbs (182929f)
@@ -3126,4 +3129,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4019 commits scanned -->
+<!-- 4022 commits scanned -->
