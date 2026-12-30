@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-primitive 3.0.1 with adapter and property test (R-673) (c2057f0)
 - add whole MIT is-extglob 2.1.1 with adapter and property test (R-672) (8758caf)
 - add whole MIT is-retry-allowed 3.0.0 with adapter and property test (R-671) (59db6a5)
 - add whole MIT decode-uri-component 0.5.1 with adapter and property test (R-670) (117a945)
@@ -540,6 +541,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-673 closure (65dbcee)
+- rebuild the avante engine (e10f00e)
 - refresh embedded and changelog for R-672 closure (6c07524)
 - rebuild the avante engine (9b0f2a8)
 - rebuild the avante engine (c7ab197)
@@ -1908,6 +1911,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-673 is-primitive absorb with measurements (b85d141)
+- claim R-673 is-primitive absorb (f110079)
 - close R-672 is-extglob absorb with measurements (9a7e404)
 - claim R-672 is-extglob absorb (8c7aa35)
 - claim R675 by hosanna (b9f63d1)
@@ -3019,4 +3024,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3893 commits scanned -->
+<!-- 3898 commits scanned -->
