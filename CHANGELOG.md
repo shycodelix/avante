@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT path-key 4.0.0 as R-647 (4e701cd)
 - absorb MIT shebang-regex 4.0.0 as R-646 (7dd0855)
 - absorb MIT is-number 7.0.0 as R-644 (cd53a58)
 - absorb MIT map-obj 7.0.0 as R-643 (85b883b)
@@ -510,7 +509,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- refresh embedded and changelog for R-647 (d2f1657)
 - rebuild the avante engine (2a20a43)
 - refresh embedded and changelog for R-646 (30dab5f)
 - rebuild the avante engine (06a677b)
@@ -1768,7 +1766,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-647 path-key absorb (63e49d9)
+- queue Telegram UI callback ordering fix (R650) (86f4171)
 - close R-646 shebang-regex absorb (227f717)
 - close R645 by hosanna (c432e2d)
 - claim R-646 shebang-regex absorb (09462de)
@@ -2811,4 +2809,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3632 commits scanned -->
+<!-- 3630 commits scanned -->
