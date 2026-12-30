@@ -1645,6 +1645,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-26
 - Note: Whole MIT jonschlinkert/normalize-path repository at version 3.0.0 tag 3.0.0 commit ea100bbecf851e2cc89e54e295e91af7b835fe63 in vendor/normalize-path with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Normalizes path separators before the shared skill root-boundary check (pass 78).
 
+### object-assign 4.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/object-assign/blob/a89774b252c91612203876984bbd6addbe3b5a0e/license
+- Source: https://github.com/sindresorhus/object-assign
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/object-assign 4.1.1 repository at tag v4.1.1 with licence under vendor/object-assign (R-665); separate Node-only ESM adapter for deterministic object copying in config.
+
 ### Onda design studio template (vanilla HTML)
 
 - Licence: MIT

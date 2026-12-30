@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT object-assign 4.1.1 with adapter and property test (R-665) (4a7adf5)
 - add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
 - plan a teaser from measured moments and name what is missing (R-667) (0d75bbc)
 - cut the times people name and check every file (R-667) (57e1d82)
@@ -535,6 +536,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-665 closure (15a479b)
+- rebuild the avante engine (04f2c07)
 - rebuild the avante engine (b6465f0)
 - rebuild the avante engine (a17b5a5)
 - rebuild the avante engine (bc2d127)
@@ -1883,6 +1886,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-665 object-assign absorb with measurements (021e82e)
+- claim R-665 object-assign absorb (8b2dd99)
 - record R-477 west kitchen contact, fallback and frame proof (f78f3fe)
 - record R-477 native basin timing and reverse-order check (d8fe9f5)
 - claim R668 by hosanna (e209b8e)
@@ -2980,4 +2985,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3844 commits scanned -->
+<!-- 3849 commits scanned -->
