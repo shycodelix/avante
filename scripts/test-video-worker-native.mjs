@@ -80,6 +80,16 @@ test("a job can be cancelled from another window", { timeout: 90000 }, async () 
   assert.deepEqual(readdirSync(home).filter((name) => /^stop-|lock/.test(name)), []);
 });
 
+test("Ctrl+C stops the render cleanly", { timeout: 90000, skip: process.platform === "win32" ? "Windows cannot send an interrupt to another process" : false }, async () => {
+  const home = newHome(), run = ava(home, ...LONG);
+  await rendering(home);
+  run.child.kill("SIGINT");
+  assert.notEqual((await run.done).code, 0);
+  assert.equal(jobs(home)[0].status, "cancelled");
+  assert.deepEqual(readdirSync(join(home, "work")), []);
+  assert.equal(existsSync(join(home, "worker.lock")), false);
+});
+
 test("a dead worker's lock is cleared and a live one's is not", { timeout: 30000 }, async () => {
   const home = newHome();
   mkdirSync(home);
