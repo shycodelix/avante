@@ -77781,6 +77781,63 @@
       },
       "count": 10,
       "bytes": 4144
+    },
+    {
+      "name": "is-iterable",
+      "repo": "https://github.com/hemanth/is-iterable",
+      "branch": "master",
+      "commit": "9b4fdd7ba9d8f94e9d38f058272d4d685fa7251a",
+      "folder": "vendor/is-iterable",
+      "version": "1.1.2",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "a630036221455fa3ec4224a919c00da89fc5442118d36549ed1cc06d1a31b0d1",
+      "date": "2026-12-30",
+      "note": "Whole MIT hemanth/is-iterable repository at tag v1.1.2 commit 9b4fdd7ba9d8f94e9d38f058272d4d685fa7251a in vendor/is-iterable; published 1.1.2, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-704).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "919a1ae052b8c44a0dfc6b29f831f29db88eea5dc70aa5f01d9366841b74347d",
+        ".travis.yml": "a4e96863f92da398699208caee297368d13a7c9176b15548fb5ce62682e38728",
+        "AVANTE-PROVENANCE.md": "9b3bcf00c539d8648954a300f1fc0885c3953c3cdcfc6bc366823da37b4d905e",
+        "index.js": "ca333302f7b391bd0082df88b98ff09db8e2fde61cfa315827c768ea38d905a4",
+        "license": "a630036221455fa3ec4224a919c00da89fc5442118d36549ed1cc06d1a31b0d1",
+        "package.json": "7e8a98d9b7eb20cd7edb6ef74c5f88735f87cb0ce438bbe0313a505ab4c807b4",
+        "readme.md": "0d6ad49d51f75f277468f94f2a7e1a98725ab86a32325235f918bf2f0ad1e17f",
+        "test.js": "a7f51ad34e83397d31e21c88ef57524f98ca90bd406f228cacb84ae00e1abe29"
+      },
+      "count": 11,
+      "bytes": 5133
+    },
+    {
+      "name": "is-negated-glob",
+      "repo": "https://github.com/jonschlinkert/is-negated-glob",
+      "branch": "master",
+      "commit": "2de28ca1d482212629b2591ecdf9fa5b0c3a7d07",
+      "folder": "vendor/is-negated-glob",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "65044263853eb2cdc9a4adc749c552bc22a42b62dd94afad7038e5033400b67b",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-negated-glob repository at tag 1.0.0 commit 2de28ca1d482212629b2591ecdf9fa5b0c3a7d07 in vendor/is-negated-glob; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-705).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "207ce78763e0a12909d851809776aa6b263690fb93abcac4156b81722bf4567b",
+        ".gitignore": "7a16f31ea4390568415a820fd3fb51770ffd09f7b98eb842156f6d9f243c058a",
+        ".travis.yml": "16314157bf8a669bc3a7ab1cc2c12a18dde858386261795f6d8fda4a25195ad3",
+        ".verb.md": "4d615f2d29a81bf60c340a7f9ae898905216e7d052f8729da4b3d5501edd40d0",
+        "AVANTE-PROVENANCE.md": "12f7e61063a040bed04ddc3f8506b252895ad24f6cd51a6c32d8d9cefb19885a",
+        "LICENSE": "65044263853eb2cdc9a4adc749c552bc22a42b62dd94afad7038e5033400b67b",
+        "README.md": "189c5ac5f0beccccb597f4449dcdfa7797343e6c4962e465d6f5f0b22fb78535",
+        "index.js": "31a614b40d338fd12b406b7772ae60c02b1cfea1c79d8a087c73ecd076ade78d",
+        "package.json": "c311355441387c973b97afde4e0c38e552781421228f05b4278e09f1b5f2ce52",
+        "test.js": "d8dedf913d6842de9202edb0b5ba3e2023b2753f70f0f2239edd0ed667e383fe"
+      },
+      "count": 12,
+      "bytes": 13525
     }
   ]
 }

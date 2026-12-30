@@ -1455,6 +1455,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
+### is-iterable 1.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/hemanth/is-iterable/blob/9b4fdd7ba9d8f94e9d38f058272d4d685fa7251a/license
+- Source: https://github.com/hemanth/is-iterable
+- Copyright: Copyright (c) Hemanth.HM <hemanth.hm@gmail.com> (h3manth.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT hemanth/is-iterable 1.1.2 repository at tag v1.1.2 with licence under vendor/is-iterable (R-704); separate browser-safe ESM adapter for deterministic iterable checks in config and report inputs.
+
 ### is-lowercase 1.0.0
 
 - Licence: MIT
@@ -1474,6 +1484,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT shinnn/is-natural-number.js 4.0.1 repository at tag v4.0.1 with licence under vendor/is-natural-number (R-691); separate browser-safe ESM adapter for deterministic natural number checks in config and report inputs.
+
+### is-negated-glob 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-negated-glob/blob/2de28ca1d482212629b2591ecdf9fa5b0c3a7d07/LICENSE
+- Source: https://github.com/jonschlinkert/is-negated-glob
+- Copyright: Copyright (c) 2016 Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-negated-glob 1.0.0 repository at tag 1.0.0 with licence under vendor/is-negated-glob (R-705); separate browser-safe ESM adapter for deterministic negated glob checks in config and report inputs.
 
 ### is-number 7.0.0
 
