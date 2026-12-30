@@ -3290,6 +3290,21 @@
       "paths": [
         "vendor/escape-goat/"
       ]
+    },
+    {
+      "id": "lowercase-keys",
+      "name": "lowercase-keys 4.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/lowercase-keys/blob/ad1f8f14777d2f27d516005d62f88e918eb656e5/license",
+      "source": "https://github.com/sindresorhus/lowercase-keys",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/lowercase-keys 4.0.1 repository at tag v4.0.1 with licence under vendor/lowercase-keys (R-660); separate browser-safe ESM adapter for deterministic lowercase config keys.",
+      "paths": [
+        "vendor/lowercase-keys/"
+      ]
     }
   ]
 }
