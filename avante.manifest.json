@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "4a07ab9a64dec5dad3993b969d2fa53e6278b2d587be910678e35e5e2588fd96",
+    "sha256": "c146d7f709363eebd15a5549599b87e0516b0ad8736665c0a9372ee350be852e",
     "modules": [
       "index",
       "absorb-ledger",
@@ -313,8 +313,6 @@
       "validate-npm-package-name",
       "vary",
       "video-brief",
-      "video-cut-plan",
-      "video-direction",
       "video-edit",
       "watchers",
       "web",
