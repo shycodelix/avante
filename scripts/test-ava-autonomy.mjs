@@ -66,6 +66,10 @@ import {
 } from "../packages/avante-engine-sdk/src/thread.js";
 
 import { threadBlock as embeddedThreadBlock } from "../packages/avante-embedded/src/thread.js";
+import * as sdkProjectsR666 from "../packages/avante-engine-sdk/src/projects.js";
+import * as embeddedProjectsR666 from "../packages/avante-embedded/src/projects.js";
+import { appendLine as sdkAppendProjectLineR666 } from "../packages/avante-engine-sdk/src/store.js";
+import { appendLine as embeddedAppendProjectLineR666 } from "../packages/avante-embedded/src/store.js";
 
 const table = loadAuthority();
 const LEDGER = "ROADMAP_LEDGER.md";
@@ -1932,3 +1936,114 @@ test("R-459 multiline native history is quoted inside one prompt record and cann
   }
   assert.equal(readBack(journal)[1].text, brief);
 });
+
+/* ------------------------------------------------------- R666 projects --- */
+
+const R666_LOCATIONS = ["local studio", "remote preview", "서울 장비실", "C:\\work\\scene", "/tmp/kanda project", "Room 03 · desk"];
+const R666_NOW = Date.parse("2026-12-30T07:00:00Z");
+
+function r666ProjectUpdate(api, append, location, mode, form, fields, want) {
+  const seed = api.addProject("", { id: "other", name: "Other project" }, R666_NOW).text;
+  let prior = api.addProject(seed, {
+    id: "scene", name: "Scene", mode, where: location, branch: "main", repo: "https://example.invalid/scene",
+  }, R666_NOW).text;
+  prior = api.renameProject(prior, "scene", "Renamed scene", R666_NOW).text;
+  prior = api.addSource(prior, "scene", {
+    path: "synthetic.md", bytes: 7, sha256: "a".repeat(64),
+  }, R666_NOW).text;
+  const old = api.projectState(prior);
+  const oldStatus = api.projectsForStatus(prior);
+  const event = { kind: "project", id: "scene", name: "Renamed scene", mode, branch: "next", repo: "", ...fields };
+  const line = form === "rendered" ? api.renderProjectEvent(event) : JSON.stringify(event);
+  const journal = append(prior, line);
+  const archived = api.archiveProject(journal, "scene", R666_NOW).text;
+  const restored = api.restoreProject(archived, "scene", R666_NOW).text;
+  const expected = { ...old[1], branch: "next", where: want };
+  const status = { ...oldStatus[1], branch: "next", where: want };
+  const reply = api.projectCommand("/project scene", { text: journal }).reply;
+  const description = api.describeProject(api.resolveProject(journal, "scene").project);
+  const actual = {
+    state: api.projectState(journal),
+    resolved: api.resolveProject(journal, "Renamed scene").project,
+    status: api.projectsForStatus(journal),
+    describe: description,
+    command: reply,
+    locationInReply: reply.includes(`where: ${want}`),
+    locationInPrompt: api.projectBlock(api.projectsForStatus(journal)).includes(`at ${want}`),
+    archived: api.liveProjects(archived).map((entry) => entry.id),
+    restored: api.projectState(restored),
+    sources: api.projectCommand("/sources scene", { text: journal }),
+    exactAppend: journal === `${prior}${line}\n` && archived.startsWith(journal) && restored.startsWith(archived),
+    original: api.projectState(prior),
+  };
+  const wanted = {
+    state: [old[0], expected],
+    resolved: expected,
+    status: [oldStatus[0], status],
+    describe: reply,
+    command: description,
+    locationInReply: true,
+    locationInPrompt: true,
+    archived: ["other"],
+    restored: [old[0], expected],
+    sources: api.projectCommand("/sources scene", { text: prior }),
+    exactAppend: true,
+    original: old,
+  };
+  return Object.keys(wanted).filter((key) => {
+    try { assert.deepEqual(actual[key], wanted[key]); return false; }
+    catch { return true; }
+  });
+}
+
+for (const [graph, api, append] of [
+  ["SDK", sdkProjectsR666, sdkAppendProjectLineR666],
+  ["embedded", embeddedProjectsR666, embeddedAppendProjectLineR666],
+]) {
+  for (const form of ["hand-authored", "rendered"]) {
+    test(`R666 ${graph}: explicitly empty where in a ${form} project update retains location and user-facing facts`, () => {
+      const failures = [];
+      for (const location of R666_LOCATIONS) {
+        for (const mode of ["code", "chat"]) {
+          const failed = r666ProjectUpdate(api, append, location, mode, form, { where: "" }, location);
+          if (failed.length) failures.push({ location, mode, failed });
+        }
+      }
+      assert.deepEqual(failures, []);
+    });
+  }
+
+  test(`R666 ${graph}: omitted where retains and explicit nonempty where replaces location`, () => {
+    const failures = [];
+    for (const location of R666_LOCATIONS) {
+      for (const mode of ["code", "chat"]) {
+        for (const [form, fields, want] of [
+          ["hand-authored", {}, location],
+          ["hand-authored", { where: "새 위치 · updated" }, "새 위치 · updated"],
+          ["rendered", { where: "새 위치 · updated" }, "새 위치 · updated"],
+        ]) {
+          const failed = r666ProjectUpdate(api, append, location, mode, form, fields, want);
+          if (failed.length) failures.push({ location, mode, form, fields, failed });
+        }
+      }
+    }
+    assert.deepEqual(failures, []);
+  });
+
+  test(`R666 ${graph}: initial empty location and legacy nonliteral values retain existing replay semantics`, () => {
+    for (const mode of ["code", "chat"]) {
+      for (const fields of [{}, { where: "" }]) {
+        const journal = api.addProject("", { id: "scene", name: "Scene", mode, ...fields }, R666_NOW).text;
+        assert.equal(api.projectState(journal)[0].where, "");
+        assert.ok(!Object.hasOwn(api.projectsForStatus(journal)[0], "where"));
+        assert.ok(!api.projectCommand("/project scene", { text: journal }).reply.includes("where:"));
+      }
+      for (const where of [null, false, 0, [], {}, " "]) {
+        const prior = api.addProject("", { id: "scene", name: "Scene", mode, where: "old" }, R666_NOW).text;
+        const line = JSON.stringify({ kind: "project", id: "scene", where });
+        assert.deepEqual(api.projectState(append(prior, line))[0].where, where);
+        assert.equal(api.projectState(prior)[0].where, "old");
+      }
+    }
+  });
+}
