@@ -1955,6 +1955,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose and claim R-698 is-valid-glob and R-699 is-url absorbs (70cf98d)
 - close R-696 is-uppercase and R-697 is-function absorbs (e72957a)
 - propose and claim R-696 is-uppercase and R-697 is-function absorbs (055e8dc)
 - close R-694 is-whitespace and R-695 is-lowercase absorbs (ed6e1c1)
