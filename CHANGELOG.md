@@ -296,6 +296,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- align R-701 is-error vendor byte count with the master registry (032fe37)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -557,6 +558,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-702 and R-703 closure (592e1f4)
 - rebuild the avante engine (bb1ee92)
 - refresh embedded and changelog for R-700 and R-701 closure (fae4db5)
 - rebuild the avante engine (7a8855f)
@@ -3112,4 +3114,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4003 commits scanned -->
+<!-- 4005 commits scanned -->

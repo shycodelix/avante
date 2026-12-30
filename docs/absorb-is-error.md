@@ -16,7 +16,7 @@ At pin time:
 - zero runtime, peer, optional or bundled dependencies; no install, prepare
   or prepublish hook; scripts are dev test, jshint and coverage only;
 - whole repository has 8 files; with provenance the vendor tree has 10
-  files, 7771 bytes;
+  files, 8650 bytes;
 - all 7 published files (`.jshintrc`, `.travis.yml`, `LICENSE`, `README.md`,
   `index.js`, `package.json`, `test/index.js`) match the pinned repository
   hashes;
