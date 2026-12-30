@@ -77838,6 +77838,60 @@
       },
       "count": 12,
       "bytes": 13525
+    },
+    {
+      "name": "is-object-like",
+      "repo": "https://github.com/bendrucker/is-object-like",
+      "branch": "master",
+      "commit": "b213b92d50044eca24095fb837b76b3f5e720fb5",
+      "folder": "vendor/is-object-like",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "f057f36739d53d228a746de4440c1e0c644ecde06d6beab45337d39c9d12a393",
+      "date": "2026-12-30",
+      "note": "Whole MIT bendrucker/is-object-like repository at tag v1.0.1 commit b213b92d50044eca24095fb837b76b3f5e720fb5 in vendor/is-object-like; published 1.0.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-706).",
+      "files": {
+        ".editorconfig": "a91f1b150e3e82830fb1b4e16a9ef470daf5d71f9e1935a80fdceda8f3bccb8b",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "b2eb29b4988a4355c76fe634c681089c761a878fd4b6d7512c50fa5326504d48",
+        "AVANTE-PROVENANCE.md": "02b2cc4209a0a0ec68836de68505afa9b57feaa0583079c9a41271e27251c83f",
+        "index.js": "1a27309eeca985a2e051c880a0fa5a85730daceb41904f16ae7ecc5f205aaffb",
+        "license": "f057f36739d53d228a746de4440c1e0c644ecde06d6beab45337d39c9d12a393",
+        "package.json": "e97226b5e76d13c731b45d35f9cce7ae1113e27cb9b59e3ed4b50dd48f54bdbc",
+        "readme.md": "49729e5a68b574551388ef7048913ef02aa9b1f6083d4625546e2d37790ae2ed",
+        "test.js": "81b38afeadd86caf796af5c47666bdb42e1b55edbfb0096c3e92596134638177"
+      },
+      "count": 10,
+      "bytes": 3646
+    },
+    {
+      "name": "is-positive",
+      "repo": "https://github.com/kevva/is-positive",
+      "branch": "master",
+      "commit": "c9b30e71d704cd30fa71f2edd1ecc7dcc4985493",
+      "folder": "vendor/is-positive",
+      "version": "3.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+      "date": "2026-12-30",
+      "note": "Whole MIT kevva/is-positive repository at tag 3.1.0 commit c9b30e71d704cd30fa71f2edd1ecc7dcc4985493 in vendor/is-positive; published 3.1.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-707).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "188e63b4f2051506889c6536b85c259ff611417835c671b5dcf06473337ba091",
+        "AVANTE-PROVENANCE.md": "7089d5d641f2098206d3a1a09b61db264f84ddaaa5b0d2dc5d9e4d320a9c1eb0",
+        "index.js": "980749f60fdd758c579be9e738f5481eb1699b838d32d21e3ef88997497ab433",
+        "license": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+        "package.json": "abe438247416ce3824eb8372e8732e5823bf3bb82b84abd0df4614c2069bf36a",
+        "readme.md": "f36381c861ca826c18dca27e689de9e45da87ee268ac0e7a8226f7185fd64f7b",
+        "test.js": "5b4e53c39d8585c0eb7da78633f35ed99a79067b13ca31918eef24bb773a1690"
+      },
+      "count": 10,
+      "bytes": 3738
     }
   ]
 }

@@ -3860,6 +3860,36 @@
       "paths": [
         "vendor/is-negated-glob/"
       ]
+    },
+    {
+      "id": "is-object-like",
+      "name": "is-object-like 1.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/bendrucker/is-object-like/blob/b213b92d50044eca24095fb837b76b3f5e720fb5/license",
+      "source": "https://github.com/bendrucker/is-object-like",
+      "copyright": "Copyright (c) Ben Drucker <bvdrucker@gmail.com> (bendrucker.me)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT bendrucker/is-object-like 1.0.1 repository at tag v1.0.1 with licence under vendor/is-object-like (R-706); separate browser-safe ESM adapter for deterministic object-like checks in config and report inputs.",
+      "paths": [
+        "vendor/is-object-like/"
+      ]
+    },
+    {
+      "id": "is-positive",
+      "name": "is-positive 3.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/kevva/is-positive/blob/c9b30e71d704cd30fa71f2edd1ecc7dcc4985493/license",
+      "source": "https://github.com/kevva/is-positive",
+      "copyright": "Copyright (c) Kevin Martensson <kevinmartensson@gmail.com> (github.com/kevva)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT kevva/is-positive 3.1.0 repository at tag 3.1.0 with licence under vendor/is-positive (R-707); separate browser-safe ESM adapter for deterministic positive number checks in config and report inputs.",
+      "paths": [
+        "vendor/is-positive/"
+      ]
     }
   ]
 }
