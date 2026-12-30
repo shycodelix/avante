@@ -1445,6 +1445,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC kdbush repository at commit a54aba994dd208665e71875e083407959c5d4617 in vendor/kdbush with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Static 2D point index adapter for the engine lane (R-365/R-367).
 
+### kind-of 6.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/kind-of/blob/abab085d65f7ee978011da8f135291892fcd97db/LICENSE
+- Source: https://github.com/jonschlinkert/kind-of
+- Copyright: Copyright (c) 2014-2017, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/kind-of 6.0.3 repository at tag 6.0.3 with licence under vendor/kind-of (R-664); separate Node-only ESM adapter for deterministic value type checks in config and reports.
+
 ### krayin/laravel-crm
 
 - Licence: MIT
