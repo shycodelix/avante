@@ -2827,7 +2827,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
-- correct main-branch expectation for array-find-index in absorb guard (2adf230)
+- correct main-branch expectation for array-find-index in absorb guard (4e9a9ce)
 - fix R-677 empty-body POSIX bracket fixture (abf9769)
 - prove Ctrl+C stops a render cleanly (R-669) (384c899)
 - allow forwarded upstream master branch name (R-624) (7aa843d)
@@ -3064,4 +3064,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3945 commits scanned -->
+<!-- 3946 commits scanned -->
