@@ -1315,6 +1315,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT is-plain-obj repository at version 4.1.0 commit 68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc in vendor/is-plain-obj with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written isObject helper in plugin-manifest.js (pass 50).
 
+### is-plain-object 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-plain-object/blob/74620fdf57c9d2809c6b0d112bb12ceaae3d7308/LICENSE
+- Source: https://github.com/jonschlinkert/is-plain-object
+- Copyright: Copyright (c) 2014-2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.
+
 ### is-regexp 3.1.0
 
 - Licence: MIT
