@@ -523,6 +523,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (da33aad)
 - rebuild the avante engine (7a20a56)
 - refresh embedded and changelog after R-659 merge (1532665)
 - rebuild the avante engine (9411766)
@@ -1827,6 +1828,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R661 by hosanna (01d9825)
 - queue Telegram answer delivery status fix (R661) (12bdf21)
 - close R-659 escape-goat absorb (6a4e2e9)
 - close R656 by hosanna (b000c83)
@@ -2902,4 +2904,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3748 commits scanned -->
+<!-- 3750 commits scanned -->
