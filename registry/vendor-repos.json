@@ -76261,6 +76261,39 @@
       },
       "count": 15,
       "bytes": 33137
+    },
+    {
+      "name": "is-number",
+      "repo": "https://github.com/jonschlinkert/is-number",
+      "branch": "master",
+      "commit": "98e8ff1da1a89f93d1397a24d7413ed15421c139",
+      "folder": "vendor/is-number",
+      "version": "7.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2",
+      "date": "2026-12-29",
+      "note": "Whole MIT jonschlinkert/is-number repository at tag 7.0.0 commit 98e8ff1da1a89f93d1397a24d7413ed15421c139 in vendor/is-number; newest published version; no build hook; published 4 package files match upstream hashes. Node-only ESM interop adapter packages/avante-engine-sdk/src/is-number.js; test scripts/test-is-number.mjs (R-644).",
+      "files": {
+        ".editorconfig": "3d21b96431d6ac4a323107527468f8419150c7692f52c408012cee59190cbff4",
+        ".eslintrc.json": "da0ae7f8c82ae996ad8e1e4172ed41ee9a6ec237e4f524dcd4e97a07b9f67629",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "f32334cdd977602b3cce99461242d9a2dc1208ec94b071e43ae61218a0dcdc7a",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".travis.yml": "99f2c647bb977fb006c9f607cb93d158abcd3cc4942809935ec2b58d56ae980b",
+        ".verb.md": "51b88e0eac5f986869cbaec3f6654afa3727f776d55df67531444f70faf551d1",
+        "AVANTE-PROVENANCE.md": "2ecfc468cb2b630c0549a95e74af3d4ea919ce279e4b5dcc80cc3e077dd32134",
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2",
+        "README.md": "8e676a0587ba350889df0a5fb883aeab26609ee36432e29441f55af3a0cb16ba",
+        "benchmark/fixtures.js": "6299e4e2e1cfc00a2c37a16d87d6f3e08dd6fcbbdade9d41f3bf0b4022bbafdc",
+        "benchmark/index.js": "43b43ab11a861cc3e3fd5d2d9eba58d292fa354de6d6f4f51c75862dd9b35454",
+        "benchmark/last.md": "8a034e1f824a8d8d68a01292ec4791a9b6198dba9bbf822aa382425f393f15c9",
+        "index.js": "04255e482e181687823a95b207802ddd32e746c65dce4c95a5176fc192735960",
+        "package.json": "51c133f4e41df982aef69027249ff9d7262645029f437d079adc7c83328fb620",
+        "test.js": "242b26bb2b9203945c6e869460a8a8289ddac859ed710b9e103f19a4a39829b6"
+      },
+      "count": 16,
+      "bytes": 25209
     }
   ]
 }
