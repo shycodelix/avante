@@ -3380,6 +3380,21 @@
       "paths": [
         "vendor/is-retry-allowed/"
       ]
+    },
+    {
+      "id": "is-extglob",
+      "name": "is-extglob 2.1.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/micromatch/is-extglob/blob/39ca9f3b937a86f70bd7a00cc30ee6d3a7ddbbb9/LICENSE",
+      "source": "https://github.com/micromatch/is-extglob",
+      "copyright": "Copyright (c) 2014-2016, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT micromatch/is-extglob 2.1.1 repository at tag 2.1.1 with licence under vendor/is-extglob (R-672); separate browser-safe ESM adapter for deterministic extglob pattern detection in config report inputs.",
+      "paths": [
+        "vendor/is-extglob/"
+      ]
     }
   ]
 }
