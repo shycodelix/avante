@@ -955,6 +955,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 4e1b6464e67795e544f2b23269daa8adcd81cd46 under vendor/openoutreach. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### escape-goat 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/escape-goat/blob/4a65718c16a75d2ec92a1275f6c637ed7908ecd4/license
+- Source: https://github.com/sindresorhus/escape-goat
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/escape-goat 5.0.0 repository at tag v5.0.0 with licence under vendor/escape-goat (R-659); separate browser-safe ESM adapter for deterministic HTML escaping in reports.
+
 ### escape-html 1.0.3
 
 - Licence: MIT
