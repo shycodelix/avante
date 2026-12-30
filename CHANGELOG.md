@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT decode-uri-component 0.5.1 with adapter and property test (R-670) (117a945)
+- add whole MIT object-assign 4.1.1 with adapter and property test (R-665) (4a7adf5)
 - add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
 - plan a teaser from measured moments and name what is missing (R-667) (0d75bbc)
 - cut the times people name and check every file (R-667) (57e1d82)
@@ -275,7 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
+- exclude stale journal lessons from cached local search (R668) (760f7b2)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
 - refuse local paths from remote senders in every video command (R-667) (7d29f51)
 - keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
@@ -535,13 +537,18 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-670 closure (2654364)
+- rebuild the avante engine (2fa5dce)
+- refresh embedded and changelog for R-670..R-673 proposals (0e9a422)
+- rebuild the avante engine (ff2f60e)
+- rebuild the avante engine (980f4ff)
+- refresh embedded and changelog for R-665 closure (d523225)
+- rebuild the avante engine (04f2c07)
+- rebuild the avante engine (b6465f0)
 - rebuild the avante engine (a17b5a5)
 - rebuild the avante engine (bc2d127)
 - rebuild the avante engine (c72c8e8)
-- regenerate after merging master (R-669) (6793e87)
 - rebuild the avante engine (84d066d)
-- add the R-669 fix to the changelog (984fb1f)
-- refresh the engine stamp for R-669 (2e3f337)
 - regenerate after merging master (R-667) (6a2cb69)
 - rebuild the avante engine (2a5ff4d)
 - regenerate after merging master (R-667) (1e6fba6)
@@ -1885,6 +1892,13 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-670 decode-uri-component absorb with measurements (ffdc202)
+- claim R-670 decode-uri-component absorb (b581a8e)
+- propose R-670 to R-673 permissive zero-dep absorbs (4da05b8)
+- close R668 by hosanna (979affb)
+- close R-665 object-assign absorb with measurements (021e82e)
+- claim R-665 object-assign absorb (8b2dd99)
+- record R-477 west kitchen contact, fallback and frame proof (f78f3fe)
 - record R-477 native basin timing and reverse-order check (d8fe9f5)
 - claim R668 by hosanna (e209b8e)
 - close R-667 and claim R-669 by claude (a5b6807)
@@ -2747,7 +2761,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
-- prove Ctrl+C stops a render cleanly (R-669) (384c899)
 - allow forwarded upstream master branch name (R-624) (7aa843d)
 - cover internal LF and lone CR replacements (R-509) (6efa454)
 - reproduce mixed-separator diffCard count mismatch (R-509) (5477bab)
@@ -2982,4 +2995,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3849 commits scanned -->
+<!-- 3862 commits scanned -->

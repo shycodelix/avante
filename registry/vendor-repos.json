@@ -76805,6 +76805,66 @@
       },
       "count": 47,
       "bytes": 55959
+    },
+    {
+      "name": "object-assign",
+      "repo": "https://github.com/sindresorhus/object-assign",
+      "branch": "main",
+      "commit": "a89774b252c91612203876984bbd6addbe3b5a0e",
+      "folder": "vendor/object-assign",
+      "version": "4.1.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/object-assign repository at tag v4.1.1 commit a89774b252c91612203876984bbd6addbe3b5a0e in vendor/object-assign; newest published 4.1.1, zero runtime dependencies, main index.js present in repo, no install/prepare hook; scripts only dev test/bench (R-665).",
+      "files": {
+        ".editorconfig": "3651eedb9f659d440bfa565c0d5056aad0ee58bd352e25ada6ce100c12f63105",
+        ".gitattributes": "c84b6bab48cc9d31907f0452eaa5a6cc8e56f434adc28653a901260a7096aa94",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "e7797c61f34752b322840b96f8a82013e611885687b67f30f8ef0d52bc48b968",
+        "AVANTE-PROVENANCE.md": "95d75957465c6580738242455ebc10aedc4a620db8bf7d0241568c7ec7df7542",
+        "bench.js": "cedd2f913c6b27d3e84318f3c1ae95fadddf46d4e7628be85f5d21b4fb006e4c",
+        "index.js": "e02cb9714ef6e561e971fe400644330212f07ca86120587199470d8b759a4b7c",
+        "license": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+        "package.json": "5990bbffa235fc675debd925d50f6c3f48a2b4526d8c9f7555cadec9029d0d7f",
+        "readme.md": "3261c0b6a6fb04216942dcf3d71e57fe0be681c1a816b1a5941dac9f81cf862d",
+        "test.js": "76b9ea999bd9111b934f44ce6a907db8906931453ccbedc0379b8959845eb9fb"
+      },
+      "count": 11,
+      "bytes": 10384
+    },
+    {
+      "name": "decode-uri-component",
+      "repo": "https://github.com/SamVerschueren/decode-uri-component",
+      "branch": "main",
+      "commit": "58ed85f5adc7cfaee5e49e4d52b067f172d0bcb6",
+      "folder": "vendor/decode-uri-component",
+      "version": "0.5.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4",
+      "date": "2026-12-30",
+      "note": "Whole MIT SamVerschueren/decode-uri-component repository at tag v0.5.1 commit 58ed85f5adc7cfaee5e49e4d52b067f172d0bcb6 in vendor/decode-uri-component; newest published 0.5.1, zero runtime dependencies, pure ESM browser-safe default export, no install/prepare/prepublish hook (R-670).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "c84b6bab48cc9d31907f0452eaa5a6cc8e56f434adc28653a901260a7096aa94",
+        ".github/funding.yml": "507906ec444f8ff08be6df00ed549f1a5e346be7482e6c51437d5acb45c7680a",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yaml": "8fbc04782b6f818ffd26b493a712cb527296c787ab730dcaf55da2cc8b49a8cb",
+        ".gitignore": "da0d7830b34c9d0bcc7bd6c3fd1201e9dd3aa3890d0d9062975b12e0c8e0799a",
+        ".npmrc": "bb86f50ed938dde85fe15920dabc48dfe1afb043178f76cb24086e1a57fe3275",
+        "AVANTE-PROVENANCE.md": "b2f14a0627c3370acab61eb39f6b6091c163ed7bd7ea9cbf89cd165e40acce72",
+        "index.d.ts": "f7f52a51b25daac3448d6b455a89738dfa1f004eccaca168318834093a315ba2",
+        "index.js": "6a86ac891edf15c5efa0841ebb31935e3669d58b98318b57d7b08a4530317cb0",
+        "index.test-d.ts": "00705fc2828b001d5aa5922aa8d68877ce9ac3ac9e9dbb39867d090ed3712af3",
+        "license": "ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4",
+        "package.json": "8822236f8ec0fc7c8f540812dda32b81797bec92e51bd567fbb196fda04a7f13",
+        "readme.md": "4c341a0e19d537e679a680504b1ae1537d3698d81ae64e8c431a84b964d15046",
+        "test.js": "acb81f2173ef208c173465fa98f054923c1ca78b7aa09e1493ee5936b963acba"
+      },
+      "count": 15,
+      "bytes": 18699
     }
   ]
 }
