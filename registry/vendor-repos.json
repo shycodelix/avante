@@ -77946,6 +77946,62 @@
       },
       "count": 6,
       "bytes": 8570
+    },
+    {
+      "name": "is-defined",
+      "repo": "https://github.com/bendrucker/is-defined",
+      "branch": "master",
+      "commit": "a3ade5699a985aee44aa6583e3677ab26ada3147",
+      "folder": "vendor/is-defined",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "f057f36739d53d228a746de4440c1e0c644ecde06d6beab45337d39c9d12a393",
+      "date": "2026-12-30",
+      "note": "Whole MIT bendrucker/is-defined repository at tag `v1.0.0` commit a3ade5699a985aee44aa6583e3677ab26ada3147 in vendor/is-defined; published 1.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-710).",
+      "files": {
+        ".editorconfig": "a91f1b150e3e82830fb1b4e16a9ef470daf5d71f9e1935a80fdceda8f3bccb8b",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "b2eb29b4988a4355c76fe634c681089c761a878fd4b6d7512c50fa5326504d48",
+        "AVANTE-PROVENANCE.md": "9218198e4d7b2b4433e875a27606bf5786798f3b76f45d47c62de42ed928eefa",
+        "index.js": "51007e2a671bff0769b71662ec770f8f309a6cbd2a6b87d29ad89260faf19ff6",
+        "license": "f057f36739d53d228a746de4440c1e0c644ecde06d6beab45337d39c9d12a393",
+        "package.json": "553ed471fe859c3957ee9fea645bfde67fb41cb1a19e9975a1310e00c9f656f0",
+        "readme.md": "86ada3261ff631a6cb89ab9b81cdf50f07c2ac59dc23d12d5a02e1f45e9d6d6c",
+        "test.js": "6f8ef8264f8646ecbb3938999abec04c50511cb32fbc9c18e7b0f30d1b135f2f"
+      },
+      "count": 10,
+      "bytes": 3348
+    },
+    {
+      "name": "is-var-name",
+      "repo": "https://github.com/shinnn/is-var-name",
+      "branch": "master",
+      "commit": "f84d226305ae3c0653b7d6b78b7059ccc901cb46",
+      "folder": "vendor/is-var-name",
+      "version": "2.0.0",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "cf6736fe27dabec2eb1d2abfe94c30fbf56e8a590af74ba3c352b94bdeb0ae83",
+      "date": "2026-12-30",
+      "note": "Whole ISC shinnn/is-var-name repository at tag `v2.0.0` commit f84d226305ae3c0653b7d6b78b7059ccc901cb46 in vendor/is-var-name; published 2.0.0, zero runtime dependencies, pure CommonJS and ESM source with no Node API, no install/prepare/prepublish hook (R-711).",
+      "files": {
+        ".editorconfig": "e9b1b3e12e3bbac01f4ad765330e0d8c5aba615af2b065e8c9da7321bd841aaf",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "90ed43803c888775883fe1ae0e35ac7d84032c433ed4d0d6928302a085f28fd2",
+        ".travis.yml": "b35876833a9033627e93afbf27387b528bc7244248bf68b722f3051d57e51de5",
+        "AVANTE-PROVENANCE.md": "3b8219cc9c0df484b57fb671493f59ea1a4a30dacb2138b3d1391533416628be",
+        "LICENSE": "cf6736fe27dabec2eb1d2abfe94c30fbf56e8a590af74ba3c352b94bdeb0ae83",
+        "README.md": "f50cbbca0e6eefb9fd368d728c2b2b322fd61e77e4ce3e26d55cc23a13fe3699",
+        "index.js": "818eb65ffd2b20a6e7d83f52ac380eef078e865fc2f611fdd688590b71ea7d1b",
+        "index.mjs": "67c37c0f199167c6b59eefe88f38e6bcab991e84de88d59a23c7895f4450dff7",
+        "package-lock.json": "80998e5546fd37cc0644233db483886e2257200436e18ac385ae36d8f2e36d08",
+        "package.json": "d7b03fa099837c3d7ddeacc5f1f98f312e5497773820b0792560d6315d060884",
+        "test.js": "cba385b7ac1d5e127c68f9128270aeb46f9d52fd4a2c56a8be9598abfa8b2ed9"
+      },
+      "count": 12,
+      "bytes": 83794
     }
   ]
 }

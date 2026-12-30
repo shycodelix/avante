@@ -1375,6 +1375,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT wooorm/is-decimal 1.0.4 repository at tag 1.0.4 with licence under vendor/is-decimal (R-689); separate browser-safe ESM adapter for deterministic decimal digit checks in config and report inputs.
 
+### is-defined 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/bendrucker/is-defined/blob/a3ade5699a985aee44aa6583e3677ab26ada3147/license
+- Source: https://github.com/bendrucker/is-defined
+- Copyright: Copyright (c) Ben Drucker <bvdrucker@gmail.com> (bendrucker.me)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT bendrucker/is-defined 1.0.0 repository at tag `v1.0.0` with licence under vendor/is-defined (R-710); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-docker 4.0.0
 
 - Licence: MIT
@@ -1685,6 +1695,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-valid-glob 1.0.0 repository at tag 1.0.0 with licence under vendor/is-valid-glob (R-698); separate browser-safe ESM adapter for deterministic glob input checks in config and report inputs.
+
+### is-var-name 2.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/shinnn/is-var-name/blob/f84d226305ae3c0653b7d6b78b7059ccc901cb46/LICENSE
+- Source: https://github.com/shinnn/is-var-name
+- Copyright: Copyright 2018 Shinnosuke Watanabe
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole ISC shinnn/is-var-name 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-var-name (R-711); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-whitespace 0.3.0
 

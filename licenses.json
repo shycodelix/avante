@@ -3920,6 +3920,36 @@
       "paths": [
         "vendor/is-domain-name/"
       ]
+    },
+    {
+      "id": "is-defined",
+      "name": "is-defined 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/bendrucker/is-defined/blob/a3ade5699a985aee44aa6583e3677ab26ada3147/license",
+      "source": "https://github.com/bendrucker/is-defined",
+      "copyright": "Copyright (c) Ben Drucker <bvdrucker@gmail.com> (bendrucker.me)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT bendrucker/is-defined 1.0.0 repository at tag `v1.0.0` with licence under vendor/is-defined (R-710); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-defined/"
+      ]
+    },
+    {
+      "id": "is-var-name",
+      "name": "is-var-name 2.0.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/shinnn/is-var-name/blob/f84d226305ae3c0653b7d6b78b7059ccc901cb46/LICENSE",
+      "source": "https://github.com/shinnn/is-var-name",
+      "copyright": "Copyright 2018 Shinnosuke Watanabe",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole ISC shinnn/is-var-name 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-var-name (R-711); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-var-name/"
+      ]
     }
   ]
 }
