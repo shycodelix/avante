@@ -536,6 +536,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (980f4ff)
 - refresh embedded and changelog for R-665 closure (d523225)
 - rebuild the avante engine (04f2c07)
 - rebuild the avante engine (b6465f0)
@@ -1886,6 +1887,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R668 by hosanna (979affb)
 - close R-665 object-assign absorb with measurements (021e82e)
 - claim R-665 object-assign absorb (8b2dd99)
 - record R-477 west kitchen contact, fallback and frame proof (f78f3fe)
@@ -2985,4 +2987,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3850 commits scanned -->
+<!-- 3852 commits scanned -->
