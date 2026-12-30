@@ -271,7 +271,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- preserve project location on empty updates (R666) (4dc22f4)
 - report unconfirmed Telegram answer send (R661) (c4c1ffd)
 - preserve explicit Telegram rate-limit metadata (R656) (813654d)
 - preserve distinct Telegram tool display occurrences (R655) (bf18af8)
@@ -526,8 +525,13 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for proposals (41415a0)
 - rebuild the avante engine (285b04a)
+- refresh embedded and changelog after R-666 claim (f8bd61a)
+- refresh embedded and changelog for proposals (8ce7512)
 - rebuild the avante engine (43cdbde)
+- refresh embedded and changelog after R-666 proposal (a80d1c5)
+- refresh embedded and changelog after R-661 closure (56677e3)
 - rebuild the avante engine (93163a1)
 - rebuild the avante engine (d1e37d5)
 - rebuild the avante engine (5852700)
@@ -1841,8 +1845,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- resolve R-666 claim beside queued proposals (f9cc66b)
 - claim R666 by hosanna (177ecee)
 - propose R666 preserve Ava project location on blank update (d781dea)
+- queue R-662 benchmark gate and R-663..R-665 absorb proposals (7278bd1)
 - close R661 by hosanna (3dcc8e5)
 - resolve R-661 merge markers beside R-660 closure (3532f84)
 - claim R661 by hosanna (01d9825)
@@ -2923,4 +2929,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3773 commits scanned -->
+<!-- 3785 commits scanned -->
