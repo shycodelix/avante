@@ -3425,6 +3425,21 @@
       "paths": [
         "vendor/js-string-escape/"
       ]
+    },
+    {
+      "id": "is-posix-bracket",
+      "name": "is-posix-bracket 0.1.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/is-posix-bracket/blob/0de773f0d2dbc37f8a71667025809225f9a8e38c/LICENSE",
+      "source": "https://github.com/jonschlinkert/is-posix-bracket",
+      "copyright": "Copyright (c) 2015-2016, Jon Schlinkert.",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-posix-bracket 0.1.1 repository at commit 0de773f0d2dbc37f8a71667025809225f9a8e38c with licence under vendor/is-posix-bracket (R-677); separate browser-safe ESM adapter for deterministic POSIX bracket detection in config path inputs.",
+      "paths": [
+        "vendor/is-posix-bracket/"
+      ]
     }
   ]
 }
