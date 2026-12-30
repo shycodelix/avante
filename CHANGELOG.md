@@ -1953,6 +1953,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose and claim R-696 is-uppercase and R-697 is-function absorbs (055e8dc)
 - close R-694 is-whitespace and R-695 is-lowercase absorbs (ed6e1c1)
 - propose and claim R-694 is-whitespace and R-695 is-lowercase absorbs (5479d79)
 - close R-692 filename-regex and R-693 arr-union absorbs (50daa29)
@@ -3093,4 +3094,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3981 commits scanned -->
+<!-- 3982 commits scanned -->
