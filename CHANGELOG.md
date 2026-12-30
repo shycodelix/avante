@@ -1900,6 +1900,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-674 by claude (ed60722)
 - close R-670 decode-uri-component absorb with measurements (ffdc202)
 - claim R-670 decode-uri-component absorb (b581a8e)
 - propose R-670 to R-673 permissive zero-dep absorbs (4da05b8)
@@ -3004,4 +3005,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3876 commits scanned -->
+<!-- 3877 commits scanned -->
