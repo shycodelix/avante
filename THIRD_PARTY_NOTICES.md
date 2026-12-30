@@ -1345,6 +1345,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT qix-/node-is-arrayish 0.3.4 repository at tag 0.3.4 with licence under vendor/is-arrayish (R-679); separate browser-safe ESM adapter for deterministic array-like value checks in config and report inputs.
 
+### is-base64 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/miguelmota/is-base64/blob/d50ec27f0eb22b74c7c04c3374713d88b75d778a/LICENSE.md
+- Source: https://github.com/miguelmota/is-base64
+- Copyright: Copyright (C) 2015 Miguel Mota
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT miguelmota/is-base64 1.1.0 repository at no release tag; pinned master commit with licence under vendor/is-base64 (R-708); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-buffer 2.0.5
 
 - Licence: MIT
@@ -1374,6 +1384,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-docker 4.0.0 repository at tag v4.0.0 with licence under vendor/is-docker (R-649); separate Node-only ESM adapter for Docker container detection.
+
+### is-domain-name 1.0.1
+
+- Licence: ISC
+- Licence text: https://github.com/emilbayes/is-domain-name/blob/dfc2cdb11e6cea752dec06745a0af7851a5bffae/LICENSE.md
+- Source: https://github.com/emilbayes/is-domain-name
+- Copyright: Copyright (c) 2016, Emil Bay <github@tixz.dk>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole ISC emilbayes/is-domain-name 1.0.1 repository at tag `v1.0.1` with licence under vendor/is-domain-name (R-709); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-error 2.2.2
 
