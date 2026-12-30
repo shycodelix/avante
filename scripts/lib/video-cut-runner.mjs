@@ -9,7 +9,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, rmSync, statSync, statfsSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { VideoCancelledError } from "../../packages/avante-engine-sdk/src/video-edit.js";
@@ -20,6 +20,7 @@ import {
 import { createEdlHistory } from "../../packages/avante-engine-sdk/src/edl.js";
 import { toSrt } from "../../packages/avante-engine-sdk/src/whisper.js";
 import { asCommand, parseProjectId, resolveClipfarmBinary, runProcess, sourceFingerprint } from "./video-runner.mjs";
+import { replaceFile } from "./video-worker.mjs";
 
 // Hours of half-second readings; the default keeps only the last few minutes.
 const REPORT_LIMIT = 64 * 1024 * 1024;
@@ -118,7 +119,7 @@ export function createEditStore(path) {
   const save = (edits) => {
     mkdirSync(dirname(path), { recursive: true });
     const temporary = `${path}.${process.pid}.tmp`;
-    try { writeFileSync(temporary, `${JSON.stringify({ version: 1, edits }, null, 2)}\n`, { mode: 0o600 }); renameSync(temporary, path); }
+    try { writeFileSync(temporary, `${JSON.stringify({ version: 1, edits }, null, 2)}\n`, { mode: 0o600 }); replaceFile(temporary, path); }
     catch (error) { rmSync(temporary, { force: true }); throw error; }
   };
   const historyOf = (edit) => createEdlHistory({ limit: 50, state: edit.history, validate: checkCutPlan });
