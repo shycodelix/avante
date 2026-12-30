@@ -1971,6 +1971,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 café contact fix and #118 compatibility proof (6264d08)
 - close R-704 is-iterable and R-705 is-negated-glob absorbs (3a44cf8)
 - propose and claim R-704 is-iterable and R-705 is-negated-glob absorbs (182929f)
 - record R-477 storefront visibility and frame pacing hold (d3715db)
@@ -3125,4 +3126,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4018 commits scanned -->
+<!-- 4019 commits scanned -->
