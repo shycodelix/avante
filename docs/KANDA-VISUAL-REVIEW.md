@@ -33,3 +33,26 @@ The table gives p50 / p95 milliseconds between render submissions at the station
 | 1440 × 780 | 80 / 91,780 | 463.0 / 630.4 | 531.8 / 870.4 | 567.1 / 764.7 | 657.6 / 943.8 |
 
 Both portrait candidate medians were higher. The tail and desktop results varied too much to infer a device-level cost. Check on target hardware before claiming parity.
+
+## R-477 running basin benchmark
+
+The previous bath probe timed Playwright callback arrivals while a test clock drove animation. Long gaps alternated with near-simultaneous deliveries. That probe cannot separate a game regression from driver scheduling. Keep its observations separate from this series.
+
+Use [the benchmark at 64682f7](https://github.com/shycodelix/shycodelix-site/blob/64682f7de92ddcb2419ff64f2b5748644e3a95b4/scripts/skyhouse-basin-bench.mjs) against two local Shy exports. In each checkout run `npm run build:export` and serve its `out` directory with `PORT=3061 node scripts/serve-static.mjs out` for [096184d](https://github.com/shycodelix/shycodelix-site/commit/096184d8d74320d82b3e0ae13f083a3403cc250b) and port 3062 for [bf35a57](https://github.com/shycodelix/shycodelix-site/commit/bf35a575abb6f4b80b7386b18e0c405bf93d3f65). From the benchmark checkout run one Chromium instance at a time.
+
+```sh
+for port in 3061 3062 3062 3061; do
+  node scripts/skyhouse-basin-bench.mjs "http://127.0.0.1:$port" 1440
+done
+```
+
+Use 390 for touch emulation. Set `CHROMIUM_PATH` to use an existing Chromium. Keep the same browser and GPU backend. The approach uses scripted 80 ms steps, normal controls, seed 571 and full drawing. It opens the bath door and starts the tap. The sampler then uses native animation frames and the game's own timestamps after renderer submission. Discard 10 warm-up events, collect 51 consecutive submissions and measure 50 intervals. The median averages the middle pair and p95 uses rank 48. Reject drift in pose, backing size, calls or triangles within the sample. Compare the same pose and buffer across revisions. First person requires a hidden rig, while third person and portrait still require a visible rig.
+
+Chromium 156.0.8078.79, SwiftShader, DPR 1. Both revisions reached (5.95, 0, −0.34), yaw 3.14, pitch −0.612. Desktop submitted 30 draws and 52,732 → 53,052 triangles. Portrait submitted 21 → 20 draws and 45,172 → 45,436 triangles. Portrait ran candidate first while geometry tests were active. The desktop approach overlapped local checks on the first pair. The second pair ran in reverse order. Values below are p50 / p95 milliseconds per submission interval.
+
+| Buffer | Baseline 1 | Candidate 1 | Candidate 2 | Baseline 2 |
+| --- | --- | --- | --- | --- |
+| 1440 × 780 | 717.4 / 932.9 | 780.1 / 948.2 | 770.3 / 934.6 | 881.3 / 1062.6 |
+| 390 × 740 | 207.4 / 282.8 | 198.2 / 245.2 | — | — |
+
+The desktop p95 difference changed sign on reversal (+15.3 ms, −128.0 ms). This did not reproduce a consistent slowdown or establish parity on hardware. Software-rendered submission intervals include browser scheduling. They do not establish GPU execution time, hardware performance or a speed gain.
