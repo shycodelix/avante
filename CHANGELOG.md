@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT is-docker 4.0.0 as R-649 (5c6d974)
 - absorb MIT is-stream 4.0.1 as R-648 (f2f6bad)
 - absorb MIT path-key 4.0.0 as R-647 (4e701cd)
 - absorb MIT shebang-regex 4.0.0 as R-646 (7dd0855)
@@ -263,6 +262,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve Telegram UI callback order (R650) (2d560db)
 - reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
@@ -512,7 +512,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- refresh embedded and changelog for R-649 (ce03630)
 - rebuild the avante engine (1899b44)
 - refresh embedded and changelog for R-648 (3d7afb5)
 - rebuild the avante engine (45bec52)
@@ -1778,7 +1777,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-649 is-docker absorb (da7cad1)
 - claim R650 by hosanna (9b1bce2)
 - claim R-648 is-stream absorb (e6e1f6b)
 - close R-647 path-key absorb (41568b0)
@@ -2826,4 +2824,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3651 commits scanned -->
+<!-- 3649 commits scanned -->
