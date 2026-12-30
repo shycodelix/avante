@@ -1087,3 +1087,203 @@ for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-
     assert.ok(cases.every((row) => row.good), JSON.stringify(cases.filter((row) => !row.good)));
   });
 }
+
+// R-661: the model's completion and initial answer send confirmation are
+// separate. Optional final refresh edits cannot undo an accepted sequence.
+const R661_UNCONFIRMED = "model finished; Telegram answer delivery unconfirmed";
+const R661_REJECTION = "synthetic answer send refusal; do not copy";
+const R661_MESSAGE = { message_id: 7, chat: { id: 11 }, from: { id: 12, is_bot: false }, text: "Summarize the fixture." };
+
+async function r661AnswerCase(handle, chunkReply, { width, timing, withTool, fail = -1, edit = -1, hold = false, skipObserver = false }) {
+  const answer = Array.from({ length: width }, (_, i) => String.fromCharCode(65 + i).repeat(4000)).join("\n\n");
+  const chunks = chunkReply(answer, 4000);
+  assert.equal(chunks.length, width);
+  assert.equal(chunks.join("\n\n"), answer);
+  let nextId = 500, clock = 0, modelCalls = 0, toolCalls = 0;
+  const calls = [], accepted = [], events = [], visible = new Map(), answerIds = new Map();
+  const started = r650Deferred(), release = r650Deferred();
+  const log = async (kind, args) => {
+    calls.push({ kind, ...args });
+    if (timing === "microtask") await Promise.resolve();
+  };
+  const transport = {
+    async pinChatMessage(args) { await log("pin", args); return { ok: true }; },
+    async unpinChatMessage(args) { await log("unpin", args); return { ok: true }; },
+    async sendMessage(args) {
+      await log("send", args);
+      const index = chunks.indexOf(args.text);
+      if (index === fail && index !== -1) {
+        if (hold) {
+          started.release();
+          await release.promise;
+        }
+        throw Error(R661_REJECTION);
+      }
+      const id = ++nextId;
+      visible.set(id, args.text);
+      if (index !== -1) {
+        accepted.push(index);
+        answerIds.set(id, index);
+      }
+      return { message_id: id };
+    },
+    async editMessageText(args) {
+      await log("edit", args);
+      assert.ok(visible.has(args.messageId), "the fake transport edits only known IDs");
+      if (answerIds.get(args.messageId) === edit) throw Error(R661_REJECTION);
+      visible.set(args.messageId, args.text);
+      return { ok: true };
+    },
+  };
+  const pending = handle({
+    message: R661_MESSAGE, transport, env: {}, turnCap: 5,
+    now: () => clock, sleep: async (ms) => { clock += ms; },
+    complete: async () => ++modelCalls === 1 && withTool
+      ? { ok: true, text: "working", toolCalls: [{ id: "fixture", name: "inspect", args: {} }] }
+      : { ok: true, text: answer },
+    tools: { inspect: async () => { toolCalls++; return "fixture result"; } },
+    onEvent(event) {
+      events.push(event);
+      if (skipObserver && event.type === "answer") throw Error("synthetic observer refusal");
+    },
+  });
+  if (hold) {
+    await started.promise;
+    try {
+      assert.equal(events.at(-1)?.type, "stop", "the model finished while initial send was held");
+      assert.equal(calls.some((entry) => entry.kind === "unpin"), false, "do not unpin before the pending send settles");
+      assert.equal(calls.some((entry) => /^(finished in|model finished;)/.test(entry.text || "")), false);
+    } finally {
+      release.release();
+    }
+  }
+  const result = await pending;
+  const attempted = calls.filter((entry) => entry.kind === "send" && chunks.includes(entry.text));
+  const refreshes = calls.filter((entry) => entry.kind === "edit" && chunks.includes(entry.text));
+  const count = skipObserver ? 0 : fail < 0 ? width : fail;
+  const sends = skipObserver ? 0 : fail < 0 ? width : fail + 1;
+  const edits = skipObserver || fail >= 0 ? 0 : edit < 0 ? width : edit + 1;
+  const sequence = (n) => Array.from({ length: n }, (_, i) => i);
+  assert.deepEqual(accepted, sequence(count));
+  assert.deepEqual(attempted.map((entry) => chunks.indexOf(entry.text)), sequence(sends), "one ordered initial attempt per chunk; no replay");
+  assert.deepEqual(refreshes.map((entry) => chunks.indexOf(entry.text)), sequence(edits), "the existing final refresh attempts stay ordered");
+  assert.ok(attempted.every((entry) => entry.silent === true));
+  assert.ok(refreshes.every((entry, i) => entry.silent === (i !== 0)));
+  for (const entry of refreshes) assert.equal(answerIds.get(entry.messageId), chunks.indexOf(entry.text));
+  for (const [id, index] of answerIds) assert.equal(visible.get(id), chunks[index]);
+  assert.equal(result.answerMessageId, count ? [...answerIds.keys()][0] : null);
+  assert.equal(result.ok, true, "handler success remains model-based, not a retry signal");
+  assert.equal(result.result.ok, true);
+  assert.equal(result.result.answer, answer);
+  assert.equal(result.result.stopReason, "done");
+  assert.equal(result.result.iterations, withTool ? 2 : 1);
+  assert.equal(modelCalls, withTool ? 2 : 1);
+  assert.equal(toolCalls, withTool ? 1 : 0);
+  const oldSummary = `finished in ${withTool ? "2 iterations" : "1 iteration"}: ${answer.slice(0, 160)}`;
+  assert.deepEqual(events.map((event) => event.type), withTool
+    ? ["iteration", "tool_start", "tool_end", "iteration", "answer", "stop"]
+    : ["iteration", "answer", "stop"]);
+  assert.equal(events.at(-1).summary, oldSummary, "the model stop observer still sees its original model summary");
+  assert.equal(events.at(-1).answer, answer);
+  assert.equal(calls.filter((entry) => entry.kind === "pin").length, 1);
+  assert.equal(calls.filter((entry) => entry.kind === "unpin").length, 1);
+  assert.equal(calls.find((entry) => entry.kind === "unpin").messageId, R661_MESSAGE.message_id);
+  assert.equal(calls.filter((entry) => entry.kind === "send" && entry.text.startsWith("Working")).length, 1);
+  assert.equal(calls.at(-2).kind, "unpin");
+  assert.equal(calls.at(-1).kind, "edit");
+  assert.equal(calls.at(-1).messageId, result.statusMessageId);
+  assert.equal(calls.at(-1).text, result.summary);
+  assert.equal(visible.get(result.statusMessageId), result.summary);
+  assert.equal(result.result.summary, result.summary);
+  assert.ok(!JSON.stringify(result).includes(R661_REJECTION));
+  assert.ok(!JSON.stringify(calls).includes(R661_REJECTION));
+  const expected = fail >= 0 ? R661_UNCONFIRMED : oldSummary;
+  return { width, timing, withTool, fail, edit, hold, skipObserver, summary: result.summary.slice(0, 80), good: result.summary === expected };
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const { handleTelegramMessage: handle } = await import(`../packages/${root}/src/telegram-bot.js`);
+  const { chunkReply } = await import(`../packages/${root}/src/ai-cli.js`);
+  test(`R-661 ${label}: rejected initial answer or continuation reports unconfirmed model completion without replay`, async () => {
+    const cases = [];
+    for (const width of [1, 2, 3, 4]) for (const timing of ["instant", "microtask"]) for (const withTool of [false, true]) {
+      for (let fail = 0; fail < width; fail++) cases.push(await r661AnswerCase(handle, chunkReply, { width, timing, withTool, fail }));
+    }
+    assert.equal(cases.length, 40);
+    assert.equal(cases.filter((row) => row.good).length, 40, JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-661 ${label}: complete answer sends retain the original model summary`, async () => {
+    const cases = [];
+    for (const width of [1, 2, 3, 4]) for (const timing of ["instant", "microtask"]) for (const withTool of [false, true]) {
+      cases.push(await r661AnswerCase(handle, chunkReply, { width, timing, withTool }));
+    }
+    assert.equal(cases.length, 16);
+    assert.ok(cases.every((row) => row.good), JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-661 ${label}: final refresh edit rejection leaves accepted initial answer confirmation unchanged`, async () => {
+    const cases = [];
+    for (const width of [1, 2, 3, 4]) for (const timing of ["instant", "microtask"]) for (const withTool of [false, true]) {
+      for (let edit = 0; edit < width; edit++) cases.push(await r661AnswerCase(handle, chunkReply, { width, timing, withTool, edit }));
+    }
+    assert.equal(cases.length, 40);
+    assert.ok(cases.every((row) => row.good), JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-661 ${label}: held initial answer rejection drains before final status and unpin`, { timeout: 5000 }, async () => {
+    const cases = [];
+    for (const fail of [0, 1, 2]) for (const withTool of [false, true]) {
+      cases.push(await r661AnswerCase(handle, chunkReply, { width: 3, timing: "microtask", withTool, fail, hold: true }));
+    }
+    assert.equal(cases.length, 6);
+    assert.ok(cases.every((row) => row.good), JSON.stringify(cases.filter((row) => !row.good)));
+  });
+
+  test(`R-661 ${label}: model error, empty reply and cap retain stopped summaries`, async () => {
+    let counted = 0;
+    for (const stop of ["model-error", "empty", "cap"]) for (const timing of ["instant", "microtask"]) for (const hasId of [false, true]) {
+      let id = 500, clock = 0, modelCalls = 0, toolCalls = 0;
+      const calls = [];
+      const log = async (kind, args) => {
+        calls.push({ kind, ...args });
+        if (timing === "microtask") await Promise.resolve();
+      };
+      const message = { ...R661_MESSAGE };
+      if (!hasId) delete message.message_id;
+      const result = await handle({
+        message, env: {}, turnCap: 2, now: () => clock, sleep: async (ms) => { clock += ms; },
+        transport: {
+          pinChatMessage: (args) => log("pin", args),
+          unpinChatMessage: (args) => log("unpin", args),
+          async sendMessage(args) { await log("send", args); return { message_id: ++id }; },
+          editMessageText: (args) => log("edit", args),
+        },
+        complete: async () => {
+          modelCalls++;
+          if (stop === "model-error") return { ok: false, error: "fixture refused" };
+          if (stop === "empty") return { ok: true, text: "" };
+          return { ok: true, text: "working", toolCalls: [{ id: "fixture", name: "inspect", args: {} }] };
+        },
+        tools: { inspect: async () => { toolCalls++; return "fixture result"; } },
+      });
+      counted++;
+      assert.equal(result.ok, false);
+      assert.equal(result.result.ok, false);
+      assert.equal(result.answerMessageId, null);
+      assert.equal(result.result.summary, result.summary);
+      assert.match(result.summary, stop === "cap" ? /^stopped at the 2-turn cap/ : /^stopped: /);
+      assert.equal(calls.at(-1).text, result.summary);
+      assert.equal(calls.filter((entry) => entry.kind === "pin").length, Number(hasId));
+      assert.equal(calls.filter((entry) => entry.kind === "unpin").length, Number(hasId));
+      assert.equal(modelCalls, stop === "model-error" ? 1 : 2);
+      assert.equal(toolCalls, stop === "cap" ? 2 : 0);
+    }
+    assert.equal(counted, 12);
+  });
+
+  test(`R-661 ${label}: observer-skipped answer remains the existing distinct callback behavior`, async () => {
+    const row = await r661AnswerCase(handle, chunkReply, { width: 1, timing: "instant", withTool: false, skipObserver: true });
+    assert.ok(row.good, JSON.stringify(row));
+  });
+}

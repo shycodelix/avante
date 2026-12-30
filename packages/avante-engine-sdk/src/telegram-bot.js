@@ -156,6 +156,7 @@ export async function handleTelegramMessage({
   });
   // Queue UI acknowledgements in event order without waiting inside the model loop.
   let pending = Promise.resolve();
+  let answerSendRejected = false;
   const push = (fn) => { pending = pending.then(fn).catch(() => {}); };
   // Parser IDs may repeat across responses; each sequential tool occurrence owns a UI key.
   const displayIds = new Set();
@@ -198,12 +199,17 @@ export async function handleTelegramMessage({
             } else if (event.type === "answer") {
               // Send the answer once, then edit that same bubble as final.
               push(async () => {
-                await ui.onAnswer(event.text, { final: false });
+                try { await ui.onAnswer(event.text, { final: false }); }
+                catch (error) { answerSendRejected = true; throw error; }
                 await ui.onAnswer(event.text, { final: true });
               });
             }
           },
-        }).finally(() => pending); // Drain even when work throws, before the turn summary and unpin.
+        }).finally(() => pending) // Drain even when work throws, before the turn summary and unpin.
+          // A rejected initial send may have arrived, but its acceptance is unconfirmed.
+          .then((run) => answerSendRejected && run.ok
+            ? { ...run, summary: "model finished; Telegram answer delivery unconfirmed" }
+            : run);
       },
     });
     const safeRun = result.result && typeof result.result === "object"
