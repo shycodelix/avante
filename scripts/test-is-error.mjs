@@ -75,7 +75,7 @@ test("R-701 vendor pin: whole repo, licence, registry, notices and published has
   assert.equal(entry.licenseSha256, LICENSE_SHA);
   assert.equal(entry.files[entry.licenseFile], LICENSE_SHA);
   assert.equal(entry.count, 10);
-  assert.equal(entry.bytes, 7771);
+  assert.equal(entry.bytes, 8650);
   for (const expected of ["index.js", "package.json", "README.md", "LICENSE", "test/index.js", "AVANTE-PROVENANCE.md"]) {
     assert.equal(typeof entry.files[expected], "string", expected);
   }
