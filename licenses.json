@@ -3830,6 +3830,36 @@
       "paths": [
         "vendor/is-es2016-keyword/"
       ]
+    },
+    {
+      "id": "is-iterable",
+      "name": "is-iterable 1.1.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/hemanth/is-iterable/blob/9b4fdd7ba9d8f94e9d38f058272d4d685fa7251a/license",
+      "source": "https://github.com/hemanth/is-iterable",
+      "copyright": "Copyright (c) Hemanth.HM <hemanth.hm@gmail.com> (h3manth.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT hemanth/is-iterable 1.1.2 repository at tag v1.1.2 with licence under vendor/is-iterable (R-704); separate browser-safe ESM adapter for deterministic iterable checks in config and report inputs.",
+      "paths": [
+        "vendor/is-iterable/"
+      ]
+    },
+    {
+      "id": "is-negated-glob",
+      "name": "is-negated-glob 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/is-negated-glob/blob/2de28ca1d482212629b2591ecdf9fa5b0c3a7d07/LICENSE",
+      "source": "https://github.com/jonschlinkert/is-negated-glob",
+      "copyright": "Copyright (c) 2016 Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-negated-glob 1.0.0 repository at tag 1.0.0 with licence under vendor/is-negated-glob (R-705); separate browser-safe ESM adapter for deterministic negated glob checks in config and report inputs.",
+      "paths": [
+        "vendor/is-negated-glob/"
+      ]
     }
   ]
 }
