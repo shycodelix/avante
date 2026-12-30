@@ -296,7 +296,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- align R-701 is-error vendor byte count with the master registry (032fe37)
+- align R-701 is-error vendor byte count with the master registry (fe01a55)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -3114,4 +3114,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4005 commits scanned -->
+<!-- 4006 commits scanned -->
