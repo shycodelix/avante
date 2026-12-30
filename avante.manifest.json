@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "9ebde8716a7195865070a379359bca6246a14f5f"
+    "commit": "07385087bff4c49cb152732249d472e6c32c9dbe"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "4a07ab9a64dec5dad3993b969d2fa53e6278b2d587be910678e35e5e2588fd96",
+    "sha256": "306f604aab069d464047b144d177aac7fa8a2f898cfaa8da69c8e847632038f9",
     "modules": [
       "index",
       "absorb-ledger",
@@ -212,6 +212,7 @@
       "json5",
       "kanda-practice-drive",
       "kdbush",
+      "kind-of",
       "knowledge",
       "lessons",
       "leven",
@@ -313,8 +314,6 @@
       "validate-npm-package-name",
       "vary",
       "video-brief",
-      "video-cut-plan",
-      "video-direction",
       "video-edit",
       "watchers",
       "web",
