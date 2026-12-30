@@ -1455,6 +1455,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/leven 4.1.0 repository at tag v4.1.0 with licence under vendor/leven (R-658); separate browser-safe ESM adapter for Levenshtein edit distance in text and reports.
 
+### lowercase-keys 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/lowercase-keys/blob/ad1f8f14777d2f27d516005d62f88e918eb656e5/license
+- Source: https://github.com/sindresorhus/lowercase-keys
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/lowercase-keys 4.0.1 repository at tag v4.0.1 with licence under vendor/lowercase-keys (R-660); separate browser-safe ESM adapter for deterministic lowercase config keys.
+
 ### LumixEngine
 
 - Licence: MIT

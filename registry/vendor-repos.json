@@ -76653,6 +76653,37 @@
       },
       "count": 14,
       "bytes": 1798658
+    },
+    {
+      "name": "lowercase-keys",
+      "repo": "https://github.com/sindresorhus/lowercase-keys",
+      "branch": "main",
+      "commit": "ad1f8f14777d2f27d516005d62f88e918eb656e5",
+      "folder": "vendor/lowercase-keys",
+      "version": "4.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/lowercase-keys repository at tag v4.0.1 commit ad1f8f14777d2f27d516005d62f88e918eb656e5 in vendor/lowercase-keys; newest published version; zero runtime deps/peers/optional and no install or prepare hook; all 5 published package files match upstream hashes. Browser-safe ESM adapter packages/avante-engine-sdk/src/lowercase-keys.js; test scripts/test-lowercase-keys.mjs (R-660).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "d5607d08b2bf442a39c0825d8e5e7d3db9246617a2fae4c05c74e07785308a1f",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "4d183fd08f495150e4f5ce6f84c525002582c2a747129857f946c79ec579064f",
+        "index.d.ts": "8aba76b8347f7db0555a38d3c401750e76d94ad120462eb3c140ef43e0b19ce6",
+        "index.js": "00b39354af334cf1a8d00257cc000f0378c050313d70eb44944d18bde6e54c68",
+        "index.test-d.ts": "25a5744838bc9d3c737256b3a411869395fc3a617acb52122a686a2c344f3d15",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "60034a6df2d95932d1ae1bfec2b8f52a43e97ea14c0caa0dcd048d970603eb4c",
+        "readme.md": "5d8c8a64618aa1bd701b04d13f85e74d44c9c0a756725e2894e98f29fcf555c2",
+        "test.js": "0250fb0c0ebc9863b7f6396b2e6411bf6f01c959c833105fdc98fda9f52c5c52"
+      },
+      "count": 14,
+      "bytes": 9750
     }
   ]
 }
