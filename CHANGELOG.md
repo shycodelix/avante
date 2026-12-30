@@ -277,6 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse what was refused, look only when allowed, count only what was delivered (R-674) (f4979fb)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -538,6 +539,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh the engine stamp and mirror (R-674) (615b31e)
+- rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
 - refresh the engine stamp and mirror (R-669) (2264f6b)
 - rebuild the avante engine (21b0646)
@@ -1900,6 +1903,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-674 by claude (ed60722)
 - close R-670 decode-uri-component absorb with measurements (ffdc202)
 - claim R-670 decode-uri-component absorb (b581a8e)
 - propose R-670 to R-673 permissive zero-dep absorbs (4da05b8)
@@ -3004,4 +3008,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3876 commits scanned -->
+<!-- 3881 commits scanned -->
