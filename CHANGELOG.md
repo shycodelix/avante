@@ -522,6 +522,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e2c2725)
 - refresh embedded and changelog after R-658 merge (a3d96f3)
 - rebuild the avante engine (4a03192)
 - refresh embedded and changelog for R-658 (f93de5d)
@@ -1821,6 +1822,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R656 by hosanna (b000c83)
 - close R-658 leven absorb (7265c9a)
 - claim R-658 leven absorb (f00a471)
 - record R-477 basin contact, fallback and pacing evidence (ba1fc01)
@@ -2892,4 +2894,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3735 commits scanned -->
+<!-- 3737 commits scanned -->
