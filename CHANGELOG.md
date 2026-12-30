@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-hexadecimal 1.0.4 and is-whitespace-character 1.0.4 with adapters and tests (R-686, R-687) (9860e1b)
 - add whole MIT is-buffer 2.0.5 and is-fullwidth-code-point 3.0.0 with adapters and tests (R-684, R-685) (469490e)
 - add whole MIT array-find-index 1.0.2 and isarray 2.0.5 with adapters and tests (R-682, R-683) (658435d)
 - add whole MIT fast-safe-stringify 2.1.1 and cssesc 3.0.0 with adapters and tests (R-680, R-681) (ed718d7)
@@ -548,6 +549,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-686 and R-687 closure (882589e)
+- rebuild the avante engine (4285a99)
 - refresh embedded and changelog for R-684 and R-685 closure (f60ddc6)
 - rebuild the avante engine (f8dd188)
 - refresh embedded and changelog for R-682 and R-683 closure (9730f17)
@@ -1937,6 +1940,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-686 is-hexadecimal and R-687 is-whitespace-character absorbs (e32c1e0)
 - close R-684 is-buffer and R-685 is-fullwidth-code-point absorbs (792cbb3)
 - close R-682 array-find-index and R-683 isarray absorbs (1b8f2c2)
 - close R-680 fast-safe-stringify and R-681 cssesc absorbs (24e7a78)
@@ -3068,4 +3072,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3951 commits scanned -->
+<!-- 3955 commits scanned -->
