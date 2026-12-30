@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-iterable 1.1.2 and is-negated-glob 1.0.0 with adapters and tests (R-704, R-705) (fea2c77)
 - add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (b50a9b5)
 - add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (fb999b8)
 - add whole MIT is-valid-glob 1.0.0 and is-url 1.2.4 with adapters and tests (R-698, R-699) (dedf26d)
@@ -558,6 +559,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (74e4f6b)
 - rebuild the avante engine (5cf6be6)
 - rebuild the avante engine (e5867bd)
 - rebuild the avante engine (54fb203)
@@ -1968,6 +1970,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-704 is-iterable and R-705 is-negated-glob absorbs (3a44cf8)
+- propose and claim R-704 is-iterable and R-705 is-negated-glob absorbs (182929f)
 - record R-477 storefront visibility and frame pacing hold (d3715db)
 - keep R-477 slat experiment local after frame pacing checks (db60c3a)
 - record R-477 café support and desktop performance hold (e14653b)
@@ -3120,4 +3124,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4012 commits scanned -->
+<!-- 4016 commits scanned -->
