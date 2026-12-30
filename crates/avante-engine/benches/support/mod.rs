@@ -13,11 +13,13 @@
 //! reports the *best* of five timed batches: on a host shared with other builds
 //! every median moves by tens of percent between identical runs, while the
 //! fastest batch is the one that ran with the machine to itself and is the
-//! closest thing to the code's own cost. The check threshold is still 25 % plus
-//! two nanoseconds, because a committed baseline outlives the machine it was
-//! recorded on — and twice the baseline plus eight nanoseconds for a row under
-//! 150 ns, where the number is the cost of the call rather than the cost of the
-//! engine and a shared runner moves it by whole nanoseconds at a time.
+//! closest thing to the code's own cost. The check threshold is 25 % plus
+//! two nanoseconds for CPU rows, 60 % plus two nanoseconds for memory rows
+//! (raycast, caption lines and now step_body at 128 walls and above, R-662),
+//! because a committed baseline outlives the machine it was recorded on — and
+//! twice the baseline plus eight nanoseconds for a row under 150 ns, where the
+//! number is the cost of the call rather than the cost of the engine and a
+//! shared runner moves it by whole nanoseconds at a time.
 //!
 //! A row is also never measured in a batch shorter than two milliseconds. An
 //! eight-nanosecond query in a two-thousand-iteration batch is seventeen

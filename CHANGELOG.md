@@ -271,6 +271,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- gate step_body scans with memory-class limit (R-662) (1d7cfe3)
 - preserve project location on blank update (R666) (97d9c4d)
 - report unconfirmed Telegram answer send (R661) (c4c1ffd)
 - preserve explicit Telegram rate-limit metadata (R656) (813654d)
@@ -526,6 +527,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- update avante source stamp for R-662 gate (0a811da)
+- refresh embedded and changelog for R-662 (0e3c692)
+- rebuild the avante engine (2304dee)
 - rebuild the avante engine (da6cfda)
 - rebuild the avante engine (4b4e552)
 - refresh embedded and changelog for proposals (41415a0)
@@ -1848,6 +1852,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-662 with host-class measurements (6892d87)
+- claim R-662 step_body benchmark gate (f6bf806)
 - close R666 by hosanna (d167c5b)
 - resolve R-666 claim beside queued proposals (f9cc66b)
 - claim R666 by hosanna (177ecee)
@@ -2933,4 +2939,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3789 commits scanned -->
+<!-- 3795 commits scanned -->

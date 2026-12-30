@@ -189,3 +189,65 @@ fn a_planted_doubling_on_caption_lines_still_fails_the_media_gate() {
     assert_eq!(failed[0].class, Class::Memory);
     assert!(failed[0].delta > 99.0, "the log shows the doubling: {}", failed[0].delta);
 }
+
+/* R-662: step_body scans every supplied wall box on each call, so at 128..10000
+   walls it is a linear memory scan like the ray rows, not a pure CPU loop.
+   CI head cadff8d1f on 2026-12-30 read calibration 2837.1 ns (baseline 2965.382,
+   scale 0.9567x) and raw step_body bests 11587.9 ns @4096 without contact,
+   11607.2 with contact, 28226.3 @10000 without contact and 28295.7 with contact.
+   The old 25% CPU limit was 11545..28179 ns scaled and failed all four; the same
+   commit retried on a baseline-like host at +0.0%..+3.4%. With the 60% memory
+   limit the fast-calibration host passes, while a planted doubling still fails. */
+#[test]
+fn step_body_linear_scans_use_the_memory_host_class_and_catch_a_doubling() {
+    let baseline_rows = vec![
+        Row::new(CALIBRATION, 0, 2965.382),
+        Row::new(CALIBRATION, 1, 2965.133),
+        Row::new(CALIBRATION, 2, 2965.345),
+        Row::new("step_body without contact", 4096, 9651.270),
+        Row::new("step_body with contact", 4096, 9686.555),
+        Row::new("step_body without contact", 10000, 23559.289),
+        Row::new("step_body with contact", 10000, 23609.062),
+    ];
+    let today = vec![
+        Row::new(CALIBRATION, 0, 2837.1),
+        Row::new(CALIBRATION, 1, 2839.0),
+        Row::new(CALIBRATION, 2, 2837.2),
+        Row::new("step_body without contact", 4096, 11587.9),
+        Row::new("step_body with contact", 4096, 11607.2),
+        Row::new("step_body without contact", 10000, 28226.3),
+        Row::new("step_body with contact", 10000, 28295.7),
+    ];
+    let scale = scale(&baseline_rows, &today);
+    assert!((scale - 2839.0 / 2965.133).abs() < 1e-9, "worst calibration sample: {scale}");
+    let (_, failed) = failures(&baseline_rows, &today);
+    assert!(failed.is_empty(), "fast-calibration memory-host class must pass: {failed:?}");
+    for verdict in verdicts(&baseline_rows, &today, scale) {
+        assert_eq!(verdict.class, Class::Memory, "{} is a memory-class scan", verdict.name);
+        let old_cpu_limit = verdict.baseline * scale * 1.25 + 2.0;
+        assert!(
+            verdict.today > old_cpu_limit,
+            "the old 25% limit must be shown wrong for {} @ {}: today {:.1} > old limit {:.1}",
+            verdict.name,
+            verdict.count,
+            verdict.today,
+            old_cpu_limit
+        );
+        assert!(!verdict.failed, "new memory limit must pass {}", verdict.name);
+    }
+    assert_eq!(class("step_body without contact", 51.290), Class::Cheap, "16-wall row stays cheap");
+    assert_eq!(class("step_body with contact", 341.941), Class::Memory, "128-wall row joins memory class");
+
+    let mut doubled = today.clone();
+    for row in doubled.iter_mut() {
+        if row.name.starts_with("step_body") {
+            row.ns *= 2.0;
+        }
+    }
+    let (_, failed_doubled) = failures(&baseline_rows, &doubled);
+    assert_eq!(failed_doubled.len(), 4, "a planted doubling on every step_body row still fails: {failed_doubled:?}");
+    for verdict in failed_doubled {
+        assert_eq!(verdict.class, Class::Memory);
+        assert!(verdict.delta > 99.0, "the log shows the doubling: {:.1}%", verdict.delta);
+    }
+}
