@@ -1879,6 +1879,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 native basin timing and reverse-order check (d8fe9f5)
 - claim R668 by hosanna (e209b8e)
 - close R-667 and claim R-669 by claude (a5b6807)
 - propose R668 exclude revoked lessons from cached local Ava search (1c533ba)
@@ -2974,4 +2975,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3838 commits scanned -->
+<!-- 3839 commits scanned -->
