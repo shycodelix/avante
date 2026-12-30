@@ -1068,3 +1068,120 @@ for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-
     }
   });
 }
+
+// R-645: the ranking remains diagnostic, but a recommendation requires
+// successful syntax and a positive score under the existing weights.
+const R645_CASES = [false, true].flatMap((ok) =>
+  [false, true].flatMap((complete) =>
+    [0, 1, 2, 3, 4, 5].map((todos) => ({ ok, complete, todos })),
+  ),
+);
+const r645Score = ({ ok, complete, todos }) => 2 * Number(ok) + Number(complete) - todos;
+function r645Candidate(fixture, id) {
+  return Object.freeze({ id, ...fixture });
+}
+function r645PairInputs() {
+  return R645_CASES.flatMap((first, i) => R645_CASES.flatMap((second, j) =>
+    i === j ? [] : [Object.freeze([
+      r645Candidate(first, "b"),
+      r645Candidate(second, "a"),
+    ])],
+  ));
+}
+function r645ExpectedBest(ranked) {
+  // Successful syntax alone is worth two points, completeness one more.
+  // The recommendation threshold is strictly above zero after TODOs.
+  return ranked.find(({ ok, complete, todos }) => ok && todos < (complete ? 3 : 2)) ?? null;
+}
+
+for (const [label, root] of [["SDK", "avante-engine-sdk"], ["embedded", "avante-embedded"]]) {
+  const { judgeCandidates: judge } = await import(`../packages/${root}/src/ai-cli.js`);
+
+  test(`R-645 ${label}: singleton recommendations require positive successful syntax`, () => {
+    const wrong = [];
+    for (const [index, fixture] of R645_CASES.entries()) {
+      const candidate = r645Candidate(fixture, "only");
+      const eligible = fixture.ok && fixture.todos < (fixture.complete ? 3 : 2);
+      const out = judge(Object.freeze([candidate]));
+      if (out.best !== (eligible ? candidate : null) ||
+          out.reason !== (eligible ? "verified" : "no verifiable candidate")) {
+        wrong.push({ index, fixture, best: out.best?.id ?? null, reason: out.reason });
+      }
+      assert.equal(out.ranked.length, 1);
+      assert.equal(out.ranked[0], candidate);
+    }
+    assert.equal(wrong.length, 0, JSON.stringify(wrong));
+  });
+
+  test(`R-645 ${label}: ordered pair recommendations choose the first eligible ranked candidate`, () => {
+    const wrong = [];
+    const inputs = r645PairInputs();
+    assert.equal(inputs.length, 552);
+    for (const [index, candidates] of inputs.entries()) {
+      const ranked = [...candidates].sort((a, b) =>
+        r645Score(b) - r645Score(a) || a.id.localeCompare(b.id));
+      const expected = r645ExpectedBest(ranked);
+      const out = judge(candidates);
+      if (out.best !== expected || out.reason !== (expected ? "verified" : "no verifiable candidate")) {
+        wrong.push({ index, expected: expected?.id ?? null, actual: out.best?.id ?? null,
+          reason: out.reason });
+      }
+    }
+    assert.equal(wrong.length, 0, JSON.stringify(wrong.slice(0, 5)));
+  });
+
+  test(`R-645 ${label}: every ranked diagnostic retains original records and score and ID order`, () => {
+    for (const candidates of r645PairInputs()) {
+      const before = JSON.stringify(candidates);
+      const ranked = [...candidates].sort((a, b) =>
+        r645Score(b) - r645Score(a) || a.id.localeCompare(b.id));
+      const out = judge(candidates);
+      assert.notEqual(out.ranked, candidates);
+      assert.equal(out.ranked.length, ranked.length);
+      ranked.forEach((candidate, i) => assert.equal(out.ranked[i], candidate));
+      assert.equal(JSON.stringify(candidates), before);
+    }
+  });
+
+  test(`R-645 ${label}: failed complete candidate cannot win a tied valid partial score`, () => {
+    const failed = r645Candidate({ ok: false, complete: true, todos: 0 }, "a");
+    const valid = r645Candidate({ ok: true, complete: false, todos: 1 }, "b");
+    const out = judge(Object.freeze([valid, failed]));
+    assert.equal(out.ranked[0], failed, "retain the full original diagnostic order");
+    assert.equal(out.ranked[1], valid);
+    assert.equal(out.best, valid);
+    assert.equal(out.reason, "verified");
+  });
+
+  test(`R-645 ${label}: no eligible recommendation differs from empty input`, () => {
+    assert.deepEqual(judge(), { best: null, ranked: [], reason: "empty" });
+    assert.deepEqual(judge([]), { best: null, ranked: [], reason: "empty" });
+    const failed = r645Candidate({ ok: false, complete: true, todos: 0 }, "a");
+    const nonpositive = r645Candidate({ ok: true, complete: false, todos: 2 }, "b");
+    const out = judge(Object.freeze([nonpositive, failed]));
+    assert.deepEqual(out.ranked, [failed, nonpositive]);
+    assert.equal(out.best, null);
+    assert.equal(out.reason, "no verifiable candidate");
+  });
+
+  test(`R-645 ${label}: positive eligible weights, TODO penalties and ID ties stay unchanged`, () => {
+    let pairs = 0;
+    for (const candidates of r645PairInputs()) {
+      if (!candidates.every(({ ok, complete, todos }) => ok && todos < (complete ? 3 : 2))) continue;
+      const expected = [...candidates].sort((a, b) =>
+        r645Score(b) - r645Score(a) || a.id.localeCompare(b.id));
+      const out = judge(candidates);
+      assert.equal(out.best, expected[0]);
+      assert.equal(out.reason, "verified");
+      pairs++;
+    }
+    assert.equal(pairs, 20);
+    const valid = r645Candidate({ ok: true, complete: false, todos: 1 }, "a");
+    const sameScore = r645Candidate({ ok: true, complete: true, todos: 2 }, "b");
+    const best = r645Candidate({ ok: true, complete: true, todos: 0 }, "c");
+    assert.equal(judge([sameScore, valid]).best, valid);
+    const out = judge([sameScore, valid, best]);
+    assert.equal(out.best, best);
+    assert.deepEqual(out.ranked, [best, valid, sameScore]);
+  });
+}

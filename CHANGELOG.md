@@ -259,6 +259,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
