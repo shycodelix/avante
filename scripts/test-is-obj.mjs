@@ -158,7 +158,7 @@ test("R-635 call-site evaluation: production plain-object checks stay on is-plai
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/is-obj.js" || rel.startsWith("scripts/test-")) continue;
     const text = read(rel);
-    if (/vendor\/is-obj|src\/is-obj\.js|\bisObject\s*\(/.test(text)) refs += 1;
+    if (/vendor\/is-obj\/|src\/is-obj\.js|\bisObject\s*\(/.test(text)) refs += 1;
   }
   assert.equal(refs, 0, "no production JavaScript uses is-obj");
   assert.match(read("packages/avante-engine-sdk/src/plugin-manifest.js"), /is-plain-obj\.js/);

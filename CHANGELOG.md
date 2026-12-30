@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-object-like 1.0.1 and is-positive 3.1.0 with adapters and tests (R-706, R-707) (27222d0)
 - add whole MIT is-iterable 1.1.2 and is-negated-glob 1.0.0 with adapters and tests (R-704, R-705) (fea2c77)
 - add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (b50a9b5)
 - add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (fb999b8)
@@ -297,6 +298,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
 - align R-701 is-error vendor byte count with the master registry (fe01a55)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
@@ -559,6 +561,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-706 and R-707 closure (283f157)
+- refresh embedded and changelog for R-706 and R-707 closure (8492709)
+- rebuild the avante engine (2a7113f)
 - rebuild the avante engine (08bf645)
 - rebuild the avante engine (dd5c48d)
 - refresh embedded and changelog for R-704 and R-705 closure (743a803)
@@ -1973,6 +1978,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- point R-706 and R-707 closure at rebased feature commit (0e1d74e)
+- close R-706 is-object-like and R-707 is-positive absorbs (76f36ad)
+- propose and claim R-706 is-object-like and R-707 is-positive absorbs (ce2066e)
 - record R-477 in-world kiosk proof and pacing hold (68c3c56)
 - record R-477 café contact fix and #118 compatibility proof (6264d08)
 - close R-704 is-iterable and R-705 is-negated-glob absorbs (3a44cf8)
@@ -3129,4 +3137,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4022 commits scanned -->
+<!-- 4030 commits scanned -->

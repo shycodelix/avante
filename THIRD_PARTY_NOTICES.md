@@ -1515,6 +1515,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-obj 3.0.0 repository at tag v3.0.0 with licence under vendor/is-obj (R-635); separate browser-safe ESM adapter; kept separate from is-plain-obj.
 
+### is-object-like 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/bendrucker/is-object-like/blob/b213b92d50044eca24095fb837b76b3f5e720fb5/license
+- Source: https://github.com/bendrucker/is-object-like
+- Copyright: Copyright (c) Ben Drucker <bvdrucker@gmail.com> (bendrucker.me)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT bendrucker/is-object-like 1.0.1 repository at tag v1.0.1 with licence under vendor/is-object-like (R-706); separate browser-safe ESM adapter for deterministic object-like checks in config and report inputs.
+
 ### is-path-inside 4.0.0
 
 - Licence: MIT
@@ -1544,6 +1554,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.
+
+### is-positive 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/kevva/is-positive/blob/c9b30e71d704cd30fa71f2edd1ecc7dcc4985493/license
+- Source: https://github.com/kevva/is-positive
+- Copyright: Copyright (c) Kevin Martensson <kevinmartensson@gmail.com> (github.com/kevva)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT kevva/is-positive 3.1.0 repository at tag 3.1.0 with licence under vendor/is-positive (R-707); separate browser-safe ESM adapter for deterministic positive number checks in config and report inputs.
 
 ### is-posix-bracket 0.1.1
 
