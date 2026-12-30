@@ -77251,6 +77251,64 @@
       },
       "count": 13,
       "bytes": 6474
+    },
+    {
+      "name": "is-hexadecimal",
+      "repo": "https://github.com/wooorm/is-hexadecimal",
+      "branch": "main",
+      "commit": "32211606f81b71f134830764d5079a45536cc8fd",
+      "folder": "vendor/is-hexadecimal",
+      "version": "1.0.4",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+      "date": "2026-12-30",
+      "note": "Whole MIT wooorm/is-hexadecimal repository at tag 1.0.4 commit 32211606f81b71f134830764d5079a45536cc8fd in vendor/is-hexadecimal; published 1.0.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-686).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".gitignore": "f9980578c1b0d6d9af9080d3a35b06f6a8fbaffbdb69c13ea98a54ecd8e39724",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "3e9e52c7e6c9be1926e8edb357e9a9641dbb031a7877e187dec93c6b84a6d8a8",
+        ".travis.yml": "2d9cb0a897506108dd3ee69844aa0dbee60ee510048025871c295f6632d8d692",
+        "AVANTE-PROVENANCE.md": "edc1a1dca7cb9e0b1e820c3563363413cb6ca0f8a3714d134b8fb8ad7d00057a",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "1261259d84cad204935cf54d216e5d388cd281298173c1cbd79ae065ed4c64eb",
+        "license": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+        "package.json": "acb2432d070bb034d5192deaf6a044b2f2f3ee22cae3779ec4f7e1e71c390d25",
+        "readme.md": "37897c76a7af854e4e0b6810b47e76dfb013da391f501409cf6cf8068c5e0274",
+        "test.js": "c4adfe61dcd487f8abd07eb1a23abbad611b04b3de7bc4c1fce7e58e836a47e9"
+      },
+      "count": 12,
+      "bytes": 7545
+    },
+    {
+      "name": "is-whitespace-character",
+      "repo": "https://github.com/wooorm/is-whitespace-character",
+      "branch": "main",
+      "commit": "433a8149f14c0a1db3a66224b2757ef9f8611e94",
+      "folder": "vendor/is-whitespace-character",
+      "version": "1.0.4",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+      "date": "2026-12-30",
+      "note": "Whole MIT wooorm/is-whitespace-character repository at tag 1.0.4 commit 433a8149f14c0a1db3a66224b2757ef9f8611e94 in vendor/is-whitespace-character; published 1.0.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-687).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".gitignore": "821927db0f5fd986dfc5a405652a702a224042db39ec7142ea1768973c933667",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "ed2020b7b4279d4f04ddd595bc14d492829cb75ad62321d3803ac824d62e02f9",
+        ".travis.yml": "cbe1689ad0fea6c641b8bba395946676b6e4bd879349f3a035af265356786dcd",
+        "AVANTE-PROVENANCE.md": "606c8593d58cf6b665b1441f3368d105424f94cf8fcc96043d3b81abedb20efd",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "af581fbaed148c228a3e1903830db3bc58c8f8f25b2b8600c6a8aebe698566a4",
+        "license": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+        "package.json": "0f45c6d45a0a8ca47beea76caa302e9780944e3dcc8d9a84fdbcf771223000c4",
+        "readme.md": "aad08209b7b66c9f96133a33adb96069e5cb8e243f15b1d4aff70a6c7fecc3e5",
+        "test.js": "fffb0d4e89557f7e9de8f7f4a030a5aa5aa61a5a6d0c007265b2d02ec30e9742"
+      },
+      "count": 12,
+      "bytes": 7855
     }
   ]
 }
