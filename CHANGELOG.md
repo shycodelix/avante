@@ -516,6 +516,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (809bd66)
 - refresh embedded and changelog after R-652 merge (883a236)
 - rebuild the avante engine (9fd27ab)
 - refresh changelog for R-652 fix (92d64f1)
@@ -1794,6 +1795,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R655 by hosanna (bd5b9e0)
 - close R-652 fast-deep-equal absorb (0064897)
 - queue distinct Telegram display occurrences (R655) (e036a41)
 - claim R-652 fast-deep-equal absorb (0bf12d5)
@@ -2850,4 +2852,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3681 commits scanned -->
+<!-- 3683 commits scanned -->
