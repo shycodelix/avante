@@ -258,6 +258,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- require verified candidate recommendation evidence (R-645) (d761420)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
@@ -506,6 +507,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6ed03c7)
 - rebuild the avante engine (7936968)
 - refresh embedded and changelog for R-643 (7592fdb)
 - rebuild the avante engine (3162542)
@@ -2787,4 +2789,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3602 commits scanned -->
+<!-- 3604 commits scanned -->
