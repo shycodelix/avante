@@ -538,6 +538,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f0eaafc)
+- rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
 - refresh the engine stamp and mirror (R-669) (2264f6b)
 - rebuild the avante engine (21b0646)
@@ -1900,6 +1902,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose R675 preserve literal enum settings intent (dfe664c)
 - claim R-674 by claude (ed60722)
 - close R-670 decode-uri-component absorb with measurements (ffdc202)
 - claim R-670 decode-uri-component absorb (b581a8e)
@@ -3005,4 +3008,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3877 commits scanned -->
+<!-- 3880 commits scanned -->
