@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT json5 2.2.3 with adapter and property test (R-663) (63cf460)
 - absorb MIT lowercase-keys 4.0.1 as R-660 (6210396)
 - absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
 - absorb MIT leven 4.1.0 as R-658 (aeb864a)
@@ -527,6 +528,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (91515d4)
 - rebuild the avante engine (19631b4)
 - refresh embedded and changelog for R-662 closure (4a56da5)
 - update avante source stamp for R-662 gate (0a811da)
@@ -1854,6 +1856,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-663 json5 absorb (09657b6)
 - claim R-667 by claude (12b8218)
 - close R-662 with host-class measurements (6892d87)
 - claim R-662 step_body benchmark gate (f6bf806)
@@ -2942,4 +2945,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3799 commits scanned -->
+<!-- 3802 commits scanned -->
