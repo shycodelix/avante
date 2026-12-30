@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-retry-allowed 3.0.0 with adapter and property test (R-671) (59db6a5)
 - add whole MIT decode-uri-component 0.5.1 with adapter and property test (R-670) (117a945)
 - add whole MIT object-assign 4.1.1 with adapter and property test (R-665) (4a7adf5)
 - add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
@@ -538,6 +539,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5535985)
 - rebuild the avante engine (f0eaafc)
 - rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
@@ -1902,6 +1904,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-671 is-retry-allowed absorb with measurements (72eb6b7)
+- correct R-671 proposal to is-retry-allowed and claim (7f70596)
 - propose R675 preserve literal enum settings intent (dfe664c)
 - claim R-674 by claude (ed60722)
 - close R-670 decode-uri-component absorb with measurements (ffdc202)
@@ -3008,4 +3012,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3880 commits scanned -->
+<!-- 3884 commits scanned -->
