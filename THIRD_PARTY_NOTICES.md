@@ -1495,6 +1495,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT mri repository at version 1.2.0 commit e73e9f9d5b02124d14ac17dac2c4801687d3e99a in vendor/mri with license.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written flag parser in scripts/ava-remind.mjs with the adapter (pass 73).
 
+### ms 2.1.3
+
+- Licence: MIT
+- Licence text: https://github.com/vercel/ms/blob/1c6264b795492e8fdecbc82cb8802fcfbfc08d26/license.md
+- Source: https://github.com/vercel/ms
+- Copyright: Copyright (c) 2020 Vercel, Inc.
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT vercel/ms 2.1.3 repository at tag 2.1.3 with licence under vendor/ms (R-651); separate Node-only ESM interop adapter for millisecond parsing and formatting.
+
 ### NaimiAI/presentation-kit
 
 - Licence: MIT
