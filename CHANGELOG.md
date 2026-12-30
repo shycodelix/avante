@@ -539,6 +539,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c7ab197)
 - rebuild the avante engine (5535985)
 - rebuild the avante engine (f0eaafc)
 - rebuild the avante engine (d800653)
@@ -1904,6 +1905,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R675 by hosanna (b9f63d1)
 - close R-671 is-retry-allowed absorb with measurements (a5c360d)
 - correct R-671 proposal to is-retry-allowed and claim (7f70596)
 - propose R675 preserve literal enum settings intent (dfe664c)
@@ -3012,4 +3014,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3885 commits scanned -->
+<!-- 3887 commits scanned -->
