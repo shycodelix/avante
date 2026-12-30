@@ -525,6 +525,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (43cdbde)
 - rebuild the avante engine (93163a1)
 - rebuild the avante engine (d1e37d5)
 - rebuild the avante engine (5852700)
@@ -1838,6 +1839,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R666 by hosanna (177ecee)
 - propose R666 preserve Ava project location on blank update (d781dea)
 - close R661 by hosanna (3dcc8e5)
 - resolve R-661 merge markers beside R-660 closure (3532f84)
@@ -2919,4 +2921,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3769 commits scanned -->
+<!-- 3771 commits scanned -->
