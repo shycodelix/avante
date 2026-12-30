@@ -1808,6 +1808,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-657..R-660 absorb proposals (835987f)
 - queue Telegram rate-limit metadata fix (R656) (a5f6f5d)
 - close R-654 is-plain-object absorb (1e697c5)
 - close R655 by hosanna (01843ca)
@@ -2871,4 +2872,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3708 commits scanned -->
+<!-- 3710 commits scanned -->
