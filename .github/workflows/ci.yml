@@ -197,7 +197,7 @@ jobs:
         run: R411_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test scripts/test-video-source-native.mjs
       - name: Actual conversational cuts, follow-ups and captions (FFmpeg + native Clipfarm)
         working-directory: .
-        run: R667_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test --test-reporter=spec scripts/test-video-cuts-native.mjs
+        run: R667_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test --test-reporter=spec scripts/test-video-cuts-native.mjs scripts/test-video-worker-native.mjs
       - name: Actual original Kanda instrumental fixture (offline full decode)
         working-directory: .
         run: |

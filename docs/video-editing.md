@@ -101,6 +101,12 @@ How it fits together:
   last edit by the same person: Telegram chat and sender, the API host's
   `owner`, or this computer. Finished files are never replaced.
 
+One video job runs at a time in a home folder. A second command waits for the
+first; `status` never waits. `cancel` works from another window. If Ava is closed
+or crashes during a render, nothing is delivered, the next command marks that job
+as interrupted, and `retry` runs it again. It is never re-run unasked, and nothing
+stays running in the background.
+
 What works, and where:
 
 | | Command line | Desktop, API, Telegram adapters | Notes |

@@ -24,6 +24,7 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  VideoCancelledError,
   VIDEO_ASK_FOR_FILE,
   cliVideoInvoke,
   handleVideoRequest,
@@ -37,6 +38,7 @@ import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief
 import { describeCutPlan } from "../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { createClipfarmRunner, sourceBindingForProject } from "./lib/video-runner.mjs";
 import { createCutRunner, createEditStore } from "./lib/video-cut-runner.mjs";
+import { askToStop, clearStop, closeInterrupted, currentWorker, replaceFile, requestAgain, stopAsked, takeWorker } from "./lib/video-worker.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const VIDEO_HOME = process.env.AVANTE_VIDEO_HOME || join(homedir(), ".avante", "video");
@@ -64,7 +66,7 @@ export function saveJobs(jobs, path = JOBS_PATH) {
   const temporary = `${path}.${process.pid}.tmp`;
   try {
     writeFileSync(temporary, `${JSON.stringify({ jobs }, null, 2)}\n`);
-    renameSync(temporary, path);
+    replaceFile(temporary, path);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw error;
@@ -244,7 +246,9 @@ export function createVideoHost({
     // A selected cut (R-411) is refused by its own renderer unless its project
     // and source were matched first, so it cannot point anywhere new.
     if (!Object.hasOwn(job.request, "creativeSelection")) cutter.assertReachable(job.request);
-    return (exact(job.request) ? cutter : highlights)(job, ctx);
+    clearStop(home, job.id);
+    const isCancelled = () => ctx.isCancelled() || stopAsked(home, job.id);
+    return (exact(job.request) ? cutter : highlights)(job, { ...ctx, isCancelled, checkCancelled() { if (isCancelled()) throw new VideoCancelledError(); } });
   }, { prepareRequest: highlights.prepareRequest });
   let queue;
   queue = createVideoQueue({
@@ -278,6 +282,7 @@ export function createVideoHost({
       appendFileSync(paths.metrics, `${JSON.stringify(record)}\n`);
     },
     onFinish(job) {
+      clearStop(home, job.id);
       rmSync(join(paths.work, job.id), { recursive: true, force: true });
     },
   });
@@ -359,6 +364,7 @@ export function usage() {
     "     node scripts/ava-video.mjs say \"cut 00:18 to 00:42 and add captions\" --attach <video> [--attach <captions.srt>]",
     "     node scripts/ava-video.mjs render <plan.json>  (render a plan you reviewed)",
     "     node scripts/ava-video.mjs edits [show | undo | redo]  (versions of the last exact edit)",
+    "     node scripts/ava-video.mjs retry [job-id]  (run an interrupted, failed or cancelled job again)",
     "env: CLIPFARM_BIN (overrides vendor/clipfarm/target/release/clipfarm), CLIPFARM_FFMPEG, CLIPFARM_FFPROBE, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
   ].join("\n");
 }
@@ -412,12 +418,57 @@ function printPlanResult(result) {
   if (result.planLine) console.log(result.planLine);
 }
 
+/** Close jobs whose worker died. Only safe while holding the folder. */
+function recover() {
+  const { jobs, closed } = closeInterrupted(loadJobs(), { home: VIDEO_HOME });
+  if (closed.length) saveJobs(jobs);
+  return closed;
+}
+
+/** Run something that renders or changes saved work, one process at a time. */
+async function asWorker(action) {
+  const worker = await takeWorker(VIDEO_HOME, { onWait: () => console.error("another video job is running; this one starts after it") });
+  try {
+    for (const id of recover()) console.error(`${id} was interrupted earlier; "retry ${id}" runs it again`);
+    const host = createVideoHost();
+    // Ctrl+C stops the job properly the first time and the process the second.
+    process.once("SIGINT", () => host.queue.cancel());
+    return await action(host);
+  } finally { worker.release(); }
+}
+
+/** Stop a job that another window is running. */
+async function cancelElsewhere(jobId) {
+  const job = loadJobs().filter((entry) => entry.status === "running" && (!jobId || entry.id === jobId)).at(-1);
+  if (!job) { console.log(jobId ? `${jobId} is not running` : "no video job to cancel"); return 2; }
+  askToStop(VIDEO_HOME, job.id);
+  for (let turn = 0; turn < 100; turn += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const status = loadJobs().find((entry) => entry.id === job.id)?.status;
+    if (status !== "running") { console.log(`${job.id} is ${status}`); return status === "cancelled" ? 0 : 2; }
+  }
+  console.log(`${job.id} was asked to stop and has not finished stopping yet`);
+  return 0;
+}
+
 async function main(argv = process.argv.slice(2)) {
   if (!argv.length) {
     console.log(usage());
     return 0;
   }
-  if (argv[0] === "plan" || argv[0] === "edl") return runPlanCommand(createVideoHost(), argv.slice(1));
+  if (argv[0] === "plan" || argv[0] === "edl") {
+    const act = (host) => runPlanCommand(host, argv.slice(1));
+    return ["undo", "redo"].includes(argv[1]) ? asWorker(act) : act(createVideoHost());
+  }
+  if (argv[0] === "retry") {
+    return asWorker(async ({ queue }) => {
+      const job = argv[1] ? queue.get(argv[1]) : queue.list().filter((entry) => entry.status === "failed" || entry.status === "cancelled").at(-1);
+      if (!job || !["failed", "cancelled"].includes(job.status)) { console.error(`video: ${job ? `${job.id} is ${job.status}` : `no unfinished job${argv[1] ? ` ${argv[1]}` : ""}`}, nothing to retry`); return 2; }
+      if ((job.request?.owner ?? "local") !== "local") { console.error(`video: ${job.id} was asked for by somebody else`); return 2; }
+      const done = await queue.run(queue.enqueue(requestAgain(job)).id);
+      return printResult({ ok: done.status === "done", kind: done.kind, job: done, files: done.outputs, output: done.output, note: done.note, line: done.error });
+    });
+  }
   if (argv[0] === "brief") {
     try {
       if (!argv[1]) throw new Error("brief: pass a brief JSON file");
@@ -431,13 +482,15 @@ async function main(argv = process.argv.slice(2)) {
     }
   }
   if (argv[0] === "edits") {
-    const { edits } = createVideoHost();
     const move = argv[1] || "show";
     if (move === "undo" || move === "redo") {
-      const out = edits[move]("local");
-      for (const line of out.lines) console.log(line);
-      return out.ok ? 0 : 2;
+      return asWorker(({ edits }) => {
+        const out = edits[move]("local");
+        for (const line of out.lines) console.log(line);
+        return out.ok ? 0 : 2;
+      });
     }
+    const { edits } = createVideoHost();
     const plan = edits.current(edits.last("local"));
     if (!plan || move !== "show") { console.log(plan ? "use: edits show | undo | redo" : "there is no edit yet"); return 2; }
     console.log(`${edits.last("local").id} · ${plan.source.name}`);
@@ -446,17 +499,18 @@ async function main(argv = process.argv.slice(2)) {
   }
   if (argv[0] === "say") argv = ["--text", ...argv.slice(1)];
   if (argv[0] === "render") {
-    const host = createVideoHost();
     // A draft prints { plan }; a bare plan works too.
     const saved = readPlanFile(argv[1]);
-    const result = await handleVideoRequest({ command: "edit", instruction: "", cutPlan: saved.plan ?? saved }, { queue: host.queue, surface: "cli" });
-    return printResult(result);
+    return asWorker(async ({ queue }) => printResult(await handleVideoRequest({ command: "edit", instruction: "", cutPlan: saved.plan ?? saved }, { queue, surface: "cli" })));
   }
   // Drafts are pure and should not depend on a job store, previous history, or runner.
   const request = parseVideoRequest(parseCliVideoArgs(argv));
-  const queue = request?.draft ? undefined : createVideoHost().queue;
-  const propose = request?.draft && request.direction ? (draft) => createVideoHost().propose(draft) : null;
-  return printResult(await cliVideoInvoke({ argv, queue, propose }));
+  if (request?.draft) return printResult(await cliVideoInvoke({ argv, propose: request.direction ? (draft) => createVideoHost().propose(draft) : null }));
+  if (request?.kind === "cancel" && currentWorker(VIDEO_HOME)) return cancelElsewhere(request.args.jobId);
+  // Looking at the list never waits, unless a dead worker left it out of date.
+  const looks = !request || request.missingSource || (request.kind === "status" && (currentWorker(VIDEO_HOME) || !loadJobs().some((job) => job.status === "running")));
+  const invoke = async ({ queue }) => printResult(await cliVideoInvoke({ argv, queue }));
+  return looks ? invoke(createVideoHost()) : asWorker(invoke);
 }
 
 function printResult(result) {
