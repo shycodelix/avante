@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT is-plain-object 5.1.0 as R-654 (fb73686)
 - absorb MIT isobject 4.1.1 as R-653 (7debbf9)
 - absorb MIT fast-deep-equal 3.1.5 as R-652 (29efdcc)
 - absorb MIT ms 2.1.3 as R-651 (5f94539)
@@ -517,6 +518,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (51e6973)
 - rebuild the avante engine (a667682)
 - refresh embedded and changelog for R-653 (3992aab)
 - rebuild the avante engine (809bd66)
@@ -1798,6 +1800,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-654 is-plain-object absorb (6fda5bc)
 - close R-653 isobject absorb (9cced76)
 - claim R655 by hosanna (bd5b9e0)
 - claim R-653 isobject absorb (e8652f4)
@@ -2857,4 +2860,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3690 commits scanned -->
+<!-- 3693 commits scanned -->
