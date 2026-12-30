@@ -1946,6 +1946,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose and claim R-692 filename-regex and R-693 arr-union absorbs (6898277)
 - close R-690 is-word-character and R-691 is-natural-number absorbs (7dc2248)
 - claim R-690 and R-691 absorbs (29dc992)
 - close R-688 is-alphabetical and R-689 is-decimal absorbs (3126f42)

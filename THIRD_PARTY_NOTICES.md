@@ -535,6 +535,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
 
+### arr-union 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/arr-union/blob/ede857f5d5082467534e372fd3da45ce5e782e93/LICENSE
+- Source: https://github.com/jonschlinkert/arr-union
+- Copyright: Copyright (c) 2014-2016, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/arr-union 3.1.0 repository at tag 3.1.0 with licence under vendor/arr-union (R-693); separate browser-safe ESM adapter for deterministic strict-equality array union in config and report inputs.
+
 ### array-find-index 1.0.2
 
 - Licence: MIT
@@ -1054,6 +1064,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT davidmarkclements/fast-safe-stringify 2.1.1 repository at tag v2.1.1 with licence under vendor/fast-safe-stringify (R-680); separate browser-safe ESM adapter for deterministic safe JSON-like stringification in report and config inputs.
+
+### filename-regex 2.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/regexhq/filename-regex/blob/821fec482acdb1ce3f23a804ce8a86724d02b4e6/LICENSE
+- Source: https://github.com/regexhq/filename-regex
+- Copyright: Copyright (c) 2014-2015, 2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT regexhq/filename-regex 2.0.1 repository at tag 2.0.1 with licence under vendor/filename-regex (R-692); separate browser-safe ESM adapter for deterministic filename extraction in config and report inputs.
 
 ### filename-reserved-regex 4.1.0
 
