@@ -535,6 +535,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
 
+### array-find-index 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-find-index/blob/983f4c827ad22fa0353182b1ddcbfaecd4412859/license
+- Source: https://github.com/sindresorhus/array-find-index
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/array-find-index 1.0.2 repository at tag v1.0.2 with licence under vendor/array-find-index (R-682); separate browser-safe ESM adapter for deterministic predicate index lookup in report and config inputs.
+
 ### array-uniq 3.0.0
 
 - Licence: MIT
@@ -1445,6 +1455,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).
+
+### isarray 2.0.5
+
+- Licence: MIT
+- Licence text: https://github.com/juliangruber/isarray/blob/63ea4ca0a0d6b0574d6a470ebd26880c3026db4a/LICENSE
+- Source: https://github.com/juliangruber/isarray
+- Copyright: Copyright (c) 2013 Julian Gruber <julian@juliangruber.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT juliangruber/isarray 2.0.5 repository at tag v2.0.5 with licence under vendor/isarray (R-683); separate browser-safe ESM adapter for deterministic array checks in config and report inputs.
 
 ### isatimur/presentation-md
 
