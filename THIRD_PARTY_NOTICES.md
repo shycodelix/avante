@@ -1355,6 +1355,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/is-fullwidth-code-point 3.0.0 repository at tag v3.0.0 with licence under vendor/is-fullwidth-code-point (R-685); separate browser-safe ESM adapter for deterministic wide-character width checks in report and config inputs.
 
+### is-hexadecimal 1.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/is-hexadecimal/blob/32211606f81b71f134830764d5079a45536cc8fd/license
+- Source: https://github.com/wooorm/is-hexadecimal
+- Copyright: Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT wooorm/is-hexadecimal 1.0.4 repository at tag 1.0.4 with licence under vendor/is-hexadecimal (R-686); separate browser-safe ESM adapter for deterministic hexadecimal character checks in config and report inputs.
+
 ### is-ip 5.0.1
 
 - Licence: MIT
@@ -1475,6 +1485,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).
+
+### is-whitespace-character 1.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/is-whitespace-character/blob/433a8149f14c0a1db3a66224b2757ef9f8611e94/license
+- Source: https://github.com/wooorm/is-whitespace-character
+- Copyright: Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT wooorm/is-whitespace-character 1.0.4 repository at tag 1.0.4 with licence under vendor/is-whitespace-character (R-687); separate browser-safe ESM adapter for deterministic whitespace character checks in config and report inputs.
 
 ### isarray 2.0.5
 
