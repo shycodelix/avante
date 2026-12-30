@@ -3455,6 +3455,21 @@
       "paths": [
         "vendor/longest/"
       ]
+    },
+    {
+      "id": "is-arrayish",
+      "name": "is-arrayish 0.3.4",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/qix-/node-is-arrayish/blob/db809c0ff45fa21ce3e22c3bbf435614aedad21d/LICENSE",
+      "source": "https://github.com/qix-/node-is-arrayish",
+      "copyright": "Copyright (c) 2015 JD Ballard",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT qix-/node-is-arrayish 0.3.4 repository at tag 0.3.4 with licence under vendor/is-arrayish (R-679); separate browser-safe ESM adapter for deterministic array-like value checks in config and report inputs.",
+      "paths": [
+        "vendor/is-arrayish/"
+      ]
     }
   ]
 }

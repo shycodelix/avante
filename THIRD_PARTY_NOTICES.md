@@ -1265,6 +1265,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-absolute-url 5.0.0 repository at tag v5.0.0 with licence under vendor/is-absolute-url (R-622); separate browser-safe ESM adapter for deterministic absolute-URL checks.
 
+### is-arrayish 0.3.4
+
+- Licence: MIT
+- Licence text: https://github.com/qix-/node-is-arrayish/blob/db809c0ff45fa21ce3e22c3bbf435614aedad21d/LICENSE
+- Source: https://github.com/qix-/node-is-arrayish
+- Copyright: Copyright (c) 2015 JD Ballard
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT qix-/node-is-arrayish 0.3.4 repository at tag 0.3.4 with licence under vendor/is-arrayish (R-679); separate browser-safe ESM adapter for deterministic array-like value checks in config and report inputs.
+
 ### is-docker 4.0.0
 
 - Licence: MIT

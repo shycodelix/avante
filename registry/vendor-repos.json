@@ -77043,6 +77043,34 @@
       },
       "count": 13,
       "bytes": 12695
+    },
+    {
+      "name": "is-arrayish",
+      "repo": "https://github.com/qix-/node-is-arrayish",
+      "branch": "master",
+      "commit": "db809c0ff45fa21ce3e22c3bbf435614aedad21d",
+      "folder": "vendor/is-arrayish",
+      "version": "0.3.4",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "92b07a2e5b0e051d37dde85042c736d6d551cfcbc0983f39d7ef903b3986bbc1",
+      "date": "2026-12-30",
+      "note": "Whole MIT qix-/node-is-arrayish repository at tag 0.3.4 commit db809c0ff45fa21ce3e22c3bbf435614aedad21d in vendor/is-arrayish; newest published 0.3.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-679).",
+      "files": {
+        ".editorconfig": "542e37beab90b9e444ae1a1080650954df423358fcec3c9ed5c49048c1b311f6",
+        ".gitignore": "7e24441d32383a3b2ed25a8b4bbf983008245c5f59eb3910e8f7b458f8712394",
+        ".istanbul.yml": "7ebeb632ff066130491f51eb0b25a027fdb8bb73aee8c4755729c6602b96a950",
+        ".npmignore": "fe08c0b5fc206a2de858633bf72951278bda1f98041f9fa575361b96f607052a",
+        ".travis.yml": "67280afef5211beeb4da5a18b6fcae729e49ae0605320b83b6b92fe62bd592a0",
+        "AVANTE-PROVENANCE.md": "6b4fbb4a349c005c4fe8ea37ee62177b4063d762c922b0437885d466361d853c",
+        "LICENSE": "92b07a2e5b0e051d37dde85042c736d6d551cfcbc0983f39d7ef903b3986bbc1",
+        "README.md": "0915ef999ac468f9410e2214ccc1ab12e64eaac7a05595f71feb4a577bbdf196",
+        "index.js": "9a0cb163890b6d87dd9d50ca48e0f11136248eb241c423340d6c0cb2da897cf5",
+        "package.json": "65c3c2e30da5d14342a79f1c19323ad336ab2d66f126990973c514aac7193dc2",
+        "test/test.coffee": "7d681f07a25fc5eba6ff1f6bffc44edd2bba8339c240c27dfc19f5935d66149f"
+      },
+      "count": 11,
+      "bytes": 5322
     }
   ]
 }
