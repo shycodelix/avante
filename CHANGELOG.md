@@ -518,6 +518,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (da18b95)
 - rebuild the avante engine (51e6973)
 - rebuild the avante engine (a667682)
 - refresh embedded and changelog for R-653 (3992aab)
@@ -1800,6 +1801,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R655 by hosanna (01843ca)
 - close R-653 isobject absorb (9cced76)
 - claim R655 by hosanna (bd5b9e0)
 - claim R-653 isobject absorb (e8652f4)
@@ -2859,4 +2861,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3692 commits scanned -->
+<!-- 3694 commits scanned -->
