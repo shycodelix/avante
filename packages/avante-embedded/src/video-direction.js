@@ -118,7 +118,7 @@ export function readCaptions(text = "") {
 }
 
 const NOISE = /\b(?:background\s+|room\s+|wind\s+)?(?:noise|noisy|hum|hiss)\b/;
-const CLEANING = /\bclean(?:ing)?(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)\b|\b(?:audio|sound)[\s-]*clean(?:ed|ing)?(?:[\s-]*up)?\b|\bde-?nois(?:e|ed|ing)\b|\bnoise\s+(?:reduction|removal|suppression|clean-?\s?up|filter(?:ing)?|gate)\b/;
+const CLEANING = /\bclean(?:ing)?(?:\s*|-)(?:up\s+)?(?:the\s+|this\s+|its\s+|my\s+)?(?:audio|sound|noise|voice)\b|\b(?:audio|sound)[\s-]*clean(?:ed|ing)?(?:[\s-]*up)?\b|\bde-?nois(?:e|ed|ing)\b|\bnoise\s+(?:reduction|removal|suppression|clean-?\s?up|filter(?:ing)?|gate)\b|\bnoise[\s-]?free\b/;
 const LEVELLING = /\bnormali[sz](?:e|ed|ing|ation)\b(?:\s+(?:the\s+)?(?:loudness|volume|levels?))?|\bloudness\b/;
 
 function sound(text) {

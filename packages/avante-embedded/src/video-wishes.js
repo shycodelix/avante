@@ -339,6 +339,7 @@ export function weighNuisance(text, pattern, { bare = false } = {}) {
     else if (liked) how = turned ? "wanted" : "refused";
     else if (type === "make") how = turned && !/^(?:do|bother|run)$/.test(head.name) ? "wanted" : /^(?:want|need)$/.test(head.name) ? "refused" : head.name === "get" && next === "out" ? "wanted" : "";
     else if (type === "be") how = turned && !/^(?:is|are)$/.test(list[head.at].word) ? "wanted" : "";
+    else if (/^(?:fix|correct|improve)$/.test(head.name)) how = turned ? "refused" : "wanted";
     else if (type === "style") how = turned && /^(?:let|mind)$/.test(head.name) ? (head.name === "let" ? "wanted" : "refused") : turned && !/^(?:worry|care)$/.test(head.name) ? "refused" : "";
     else if (bare && !type) how = "wanted";
     if (head.type === "at" && bare) how = "wanted";
