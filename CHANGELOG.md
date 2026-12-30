@@ -527,6 +527,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (19631b4)
 - refresh embedded and changelog for R-662 closure (4a56da5)
 - update avante source stamp for R-662 gate (0a811da)
 - refresh embedded and changelog for R-662 (0e3c692)
@@ -1853,6 +1854,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-667 by claude (12b8218)
 - close R-662 with host-class measurements (6892d87)
 - claim R-662 step_body benchmark gate (f6bf806)
 - close R666 by hosanna (d167c5b)
@@ -2940,4 +2942,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3797 commits scanned -->
+<!-- 3799 commits scanned -->
