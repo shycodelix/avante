@@ -76897,6 +76897,36 @@
       },
       "count": 15,
       "bytes": 8567
+    },
+    {
+      "name": "is-extglob",
+      "repo": "https://github.com/micromatch/is-extglob",
+      "branch": "master",
+      "commit": "39ca9f3b937a86f70bd7a00cc30ee6d3a7ddbbb9",
+      "folder": "vendor/is-extglob",
+      "version": "2.1.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a",
+      "date": "2026-12-30",
+      "note": "Whole MIT micromatch/is-extglob repository at tag 2.1.1 commit 39ca9f3b937a86f70bd7a00cc30ee6d3a7ddbbb9 in vendor/is-extglob (legacy jonschlinkert/is-extglob URL redirects here); newest published 2.1.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-672).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "8d2e3053f5feffb22fcf0827ecf509d34d0483dc2de1669585530ac643c37f04",
+        ".travis.yml": "d9a7b22df4c649fc401521310d9f047b7ca619e88bffa708c12d5c2072ba06b1",
+        ".verb.md": "c3c13053fd96e7863a497a9dfdd867255817f7a58ee4aa0941ca11366c4c6bec",
+        "AVANTE-PROVENANCE.md": "ef90d8f3902b3de0fe6edf8d5346f2eaddcb9c6ad2e562d7ea84eee09743b9b6",
+        "LICENSE": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a",
+        "README.md": "bb36a84b32da3f9cc24ba6e08713013e85afdc31f7d98ed051321356fe55d4f3",
+        "appveyor.yml": "f81696d0ac4ac371fafe632dc61c0f756369aa0b379e07f674098fcd83b07338",
+        "index.js": "68be041dd0379d295d89550d1f6f2e8c29645bdd92d14b427fe2e140b3c8f2f8",
+        "package.json": "8031afcd87f448d75ba8a5dd2cde9c68f982a94f406ebae8e5fb7cf6dfdeede2",
+        "test.js": "23d55458f3feac990fa92bb771eb922e9e2eeb1e72d61de127bb7b9fbf59c44e"
+      },
+      "count": 13,
+      "bytes": 16981
     }
   ]
 }

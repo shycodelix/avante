@@ -1275,6 +1275,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-docker 4.0.0 repository at tag v4.0.0 with licence under vendor/is-docker (R-649); separate Node-only ESM adapter for Docker container detection.
 
+### is-extglob 2.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/micromatch/is-extglob/blob/39ca9f3b937a86f70bd7a00cc30ee6d3a7ddbbb9/LICENSE
+- Source: https://github.com/micromatch/is-extglob
+- Copyright: Copyright (c) 2014-2016, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT micromatch/is-extglob 2.1.1 repository at tag 2.1.1 with licence under vendor/is-extglob (R-672); separate browser-safe ESM adapter for deterministic extglob pattern detection in config report inputs.
+
 ### is-finite 1.1.0
 
 - Licence: MIT
