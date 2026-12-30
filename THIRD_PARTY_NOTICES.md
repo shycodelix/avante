@@ -1235,6 +1235,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-absolute-url 5.0.0 repository at tag v5.0.0 with licence under vendor/is-absolute-url (R-622); separate browser-safe ESM adapter for deterministic absolute-URL checks.
 
+### is-docker 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-docker/blob/59379f14b6dda26a0167fce55d80bf546857f92d/license
+- Source: https://github.com/sindresorhus/is-docker
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/is-docker 4.0.0 repository at tag v4.0.0 with licence under vendor/is-docker (R-649); separate Node-only ESM adapter for Docker container detection.
+
 ### is-finite 1.1.0
 
 - Licence: MIT
