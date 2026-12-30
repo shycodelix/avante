@@ -1395,6 +1395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/is-fullwidth-code-point 3.0.0 repository at tag v3.0.0 with licence under vendor/is-fullwidth-code-point (R-685); separate browser-safe ESM adapter for deterministic wide-character width checks in report and config inputs.
 
+### is-function 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/grncdr/js-is-function/blob/72a86b3665a840f2f7d74649bd60bf6089ec27dd/LICENSE
+- Source: https://github.com/grncdr/js-is-function
+- Copyright: Copyright (c) 2013 Stephen Sugden
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT grncdr/js-is-function 1.0.2 repository at tag v1.0.2 with licence under vendor/is-function (R-697); separate browser-safe ESM adapter for deterministic function checks in config and report inputs.
+
 ### is-hexadecimal 1.0.4
 
 - Licence: MIT
@@ -1535,6 +1545,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-stream 4.0.1 repository at tag v4.0.1 with licence under vendor/is-stream (R-648); separate browser-safe ESM adapter for stream shape checks.
+
+### is-uppercase 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/arthurvr/is-uppercase/blob/db82b505219172659ed028793c0877d66511a413/license
+- Source: https://github.com/arthurvr/is-uppercase
+- Copyright: Copyright (c) Arthur Verschaeve <contact@arthurverschaeve.be> (arthurverschaeve.be)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT arthurvr/is-uppercase 1.0.0 repository at tag v1.0.0 with licence under vendor/is-uppercase (R-696); separate browser-safe ESM adapter for deterministic uppercase string checks in config and report inputs.
 
 ### is-url-superb 6.1.0
 

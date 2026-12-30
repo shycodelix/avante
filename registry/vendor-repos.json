@@ -77570,6 +77570,57 @@
       },
       "count": 11,
       "bytes": 3983
+    },
+    {
+      "name": "is-uppercase",
+      "repo": "https://github.com/arthurvr/is-uppercase",
+      "branch": "master",
+      "commit": "db82b505219172659ed028793c0877d66511a413",
+      "folder": "vendor/is-uppercase",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+      "date": "2026-12-30",
+      "note": "Whole MIT arthurvr/is-uppercase repository at tag v1.0.0 commit db82b505219172659ed028793c0877d66511a413 in vendor/is-uppercase; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-696).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "919a1ae052b8c44a0dfc6b29f831f29db88eea5dc70aa5f01d9366841b74347d",
+        ".travis.yml": "6de9709a16d523cb2cad06a98961c0709f1682e46c2a394432b0620a6715c05d",
+        "AVANTE-PROVENANCE.md": "cdb5c485d116e82b81ba74e60d61f3e4f52bbddba03ab67c76b86ee172a2ae17",
+        "index.js": "087166952fec196db647e5fd3e04578d7a4734f16e689c42531276076de69190",
+        "license": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+        "package.json": "e9d69d154159f9142b82664d68c3d88623080aec1e6c3c18fb9f8ada1c396a14",
+        "readme.md": "469d9a1ed0c8b2b5d15d0bc8d89de8b7a5dbc4d87b577944d4b8e0384234e1dc",
+        "test.js": "2b3abf78499911af9a43ccbab27890050d51b6247d2a86244d4c6e94b0377486"
+      },
+      "count": 11,
+      "bytes": 3936
+    },
+    {
+      "name": "is-function",
+      "repo": "https://github.com/grncdr/js-is-function",
+      "branch": "master",
+      "commit": "72a86b3665a840f2f7d74649bd60bf6089ec27dd",
+      "folder": "vendor/is-function",
+      "version": "1.0.2",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "40dc1513bf914b81299cbd8997f70439a1a3286548c6a2684dcf6140ff4e9d00",
+      "date": "2026-12-30",
+      "note": "Whole MIT grncdr/js-is-function repository at tag v1.0.2 commit 72a86b3665a840f2f7d74649bd60bf6089ec27dd in vendor/is-function; published 1.0.2, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-697).",
+      "files": {
+        "AVANTE-PROVENANCE.md": "5a2925caa7b8d93c1e71644420e52e0c4e46591b8d36cd33232575270c318129",
+        "LICENSE": "40dc1513bf914b81299cbd8997f70439a1a3286548c6a2684dcf6140ff4e9d00",
+        "README.md": "4a2fab6830542b4567f3ffd9d4b3d30850d7689d662061c4851a4b905eee699e",
+        "index.js": "398a62588d48cbfd9e2f3b54d79c86612d1c822ba7b0796839db7bcbe84bc3ea",
+        "package.json": "7970a1cbd4594644bd008b0af85436b084273390e3bffb6886169d4eb54bf2f1",
+        "test.js": "e37f620e4edf14db67b28f0db2b4280a47d3d25864d93518f57ef9e986cf70b6"
+      },
+      "count": 6,
+      "bytes": 4960
     }
   ]
 }
