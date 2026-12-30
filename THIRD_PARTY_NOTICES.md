@@ -1365,6 +1365,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-docker 4.0.0 repository at tag v4.0.0 with licence under vendor/is-docker (R-649); separate Node-only ESM adapter for Docker container detection.
 
+### is-error 2.2.2
+
+- Licence: MIT
+- Licence text: https://github.com/mk-pmb/is-error-js/blob/eb9f8288a8917f84227488e6057b69b254e13dff/LICENSE
+- Source: https://github.com/mk-pmb/is-error-js
+- Copyright: Copyright (c) 2015 is-error.
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT mk-pmb/is-error-js 2.2.2 repository at pinned commit eb9f8288a8917f84227488e6057b69b254e13dff with licence under vendor/is-error (R-701); separate browser-safe ESM adapter for deterministic error object checks in config and report inputs.
+
 ### is-extglob 2.1.1
 
 - Licence: MIT
@@ -1545,6 +1555,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/is-stream 4.0.1 repository at tag v4.0.1 with licence under vendor/is-stream (R-648); separate browser-safe ESM adapter for stream shape checks.
+
+### is-typedarray 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/hughsk/is-typedarray/blob/0617cfa871686cf541af62b144f130488f44f6fe/LICENSE.md
+- Source: https://github.com/hughsk/is-typedarray
+- Copyright: Hugh Kennedy
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT hughsk/is-typedarray 1.0.0 repository at tag v1.0.0 with licence under vendor/is-typedarray (R-700); separate browser-safe ESM adapter for deterministic typed array checks in config and report inputs.
 
 ### is-uppercase 1.0.0
 

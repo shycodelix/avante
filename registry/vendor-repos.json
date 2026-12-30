@@ -77676,6 +77676,56 @@
       },
       "count": 9,
       "bytes": 7261
+    },
+    {
+      "name": "is-typedarray",
+      "repo": "https://github.com/hughsk/is-typedarray",
+      "branch": "master",
+      "commit": "0617cfa871686cf541af62b144f130488f44f6fe",
+      "folder": "vendor/is-typedarray",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b",
+      "date": "2026-12-30",
+      "note": "Whole MIT hughsk/is-typedarray repository at tag v1.0.0 commit 0617cfa871686cf541af62b144f130488f44f6fe in vendor/is-typedarray; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-700).",
+      "files": {
+        "AVANTE-PROVENANCE.md": "636cd0609e01f1ded06c3ae9297e6a40f3e187aded06b79d3e0237d09ee99e9d",
+        "LICENSE.md": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b",
+        "README.md": "e00f68a3c7f2b82742026162fa64ea1a9fd3b5a9c37f095a6c696f3039eae59d",
+        "index.js": "a4ccae1f8bee3671d9c563feb784cc65c0cf88aa28263035c707ce4e1b014147",
+        "package.json": "eea0e18e1a1f47d7edf315fd0a7b60d0c5a50d62a0ff98fd410cae2147f5b4d8",
+        "test.js": "16eee98ca6531df335a703ea478ceffb182cc615250e1ea3dd5c91c8ec70de3b"
+      },
+      "count": 6,
+      "bytes": 5064
+    },
+    {
+      "name": "is-error",
+      "repo": "https://github.com/mk-pmb/is-error-js",
+      "branch": "master",
+      "commit": "eb9f8288a8917f84227488e6057b69b254e13dff",
+      "folder": "vendor/is-error",
+      "version": "2.2.2",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "aa0723af232be8bf3b2f937f788909c1596d3ac613c4b3ce9403bbc00034e518",
+      "date": "2026-12-30",
+      "note": "Whole MIT mk-pmb/is-error-js repository at commit eb9f8288a8917f84227488e6057b69b254e13dff (published 2.2.2, no tag at pin) in vendor/is-error; zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-701).",
+      "files": {
+        ".gitignore": "d4b8970b8e54dcc987f50b79db4dc02f26c6dcd7dfc657e9d482a0dfdd4ebe1e",
+        ".jshintignore": "d4b8970b8e54dcc987f50b79db4dc02f26c6dcd7dfc657e9d482a0dfdd4ebe1e",
+        ".jshintrc": "1155f5d1cafada673180fd34d1ffd4d1a6d78bc63b17b6a787212a42941b2a91",
+        ".travis.yml": "0f96a463936490aa28d418da7fcae8b13c1dffbdd54fe003928466cc0db79cee",
+        "AVANTE-PROVENANCE.md": "9b4286004c2bd0656313c69d4930bcc88dae40977273cabad9ab646d72b94c44",
+        "LICENSE": "aa0723af232be8bf3b2f937f788909c1596d3ac613c4b3ce9403bbc00034e518",
+        "README.md": "2cb3d014fff194cc88cbf6061f266e23f8412e2cdf653d18e9d7ccd7b961c5e2",
+        "index.js": "f7b1da957089a9392466ca9e8d30e1477bacd918e8293e08119f2e21cb916591",
+        "package.json": "7c7ef10a6df26284e40ff8b862e354a43b3b3f06d56678688f4c7c8413f8684c",
+        "test/index.js": "6768a32e3252141f5d72e5c4f64ccba3d6aada41ea126d8dbc8178f0cef631c4"
+      },
+      "count": 10,
+      "bytes": 7771
     }
   ]
 }
