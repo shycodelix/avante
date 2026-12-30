@@ -38,7 +38,7 @@ export function resolveClipfarmBinary({ root = ROOT, env = process.env } = {}) {
 }
 
 /** Hash an actual local source without reading the entire video into memory. */
-function sourceFingerprint(path) {
+export function sourceFingerprint(path) {
   if (!statSync(path).isFile()) throw new Error("video: source is not a regular file");
   const fd = openSync(path, "r");
   try {
@@ -88,7 +88,7 @@ function sameBinding(a, b) {
     a?.sha256 === b?.sha256 && a?.nativePath === b?.nativePath && a?.duration === b?.duration;
 }
 
-function asCommand(value, fallback) {
+export function asCommand(value, fallback) {
   if (Array.isArray(value) && value.length) return value.map(String);
   if (typeof value === "string" && value.trim()) return [value];
   return [fallback];
@@ -108,7 +108,7 @@ function walk(dir, base = dir) {
 }
 
 /** Run one child process with piped output and a cancel poll. */
-export function runProcess(command, args, { env = process.env, cwd, isCancelled = null, timeoutMs = 30 * 60 * 1000 } = {}) {
+export function runProcess(command, args, { env = process.env, cwd, isCancelled = null, timeoutMs = 30 * 60 * 1000, keepOutput = 200000 } = {}) {
   return new Promise((resolve) => {
     let child = null;
     let settled = false;
@@ -116,7 +116,7 @@ export function runProcess(command, args, { env = process.env, cwd, isCancelled 
     let stderr = "";
     let poll = null;
     let timer = null;
-    const keep = (text, chunk) => (text + String(chunk)).slice(-200000);
+    const keep = (text, chunk) => (text + String(chunk)).slice(-keepOutput);
     const done = (result) => {
       if (settled) return;
       settled = true;

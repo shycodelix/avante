@@ -163,7 +163,7 @@ test("every command and plain phrase parses, with a file or a link", () => {
   assert.equal(caps.source, "clip.mp4");
   assert.equal(caps.missingSource, false);
 
-  const reframe = parseVideoRequest("/reframe clip.mp4 16:9");
+  const reframe = parseVideoRequest("/reframe https://example.com/clip.mp4 16:9");
   assert.equal(reframe.kind, "reframe");
   assert.equal(reframe.args.aspect, "16:9");
 
@@ -229,13 +229,13 @@ test("all eight categories are free/open-source and Remotion is excluded with a 
 });
 
 test("a planned job uses clipfarm and ffmpeg only and covers the requested steps", () => {
-  const captions = planVideoJob(parseVideoRequest("/captions clip.mp4"), { outDir: "/tmp/out" });
+  const captions = planVideoJob(parseVideoRequest("/captions https://example.com/clip.mp4"), { outDir: "/tmp/out" });
   assert.equal(captions.steps[0].tool, "clipfarm");
   assert.equal(captions.steps[0].argv[0], "ingest");
   assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "refine" && step.argv.join(" ").includes("captions on")));
   assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "export"));
 
-  const reframe = planVideoJob(parseVideoRequest("/reframe clip.mp4 16:9"), { outDir: "/tmp/out" });
+  const reframe = planVideoJob(parseVideoRequest("/reframe https://example.com/clip.mp4 16:9"), { outDir: "/tmp/out" });
   const exportStep = reframe.steps.find((step) => step.argv[0] === "export");
   assert.ok(exportStep.argv.includes("--aspect") && exportStep.argv.includes("16:9"));
   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
@@ -278,7 +278,8 @@ test("every entry point reaches the same job path: same request, same job, same 
   const results = [answerTelegram, answerDesktop, answerCli, { ...answerApi.body, surface: "api", files: answerApi.body.job?.outputs }];
   const first = results[0];
   for (const result of results) {
-    assert.deepEqual(result.request, first.request, "same normalized request from every surface");
+    const { owner: _, ...request } = result.request, { owner: __, ...firstRequest } = first.request;
+    assert.deepEqual(request, firstRequest, "same normalized request from every surface");
     assert.equal(result.job.id, first.job.id, "same job id");
     assert.equal(result.job.status, "done");
     assert.deepEqual(result.job.logs, first.job.logs, "same logs");
@@ -289,6 +290,8 @@ test("every entry point reaches the same job path: same request, same job, same 
     assert.equal(result.job.instruction, "the best bit");
   }
   assert.deepEqual([answerTelegram.surface, answerDesktop.surface, answerCli.surface, answerApi.body.job ? "api" : ""], ["telegram", "desktop", "cli", "api"]);
+  // Who asked is the one difference: no owner means the person at this computer.
+  assert.deepEqual(results.map((result) => result.request.owner), ["telegram", undefined, undefined, "api"]);
   assert.equal(telegram.writes.length, 1);
   assert.equal(desktop.writes.length, 1);
   assert.equal(cli.writes.length, 1);
@@ -540,7 +543,7 @@ test("proof: edit, clip cut, captions and Ava's video commands run through the c
     const cases = [
       { argv: ["edit", "/tmp/interview.mp4", "make it 30 seconds"], kind: "edit", note: /edited/ },
       { argv: ["clip", "/tmp/vod.mp4", "the best bit"], kind: "clip", note: /clipped/ },
-      { argv: ["captions", "/tmp/interview.mp4"], kind: "captions", note: /captioned/ },
+      { argv: ["captions", "https://example.com/interview.mp4"], kind: "captions", note: /captioned/ },
     ];
     for (const entry of cases) {
       const result = await cliVideoInvoke({ argv: entry.argv, queue: host.queue });

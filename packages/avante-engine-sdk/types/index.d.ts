@@ -38,6 +38,8 @@ export * from "./web-design-tools.js";
 export * from "./edl.js";
 export * from "./editor-shortcuts.js";
 export * from "./video-edit.js";
+export * from "./video-direction.js";
+export * from "./video-cut-plan.js";
 // `media-compute` already owns the type name `Signal` (a sample array), so the
 // model's typed event is exported by name here and by type from `./model`.
 export { MODEL_ROOTS, createDataModel, createSignal } from "./model.js";

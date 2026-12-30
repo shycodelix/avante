@@ -1,6 +1,8 @@
 /* The video-editing skill and the one job path every surface reaches. */
 
 import type { EdlChange } from "./edl.js";
+import type { VideoDirection } from "./video-direction.js";
+import type { CutPlan } from "./video-cut-plan.js";
 
 export type VideoKind = "edit" | "clip" | "captions" | "reframe" | "status" | "cancel";
 
@@ -26,6 +28,26 @@ export interface VideoRequest {
   args: Partial<VideoArgs>;
   missingSource: boolean;
   ask?: string;
+  /** Set when the request names exact times, follows an earlier edit or carries a plan. */
+  direction?: VideoDirection;
+  /** Whose edits a follow-up may change; "local" for the person at this computer. */
+  owner?: string;
+  sidecars?: string[];
+  cutPlan?: CutPlan;
+}
+
+/** A read-only planner for draft wording: it may read the source and writes nothing. */
+export type VideoPropose = (request: VideoRequest) => Promise<{ plan: CutPlan; lines: string[] }>;
+
+/** What was measured on each finished file. */
+export interface VideoReceipt {
+  edit: string;
+  version: number;
+  source: { name: string; sha256: string; unchanged: boolean };
+  files: {
+    name: string; cut: string; aspect: string; width: number; height: number; seconds: number; frames: number;
+    video: string; audio: string; captions: boolean; decoded: boolean; fastStart: boolean; renderedBy: string; sha256: string; check?: string;
+  }[];
 }
 
 export interface VideoCategory {
@@ -147,6 +169,7 @@ export interface VideoJob {
   output: string;
   outputs: VideoOutput[];
   cancelled: boolean;
+  receipt?: VideoReceipt;
   logs: string[];
   request: VideoRequest;
   metrics: VideoMetrics | null;
@@ -219,6 +242,11 @@ export interface VideoHandleResult {
   files?: VideoOutput[];
   missingSource?: boolean;
   ask?: string;
+  /** The direction could not be followed; `line` says why and no job was made. */
+  invalidDirection?: boolean;
+  /** Draft wording with a planner: the real plan, or why there is none yet. */
+  proposal?: { plan: CutPlan; lines: string[] };
+  proposalNote?: string;
 }
 
 export interface VideoApiResponse {
@@ -285,13 +313,14 @@ export declare function createVideoQueue(options: VideoQueueOptions): VideoQueue
 
 export declare function handleVideoRequest(
   input: string | Record<string, unknown>,
-  options: { queue: VideoQueue; surface?: string; attachments?: unknown[]; run?: boolean },
+  options: { queue: VideoQueue; surface?: string; attachments?: unknown[]; run?: boolean; propose?: VideoPropose | null },
 ): Promise<VideoHandleResult | null>;
 
 export declare function telegramVideoUpdate(options: {
   update: Record<string, unknown>;
   queue: VideoQueue;
   run?: boolean;
+  propose?: VideoPropose | null;
 }): Promise<VideoHandleResult | null>;
 
 export declare function desktopVideoLine(options: {
@@ -299,6 +328,7 @@ export declare function desktopVideoLine(options: {
   attachments?: unknown[];
   queue: VideoQueue;
   run?: boolean;
+  propose?: VideoPropose | null;
 }): Promise<VideoHandleResult | null>;
 
 export declare function parseCliVideoArgs(argv?: string[]): { text: string; attachments: string[] };
@@ -306,10 +336,14 @@ export declare function cliVideoInvoke(options: {
   argv: string[];
   queue: VideoQueue;
   run?: boolean;
+  propose?: VideoPropose | null;
 }): Promise<VideoHandleResult>;
 
 export declare function videoApiHandler(options: {
   body: Record<string, unknown>;
   queue: VideoQueue;
   run?: boolean;
+  propose?: VideoPropose | null;
+  /** From the host's own sign-in; a request body cannot set it. */
+  owner?: string;
 }): Promise<VideoApiResponse>;

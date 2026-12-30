@@ -59,6 +59,79 @@ on its platform, release signing is decided, and any active package-manager
 or download links point at the tested successor. GitHub release binaries and
 issue history are not part of the source vendor manifest.
 
+## Exact cuts, follow-ups and checked files (R-667)
+
+Plain words reach the shared contract, and a time somebody names is the time
+they get. Until this change "Cut 00:18 to 00:42" came back as a 30-second
+highlight marked done.
+
+```
+node scripts/ava-video.mjs say "Cut 00:18 to 00:42, clean up the audio and add readable captions." --attach talk.mp4 --attach talk.srt
+node scripts/ava-video.mjs say "Make cut 1 slightly shorter and export that version."
+node scripts/ava-video.mjs say "Create a square and horizontal alternate from the selected cut."
+node scripts/ava-video.mjs say "remove dead air, plan only" --attach talk.mp4 > plan.json
+node scripts/ava-video.mjs render plan.json
+node scripts/ava-video.mjs edits show        # or undo, redo
+```
+
+How it fits together:
+
+- `video-direction.js` reads the sentence: times, counts, shapes, captions,
+  sound, and which earlier edit it means. Details nobody gave stay empty.
+- `video-cut-plan.js` turns that into a cut plan bound to the source file's hash.
+  Times sit on frame boundaries; the frame at the end time is not included.
+- `scripts/lib/video-cut-runner.mjs` renders it. Clipfarm's own export writes
+  the final file. Joined parts, noise reduction and captions are prepared first
+  as a near-lossless master. Clipfarm only takes 2 to 60 seconds and three
+  shapes, so other lengths and unusual shapes are delivered by FFmpeg directly.
+- Each file is then opened, counted and decoded from start to finish. Size,
+  frame count, length, sound and fast start must match the plan, and the caption
+  band must differ from the bare source, or the job fails and delivers nothing.
+- The source is hashed before and after. It is opened for reading only.
+- Phone footage that skips frames is rendered at a steady rate, in sync with its
+  sound. Recordings without an index (`.ts`, `.mpg`) are first copied into one
+  inside the job's work folder.
+- A follow-up belongs to the version it was asked about. If the edit changed
+  while it waited, it is refused instead of undoing the newer change.
+- Only the person at this computer can name a file on it. For anybody else the
+  host must pass `createVideoHost({ inbox })`, the folder it saves their uploads
+  to. No host does yet, so Telegram and API requests are refused, slash commands
+  included.
+- Versions live in `~/.avante/video/edits.json`. A follow-up changes only the
+  last edit by the same person: Telegram chat and sender, the API host's
+  `owner`, or this computer. Finished files are never replaced.
+
+What works, and where:
+
+| | Command line | Desktop, API, Telegram adapters | Notes |
+| --- | --- | --- | --- |
+| Exact, joined and removed times | real render tested | same contract, tested with a stand-in worker | local files only |
+| Follow-ups, shapes, undo | real render tested | same contract | undo and redo are command line only |
+| Captions from SRT, WebVTT or word JSON | real render tested | same contract | two rows, inside each shape's safe area |
+| Captions from local whisper.cpp | wired, not tested here | wired, not tested here | needs the tool and a model; nothing is downloaded |
+| Closing dead air | real render tested | same contract | with a transcript, a word can never be cut; without one it goes by sound level and says so |
+| Ranked clips from a long video | real render tested | same contract | uses Clipfarm's ranking; says when there are fewer |
+| Brand kit | real render tested | same contract | caption colours, font, shape and loudness; no logo |
+| Teaser | real render tested | same contract | see below |
+| Templates, transitions, titles, logos, music, speed, grading, zooms | not supported | not supported | the answer says so when one is asked for |
+| Hosted or live Telegram rendering | off | off | the private R-168 path is separate and unchanged |
+
+A teaser ("make a launch teaser; show the plan before exporting") takes one
+moment from each part of the video, in the order it was filmed: 15 seconds
+unless a length is given. Each moment is picked on measured things only, picture
+changes, loudness, black frames and whole transcript lines, and the plan lists
+which. It does not judge what is interesting or predict views. Attach a
+transcript to be sure no line is cut in half; without one, a cut can land inside
+a sentence.
+
+`/captions` and `/reframe` on a video file return the whole video, not a
+highlight from it. `/edit` and `/clip` without exact times, and every command on
+a link, still use the older highlight path below. Its captions come from the
+vendored writer, which pushes ordinary lines past the sides of a 9:16 frame.
+
+On Windows, point `CLIPFARM_FFMPEG` and `CLIPFARM_FFPROBE` at the real `.exe`
+files. A `.cmd` shim on PATH cannot be started without a shell.
+
 ## Part 2 — the skill, the tool and the one job path
 
 - Skill: `video-editing` in `registry/skills.json` (+ `skills/video-editing/SKILL.md`),
