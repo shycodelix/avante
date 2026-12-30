@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT ms 2.1.3 as R-651 (5f94539)
 - absorb MIT is-docker 4.0.0 as R-649 (5c6d974)
 - absorb MIT is-stream 4.0.1 as R-648 (f2f6bad)
 - absorb MIT path-key 4.0.0 as R-647 (4e701cd)
@@ -513,6 +514,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-651 (a2f9e7b)
+- rebuild the avante engine (72c7c95)
 - refresh changelog for R651-R654 proposals (97861b0)
 - rebuild the avante engine (bc83025)
 - refresh embedded and changelog for R-649 (977a5ac)
@@ -1783,6 +1786,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-651 ms absorb (6e78ba8)
 - queue four MIT absorb candidates (R651-R654) (eb06d10)
 - close R-649 is-docker absorb (1cf17c4)
 - claim R-649 is-docker absorb (da7cad1)
@@ -2833,4 +2837,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3661 commits scanned -->
+<!-- 3665 commits scanned -->
