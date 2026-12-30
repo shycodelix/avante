@@ -1675,6 +1675,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-26
 - Note: Whole MIT sindresorhus/path-is-absolute repository at version 2.0.0 tag v2.0.0 commit 339a65c0a372f5f669d23fa12a0f349caa3fbed5 in vendor/path-is-absolute with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Supplies posix and win32 absolute-path checks for the shared relative-path validation (pass 79).
 
+### path-key 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/path-key/blob/d5ad08865acad539d2d64655f14987a7ad764451/license
+- Source: https://github.com/sindresorhus/path-key
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/path-key 4.0.0 repository at tag v4.0.0 with licence under vendor/path-key (R-647); separate ESM adapter for cross-platform PATH variable key selection.
+
 ### pentest-builder
 
 - Licence: GPL-3.0
