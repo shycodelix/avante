@@ -3530,6 +3530,36 @@
       "paths": [
         "vendor/isarray/"
       ]
+    },
+    {
+      "id": "is-buffer",
+      "name": "is-buffer 2.0.5",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/Feross/is-buffer/blob/ec4bf3415108e8971375e6717ad63dde752faebf/LICENSE",
+      "source": "https://github.com/Feross/is-buffer",
+      "copyright": "Copyright (c) Feross Aboukhadijeh",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT Feross/is-buffer 2.0.5 repository at commit ec4bf3415108e8971375e6717ad63dde752faebf with licence under vendor/is-buffer (R-684); separate browser-safe ESM adapter for deterministic Buffer-like value checks in config and report inputs.",
+      "paths": [
+        "vendor/is-buffer/"
+      ]
+    },
+    {
+      "id": "is-fullwidth-code-point",
+      "name": "is-fullwidth-code-point 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-fullwidth-code-point/blob/80e5e314d86e5f76bd1b0573aa9d33e615a372db/license",
+      "source": "https://github.com/sindresorhus/is-fullwidth-code-point",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-fullwidth-code-point 3.0.0 repository at tag v3.0.0 with licence under vendor/is-fullwidth-code-point (R-685); separate browser-safe ESM adapter for deterministic wide-character width checks in report and config inputs.",
+      "paths": [
+        "vendor/is-fullwidth-code-point/"
+      ]
     }
   ]
 }
