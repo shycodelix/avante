@@ -1765,6 +1765,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-646 shebang-regex absorb (227f717)
 - close R645 by hosanna (c432e2d)
 - claim R-646 shebang-regex absorb (09462de)
 - queue four MIT absorb candidates (R646-R649) (a9b70ad)
@@ -2806,4 +2807,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3626 commits scanned -->
+<!-- 3628 commits scanned -->
