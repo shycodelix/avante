@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT is-number 7.0.0 as R-644 (cd53a58)
 - absorb MIT map-obj 7.0.0 as R-643 (85b883b)
 - absorb MIT filter-obj 6.1.0 as R-642 (34b00d0)
 - absorb MIT p-is-promise 4.0.0 as R-641 (d463586)
@@ -507,7 +506,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- refresh embedded and changelog for R-644 (8790b2b)
 - rebuild the avante engine (7936968)
 - refresh embedded and changelog for R-643 (7592fdb)
 - rebuild the avante engine (3162542)
@@ -1753,7 +1751,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-644 is-number absorb (050c796)
+- claim R645 by hosanna (66ff844)
 - close R-643 map-obj absorb (3b768ee)
 - queue candidate judge eligibility fix (R645) (f0785f8)
 - claim R-643 map-obj absorb (00462b6)
@@ -2789,4 +2787,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3604 commits scanned -->
+<!-- 3602 commits scanned -->
