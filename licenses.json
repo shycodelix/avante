@@ -3110,6 +3110,21 @@
       "paths": [
         "vendor/map-obj/"
       ]
+    },
+    {
+      "id": "is-number",
+      "name": "is-number 7.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/is-number/blob/98e8ff1da1a89f93d1397a24d7413ed15421c139/LICENSE",
+      "source": "https://github.com/jonschlinkert/is-number",
+      "copyright": "Copyright (c) 2014-present, Jon Schlinkert.",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT jonschlinkert/is-number 7.0.0 repository at tag 7.0.0 with licence under vendor/is-number (R-644); separate Node-only ESM interop adapter for finite-number checks.",
+      "paths": [
+        "vendor/is-number/"
+      ]
     }
   ]
 }

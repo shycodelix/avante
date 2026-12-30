@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT is-number 7.0.0 as R-644 (cd53a58)
 - absorb MIT map-obj 7.0.0 as R-643 (85b883b)
 - absorb MIT filter-obj 6.1.0 as R-642 (34b00d0)
 - absorb MIT p-is-promise 4.0.0 as R-641 (d463586)
@@ -258,7 +259,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- require verified candidate recommendation evidence (R-645) (d761420)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
@@ -507,7 +507,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-644 (0baca60)
 - rebuild the avante engine (6ed03c7)
+- refresh embedded and changelog for R-644 (8790b2b)
 - rebuild the avante engine (7936968)
 - refresh embedded and changelog for R-643 (7592fdb)
 - rebuild the avante engine (3162542)
@@ -1753,7 +1755,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-644 is-number absorb (7e3f3bf)
 - claim R645 by hosanna (66ff844)
+- claim R-644 is-number absorb (050c796)
 - close R-643 map-obj absorb (3b768ee)
 - queue candidate judge eligibility fix (R645) (f0785f8)
 - claim R-643 map-obj absorb (00462b6)
@@ -2789,4 +2793,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3604 commits scanned -->
+<!-- 3610 commits scanned -->

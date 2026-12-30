@@ -1255,6 +1255,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
+### is-number 7.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-number/blob/98e8ff1da1a89f93d1397a24d7413ed15421c139/LICENSE
+- Source: https://github.com/jonschlinkert/is-number
+- Copyright: Copyright (c) 2014-present, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT jonschlinkert/is-number 7.0.0 repository at tag 7.0.0 with licence under vendor/is-number (R-644); separate Node-only ESM interop adapter for finite-number checks.
+
 ### is-obj 3.0.0
 
 - Licence: MIT
