@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-uppercase 1.0.0 and is-function 1.0.2 with adapters and tests (R-696, R-697) (326d02f)
 - add whole MIT is-whitespace 0.3.0 and is-lowercase 1.0.0 with adapters and tests (R-694, R-695) (af41195)
 - add whole MIT filename-regex 2.0.1 and arr-union 3.1.0 with adapters and tests (R-692, R-693) (8375bed)
 - add whole MIT is-word-character 1.0.4 and is-natural-number 4.0.1 with adapters and tests (R-690, R-691) (6b95bd9)
@@ -1953,6 +1954,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-696 is-uppercase and R-697 is-function absorbs (e72957a)
 - propose and claim R-696 is-uppercase and R-697 is-function absorbs (055e8dc)
 - close R-694 is-whitespace and R-695 is-lowercase absorbs (ed6e1c1)
 - propose and claim R-694 is-whitespace and R-695 is-lowercase absorbs (5479d79)
@@ -3094,4 +3096,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3982 commits scanned -->
+<!-- 3984 commits scanned -->
