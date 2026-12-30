@@ -259,7 +259,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- require verified candidate recommendation evidence (R-645) (d761420)
+- reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
 - preserve cut timing field pairs (R-630) (b3e007b)
@@ -1757,7 +1757,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-645 candidate recommendation evidence (7cf1f90)
 - close R-644 is-number absorb (7e3f3bf)
 - claim R645 by hosanna (66ff844)
 - claim R-644 is-number absorb (050c796)
@@ -2796,4 +2795,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3614 commits scanned -->
+<!-- 3612 commits scanned -->
