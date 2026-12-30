@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-valid-glob 1.0.0 and is-url 1.2.4 with adapters and tests (R-698, R-699) (dedf26d)
 - add whole MIT is-uppercase 1.0.0 and is-function 1.0.2 with adapters and tests (R-696, R-697) (326d02f)
 - add whole MIT is-whitespace 0.3.0 and is-lowercase 1.0.0 with adapters and tests (R-694, R-695) (af41195)
 - add whole MIT filename-regex 2.0.1 and arr-union 3.1.0 with adapters and tests (R-692, R-693) (8375bed)
@@ -554,6 +555,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-698 and R-699 closure (c825748)
+- rebuild the avante engine (dd6a4bf)
 - refresh embedded and changelog for R-696 and R-697 closure (b7bc8c3)
 - rebuild the avante engine (6b7cf26)
 - refresh embedded and changelog for R-694 and R-695 closure (7bb47a7)
@@ -1955,7 +1958,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- propose and claim R-698 is-valid-glob and R-699 is-url absorbs (70cf98d)
+- close R-698 is-valid-glob and R-699 is-url absorbs (2af0300)
+- propose and claim R-698 is-valid-glob and R-699 is-url absorbs (734c451)
 - close R-696 is-uppercase and R-697 is-function absorbs (e72957a)
 - propose and claim R-696 is-uppercase and R-697 is-function absorbs (055e8dc)
 - close R-694 is-whitespace and R-695 is-lowercase absorbs (ed6e1c1)
@@ -3098,4 +3102,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3986 commits scanned -->
+<!-- 3991 commits scanned -->
