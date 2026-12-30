@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT strip-json-comments 5.1.0 as R-657 (f61263f)
 - absorb MIT is-plain-object 5.1.0 as R-654 (fb73686)
 - absorb MIT isobject 4.1.1 as R-653 (7debbf9)
 - absorb MIT fast-deep-equal 3.1.5 as R-652 (29efdcc)
@@ -519,7 +520,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (14f8090)
 - rebuild the avante engine (209f8ee)
+- refresh embedded and changelog for R-657 (a9ad7c8)
 - rebuild the avante engine (c3c54e6)
 - rebuild the avante engine (00c6f21)
 - rebuild the avante engine (561f9e4)
@@ -1811,6 +1814,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - claim R656 by hosanna (6b5d8d7)
+- close R-657 strip-json-comments absorb (36fe01d)
+- claim R-657 strip-json-comments absorb (765dcc9)
 - record R-477 rain shower proof and desktop repeat handoff (0b7a8c9)
 - queue R-657..R-660 absorb proposals (835987f)
 - queue Telegram rate-limit metadata fix (R656) (a5f6f5d)
@@ -2876,4 +2881,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3714 commits scanned -->
+<!-- 3721 commits scanned -->
