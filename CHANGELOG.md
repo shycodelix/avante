@@ -507,6 +507,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e84a556)
 - refresh embedded and changelog for R-644 (0baca60)
 - rebuild the avante engine (6ed03c7)
 - refresh embedded and changelog for R-644 (8790b2b)
@@ -1755,6 +1756,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue four MIT absorb candidates (R646-R649) (a9b70ad)
 - close R-644 is-number absorb (7e3f3bf)
 - claim R645 by hosanna (66ff844)
 - claim R-644 is-number absorb (050c796)
@@ -2793,4 +2795,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3610 commits scanned -->
+<!-- 3612 commits scanned -->
