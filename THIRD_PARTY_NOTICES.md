@@ -1395,6 +1395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
+### is-natural-number 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/shinnn/is-natural-number.js/blob/a19fa22c16d1f2b9fafafbcf887efc3cbcd1ae81/LICENSE
+- Source: https://github.com/shinnn/is-natural-number.js
+- Copyright: Copyright (c) 2014 - 2016 Shinnosuke Watanabe
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT shinnn/is-natural-number.js 4.0.1 repository at tag v4.0.1 with licence under vendor/is-natural-number (R-691); separate browser-safe ESM adapter for deterministic natural number checks in config and report inputs.
+
 ### is-number 7.0.0
 
 - Licence: MIT
@@ -1515,6 +1525,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT wooorm/is-whitespace-character 1.0.4 repository at tag 1.0.4 with licence under vendor/is-whitespace-character (R-687); separate browser-safe ESM adapter for deterministic whitespace character checks in config and report inputs.
+
+### is-word-character 1.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/is-word-character/blob/c69ac2f7221ff5b515fd1f61424738dd6dcb96f2/license
+- Source: https://github.com/wooorm/is-word-character
+- Copyright: Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT wooorm/is-word-character 1.0.4 repository at tag 1.0.4 with licence under vendor/is-word-character (R-690); separate browser-safe ESM adapter for deterministic word character checks in config and report inputs.
 
 ### isarray 2.0.5
 
