@@ -11,7 +11,27 @@ subtitles, reframe vertical, clean the audio, grab a thumbnail or export with a
 preset. Commands: `/edit`, `/clip`, `/captions`, `/reframe`, `/status`, `/cancel`
 and plain words such as "edit this video", "cut a clip from this", "add captions".
 
-## How the engine runs a job
+## Exact cuts and follow-ups
+
+Named times, follow-ups on the last edit and "remove dead air" are rendered as
+asked. They never go to the highlight picker.
+
+- "Cut 00:18 to 00:42, clean up the audio and add readable captions." Captions
+  need the words: attach an SRT or WebVTT file, or have whisper.cpp set up. Do
+  not write captions from memory or guess what was said.
+- "Make cut 2 slightly shorter and export that version." Exports cut 2 only.
+- "Create a square and horizontal alternate from the selected cut."
+- "Use this brand kit and make another version of the previous edit." Attach the
+  kit as JSON: `name`, `text`, `outline` and `highlight` colours, `font`,
+  `caption_style`, `aspect`, `loudness_lufs`. A logo is not supported yet.
+- "Plan only" or "show the plan before exporting" answers with the plan and
+  writes nothing.
+
+Report what the receipt measured, including "found 2 of the 3 clips" and "no
+transcript to check words against". If a request is refused, pass on the reason
+it gives; do not swap in a different cut. Details: `docs/video-editing.md`.
+
+## How the engine runs a highlight job
 
 Every surface (Telegram, Desktop OS, CLI, API) reaches `handleVideoRequest` in
 `packages/avante-engine-sdk/src/video-edit.js`, which queues one job:

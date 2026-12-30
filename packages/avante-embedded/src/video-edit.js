@@ -14,6 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { diffPlans, frameTimeForClip } from "./edl.js";
+import { isVideoDirection, readAudioCleanup, readClipCount, readVideoDirection } from "./video-direction.js";
 export { frameTimeForClip } from "./edl.js";
 
 /** The skill name registered in registry/skills.json. */
@@ -84,10 +85,13 @@ export function videoHelpText() {
     "/status [job-id] — the video job queue and the latest status line",
     "/cancel [job-id] — cancel a queued or running video job",
     "plain words also work: \"edit this video\", \"cut a clip from this\", \"add captions\"",
+    "exact cuts: \"cut 00:18 to 00:42 and add captions\" (attach an SRT or WebVTT file for the words)",
+    "follow-ups: \"make cut 2 slightly shorter\", \"make a square version of the previous edit\"",
+    "say \"plan only\" to see the plan without rendering",
   ].join("\n");
 }
 
-const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+)?(?:proposed\s+)?plan\s+first)\b/i;
+const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+|a\s+)?(?:proposed\s+)?plan\s+(?:first|before\s+(?:you\s+)?(?:export|render)(?:ing)?))\b/i;
 
 function isDraftIntent(text) {
   return DRAFT_INTENT_RE.test(String(text ?? ""));
@@ -109,6 +113,10 @@ function draftIdFor(request) {
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
 const VIDEO_FILE_RE = /\.(?:mp4|mov|mkv|webm|m4v|avi|ts|m2ts|mpeg|mpg)(?:[?#].*)?$/i;
+
+/** Words or a brand kit that travel with a video; never the video itself. */
+const SIDECAR_RE = /\.(?:srt|vtt|json)(?:[?#].*)?$/i;
+const OTHER_FILE_RE = /\.(?!mp4|mov|mkv|webm|m4v|avi|ts|m2ts|mpeg|mpg)[a-z][a-z0-9]{1,4}$/i;
 
 function cleanToken(value) {
   return String(value ?? "")
@@ -140,9 +148,16 @@ export function attachmentSource(item) {
 function firstAttachment(attachments = []) {
   for (const item of Array.isArray(attachments) ? attachments : []) {
     const source = attachmentSource(item);
-    if (source) return source;
+    if (source && !SIDECAR_RE.test(source)) return source;
   }
   return "";
+}
+
+/** Transcript and brand kit files, from attachments and from the sentence. */
+export function videoSidecars(text = "", attachments = []) {
+  const named = String(text ?? "").split(/\s+/).map(cleanToken).filter((token) => looksLikeSource(token));
+  const attached = (Array.isArray(attachments) ? attachments : []).map(attachmentSource);
+  return [...new Set([...attached, ...named].filter((file) => SIDECAR_RE.test(file)))];
 }
 
 /** The first URL or video path in a sentence, if any. */
@@ -152,7 +167,7 @@ export function findSourceInText(text = "") {
   if (url) return cleanToken(url[0]);
   for (const raw of source.split(/\s+/)) {
     const token = cleanToken(raw);
-    if (looksLikeSource(token)) return token;
+    if (looksLikeSource(token) && !SIDECAR_RE.test(token)) return token;
   }
   return "";
 }
@@ -168,8 +183,7 @@ function removeFirstSource(text, source) {
 /** Read the simple options a plain-language instruction carries. */
 export function videoArgs(kind = "edit", instruction = "", source = "") {
   const text = String(instruction ?? "").toLowerCase();
-  const clipMatch = /\b(\d{1,2})\s*(?:clips?|shorts?)\b/.exec(text);
-  const clips = Math.max(1, Math.min(10, clipMatch ? Number(clipMatch[1]) : 1));
+  const clips = readClipCount(text) ?? 1;
   const nicheMatch = /\b(podcast|interview|gaming|game|fitness|gym|tech|technology|comedy|funny|education|edu)\b/.exec(text);
   const nicheAlias = { interview: "podcast", game: "gaming", gym: "fitness", technology: "tech", funny: "comedy", edu: "education" };
   const niche = nicheMatch ? nicheAlias[nicheMatch[1]] || nicheMatch[1] : "generic";
@@ -187,7 +201,7 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
   const captionsOff = /\b(?:captions?|subtitles?)\s+(?:off|no)\b|\bno captions?\b|\bwithout captions?\b|\bhide captions?\b/.test(text);
   const captions = !captionsOff && (kind === "captions" || /\b(captions?|subtitles?)\b/.test(text));
   const thumbnail = /\b(thumbnail|thumb)\b/.test(text);
-  const audioCleanup = /\b(audio clean|clean audio|audio cleanup|denoise|noise|normalize|loudness)\b/.test(text);
+  const audioCleanup = readAudioCleanup(text);
   const trimMatch = /\b(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?)\b/.exec(text);
   return {
     clips,
@@ -202,6 +216,30 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
     trimSeconds: trimMatch ? Number(trimMatch[1]) : null,
     exportPreset: quality === "high" ? "high" : quality === "small" ? "small" : "balanced",
   };
+}
+
+/**
+ * Attach the direction to a request the highlight picker must not answer: a
+ * named interval, a follow-up on an earlier edit, or an approved plan. `said`
+ * is the whole sentence, because the instruction has had its verb removed.
+ * A named owner means a remote sender, whose words may not pick files to read
+ * on this computer: their transcript or brand kit must be attached.
+ */
+function directed(request, said, { attachments = [], owner = "", cutPlan = null, plain = false } = {}) {
+  if (!request || request.kind === "status" || request.kind === "cancel" || request.referenceOnly) return request;
+  const direction = readVideoDirection(said);
+  if (!direction.exact && !cutPlan && !(plain && direction.clips !== null)) return request;
+  const kind = request.requestedKind || request.kind;
+  // The command itself is part of the direction: /captions asks for captions.
+  if (kind === "captions" && direction.captions === null) direction.captions = true;
+  const next = { ...request, direction, owner: owner || "local", sidecars: videoSidecars(owner ? "" : said, attachments) };
+  if (cutPlan) next.cutPlan = JSON.parse(JSON.stringify(cutPlan));
+  if (next.missingSource && (direction.revision || cutPlan)) {
+    next.missingSource = false;
+    next.args = videoArgs(kind, next.instruction);
+    delete next.ask;
+  }
+  return next;
 }
 
 /** Build a normalized request, so text and structured API callers agree. */
@@ -271,6 +309,7 @@ function requestOf(kind, source, instruction, attachments = [], requestedKind = 
  * all (a normal prompt), so every surface can call this before its own router.
  */
 export function parseVideoRequest(input, { attachments = [] } = {}) {
+  const owner = typeof input?.owner === "string" ? input.owner : "";
   if (input && typeof input === "object" && !Array.isArray(input)) {
     const command = typeof input.command === "string" ? input.command.replace(/^\//, "").toLowerCase() : "";
     if (command) {
@@ -279,9 +318,9 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       const source = typeof input.source === "string" ? input.source : "";
       const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
       if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction) || isReferenceIntent(instruction))) {
-        return requestOf("draft", source, instruction, extra, command);
+        return directed(requestOf("draft", source, instruction, extra, command), instruction, { attachments: extra, owner, cutPlan: input.cutPlan });
       }
-      const request = requestOf(command, source, instruction, extra);
+      const request = directed(requestOf(command, source, instruction, extra), instruction, { attachments: extra, owner, cutPlan: input.cutPlan });
       if (Object.hasOwn(input, "creativeSelection") || Object.hasOwn(input, "projectId")) {
         const choice = input.creativeSelection;
         request.projectId = input.projectId;
@@ -304,8 +343,9 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     if (kind === "status" || kind === "cancel") return requestOf(kind, "", rest, extra);
     const source = findSourceInText(rest);
     const instruction = source ? removeFirstSource(rest, source) : rest;
-    if (isDraftIntent(rest) || isReferenceIntent(instruction)) return requestOf("draft", source, instruction, extra, kind);
-    return requestOf(kind, source, instruction, extra);
+    const options = { attachments: extra, owner };
+    if (input?.draft === true || input?.intent === "draft" || isDraftIntent(rest) || isReferenceIntent(instruction)) return directed(requestOf("draft", source, instruction, extra, kind), instruction, options);
+    return directed(requestOf(kind, source, instruction, extra), instruction, options);
   }
 
   const phrase = String(text);
@@ -322,17 +362,21 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
   } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\b/i.test(phrase)) {
     kind = "edit";
   }
+  const named = findSourceInText(phrase) || firstAttachment(extra);
+  const said = named ? removeFirstSource(phrase, named) : phrase;
+  const plain = !kind && isVideoDirection(said, { hasFootage: Boolean(named) && !OTHER_FILE_RE.test(named) });
+  if (plain) kind = readVideoDirection(said).exact ? "edit" : "clip";
   if (!kind && draft && (/\b(?:clip|video|reel|vod|captions?|subtitles?)\b/i.test(phrase) || VIDEO_FILE_RE.test(firstAttachment(extra)) || VIDEO_FILE_RE.test(findSourceInText(phrase)))) kind = "clip";
   if (!kind) return null;
-  const source = findSourceInText(phrase) || firstAttachment(extra);
-  const stripped = source ? removeFirstSource(phrase, source) : phrase;
-  instruction = stripped.replace(/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\s*/i, "")
+  const source = named;
+  instruction = said.replace(/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\s*/i, "")
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:cut|make)\s+(?:a|me\s+a)\s+clip(?:\s+from\s+(?:this|the|that))?\s*/i, "")
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\s*/i, "")
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:reframe|make\s+(?:this|it|the\s+video)\s+vertical|vertical\s+(?:this|it))\s*/i, "")
     .trim();
-  if (draft) return requestOf("draft", source, instruction, extra, kind);
-  return requestOf(kind, source, instruction, extra);
+  const options = { attachments: extra, owner, plain };
+  if (draft) return directed(requestOf("draft", source, instruction, extra, kind), said, options);
+  return directed(requestOf(kind, source, instruction, extra), said, options);
 }
 
 function refineInstructionFor(kind, instruction, args) {
@@ -361,6 +405,18 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
   }
   const args = request.args || videoArgs(request.kind, request.instruction, request.source);
   const steps = [];
+  if (request.direction || request.cutPlan) {
+    // The exact files depend on the probed source, so the runner fills these in.
+    return {
+      kind: request.kind,
+      steps: [
+        { stage: "prepare", tool: "ffmpeg", category: "cut", argv: [] },
+        { stage: "export", tool: "clipfarm", category: "export", argv: [] },
+        { stage: "verify", tool: "ffmpeg", category: "export", argv: [] },
+      ],
+      note: "exact cuts: the picked times are rendered as asked, then every file is decoded and checked",
+    };
+  }
   const selected = Object.hasOwn(request, "creativeSelection");
   if (selected) {
     if (!project || project.id !== request.projectId || projectId !== request.projectId || project.clips?.length !== 1 || args.clips !== 1 || args.audioCleanup || args.captions || request.kind !== "clip" || !/^(?:selected )?thumbnail(?: frame)?$/i.test(request.instruction.trim())) {
@@ -740,6 +796,8 @@ export function createVideoQueue({
       if (Object.hasOwn(request, "creativeSelection")) {
         if (typeof prepareRequest !== "function") throw new Error("video: selected requests require a source-verifying host");
         request = prepareRequest(request);
+      } else if ((request.direction || request.cutPlan) && typeof prepareRequest === "function") {
+        request = prepareRequest(request);
       }
       seq += 1;
       const job = {
@@ -901,6 +959,8 @@ export function createVideoQueue({
         ? job.metrics.renderMs / (job.metrics.outputSeconds / 60)
         : null;
       job.outputs = written;
+      // What was measured on the finished files, when the runner measured them.
+      if (result.receipt) job.receipt = JSON.parse(JSON.stringify(result.receipt));
       job.output = written[0]?.path || "";
       job.note = String(result.note || videoDoneNote(job.request, { files: written, captionsBurnedIn: result.captionsBurnedIn === true })).replace(/\s+/g, " ").trim();
       pushLog(job, `job ${job.id} done: ${job.output}${job.note ? ` — ${job.note}` : ""}`);
@@ -949,7 +1009,12 @@ export function createVideoQueue({
 
 /* ---------- the one handler every surface calls ---------- */
 
-export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true } = {}) {
+/**
+ * `propose(request)` is an optional read-only planner: it may look at the
+ * source file, and must not write, queue or render. Draft wording uses it to
+ * answer with real times instead of a list of steps.
+ */
+export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true, propose = null } = {}) {
   const request = parseVideoRequest(input, { attachments });
   if (!request) return null;
   if (request.kind === "draft") {
@@ -960,9 +1025,16 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
     const draftPlan = request.referenceOnly
       ? { kind: "reference-only", steps: [], needsAuthorizedMedia: true, note: "Reference inspiration only; provide authorized local source and explicit edit approval before any execution." }
       : planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
+    let proposal = null;
+    let proposalNote = "";
+    if (typeof propose === "function" && request.direction) {
+      try { proposal = await propose(request); } catch (error) { proposalNote = String(error?.message || error); }
+    }
     return {
       ok: true,
       kind: "draft",
+      ...(proposal ? { proposal } : {}),
+      ...(proposalNote ? { proposalNote } : {}),
       requestedKind: request.requestedKind,
       draft: true,
       draftId,
@@ -996,6 +1068,9 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
   }
   let queued;
   try { queued = queue.enqueue(request); } catch (error) {
+    if (request.direction || request.cutPlan) {
+      return { ok: false, kind: request.kind, surface, request, job: null, line: String(error?.message || error), invalidDirection: true };
+    }
     if (!Object.hasOwn(request, "creativeSelection")) throw error;
     return { ok: false, kind: request.kind, surface, request, job: null, line: String(error?.message || error), invalidSelection: true };
   }
@@ -1024,7 +1099,7 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
 /* ---------- the four entry adapters ---------- */
 
 /** Telegram update → the same request. Attachments are document/video file names. */
-export async function telegramVideoUpdate({ update, queue, run = true } = {}) {
+export async function telegramVideoUpdate({ update, queue, run = true, propose = null } = {}) {
   const message = update?.message || update?.edited_message || update || {};
   const text = String(message.text ?? message.caption ?? "").trim();
   const attachments = [];
@@ -1033,12 +1108,14 @@ export async function telegramVideoUpdate({ update, queue, run = true } = {}) {
     if (item) attachments.push(item.file_name || item.file_path || item.url || item.file_id || "");
   }
   if (!text && attachments.length === 0) return null;
-  return handleVideoRequest({ text, attachments }, { queue, surface: "telegram", run });
+  // "The previous edit" must mean this person's edit in this chat.
+  const owner = message.from?.id !== undefined ? `telegram:${message.chat?.id ?? message.from.id}:${message.from.id}` : "telegram";
+  return handleVideoRequest({ text, attachments, owner }, { queue, surface: "telegram", run, propose });
 }
 
 /** Desktop OS terminal line → the same request. */
-export async function desktopVideoLine({ line, attachments = [], queue, run = true } = {}) {
-  return handleVideoRequest({ text: String(line ?? ""), attachments }, { queue, surface: "desktop", run });
+export async function desktopVideoLine({ line, attachments = [], queue, run = true, propose = null } = {}) {
+  return handleVideoRequest({ text: String(line ?? ""), attachments }, { queue, surface: "desktop", run, propose });
 }
 
 /** The CLI's argv → the same request. */
@@ -1068,16 +1145,18 @@ export function parseCliVideoArgs(argv = []) {
   return { text, attachments };
 }
 
-export async function cliVideoInvoke({ argv, queue, run = true } = {}) {
+export async function cliVideoInvoke({ argv, queue, run = true, propose = null } = {}) {
   const { text, attachments } = parseCliVideoArgs(argv);
   if (text === "help") return { ok: true, kind: "help", surface: "cli", request: null, job: null, line: videoHelpText() };
-  return handleVideoRequest({ text, attachments }, { queue, surface: "cli", run });
+  return handleVideoRequest({ text, attachments }, { queue, surface: "cli", run, propose });
 }
 
 /** `POST /api/video` body → the same request; returns a JSON-ready response. */
-export async function videoApiHandler({ body, queue, run = true } = {}) {
+export async function videoApiHandler({ body, queue, run = true, propose = null, owner = "" } = {}) {
   const source = body && typeof body === "object" ? body : {};
   const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [], draft: source.draft === true, intent: source.intent === "draft" ? "draft" : undefined };
+  // The host names the owner from its own sign-in. A body cannot claim one.
+  if (owner) input.owner = String(owner);
   if (source.command) {
     input.command = source.command;
     input.source = source.source ?? "";
@@ -1085,11 +1164,12 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
     if (source.jobId) input.jobId = source.jobId;
     if (Object.hasOwn(source, "creativeSelection")) input.creativeSelection = source.creativeSelection;
     if (Object.hasOwn(source, "projectId")) input.projectId = source.projectId;
+    if (source.cutPlan && typeof source.cutPlan === "object") input.cutPlan = source.cutPlan;
   }
-  const result = await handleVideoRequest(input, { queue, surface: "api", run });
+  const result = await handleVideoRequest(input, { queue, surface: "api", run, propose });
   if (!result) return { status: 400, body: { ok: false, line: "not a video request" } };
   const ok = result.ok || result.kind === "status" || result.kind === "cancel";
-  const status = ok ? 200 : result.missingSource || result.invalidSelection ? 400 : 500;
+  const status = ok ? 200 : result.missingSource || result.invalidSelection || result.invalidDirection ? 400 : 500;
   return {
     status,
     body: {
@@ -1105,7 +1185,7 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
       output: result.output || null,
       request: result.request,
       job: result.job || null,
-      ...(result.draft ? { draft: true, draftId: result.draftId || null, draftPlan: result.draftPlan || null, requestedKind: result.request?.requestedKind || null, rendered: false, uploaded: false, posted: false, queueEntries: 0, files: [] } : {}),
+      ...(result.draft ? { draft: true, draftId: result.draftId || null, draftPlan: result.draftPlan || null, requestedKind: result.request?.requestedKind || null, rendered: false, uploaded: false, posted: false, queueEntries: 0, files: [], ...(result.proposal ? { proposal: result.proposal } : {}), ...(result.proposalNote ? { proposalNote: result.proposalNote } : {}) } : {}),
     },
   };
 }
