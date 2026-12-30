@@ -6,7 +6,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- absorb MIT is-plain-object 5.1.0 as R-654 (fb73686)
 - absorb MIT isobject 4.1.1 as R-653 (7debbf9)
 - absorb MIT fast-deep-equal 3.1.5 as R-652 (29efdcc)
 - absorb MIT ms 2.1.3 as R-651 (5f94539)
@@ -267,6 +266,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve distinct Telegram tool display occurrences (R655) (bf18af8)
 - track fast-deep-equal runtime files hidden by upstream gitignore (eb0227f)
 - preserve Telegram UI callback order (R650) (2d560db)
 - reject unverified candidate recommendations (R645) (27dfd25)
@@ -1800,7 +1800,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim R-654 is-plain-object absorb (6fda5bc)
 - close R-653 isobject absorb (9cced76)
 - claim R655 by hosanna (bd5b9e0)
 - claim R-653 isobject absorb (e8652f4)
@@ -2860,4 +2859,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3693 commits scanned -->
+<!-- 3692 commits scanned -->
