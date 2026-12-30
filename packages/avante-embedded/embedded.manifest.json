@@ -202,7 +202,7 @@
     "src/strip-indent.js": "a2ef5db98d56d87db3e0d8e80d3bd28067a5c22c38ef83b3cd6dc0769a646306",
     "src/strip-json-comments.js": "01be927175157b473a80a6ca2b74447b9e91d745c5a7eb2b6b386cc65267ac91",
     "src/swarm-patterns.js": "10736efdc6e7cbcd589f5e062478e67546b321cd511a3148822bd1081221a853",
-    "src/telegram-bot.js": "d4176713043f4883b19a943d7c75b93a1174f75fb616bd5ce4f0b77098d0ebe7",
+    "src/telegram-bot.js": "a5fb1a9e5b4bc17aa475d59a3e98a2c9ee9ebc4b07d401a858205752eff91f62",
     "src/telegram-turn.js": "065e0dee306ae9bffdeca8a0c9f5af9995955bc8dadb9d5e99224efa7be2a471",
     "src/text-cut.js": "3b289a3aeda74701f4d3c71a14100530b360c12509509e355f101ff53d4e7de1",
     "src/thread.js": "06c98059b08ac57ed89714308048efe7c7e2256660b722ab78d84cb028440da2",
