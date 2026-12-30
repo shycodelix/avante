@@ -20,8 +20,8 @@ const registry = JSON.parse(
 test("the current registry provenance hashes match disk for whole-tree and component-scoped parts", () => {
   const result = checkVendorProvenance();
   assert.equal(result.faults.length, 0, result.faults.join("\n"));
-  assert.equal(result.total, 196);
-  assert.equal(result.wholeTree, 183);
+  assert.equal(result.total, 198);
+  assert.equal(result.wholeTree, 185);
   assert.equal(result.componentScoped, 13);
 });
 

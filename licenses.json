@@ -3800,6 +3800,36 @@
       "paths": [
         "vendor/is-error/"
       ]
+    },
+    {
+      "id": "is-alphanumeric",
+      "name": "is-alphanumeric 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/arthurvr/is-alphanumeric/blob/9bbcc4a6bfe90f565483f74846cafa48efbd0eec/license",
+      "source": "https://github.com/arthurvr/is-alphanumeric",
+      "copyright": "Copyright (c) Arthur Verschaeve <contact@arthurverschaeve.be> (arthurverschaeve.be)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT arthurvr/is-alphanumeric 1.0.0 repository at tag v1.0.0 with licence under vendor/is-alphanumeric (R-702); separate browser-safe ESM adapter for deterministic alphanumeric checks in config and report inputs.",
+      "paths": [
+        "vendor/is-alphanumeric/"
+      ]
+    },
+    {
+      "id": "is-es2016-keyword",
+      "name": "is-es2016-keyword 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/inikulin/is-es2016-keyword/blob/576b00a77b5361f993da996091bf1778ff6780b6/LICENSE",
+      "source": "https://github.com/inikulin/is-es2016-keyword",
+      "copyright": "Copyright (c) 2016 Ivan Nikulin (ifaaan@gmail.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT inikulin/is-es2016-keyword 1.0.0 repository at tag v1.0.0 with licence under vendor/is-es2016-keyword (R-703); separate browser-safe ESM adapter for deterministic keyword checks in config and report inputs.",
+      "paths": [
+        "vendor/is-es2016-keyword/"
+      ]
     }
   ]
 }

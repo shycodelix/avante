@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-alphanumeric 1.0.0 and is-es2016-keyword 1.0.0 with adapters and tests (R-702, R-703) (8d19b95)
 - add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (fb999b8)
 - add whole MIT is-valid-glob 1.0.0 and is-url 1.2.4 with adapters and tests (R-698, R-699) (dedf26d)
 - add whole MIT is-uppercase 1.0.0 and is-function 1.0.2 with adapters and tests (R-696, R-697) (326d02f)
@@ -556,6 +557,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bb1ee92)
 - refresh embedded and changelog for R-700 and R-701 closure (fae4db5)
 - rebuild the avante engine (7a8855f)
 - refresh embedded and changelog for R-698 and R-699 closure (5536c6a)
@@ -1961,6 +1963,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose and claim R-702 is-alphanumeric and R-703 is-es2016-keyword absorbs (df9e40f)
 - close R-700 is-typedarray and R-701 is-error absorbs (25bd447)
 - propose and claim R-700 is-typedarray and R-701 is-error absorbs (fe8b3b0)
 - close R-698 is-valid-glob and R-699 is-url absorbs (2af0300)
@@ -2963,6 +2966,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (54aed18)
 - refresh mergeability for R-633 (b0ddfa8)
 - refresh embedded mirror after second master merge (3cca2df)
 - refresh embedded mirror after roadmap merge (8f93164)
@@ -3107,4 +3111,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3998 commits scanned -->
+<!-- 4002 commits scanned -->

@@ -77726,6 +77726,61 @@
       },
       "count": 10,
       "bytes": 8650
+    },
+    {
+      "name": "is-alphanumeric",
+      "repo": "https://github.com/arthurvr/is-alphanumeric",
+      "branch": "master",
+      "commit": "9bbcc4a6bfe90f565483f74846cafa48efbd0eec",
+      "folder": "vendor/is-alphanumeric",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+      "date": "2026-12-30",
+      "note": "Whole MIT arthurvr/is-alphanumeric repository at tag v1.0.0 commit 9bbcc4a6bfe90f565483f74846cafa48efbd0eec in vendor/is-alphanumeric; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-702).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "919a1ae052b8c44a0dfc6b29f831f29db88eea5dc70aa5f01d9366841b74347d",
+        ".travis.yml": "6de9709a16d523cb2cad06a98961c0709f1682e46c2a394432b0620a6715c05d",
+        "AVANTE-PROVENANCE.md": "78f9958e6bffde0534506b3ab5a10ba8d26906706d74ca0e50c7bd0bad91281b",
+        "index.js": "3a571efca8171855023fa319ac42bb8c8e7a77746aa014c4ca3a6126f16b603e",
+        "license": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+        "package.json": "168e0172e60bb0839b00ea6a52e19d881610ad159d4b10ba87777141b6e3da67",
+        "readme.md": "0bf2e95892e700229f4c6e2ff65bdc8b71006643f37c5fd716f9f9f5b89299ed",
+        "test.js": "dbd4006f49ba411e46768b06f12626e73d730407cc1f36f429dfa6bac81f8e98"
+      },
+      "count": 11,
+      "bytes": 4379
+    },
+    {
+      "name": "is-es2016-keyword",
+      "repo": "https://github.com/inikulin/is-es2016-keyword",
+      "branch": "master",
+      "commit": "576b00a77b5361f993da996091bf1778ff6780b6",
+      "folder": "vendor/is-es2016-keyword",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "df3485e14d750bbd53e64077802077f1ddf0570c02c31c72470bbe3d63759038",
+      "date": "2026-12-30",
+      "note": "Whole MIT inikulin/is-es2016-keyword repository at tag v1.0.0 commit 576b00a77b5361f993da996091bf1778ff6780b6 in vendor/is-es2016-keyword; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-703).",
+      "files": {
+        ".editorconfig": "d269c535c2efb61bcfee31ca0d88253bc8c80a81bcda82389390aa71ac1656d9",
+        ".gitignore": "77b957b16f4026c21faa693b85d26205c01d9f0934d82e0a8184deb270f3a8aa",
+        ".publishrc": "225dfcd4f4d95ae92553f831e23e3dfaa5a0fe773fcbb08c2a905c7db67ad2cf",
+        ".travis.yml": "c4e0525871859b934a8ed80f9652f54c32e405a674b85926ee35b96fc9bfd660",
+        "AVANTE-PROVENANCE.md": "11a4bb3d8aeb2bed3d769cf386dc8f19851b3ed2231501ffabade4d306879971",
+        "LICENSE": "df3485e14d750bbd53e64077802077f1ddf0570c02c31c72470bbe3d63759038",
+        "README.md": "8d806a56443755e3e672b8f1a5ca7dfd8f91de22a82f7fe17dbc5f68954b85b5",
+        "index.js": "b6f4194fc743ad1037ee59a0cc03950c32c7858b0ecc31f6efe3a431a9a1ecd8",
+        "package.json": "334c08f903197730ef44d871227922da28e1c67e39147be8ff761b50ff66337b",
+        "test.js": "b04dc2215f802f5a7d90574245c62eec35fcdf81908806b82a0e4840d02d70e6"
+      },
+      "count": 10,
+      "bytes": 4144
     }
   ]
 }

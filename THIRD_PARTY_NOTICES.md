@@ -1325,6 +1325,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT wooorm/is-alphabetical 1.0.4 repository at tag 1.0.4 with licence under vendor/is-alphabetical (R-688); separate browser-safe ESM adapter for deterministic alphabetic character checks in config and report inputs.
 
+### is-alphanumeric 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/arthurvr/is-alphanumeric/blob/9bbcc4a6bfe90f565483f74846cafa48efbd0eec/license
+- Source: https://github.com/arthurvr/is-alphanumeric
+- Copyright: Copyright (c) Arthur Verschaeve <contact@arthurverschaeve.be> (arthurverschaeve.be)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT arthurvr/is-alphanumeric 1.0.0 repository at tag v1.0.0 with licence under vendor/is-alphanumeric (R-702); separate browser-safe ESM adapter for deterministic alphanumeric checks in config and report inputs.
+
 ### is-arrayish 0.3.4
 
 - Licence: MIT
@@ -1374,6 +1384,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT mk-pmb/is-error-js 2.2.2 repository at pinned commit eb9f8288a8917f84227488e6057b69b254e13dff with licence under vendor/is-error (R-701); separate browser-safe ESM adapter for deterministic error object checks in config and report inputs.
+
+### is-es2016-keyword 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/inikulin/is-es2016-keyword/blob/576b00a77b5361f993da996091bf1778ff6780b6/LICENSE
+- Source: https://github.com/inikulin/is-es2016-keyword
+- Copyright: Copyright (c) 2016 Ivan Nikulin (ifaaan@gmail.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT inikulin/is-es2016-keyword 1.0.0 repository at tag v1.0.0 with licence under vendor/is-es2016-keyword (R-703); separate browser-safe ESM adapter for deterministic keyword checks in config and report inputs.
 
 ### is-extglob 2.1.1
 
