@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-fn 3.0.0 and is-generator-fn 3.0.0 with adapters and tests (R-712, R-713) (c599a1d)
 - add whole MIT is-defined 1.0.0 and ISC is-var-name 2.0.0 with adapters and tests (R-710, R-711) (c36490b)
 - add whole MIT is-base64 1.1.0 and ISC is-domain-name 1.0.1 with adapters and tests (R-708, R-709) (e93b23e)
 - add whole MIT is-object-like 1.0.1 and is-positive 3.1.0 with adapters and tests (R-706, R-707) (27222d0)
@@ -563,6 +564,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1eee4a3)
 - refresh embedded and changelog for R-710 and R-711 closure (20d3c84)
 - rebuild the avante engine (c930dcf)
 - refresh embedded and changelog for R-708 and R-709 closure (931f1a7)
@@ -1985,6 +1987,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-712 is-fn and R-713 is-generator-fn absorbs (2032f65)
+- propose and claim R-712 is-fn and R-713 is-generator-fn absorbs (641dee2)
 - close R-710 is-defined and R-711 is-var-name absorbs (57bce25)
 - propose and claim R-710 is-defined and R-711 is-var-name absorbs (a35845f)
 - close R-708 is-base64 and R-709 is-domain-name absorbs (b40782d)
@@ -3148,4 +3152,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4044 commits scanned -->
+<!-- 4048 commits scanned -->
