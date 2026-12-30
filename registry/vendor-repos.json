@@ -78060,6 +78060,65 @@
       },
       "count": 13,
       "bytes": 5126
+    },
+    {
+      "name": "is-class",
+      "repo": "https://github.com/miguelmota/is-class",
+      "branch": "master",
+      "commit": "d38ee85cba43bc9f14838a05c24d6d7a3f52ce26",
+      "folder": "vendor/is-class",
+      "version": "0.0.9",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "c7d7fd924636995d6460aa11341f8055de124ff8931c14073ddd3a2474ad5ebe",
+      "date": "2026-12-30",
+      "note": "Whole MIT miguelmota/is-class repository at no release tag; pinned master commit commit d38ee85cba43bc9f14838a05c24d6d7a3f52ce26 in vendor/is-class; published 0.0.9, zero runtime dependencies, pure UMD main with no Node API; the separate scripts helper and tests are not imported by the adapter, no install/prepare/prepublish hook (R-714).",
+      "files": {
+        ".editorconfig": "f38fcf37cbe74c88457fdfe9ef79f5474a2a689fea325e4a79c00cfefafd9e3f",
+        ".gitattributes": "3e9a3df1d86abd1baa13b36af1cd9df1bf7ae520d370e5263201d1a4d5299f09",
+        ".gitignore": "e28c3759fbe58c1bbe43dfad2643e92a8bf419ef3d3a37159c54f0401cfa172e",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "4dee743d5e29d909bfaebf842e3a1712d8283e83e3b5bf358715f43bc0d44072",
+        "CHANGELOG.md": "0b07268a97b251e897618757ce18460333c4900b639963d79550fe7450da17e8",
+        "LICENSE": "c7d7fd924636995d6460aa11341f8055de124ff8931c14073ddd3a2474ad5ebe",
+        "README.md": "423e958c4f3c5fa86b4d4da66f2979b108cb26dc269fa376db741f6b40506a36",
+        "example/index.html": "281e7f47207d243a8b4b6699cd3ca2845225ce5d3b11a6c8f1de362bc0dcd230",
+        "index.d.ts": "d83967be87f57d881c46f4d2b3cdcb7f476b03f68e0cb1d1dfc43da3e7c0c1e7",
+        "is-class.js": "d413d3d00d6aaf9d77357faff34878e983a31e7f10ce45dd81a8be2faafeb217",
+        "package.json": "fde4376e12bfbeb14e82c2370eeb632ed4804667a77de055b20d5714c7196bd9",
+        "scripts/gen_babel.js": "99eca4e4ed6456e3cd47790547672e6b2bf3fec00ffb6c3e9b700a2755264a24",
+        "test/babel-class.js": "18a0c3a554bac76c9ccbdd1260c798c0e47e6a02f53974bfaf90cbb9596ad1da",
+        "test/is-class.js": "58b4463a59a9a4702e06055080375e30e977cb4a860c727a5870a8a23d32bfa9"
+      },
+      "count": 15,
+      "bytes": 8669
+    },
+    {
+      "name": "is-negative",
+      "repo": "https://github.com/kevva/is-negative",
+      "branch": "master",
+      "commit": "54355c870aab5b671fc7abe261d004b326a2592d",
+      "folder": "vendor/is-negative",
+      "version": "2.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+      "date": "2026-12-30",
+      "note": "Whole MIT kevva/is-negative repository at tag `2.1.0` commit 54355c870aab5b671fc7abe261d004b326a2592d in vendor/is-negative; published 2.1.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-715).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "188e63b4f2051506889c6536b85c259ff611417835c671b5dcf06473337ba091",
+        "AVANTE-PROVENANCE.md": "ff3aa0c5cb70b506b25f547a6d9c9178a9974a57eb495b74227e8df428b76a14",
+        "index.js": "fc46897ff49f091279ccbe833fb085956cf552416a84b48f2acdfbc2611cf5a3",
+        "license": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+        "package.json": "008a45ded6298c05e7bc3a208395b211b4ec24cdc28db1d018486aec064dd5a1",
+        "readme.md": "17e228826a2743a220b92480ea4c43598f72036a444aa32a3967e1fdc9ff96c3",
+        "test.js": "d7b3e4ae2cc05b917fea94e58d83af399de9cfafff708c35e607c90c1c2a0b69"
+      },
+      "count": 10,
+      "bytes": 3702
     }
   ]
 }
