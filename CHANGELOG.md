@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT is-stream 4.0.1 as R-648 (f2f6bad)
 - absorb MIT path-key 4.0.0 as R-647 (4e701cd)
 - absorb MIT shebang-regex 4.0.0 as R-646 (7dd0855)
 - absorb MIT is-number 7.0.0 as R-644 (cd53a58)
@@ -261,7 +262,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- serialize Ava Telegram UI callbacks (R-650) (24b733c)
 - reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
@@ -511,7 +511,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-648 (3d7afb5)
 - rebuild the avante engine (45bec52)
+- refresh embedded and changelog for R-648 (40cbf34)
 - rebuild the avante engine (0882450)
 - refresh embedded and changelog for R-647 (83c84b0)
 - rebuild the avante engine (5032b87)
@@ -1774,6 +1776,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - claim R650 by hosanna (9b1bce2)
+- claim R-648 is-stream absorb (e6e1f6b)
 - close R-647 path-key absorb (41568b0)
 - queue Telegram UI callback ordering fix (R650) (86f4171)
 - claim R-647 path-key absorb (63e49d9)
@@ -2819,4 +2822,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3642 commits scanned -->
+<!-- 3647 commits scanned -->

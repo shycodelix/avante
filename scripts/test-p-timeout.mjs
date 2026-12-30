@@ -34,7 +34,7 @@ test("R-564 vendor: p-timeout whole tree, MIT licence, provenance, registry and 
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const entry = registry.repos.find((item) => item.name === "p-timeout");
   assert.ok(entry, "p-timeout is registered");
-  assert.equal(registry.repos.length, 153);
+  assert.equal(registry.repos.length, 154);
   assert.equal(entry.repo, "https://github.com/sindresorhus/p-timeout");
   assert.equal(entry.branch, "main");
   assert.equal(entry.commit, "4a2445f4e9b7cc5b1902cbc54ef55e210acafd45");
@@ -67,7 +67,7 @@ test("R-564 vendor: p-timeout whole tree, MIT licence, provenance, registry and 
   }
   assert.ok(!existsSync(join(ROOT, "vendor", "p-timeout", ".git")), "no git metadata is vendored");
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(licences.entries.length, 214);
+  assert.equal(licences.entries.length, 215);
   assert.ok(licences.entries.some((item) => item.id === "p-timeout" && item.licence === "MIT" && item.paths.includes("vendor/p-timeout/")));
   assert.ok(read("THIRD_PARTY_NOTICES.md").includes("p-timeout 8.1.0"));
   assert.ok(read("docs", "absorb-p-timeout.md").includes("vendor/p-timeout"));
