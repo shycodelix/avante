@@ -3537,3 +3537,19 @@ Acceptance after separate durable claim: only existing local `scripts/ava-ask.mj
 Red evidence at the R-667 merge with real processes: three commands started together gave two failures and one recorded job, and a killed render still said `running 15%` with its work folder left behind. Slice: one worker per home folder, honest closing of interrupted jobs, retry only on request, cancel from another process. Nothing runs in the background and no renderer changes.
 
 Acceptance: separate commands run one at a time and each keeps its own job, edit and file; a killed render is reported as interrupted, delivers nothing and runs again only through `retry`; `status` never waits; `cancel` stops a render started elsewhere. Real-process proof runs in the clipfarm CI job.
+
+## R-670 — Absorb MIT decode-uri-component for deterministic URL percent decoding in config inputs (pending)
+
+Research proposal only. Checked npm registry and upstream tag `v0.5.1` at commit `58ed85f5adc7cfaee5e49e4d52b067f172d0bcb6`: MIT `license` sha256 `ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4`; repo `SamVerschueren/decode-uri-component` has 14 files, 18019 bytes; published package 0.5.1 has zero dependencies, peers or optional dependencies, no install, prepare or prepublish hook, scripts only dev test and coveralls, pure ESM `type: module` with default `index.js` and types, engines node >=14.16; all 5 published files match repo hashes. It decodes valid percent escapes and deterministically leaves malformed runs literal.
+
+## R-671 — Absorb MIT path-is-absolute for deterministic absolute-path checks in config and project inputs (pending)
+
+Research proposal only. Checked npm registry and upstream tag `v2.0.0` at commit `339a65c0a372f5f669d23fa12a0f349caa3fbed5`: MIT `license` sha256 `6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c`; repo `sindresorhus/path-is-absolute` has 9 files, 5005 bytes; published package 2.0.0 has zero dependencies, peers or optional dependencies, no install, prepare or prepublish hook, scripts only dev test, CommonJS `index.js` with default platform check plus `.posix` and `.win32` exports; all 4 published files match repo hashes. Runtime reads `process.platform`, so this is Node-only.
+
+## R-672 — Absorb MIT is-extglob for deterministic extglob pattern detection in config report inputs (pending)
+
+Research proposal only. Checked npm registry and upstream tag `2.1.1` at commit `39ca9f3b937a86f70bd7a00cc30ee6d3a7ddbbb9` on canonical repo `micromatch/is-extglob` (the legacy `jonschlinkert/is-extglob` URL redirects there): MIT `LICENSE` sha256 `73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a`; repo has 12 files, 16325 bytes; published package 2.1.1 has zero dependencies, peers or optional dependencies, no install, prepare or prepublish hook, scripts only dev test mocha, CommonJS `index.js` with no Node API; all 4 published files match repo hashes.
+
+## R-673 — Absorb MIT is-primitive for deterministic primitive checks in config and report values (pending)
+
+Research proposal only. Checked npm registry and upstream tag `3.0.1` at commit `b22c524da5cbac075f14145780ec4b3637afd7dc`: MIT `LICENSE` sha256 `35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2`; repo `jonschlinkert/is-primitive` has 13 files, 16923 bytes; published package 3.0.1 has zero dependencies, peers or optional dependencies, no install, prepare or prepublish hook, scripts only dev test mocha, CommonJS `index.js` with no Node API; all 4 published files match repo hashes.
