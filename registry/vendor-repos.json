@@ -77508,6 +77508,68 @@
       },
       "count": 36,
       "bytes": 20232
+    },
+    {
+      "name": "is-whitespace",
+      "repo": "https://github.com/jonschlinkert/is-whitespace",
+      "branch": "master",
+      "commit": "fd009cc73e8054b15a109bf1347dd76936e88df2",
+      "folder": "vendor/is-whitespace",
+      "version": "0.3.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "f3080fc4d4cab42d5fd0b589d87cc7dd35aa5e5b0f83a0bff8970d78540e08a6",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-whitespace repository at commit fd009cc73e8054b15a109bf1347dd76936e88df2 (published 0.3.0, no tag at pin) in vendor/is-whitespace; zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-694).",
+      "files": {
+        ".editorconfig": "c8b5f5438e40fa9044c2c6ae81a01d855e52c1e1cfc8cc5504fdcda2f06e8ec2",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "b333d8aed21180a81ade7f2b08531ede02e7511f787d78af094993dbd9e35801",
+        ".jshintrc": "0576fa1d09357d68fbeb5df07f6ce2e143197f734357874d1e3a8f94e163b239",
+        ".travis.yml": "57af9c036a314a5d0a29623943966fc027680a880837dc820236f2e3fcba4b67",
+        ".verb.md": "8b47afffdd8811c121926fb4c0770ff02129ca147afef480cb0f1aa85f0e70d3",
+        "AVANTE-PROVENANCE.md": "9697800b70ec44a6a2a9496f00c79ad0389dd0b3c1ecf4933288cd84122fc7b0",
+        "LICENSE": "f3080fc4d4cab42d5fd0b589d87cc7dd35aa5e5b0f83a0bff8970d78540e08a6",
+        "README.md": "c1b9a25384509a551112b0736c2dc582bdc087643148c7a6be9d0df8cbdcaa10",
+        "index.js": "67f46a1cf4859cf349a55ed95a3f5b8d5dd1f9d79d12da3c96c7b8b255f1ec7e",
+        "package.json": "82610f0296ce44b8eaeaf43246d8aa4b1d81bfc9350c5920cf628902793a42ed",
+        "test/fixtures/multiline.txt": "2544c36894cd2e3ab48574eb6a964e2863d17c400abe3ed80e5846f6a6b66570",
+        "test/fixtures/spaces.txt": "8d497672ad22fc3840167040873a1c84bcb856b1deaa36b178ce8f9eb2e244e4",
+        "test/fixtures/tabs.txt": "06232b08dabb5a4fdb466598179349c845b0dc3436324794e270257b4e0fdbce",
+        "test/fixtures/text.txt": "a9f8ae7b9a24ec52e1ac23ea892a3b6ff3d05dc40f498aa1dcd3acc39c5f0f6f",
+        "test/fixtures/varied.txt": "3c8552fc413d59059dab61254004af0dad06f097e00256237f19a7eb9d554dd0",
+        "test/test.js": "eb49c06214645b62223b8080990958103f90127c2b7f6af0c841ebfda23228b4"
+      },
+      "count": 17,
+      "bytes": 8600
+    },
+    {
+      "name": "is-lowercase",
+      "repo": "https://github.com/arthurvr/is-lowercase",
+      "branch": "master",
+      "commit": "24778ad53f6352a0e468ff4967f5078faeb2a4b8",
+      "folder": "vendor/is-lowercase",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+      "date": "2026-12-30",
+      "note": "Whole MIT arthurvr/is-lowercase repository at tag v1.0.0 commit 24778ad53f6352a0e468ff4967f5078faeb2a4b8 in vendor/is-lowercase; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-695).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "919a1ae052b8c44a0dfc6b29f831f29db88eea5dc70aa5f01d9366841b74347d",
+        ".travis.yml": "6de9709a16d523cb2cad06a98961c0709f1682e46c2a394432b0620a6715c05d",
+        "AVANTE-PROVENANCE.md": "13f2c4ec4febaf7354bd1e5c42d98e89ca2e3a21eb148fbb6f449a151ecc388b",
+        "index.js": "5159ad58d593da9d525d4f1b7b4f57389dec55d6fa5998b59c66f1f2a285323c",
+        "license": "3a4909999d4cb5e4caee48395d9ac13085f4a8cb92245eef41526073601aaec8",
+        "package.json": "23ce874b28d1c66deb05c7e55f8b7c9a07a654fca9bc5f86340827fe8f1e4132",
+        "readme.md": "76466db1fd152a88e5def44a0d8803730a9ebf10d3fe79f62e90e96096826f6a",
+        "test.js": "bee8c8012960572d28dfaedc4045714783ce445189796d47773531c84fbd519c"
+      },
+      "count": 11,
+      "bytes": 3983
     }
   ]
 }

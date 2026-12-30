@@ -1415,6 +1415,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT is-ip repository at tag v5.0.1 with seven nested runtime dependency trees and original licences. Separate Node-only adapter for IP literal checks (R-615).
 
+### is-lowercase 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/arthurvr/is-lowercase/blob/24778ad53f6352a0e468ff4967f5078faeb2a4b8/license
+- Source: https://github.com/arthurvr/is-lowercase
+- Copyright: Copyright (c) Arthur Verschaeve <contact@arthurverschaeve.be> (arthurverschaeve.be)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT arthurvr/is-lowercase 1.0.0 repository at tag v1.0.0 with licence under vendor/is-lowercase (R-695); separate browser-safe ESM adapter for deterministic lowercase string checks in config and report inputs.
+
 ### is-natural-number 4.0.1
 
 - Licence: MIT
@@ -1535,6 +1545,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).
+
+### is-whitespace 0.3.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-whitespace/blob/fd009cc73e8054b15a109bf1347dd76936e88df2/LICENSE
+- Source: https://github.com/jonschlinkert/is-whitespace
+- Copyright: Copyright (c) 2014-2015 Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-whitespace 0.3.0 repository at pinned commit fd009cc73e8054b15a109bf1347dd76936e88df2 with licence under vendor/is-whitespace (R-694); separate browser-safe ESM adapter for deterministic all-whitespace string checks in config and report inputs.
 
 ### is-whitespace-character 1.0.4
 

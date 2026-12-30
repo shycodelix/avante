@@ -3680,6 +3680,36 @@
       "paths": [
         "vendor/arr-union/"
       ]
+    },
+    {
+      "id": "is-whitespace",
+      "name": "is-whitespace 0.3.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/is-whitespace/blob/fd009cc73e8054b15a109bf1347dd76936e88df2/LICENSE",
+      "source": "https://github.com/jonschlinkert/is-whitespace",
+      "copyright": "Copyright (c) 2014-2015 Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-whitespace 0.3.0 repository at pinned commit fd009cc73e8054b15a109bf1347dd76936e88df2 with licence under vendor/is-whitespace (R-694); separate browser-safe ESM adapter for deterministic all-whitespace string checks in config and report inputs.",
+      "paths": [
+        "vendor/is-whitespace/"
+      ]
+    },
+    {
+      "id": "is-lowercase",
+      "name": "is-lowercase 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/arthurvr/is-lowercase/blob/24778ad53f6352a0e468ff4967f5078faeb2a4b8/license",
+      "source": "https://github.com/arthurvr/is-lowercase",
+      "copyright": "Copyright (c) Arthur Verschaeve <contact@arthurverschaeve.be> (arthurverschaeve.be)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT arthurvr/is-lowercase 1.0.0 repository at tag v1.0.0 with licence under vendor/is-lowercase (R-695); separate browser-safe ESM adapter for deterministic lowercase string checks in config and report inputs.",
+      "paths": [
+        "vendor/is-lowercase/"
+      ]
     }
   ]
 }

@@ -1949,6 +1949,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose and claim R-694 is-whitespace and R-695 is-lowercase absorbs (067ad84)
 - close R-692 filename-regex and R-693 arr-union absorbs (50daa29)
 - propose and claim R-692 filename-regex and R-693 arr-union absorbs (44fa41d)
 - close R-690 is-word-character and R-691 is-natural-number absorbs (7dc2248)
