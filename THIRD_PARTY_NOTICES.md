@@ -1875,6 +1875,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole ISC npm/node-semver repository at tag v7.8.6 commit b37b033b585ad5e575afeccadb426ea41bc6cea4 in vendor/semver with LICENSE and AVANTE-PROVENANCE.md; published 7.8.6 package files match upstream hashes. Separate part; no file enters or mixes with Avante MIT source. Deterministic SemVer parsing and range comparison adapter (R-610).
 
+### shebang-regex 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/shebang-regex/blob/a2e85dfd79f7c6d45b2d63ba4989d245e5f8b64a/license
+- Source: https://github.com/sindresorhus/shebang-regex
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-29
+- Note: Whole MIT sindresorhus/shebang-regex 4.0.0 repository at tag v4.0.0 with licence under vendor/shebang-regex (R-646); separate browser-safe ESM adapter for shebang line matching.
+
 ### ShortsFlow
 
 - Licence: MIT
