@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT array-find-index 1.0.2 and isarray 2.0.5 with adapters and tests (R-682, R-683) (658435d)
 - add whole MIT fast-safe-stringify 2.1.1 and cssesc 3.0.0 with adapters and tests (R-680, R-681) (ed718d7)
 - add whole MIT is-arrayish 0.3.4 with adapter and property test (R-679) (75d0df6)
 - add whole MIT longest 2.0.1 with adapter and property test (R-678) (277a1e8)
@@ -546,6 +547,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-682 and R-683 closure (9730f17)
+- rebuild the avante engine (6cb2b65)
 - refresh embedded and changelog for R-680 and R-681 closure (5e74d6a)
 - rebuild the avante engine (f053127)
 - rebuild the avante engine (6ee6e6f)
@@ -1931,6 +1934,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-682 array-find-index and R-683 isarray absorbs (1b8f2c2)
 - close R-680 fast-safe-stringify and R-681 cssesc absorbs (24e7a78)
 - claim R-680 to R-687 batch absorb rows (63ca724)
 - record R-477 cartridge clipping and paddle proof (9ac49e9)
@@ -2823,6 +2827,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- correct main-branch expectation for array-find-index in absorb guard (2adf230)
 - fix R-677 empty-body POSIX bracket fixture (abf9769)
 - prove Ctrl+C stops a render cleanly (R-669) (384c899)
 - allow forwarded upstream master branch name (R-624) (7aa843d)
@@ -3059,4 +3064,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3940 commits scanned -->
+<!-- 3945 commits scanned -->
