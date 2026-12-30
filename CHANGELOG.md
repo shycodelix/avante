@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- plan a teaser from measured moments and name what is missing (R-667) (0d75bbc)
+- cut the times people name and check every file (R-667) (57e1d82)
 - add whole MIT json5 2.2.3 with adapter and property test (R-663) (63cf460)
 - absorb MIT lowercase-keys 4.0.1 as R-660 (6210396)
 - absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
@@ -272,6 +274,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep phone footage, queued follow-ups and local files safe (R-667) (d67e88c)
 - gate step_body scans with memory-class limit (R-662) (1d7cfe3)
 - preserve project location on blank update (R666) (97d9c4d)
 - report unconfirmed Telegram answer send (R661) (c4c1ffd)
@@ -528,6 +531,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9ebde87)
+- add the R-667 changes to the changelog (e1d2494)
+- refresh the engine stamp after merging master (R-667) (bafa5e0)
+- keep the changelog's release heading (R-667) (42d7db5)
+- restore the full changelog after a shallow regenerate (R-667) (2a01b7e)
+- refresh the changelog and engine stamp for R-667 (8b41337)
 - refresh embedded and changelog for R-663 closure (8a5b8d4)
 - refresh embedded and changelog for R-663 (da5bb0a)
 - rebuild the avante engine (91515d4)
@@ -2948,4 +2957,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3806 commits scanned -->
+<!-- 3817 commits scanned -->
