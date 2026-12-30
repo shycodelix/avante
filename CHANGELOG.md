@@ -536,6 +536,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-670..R-673 proposals (0e9a422)
 - rebuild the avante engine (ff2f60e)
 - rebuild the avante engine (980f4ff)
 - refresh embedded and changelog for R-665 closure (d523225)
@@ -1888,6 +1889,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose R-670 to R-673 permissive zero-dep absorbs (4da05b8)
 - close R668 by hosanna (979affb)
 - close R-665 object-assign absorb with measurements (021e82e)
 - claim R-665 object-assign absorb (8b2dd99)
@@ -2988,4 +2990,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3853 commits scanned -->
+<!-- 3856 commits scanned -->
