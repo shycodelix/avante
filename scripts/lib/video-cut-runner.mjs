@@ -14,13 +14,15 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 
 import { VideoCancelledError } from "../../packages/avante-engine-sdk/src/video-edit.js";
 import {
-  CAPTIONS_NEED_WORDS, CutPlanError, buildCutPlan, captionScript, checkCutPlan, clipfarmProject, clockTime, cutPlanRenders,
-  describeCutPlan, groupWords, parseSilences, parseTranscript, prepareArgs, quietLevel, readBrand, reviseCutPlan, shapeCrop,
+  CAPTIONS_NEED_WORDS, CutPlanError, buildCutPlan, captionScript, checkCutPlan, clipfarmProject, clockTime, cutPlanRenders, cutSeconds,
+  describeCutPlan, groupWords, parseMoments, parseSilences, parseTranscript, prepareArgs, quietLevel, readBrand, reviseCutPlan, shapeCrop,
 } from "../../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { createEdlHistory } from "../../packages/avante-engine-sdk/src/edl.js";
 import { toSrt } from "../../packages/avante-engine-sdk/src/whisper.js";
 import { asCommand, parseProjectId, resolveClipfarmBinary, runProcess, sourceFingerprint } from "./video-runner.mjs";
 
+// Hours of half-second readings; the default keeps only the last few minutes.
+const REPORT_LIMIT = 64 * 1024 * 1024;
 const SIDECAR_LIMIT = 20 * 1024 * 1024;
 const PROBE_ARGS = ["-v", "error", "-show_entries", "format=duration,format_name:stream=index,codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,pix_fmt,duration,disposition:stream_side_data=rotation:stream_tags=rotate", "-of", "json"];
 
@@ -231,11 +233,11 @@ export function createCutRunner({
     const source = previous ? previous.source : openSource(request.source);
     const next = { ...request, source: source.path, sourceInfo: source, editId: edit?.id ?? "", base: edits.revisionOf(edit), selected: edit?.selected ?? "", label: direction.said.replace(/\s+/g, " ").slice(0, 80) || "edit" };
     const askedForWords = direction.captions === true && !extras.transcript && !previous?.captions?.cards?.length;
-    if (direction.tighten || direction.clips !== null || askedForWords) return next;
+    if (direction.teaser || direction.tighten || direction.clips !== null || askedForWords) return next;
     return { ...next, ...resolvePlan(next, extras, {}) };
   }
 
-  function resolvePlan(request, extras, { silences = null, candidates = null }) {
+  function resolvePlan(request, extras, { silences = null, candidates = null, moments = null }) {
     const { direction, owner = "local" } = request;
     if (direction.revision) {
       const edit = edits.find(request.editId, owner), previous = edits.current(edit);
@@ -243,13 +245,13 @@ export function createCutRunner({
       const out = reviseCutPlan(previous, direction, { ...extras, silences, selected: request.selected });
       return { cutPlan: out.plan, render: out.render, selected: out.selected };
     }
-    const plan = buildCutPlan({ direction, source: request.sourceInfo, owner, ...extras, silences, candidates });
+    const plan = buildCutPlan({ direction, source: request.sourceInfo, owner, ...extras, silences, candidates, moments });
     return { cutPlan: plan, render: plan.cuts.map((cut) => cut.id), selected: plan.cuts.length === 1 ? plan.cuts[0].id : "" };
   }
 
-  async function run(tool, args, { cwd, isCancelled = null, extraEnv = {} }) {
+  async function run(tool, args, { cwd, isCancelled = null, extraEnv = {}, keepOutput }) {
     const command = tools[tool];
-    const result = await runProcess(command[0], [...command.slice(1), ...args], { cwd, env: { ...env, ...extraEnv }, isCancelled, timeoutMs });
+    const result = await runProcess(command[0], [...command.slice(1), ...args], { cwd, env: { ...env, ...extraEnv }, isCancelled, timeoutMs, ...(keepOutput ? { keepOutput } : {}) });
     if (result.cancelled) throw new VideoCancelledError();
     if (!result.ok && /ENOENT/.test(result.stderr) && result.code === null) throw new CutPlanError(missing[tool]);
     return result;
@@ -258,22 +260,41 @@ export function createCutRunner({
   async function measureSilences(source, { cwd, isCancelled = null }) {
     if (!source.hasAudio) return [];
     const listen = async (filter) => {
-      const result = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", source.path, "-map", "0:a:0", "-af", filter, "-f", "null", "-"], { cwd, isCancelled });
+      const result = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", source.path, "-map", "0:a:0", "-af", filter, "-f", "null", "-"], { cwd, isCancelled, keepOutput: REPORT_LIMIT });
       if (!result.ok) throw new Error(`could not listen to ${source.name}: ${lastLine(result.stderr)}`);
       return result.stderr;
     };
     return parseSilences(await listen(`silencedetect=noise=${quietLevel(await listen("volumedetect"))}dB:d=0.4`), source.duration);
   }
 
+  /** One pass over picture and sound for a teaser. Nothing is written. */
+  async function measureMoments(source, { cwd, isCancelled = null }) {
+    const sound = source.hasAudio ? ";[0:a:0]aresample=8000,asetnsamples=4000,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-[a]" : "";
+    const result = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", source.path, "-filter_complex", `[0:v:0]scale=320:-2,scdet=threshold=10,blackdetect=d=0.2:pix_th=0.08[v]${sound}`, "-map", "[v]", ...(sound ? ["-map", "[a]"] : []), "-f", "null", "-"], { cwd, isCancelled, keepOutput: REPORT_LIMIT });
+    if (!result.ok) throw new Error(`could not look through ${source.name}: ${lastLine(result.stderr)}`);
+    return parseMoments(`${result.stderr}\n${result.stdout}`);
+  }
+
+  /** What was asked for and not delivered, in the draft and in the receipt. */
+  function notDone({ direction }, plan) {
+    const wanted = direction?.teaser?.seconds, made = wanted ? cutSeconds(plan.cuts[0]) : 0;
+    return [
+      ...(wanted && wanted - made > 1 ? [`${made.toFixed(1)} s, not ${wanted} s: a ${Math.round(plan.source.duration)} s video has no more clean moments to use`] : []),
+      ...(direction?.unsupported?.length ? [`not done, because it is not supported yet: ${direction.unsupported.join(", ")}`] : []),
+    ];
+  }
+
   /** Draft wording: look, plan, answer. Reads the source and writes nothing. */
   async function propose(request) {
     const ready = prepare(request.requestedKind ? { ...request, kind: request.requestedKind } : request);
-    if (ready.cutPlan) return { plan: ready.cutPlan, lines: describeCutPlan(ready.cutPlan) };
+    if (ready.cutPlan) return { plan: ready.cutPlan, lines: [...describeCutPlan(ready.cutPlan), ...notDone(request, ready.cutPlan)] };
     if (ready.direction.clips !== null) throw new CutPlanError("picking moments runs Clipfarm's analysis, which a draft does not start");
-    if (!ready.direction.tighten) throw new CutPlanError(CAPTIONS_NEED_WORDS);
-    const silences = await measureSilences(ready.sourceInfo, { cwd: dirname(ready.source) });
-    const { cutPlan } = resolvePlan(ready, readSidecars(request.sidecars), { silences });
-    return { plan: cutPlan, lines: describeCutPlan(cutPlan) };
+    const { direction, sourceInfo } = ready, cwd = dirname(ready.source), extras = readSidecars(request.sidecars);
+    if (!direction.tighten && !direction.teaser) throw new CutPlanError(CAPTIONS_NEED_WORDS);
+    const { cutPlan } = resolvePlan(ready, extras, {
+      silences: direction.tighten ? await measureSilences(sourceInfo, { cwd }) : null, moments: direction.teaser ? await measureMoments(sourceInfo, { cwd }) : null,
+    });
+    return { plan: cutPlan, lines: [...describeCutPlan(cutPlan), ...notDone(request, cutPlan)] };
   }
 
   /** Clipfarm's own ingest: moments it ranks, and words when whisper is set up. */
@@ -429,6 +450,7 @@ export function createCutRunner({
         const found = await timed("analyse", "detect", "clipfarm", async () => ({
           ...await analyse(request, extras, { work, ctx }),
           silences: request.direction.tighten ? await measureSilences(request.sourceInfo, { cwd: work, isCancelled: ctx.isCancelled }) : null,
+          moments: request.direction.teaser ? await measureMoments(request.sourceInfo, { cwd: work, isCancelled: ctx.isCancelled }) : null,
         }));
         request = { ...request, ...resolvePlan(request, extras, found) };
       }
@@ -463,6 +485,7 @@ export function createCutRunner({
           ...renders.map((render, index) => `${render.cut.replace("-", " ")} ${clockTime(render.segments[0][0])}–${clockTime(render.segments.at(-1)[1])} at ${receipt[index].width}×${receipt[index].height}, ${receipt[index].seconds.toFixed(1)} s${receipt[index].captions ? ", captions on screen" : ""}${receipt[index].check ? ` (Clipfarm notes: ${receipt[index].check})` : ""}`),
           ...(asked && plan.cuts.length < asked ? [`found ${plan.cuts.length} of the ${asked} clips you asked for`] : []),
           ...(plan.speechLock ? [plan.speechLock === "transcript" ? "pauses closed, every transcript word kept" : "pauses closed by sound level; no transcript to check words against"] : []),
+          ...notDone(request, plan),
           "each file decoded and checked, source unchanged",
         ].join("; "),
       };

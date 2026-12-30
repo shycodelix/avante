@@ -192,6 +192,28 @@ export function isVideoDirection(text = "", { hasFootage = false } = {}) {
     || /\b(?:clip|short|reel|highlight|teaser|trailer|montage)s?\b/i.test(source));
 }
 
+/** A teaser and its length in seconds; `seconds` stays null when nobody said. */
+export function readTeaser(text = "") {
+  if (!/\b(?:teaser|trailer|sizzle(?:\s+reel)?)s?\b/i.test(text)) return null;
+  const length = /\b(\d+(?:\.\d+)?)[\s-]*(?:s|secs?|seconds?)\b/i.exec(text);
+  return { seconds: length ? Number(length[1]) : null };
+}
+
+const NOT_YET = [
+  ["music", /\b(?:music|songs?|soundtrack|backing\s+track)\b/i], ["a voice-over", /\b(?:voice-?\s?overs?|narration)\b/i],
+  ["transitions", /\b(?:transitions?|cross-?\s?fades?|wipes?)\b/i], ["titles", /\b(?:titles?(?:\s+cards?)?|text\s+overlays?|lower\s+thirds?|end\s+cards?)\b/i],
+  ["a logo", /\b(?:logos?|watermarks?)\b/i], ["speed changes", /\b(?:slow[- ]?mo(?:tion)?|speed\s+ramps?|speed\s+(?:it\s+)?up|time-?lapse)\b/i],
+  ["colour grading", /\b(?:colou?r[- ]?(?:grad(?:e|ing)|correct(?:ion)?)|luts?)\b/i], ["zooms", /\b(?:zooms?|zoom(?:ing)?[- ]ins?|punch[- ]ins?)\b/i],
+];
+
+/** Things asked for that no renderer here can do, so the answer can say so. */
+export function readUnsupported(text = "") {
+  return NOT_YET.filter(([, pattern]) => {
+    const found = pattern.exec(text);
+    return found && !/\b(?:no|not|without|don['’]?t(?:\s+\w+)?|remove|skip)\s+(?:\w+\s+){0,2}$/i.test(text.slice(0, found.index));
+  }).map(([name]) => name);
+}
+
 /**
  * The whole direction as data. `exact` is the promise that matters: named
  * intervals and revisions are rendered as asked and never re-picked.
@@ -201,13 +223,16 @@ export function readVideoDirection(text = "") {
   const ranges = readTimeRanges(said);
   const revision = ranges.some((range) => !range.remove) ? null : readRevision(said);
   const tighten = readTighten(said);
+  const teaser = ranges.length || revision ? null : readTeaser(said);
   return {
     said,
-    exact: ranges.length > 0 || revision !== null || tighten,
+    exact: ranges.length > 0 || revision !== null || tighten || teaser !== null,
     ranges,
     join: /\b(?:join(?:ed)?|stitch(?:ed)?|combined?|merged?|together|into\s+(?:one|a\s+single)|back\s+to\s+back)\b/i.test(said),
     tighten,
-    clips: ranges.length || revision ? null : readClipCount(said),
+    teaser,
+    unsupported: readUnsupported(said),
+    clips: ranges.length || revision || teaser ? null : readClipCount(said),
     aspects: readAspects(said),
     captions: readCaptions(said),
     audioCleanup: readAudioCleanup(said),

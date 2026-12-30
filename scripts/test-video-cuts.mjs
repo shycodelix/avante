@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import {
   cliVideoInvoke, createVideoQueue, desktopVideoLine, handleVideoRequest, parseVideoRequest, telegramVideoUpdate, videoApiHandler,
 } from "../packages/avante-engine-sdk/src/video-edit.js";
-import { isVideoDirection, parseTimecode, readClipCount, readTimeRanges, readVideoDirection } from "../packages/avante-engine-sdk/src/video-direction.js";
+import { isVideoDirection, parseTimecode, readClipCount, readTimeRanges, readUnsupported, readVideoDirection } from "../packages/avante-engine-sdk/src/video-direction.js";
 import {
   aspectOf, buildCutPlan, captionScript, captionsOnCut, checkCutPlan, cutPlanRenders, cutSeconds, frameCount, keepSegments, lostWords,
-  parseSilences, parseTranscript, prepareArgs, readBrand, reviseCutPlan, shapeCrop, snapToFrame,
+  parseMoments, parseSilences, parseTranscript, pickTeaser, prepareArgs, readBrand, reviseCutPlan, shapeCrop, snapToFrame,
 } from "../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { diffPlans } from "../packages/avante-engine-sdk/src/edl.js";
 
@@ -156,6 +156,34 @@ test("closing pauses keeps every transcript word whole and in order", () => {
   assert.deepEqual(quiet.cuts[0].segments, [[4.88, 20.12], [29.88, 55.12]]);
   assert.equal(quiet.speechLock, "sound level only");
   assert.throws(() => plan("remove dead air", { silences: [], source: { hasAudio: false } }), /no sound/);
+});
+
+test("a teaser takes one measured moment from each part and never half a line", () => {
+  const moments = parseMoments("[scdet @ 1] lavfi.scd.score: 30.1, lavfi.scd.time: 22.4\n[blackdetect @ 2] black_start:0 black_end:6 black_duration:6\nframe:0    pts:0       pts_time:0\nlavfi.astats.Overall.RMS_level=-inf\nframe:1    pts:4000    pts_time:0.5\nlavfi.astats.Overall.RMS_level=-20.5\n");
+  assert.deepEqual(moments, { changes: [22.4], black: [[0, 6]], levels: [[0, -120], [0.5, -20.5]] });
+  let seed = 23;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let round = 0; round < 200; round += 1) {
+    const duration = 20 + random() * 400, cues = [];
+    for (let at = random() * 4; at < duration - 4;) { const end = at + 0.6 + random() * 3; cues.push({ start: at, end, text: "a line" }); at = end + random() * 4; }
+    const found = { changes: Array.from({ length: 12 }, () => random() * duration).sort((a, b) => a - b), black: [[0, 2]], levels: Array.from({ length: Math.floor(duration * 2) }, (_, index) => [index / 2, -60 + random() * 50]) };
+    const ask = { source: { duration, fps: 25 }, moments: found, cues, seconds: 15 }, beats = pickTeaser(ask);
+    assert.deepEqual(pickTeaser(ask), beats, "the same video gives the same teaser");
+    beats.forEach((beat, index) => {
+      assert.ok(beat.end <= duration && beat.start >= (beats[index - 1]?.end ?? 0) && beat.reasons.length, "in order, no overlap, explained");
+      assert.ok(beat.start >= 1.9, "not the black opening");
+      for (const cue of cues) assert.ok(cue.end <= beat.start + 0.01 || cue.start >= beat.end - 0.01 || (cue.start >= beat.start - 0.01 && cue.end <= beat.end + 0.01), "no line is cut in half");
+    });
+    assert.ok(beats.reduce((sum, beat) => sum + beat.end - beat.start, 0) <= 15 * 1.6);
+  }
+  assert.throws(() => pickTeaser({ source: { duration: 5, fps: 25 }, moments }), /too short to pick a teaser from/);
+  assert.throws(() => pickTeaser({ source: { duration: 90, fps: 25 }, moments, seconds: 90 }), /4 to 60 seconds/);
+});
+
+test("what cannot be done yet is named, and only when it was asked for", () => {
+  assert.deepEqual(readUnsupported("make a teaser with music, crossfades and our logo"), ["music", "transitions", "a logo"]);
+  assert.deepEqual(readUnsupported("cut 0:05 to 0:09 without music, no transitions, don't add a logo"), []);
+  assert.deepEqual(BRIEF.flatMap(([said]) => readUnsupported(said)), []);
 });
 
 test("a follow-up changes one cut and nothing else", () => {

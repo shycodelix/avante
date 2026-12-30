@@ -24,6 +24,10 @@ asked. They never go to the highlight picker.
 - "Use this brand kit and make another version of the previous edit." Attach the
   kit as JSON: `name`, `text`, `outline` and `highlight` colours, `font`,
   `caption_style`, `aspect`, `loudness_lufs`. A logo is not supported yet.
+- "Make a polished launch teaser; show the plan before exporting." Read the
+  reasons back with the plan. Offer to add a transcript so no line is cut short.
+- Music, titles, logos, transitions and other effects are not supported yet. The
+  answer says which were left out; repeat that.
 - "Plan only" or "show the plan before exporting" answers with the plan and
   writes nothing.
 

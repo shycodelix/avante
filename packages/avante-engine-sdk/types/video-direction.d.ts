@@ -13,6 +13,9 @@ export interface VideoDirection {
   ranges: VideoTimeRange[];
   join: boolean;
   tighten: boolean;
+  teaser: { seconds: number | null } | null;
+  /** Asked for, but nothing here can render it. */
+  unsupported: string[];
   clips: number | null;
   aspects: ("9:16" | "16:9" | "1:1")[];
   captions: boolean | null;
@@ -31,6 +34,8 @@ export function readAudioCleanup(text?: string): boolean;
 export function readRevision(text?: string): VideoRevision | null;
 export function readBrandKit(text?: string): boolean;
 export function readTighten(text?: string): boolean;
+export function readTeaser(text?: string): { seconds: number | null } | null;
+export function readUnsupported(text?: string): string[];
 export function readFocus(text?: string): number | null;
 export function readQuality(text?: string): "high" | "small" | null;
 export function isVideoDirection(text?: string, options?: { hasFootage?: boolean }): boolean;

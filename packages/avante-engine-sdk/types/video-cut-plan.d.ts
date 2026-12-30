@@ -14,7 +14,10 @@ export interface CutSource {
 export interface CutWord { text: string; start: number; end: number; }
 export interface CutCard extends CutWord { words?: CutWord[]; }
 export interface CutTranscript { words: CutWord[]; cues: CutCard[]; }
-export interface PlannedCut { id: string; start: number; end: number; title: string; focusX: number; segments?: [number, number][]; reasons?: string[]; score?: number; }
+export interface PlannedCut { id: string; start: number; end: number; title: string; focusX: number; segments?: [number, number][]; reasons?: string[]; score?: number; beats?: TeaserBeat[]; }
+export interface TeaserBeat { start: number; end: number; reasons: string[]; }
+/** Picture changes, black stretches and half-second loudness, all in seconds and dB. */
+export interface VideoMoments { changes: number[]; black: [number, number][]; levels: [number, number][]; }
 export interface CutBrand { name: string; text?: string; outline?: string; highlight?: string; font?: string; style?: "clean" | "bold" | "karaoke"; loudness?: number; aspect?: CutShape; }
 export interface CutPlan {
   schema: "avante-cut-plan-v1"; owner: string; source: CutSource; cuts: PlannedCut[];
@@ -46,9 +49,11 @@ export function parseSilences(report: string, duration: number): [number, number
 export function quietLevel(report: string): number;
 export function keepSegments(options: { start: number; end: number; silences: [number, number][]; words?: CutWord[]; fps: number; breath?: number; longest?: number }): [number, number][];
 export function lostWords(cut: Pick<PlannedCut, "start" | "end" | "segments">, words: CutWord[]): CutWord[];
+export function parseMoments(report: string): VideoMoments;
+export function pickTeaser(options: { source: Pick<CutSource, "duration" | "fps">; moments: VideoMoments; cues?: CutCard[]; seconds?: number | null }): TeaserBeat[];
 export function segmentsOf(cut: Pick<PlannedCut, "start" | "end" | "segments">): [number, number][];
 export function cutSeconds(cut: Pick<PlannedCut, "start" | "end" | "segments">): number;
-export function buildCutPlan(options: { direction: VideoDirection; source: CutSource; owner?: string; candidates?: { start: number; end: number; title?: string; score?: number; reasons?: string[]; focusX?: number }[] | null } & CutExtras): CutPlan;
+export function buildCutPlan(options: { direction: VideoDirection; source: CutSource; owner?: string; candidates?: { start: number; end: number; title?: string; score?: number; reasons?: string[]; focusX?: number }[] | null; moments?: VideoMoments | null } & CutExtras): CutPlan;
 export function reviseCutPlan(previous: CutPlan, direction: VideoDirection, options?: { selected?: string } & CutExtras): { plan: CutPlan; render: string[]; selected: string };
 export function checkCutPlan(plan: CutPlan): CutPlan;
 export function readBrand(kit: unknown): CutBrand;

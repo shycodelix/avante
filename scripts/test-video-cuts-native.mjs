@@ -241,6 +241,26 @@ test("a remote sender cannot reach files on this computer", { timeout: 120000 },
   done(await say(open, "cut 0:01 to 0:04", [sent], "telegram:9:7"));
 });
 
+test("a teaser is shown as a plan, then rendered as that plan", { timeout: 120000 }, async () => {
+  const host = newHost(), scenes = join(root, "scenes.mp4");
+  // Black opening, then a new picture every 6 s.
+  ff("-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=42", "-f", "lavfi", "-i", "sine=d=42", "-vf", "hue=h='60*floor(t/6)',negate=enable='mod(floor(t/6),2)',drawbox=c=black:t=fill:enable='lt(t,3)'", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", scenes);
+  const draft = await say(host, "Make a polished launch teaser with music; show the plan before exporting.", [scenes]);
+  assert.equal(draft.kind, "draft");
+  assert.equal(existsSync(host.home), false, "looking through the video writes nothing");
+  const [cut] = draft.proposal.plan.cuts;
+  assert.equal(cut.beats.length, 5);
+  assert.ok(cut.start >= 3, "the black opening is not used");
+  assert.ok(cut.beats.filter((beat) => beat.reasons.includes("starts on a picture change")).length >= 3, JSON.stringify(cut.beats));
+  assert.match(draft.proposal.lines.at(-1), /not supported yet: music/);
+  const job = done(await handleVideoRequest({ command: "edit", instruction: "", cutPlan: draft.proposal.plan }, { queue: host.queue }));
+  assert.equal(Number(video(job.outputs[0].path).nb_read_frames), 375);
+  const short = done(await say(host, "make a 40 second teaser", [scenes]));
+  assert.match(short.note, /not 40 s: a 42 s video/);
+  const shorter = done(await say(host, "make cut 1 5 seconds shorter"));
+  assert.ok(Math.abs(short.receipt.files[0].seconds - 5 - shorter.receipt.files[0].seconds) < 0.1, `${short.receipt.files[0].seconds} to ${shorter.receipt.files[0].seconds}`);
+});
+
 test("asking for clips renders each ranked moment and says so when there are fewer", { timeout: 120000 }, async () => {
   const host = newHost();
   const job = done(await say(host, "Turn this 20-minute stream into three engaging vertical clips.", [moving]));

@@ -192,6 +192,55 @@ export function lostWords(cut, words) {
     && !segments.some(([a, b]) => word.start >= a - 1e-3 && word.end <= b + 1e-3));
 }
 
+/* ---------- teasers ---------- */
+
+/** What one listening and looking pass found, from FFmpeg's own reports. */
+export function parseMoments(report) {
+  const text = String(report ?? ""), pairs = (pattern) => [...text.matchAll(pattern)].map((match) => match.slice(1).map(Number));
+  return {
+    changes: pairs(/lavfi\.scd\.time:\s*([\d.]+)/g).map(([at]) => at).sort((a, b) => a - b),
+    black: pairs(/black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)/g),
+    levels: pairs(/pts_time:([\d.]+)\s+lavfi\.astats\.Overall\.RMS_level=(-?[\d.]+|-?inf)/g).map(([at, level]) => [at, Number.isFinite(level) ? level : -120]),
+  };
+}
+
+/**
+ * One beat from each part of the video, in the order it happened. Every beat is
+ * chosen on things that were measured, and says which. It does not judge what
+ * is interesting; the reasons are there so a person can.
+ */
+export function pickTeaser({ source, moments, cues = [], seconds = null }) {
+  if (seconds !== null && (seconds < 4 || seconds > 60)) stop("a teaser can be 4 to 60 seconds long");
+  const { duration, fps } = source, total = Math.min(seconds ?? 15, duration * 0.6);
+  if (total < 4) stop(`this video is only ${duration.toFixed(1)} s long, too short to pick a teaser from; name the times to keep`);
+  const { changes, black, levels } = moments, count = Math.max(2, Math.min(12, Math.round(total / 3))), length = total / count;
+  const ranked = levels.map(([, level]) => level).sort((a, b) => a - b);
+  const below = (level) => { let low = 0, high = ranked.length; while (low < high) { const middle = (low + high) >> 1; if (ranked[middle] < level) low = middle + 1; else high = middle; } return low / Math.max(1, ranked.length - 1); };
+  const loud = levels.map(([at, level]) => [at, below(level)]);
+  const loudness = (a, b) => { const heard = loud.filter(([at]) => at >= a - 0.25 && at < b); return heard.length ? heard.reduce((sum, [, value]) => sum + value, 0) / heard.length : 0; };
+  const covered = (a, b, spans) => spans.reduce((sum, [x, y]) => sum + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0);
+  const beats = [];
+  for (let part = 0; part < count; part += 1) {
+    const from = duration * part / count, until = duration * (part + 1) / count, starts = changes.filter((at) => at >= from && at < until);
+    for (let at = from; at < until; at += 0.5) starts.push(at);
+    const options = [
+      ...starts.map((at) => [at, at + length]),
+      ...cues.map((cue) => [Math.max(0, cue.start - 0.12), Math.min(duration, cue.end + 0.2)]).filter(([a, b]) => b - a >= 1 && b - a <= length * 1.6),
+    ].map(([a, b]) => [snapToFrame(a, fps), snapToFrame(b, fps)]).filter(([a, b]) => a >= from - 1e-3 && b <= until + 1e-3 && covered(a, b, black) < 0.1
+      && cues.every((cue) => cue.end <= a + 1e-3 || cue.start >= b - 1e-3 || (cue.start >= a - 1e-3 && cue.end <= b + 1e-3)));
+    let best = null;
+    for (const [a, b] of options) {
+      const opens = changes.some((at) => Math.abs(at - a) <= 1.5 / fps), inside = changes.filter((at) => at > a + 0.2 && at < b - 0.05).length;
+      const line = cues.find((cue) => cue.start >= a - 1e-3 && cue.end <= b + 1e-3), level = loudness(a, b);
+      const score = level + (opens ? 0.5 : 0) + (line ? 0.4 : 0) - Math.min(0.6, inside * 0.3);
+      if (!best || score > best.score + 1e-9) best = { start: a, end: b, score, reasons: [...(opens ? ["starts on a picture change"] : []), ...(line ? [`a whole line: "${line.text.slice(0, 60)}"`] : []), ...(level >= 0.6 ? ["among the louder moments"] : [])] };
+    }
+    if (best) beats.push({ start: best.start, end: best.end, reasons: best.reasons.length ? best.reasons : [`steady footage from part ${part + 1} of ${count}`] });
+  }
+  if (beats.length < 2) stop("I couldn't find two clean moments for a teaser in this video; name the times to keep");
+  return beats;
+}
+
 /* ---------- building and revising ---------- */
 
 export function segmentsOf(cut) {
@@ -263,7 +312,7 @@ function closePauses(plan, cuts, { silences, transcript }) {
  * A new plan from a direction. `candidates` are moments another stage picked
  * (Clipfarm's ranking) and are only used when no interval was named.
  */
-export function buildCutPlan({ direction, source, owner = "local", transcript = null, transcriptNote = "", silences = null, candidates = null, brand = null }) {
+export function buildCutPlan({ direction, source, owner = "local", transcript = null, transcriptNote = "", silences = null, candidates = null, moments = null, brand = null }) {
   if (!(source?.duration > 0) || !(source.width > 0) || !(source.height > 0) || !(source.fps > 0)) stop("that file has no readable video");
   const plan = {
     schema: CUT_PLAN_SCHEMA,
@@ -279,7 +328,12 @@ export function buildCutPlan({ direction, source, owner = "local", transcript = 
   const keep = direction.ranges.filter((range) => !range.remove), drop = direction.ranges.filter((range) => range.remove);
   const wholeEnd = snapToFrame(Math.floor(source.duration * source.fps + 1e-6) / source.fps, source.fps);
   let spans = keep.map((range) => [checkRange(range, source)]);
-  if (!spans.length && candidates && !drop.length) {
+  if (direction.teaser && !keep.length) {
+    if (direction.tighten || drop.length) stop("ask for the teaser first, then change it");
+    if (!moments) stop("a teaser needs the video measured first");
+    const beats = pickTeaser({ source, moments, cues: transcript?.cues ?? [], seconds: direction.teaser.seconds });
+    plan.cuts = [{ id: "cut-1", start: beats[0].start, end: beats.at(-1).end, title: "", focusX: 0.5, segments: beats.map(({ start, end }) => [start, end]), beats }];
+  } else if (!spans.length && candidates && !drop.length) {
     if (!candidates.length) stop("no moment in this video stood out enough to cut");
     plan.cuts = candidates.map((entry, index) => {
       const [start, end] = checkRange(entry, source, `cut ${index + 1}`);
@@ -600,9 +654,11 @@ export function clipfarmProject(render, { projectId, clipId, path, media, start,
 
 /** The plan in plain lines, for review before anything is rendered. */
 export function describeCutPlan(plan) {
-  const lines = plan.cuts.map((cut, index) => {
+  const lines = plan.cuts.flatMap((cut, index) => {
     const parts = segmentsOf(cut), why = cut.reasons?.length ? ` — ${cut.reasons.join(", ")}` : "";
-    return `cut ${index + 1}: ${formatCutRange(cut.start, cut.end)}, ${cutSeconds(cut)} s${parts.length > 1 ? ` in ${parts.length} parts` : ""}${why}`;
+    // A beat keeps its reason only while the part it explains is still there.
+    const beats = parts.flatMap(([a, b]) => (cut.beats ?? []).filter((beat) => beat.start === a).map((beat) => `  ${formatCutRange(a, b)} — ${beat.reasons.join(", ")}`));
+    return [`cut ${index + 1}: ${formatCutRange(cut.start, cut.end)}, ${cutSeconds(cut)} s${parts.length > 1 ? ` in ${parts.length} parts` : ""}${why}`, ...beats];
   });
   lines.push(`shape: ${plan.outputs.map((aspect) => aspect === "source" ? "as filmed" : aspect).join(" and ")}`);
   lines.push(`captions: ${plan.captions?.burnIn ? `${plan.captions.cards.length} lines from the ${plan.captions.source}` : "none"}`);

@@ -111,8 +111,17 @@ What works, and where:
 | Closing dead air | real render tested | same contract | with a transcript, a word can never be cut; without one it goes by sound level and says so |
 | Ranked clips from a long video | real render tested | same contract | uses Clipfarm's ranking; says when there are fewer |
 | Brand kit | real render tested | same contract | caption colours, font, shape and loudness; no logo |
-| Launch teaser, templates, transitions, music | not supported | not supported | |
+| Teaser | real render tested | same contract | see below |
+| Templates, transitions, titles, logos, music, speed, grading, zooms | not supported | not supported | the answer says so when one is asked for |
 | Hosted or live Telegram rendering | off | off | the private R-168 path is separate and unchanged |
+
+A teaser ("make a launch teaser; show the plan before exporting") takes one
+moment from each part of the video, in the order it was filmed: 15 seconds
+unless a length is given. Each moment is picked on measured things only, picture
+changes, loudness, black frames and whole transcript lines, and the plan lists
+which. It does not judge what is interesting or predict views. Attach a
+transcript to be sure no line is cut in half; without one, a cut can land inside
+a sentence.
 
 The slash commands without exact times still use the older highlight path below.
 Its captions come from the vendored writer, which pushes ordinary lines past the
