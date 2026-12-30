@@ -102,7 +102,7 @@ export function projectState(text = "") {
     if (event.kind === "project") {
       project.name = event.name || project.name;
       project.mode = event.mode || project.mode;
-      if (event.where !== undefined) project.where = event.where;
+      if (event.where !== undefined && event.where !== "") project.where = event.where;
       if (event.branch) project.branch = event.branch;
       if (event.repo) project.repo = event.repo;
     }
