@@ -527,6 +527,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-662 closure (4a56da5)
 - update avante source stamp for R-662 gate (0a811da)
 - refresh embedded and changelog for R-662 (0e3c692)
 - rebuild the avante engine (2304dee)
@@ -2939,4 +2940,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3795 commits scanned -->
+<!-- 3797 commits scanned -->
