@@ -124,9 +124,10 @@ which. It does not judge what is interesting or predict views. Attach a
 transcript to be sure no line is cut in half; without one, a cut can land inside
 a sentence.
 
-The slash commands without exact times still use the older highlight path below.
-Its captions come from the vendored writer, which pushes ordinary lines past the
-sides of a 9:16 frame. Exact cuts do not use that writer.
+`/captions` and `/reframe` on a video file return the whole video, not a
+highlight from it. `/edit` and `/clip` without exact times, and every command on
+a link, still use the older highlight path below. Its captions come from the
+vendored writer, which pushes ordinary lines past the sides of a 9:16 frame.
 
 On Windows, point `CLIPFARM_FFMPEG` and `CLIPFARM_FFPROBE` at the real `.exe`
 files. A `.cmd` shim on PATH cannot be started without a shell.

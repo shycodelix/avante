@@ -230,9 +230,12 @@ function directed(request, said, { attachments = [], owner = "", cutPlan = null,
   // Every request says who sent it, so the host can refuse a stranger's paths
   // whichever renderer the request goes to.
   if (owner) request.owner = owner;
-  const direction = readVideoDirection(said);
-  if (!direction.exact && !cutPlan && !(plain && direction.clips !== null)) return request;
-  const kind = request.requestedKind || request.kind;
+  const direction = readVideoDirection(said), kind = request.requestedKind || request.kind;
+  // Captions and reframing are about the video that was sent, all of it. Only
+  // /edit and /clip leave the choice of a moment to the highlight picker.
+  const whole = (kind === "captions" || kind === "reframe") && direction.clips === null && VIDEO_FILE_RE.test(request.source ?? "") && !isUrl(request.source) && !request.instruction?.match(/\b(?:best|highlights?|moments?)\b/i);
+  if (!direction.exact && !cutPlan && !whole && !(plain && direction.clips !== null)) return request;
+  if (kind === "reframe" && !direction.aspects.length && !direction.revision) direction.aspects = ["9:16"];
   // The command itself is part of the direction: /captions asks for captions.
   if (kind === "captions" && direction.captions === null) direction.captions = true;
   const next = { ...request, direction, owner: owner || "local", sidecars: videoSidecars(owner ? "" : said, attachments) };
@@ -417,7 +420,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
         { stage: "export", tool: "clipfarm", category: "export", argv: [] },
         { stage: "verify", tool: "ffmpeg", category: "export", argv: [] },
       ],
-      note: "exact cuts: the picked times are rendered as asked, then every file is decoded and checked",
+      note: `exact cuts: the picked times are rendered as asked${request.direction?.captions || request.cutPlan?.captions?.burnIn ? ", with captions from the transcript" : ""}, then every file is decoded and checked`,
     };
   }
   const selected = Object.hasOwn(request, "creativeSelection");

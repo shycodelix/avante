@@ -261,6 +261,19 @@ test("a teaser is shown as a plan, then rendered as that plan", { timeout: 12000
   assert.ok(Math.abs(short.receipt.files[0].seconds - 5 - shorter.receipt.files[0].seconds) < 0.1, `${short.receipt.files[0].seconds} to ${shorter.receipt.files[0].seconds}`);
 });
 
+test("/captions and /reframe return the whole video that was sent", { timeout: 120000 }, async () => {
+  const host = newHost();
+  const whole = Number(video(moving).nb_read_frames);
+  assert.match((await say(host, "/captions", [moving])).line ?? "", /attach an SRT or WebVTT file/, "no words are made up");
+  const captioned = done(await say(host, "/captions", [moving, srt]));
+  const [file] = captioned.receipt.files;
+  assert.deepEqual([file.frames, file.width, file.height, file.captions], [whole, 640, 360, true]);
+  const upright = done(await say(host, "/reframe", [moving]));
+  assert.deepEqual([upright.receipt.files[0].frames, upright.receipt.files[0].width, upright.receipt.files[0].height], [whole, 202, 360]);
+  const square = done(await say(host, "/reframe make it square", [moving]));
+  assert.deepEqual([square.receipt.files[0].width, square.receipt.files[0].height], [360, 360]);
+});
+
 test("asking for clips renders each ranked moment and says so when there are fewer", { timeout: 120000 }, async () => {
   const host = newHost();
   const job = done(await say(host, "Turn this 20-minute stream into three engaging vertical clips.", [moving]));
