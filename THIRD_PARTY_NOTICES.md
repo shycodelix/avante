@@ -1556,6 +1556,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-30
 - Note: Whole MIT arthurvr/is-uppercase 1.0.0 repository at tag v1.0.0 with licence under vendor/is-uppercase (R-696); separate browser-safe ESM adapter for deterministic uppercase string checks in config and report inputs.
 
+### is-url 1.2.4
+
+- Licence: MIT
+- Licence text: https://github.com/segmentio/is-url/blob/d20482833e861b9a0c5bb3712dfe232efa75c87c/LICENSE-MIT
+- Source: https://github.com/segmentio/is-url
+- Copyright: Copyright (c) 2013 Segment.io, Inc.
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT segmentio/is-url 1.2.4 repository at tag v1.2.4 with licence under vendor/is-url (R-699); separate browser-safe ESM adapter for deterministic URL checks in config and report inputs.
+
 ### is-url-superb 6.1.0
 
 - Licence: MIT
@@ -1565,6 +1575,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).
+
+### is-valid-glob 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-valid-glob/blob/3eca5b021e1e21cf5ee120a39373f664cd8c54af/LICENSE
+- Source: https://github.com/jonschlinkert/is-valid-glob
+- Copyright: Copyright (c) 2015-2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-valid-glob 1.0.0 repository at tag 1.0.0 with licence under vendor/is-valid-glob (R-698); separate browser-safe ESM adapter for deterministic glob input checks in config and report inputs.
 
 ### is-whitespace 0.3.0
 

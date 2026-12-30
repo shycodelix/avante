@@ -77621,6 +77621,61 @@
       },
       "count": 6,
       "bytes": 4960
+    },
+    {
+      "name": "is-valid-glob",
+      "repo": "https://github.com/jonschlinkert/is-valid-glob",
+      "branch": "master",
+      "commit": "3eca5b021e1e21cf5ee120a39373f664cd8c54af",
+      "folder": "vendor/is-valid-glob",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "f9f40678b97b1a6aa62cb1f2166d8169bd7ee0616e48db2cdc4618feea9f97f6",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-valid-glob repository at tag 1.0.0 commit 3eca5b021e1e21cf5ee120a39373f664cd8c54af in vendor/is-valid-glob; published 1.0.0, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-698).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "207ce78763e0a12909d851809776aa6b263690fb93abcac4156b81722bf4567b",
+        ".gitignore": "8ccc9870ffadf74e727b903bea44b920c1a50f52c134f885f4975fdbd83e6c74",
+        ".travis.yml": "3ff4902a5e41ff725a2fa79c0ced0448578890502dbf04db5fd5d4f2e73b62b7",
+        ".verb.md": "9ee7850e1e4124b2ca376e12357ff5014c814b47fc7c191049169ee9550d1f1d",
+        "AVANTE-PROVENANCE.md": "14aa1cc4c167529b9232410e5ba63d63f7c3b98216fb69d8f27572402b623b5d",
+        "LICENSE": "f9f40678b97b1a6aa62cb1f2166d8169bd7ee0616e48db2cdc4618feea9f97f6",
+        "README.md": "c8e1653d3a5dc6d5d10000810daa8029ab2f7eaac5a36ba827e14a4913d7707c",
+        "index.js": "6e625e3064d7d51a845b4c95c4066800ec34da71df672239ea36c186742e5bc7",
+        "package.json": "44e6aca4a9c98c44f618a3cbe6ed9b08bbd0db880a1dec6c7ebd68735e3c1b8a",
+        "test.js": "da3a40cb67de9bfdca4788fc73ebc85c6fbc6753b797d142cee746eb78fb6069"
+      },
+      "count": 12,
+      "bytes": 13532
+    },
+    {
+      "name": "is-url",
+      "repo": "https://github.com/segmentio/is-url",
+      "branch": "master",
+      "commit": "d20482833e861b9a0c5bb3712dfe232efa75c87c",
+      "folder": "vendor/is-url",
+      "version": "1.2.4",
+      "licence": "MIT",
+      "licenseFile": "LICENSE-MIT",
+      "licenseSha256": "80957b522b0ea4ce24290953d74d818220c804d1f42cad02b8d7da1c12ce1fc1",
+      "date": "2026-12-30",
+      "note": "Whole MIT segmentio/is-url repository at tag v1.2.4 commit d20482833e861b9a0c5bb3712dfe232efa75c87c in vendor/is-url; published 1.2.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-699).",
+      "files": {
+        ".gitignore": "65f1eb434dcbc4af0493b9c66326940ef406222f0d434a4e13c32bee46d323a0",
+        ".travis.yml": "d9fc251db24a95f9ab69ebe704b0546819669b7c3909b5bc17c4026fc516013f",
+        "AVANTE-PROVENANCE.md": "29328901d1414b8a3defff015943e0020405dea2ee57472e87269cd33a2dce84",
+        "History.md": "e61a5e9320737b793e379319270032ab99ad1fe6e396ca9cf97e908222eba0ae",
+        "LICENSE-MIT": "80957b522b0ea4ce24290953d74d818220c804d1f42cad02b8d7da1c12ce1fc1",
+        "Readme.md": "72cb0a1cdd26a2a16c8c2be75b5440c7c7de94142d41092f183052792d6b73fc",
+        "index.js": "c7cb9f56300321d104c9772c054144d75e3bf280d184d547fab525f9fbf16e5c",
+        "package.json": "215ed6a491b1ac845b556de17f46075897e084c7c9f6018bde7150017da34817",
+        "test/index.js": "ac53796f4aaf8474830eec375f929b0269c2811eb2e7abf9cfdd87b793ee7f5b"
+      },
+      "count": 9,
+      "bytes": 7261
     }
   ]
 }
