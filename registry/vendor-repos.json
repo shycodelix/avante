@@ -76958,6 +76958,32 @@
       },
       "count": 14,
       "bytes": 17589
+    },
+    {
+      "name": "js-string-escape",
+      "repo": "https://github.com/joliss/js-string-escape",
+      "branch": "master",
+      "commit": "66d3aff579a45fae65c3d9f8740e44009cdbda26",
+      "folder": "vendor/js-string-escape",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a883e20a0f4f5d3d5fc883ac9b725b05db26c3ea527a0a494770a92201b6b6ae",
+      "date": "2026-12-30",
+      "note": "Whole MIT joliss/js-string-escape repository at tag v1.0.1 commit 66d3aff579a45fae65c3d9f8740e44009cdbda26 in vendor/js-string-escape; newest published 1.0.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-676).",
+      "files": {
+        ".gitignore": "554d08dcca2d056eeb506a280b6d75953bec88e0e36f587397661168af657b53",
+        ".travis.yml": "7918134450d0b1fc1f0f2f35dbc2b533633c97b5832206ae11e3c6eeb95e25c1",
+        "AVANTE-PROVENANCE.md": "702f83b6d8688417f939bb80c937613be4349f20061ad0b462e68d897fbad3a0",
+        "CHANGELOG.md": "96275079b8a5dfaace22b67fb44d4fa61e397bf6cb122cbcafb0d4e14225c23b",
+        "LICENSE": "a883e20a0f4f5d3d5fc883ac9b725b05db26c3ea527a0a494770a92201b6b6ae",
+        "README.md": "b7a4a0dfea80d0d043748d6ac51075cec27ce7f3b0c22ff74fd29ed47a83a39f",
+        "index.js": "5b085545e3a98ac8ab7e50d6c5d2403deeed2e23060b950e99111ed9f138de56",
+        "package.json": "7ddced37486c73158097bf8d2f9206ca3c089e62d88f1520cd8ba29a4c058bbf",
+        "test/test.js": "c03df9d6428d694b3402eb093c743a320243e61256f0edca4d9242b7f5ed1918"
+      },
+      "count": 9,
+      "bytes": 6023
     }
   ]
 }

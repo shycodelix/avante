@@ -1436,6 +1436,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-17
 - Note: Whole opt-in tree at cb3eddeca28f1116dafeec4dab97700f37f13d07 under vendor/dialkit. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### js-string-escape 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/joliss/js-string-escape/blob/66d3aff579a45fae65c3d9f8740e44009cdbda26/LICENSE
+- Source: https://github.com/joliss/js-string-escape
+- Copyright: Copyright (c) 2013 Jo Liss
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT joliss/js-string-escape 1.0.1 repository at tag v1.0.1 with licence under vendor/js-string-escape (R-676); separate browser-safe ESM adapter for deterministic string escaping in report and config inputs.
+
 ### jsdiff 1.4.0
 
 - Licence: BSD-3-Clause
