@@ -1156,7 +1156,8 @@ export async function videoApiHandler({ body, queue, run = true, propose = null,
   const source = body && typeof body === "object" ? body : {};
   const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [], draft: source.draft === true, intent: source.intent === "draft" ? "draft" : undefined };
   // The host names the owner from its own sign-in. A body cannot claim one.
-  if (owner) input.owner = String(owner);
+  // Without one it is a stranger, never the person at this computer.
+  input.owner = String(owner || "api");
   if (source.command) {
     input.command = source.command;
     input.source = source.source ?? "";

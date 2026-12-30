@@ -102,6 +102,9 @@ export function createVideoHost({
   ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
   ffprobe = process.env.CLIPFARM_FFPROBE || process.env.CLIPFARM_FFPROBE_PATH || "ffprobe",
   clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
+  // The folder a remote surface saves uploads to. Without it only the person at
+  // this computer can cut files here.
+  inbox = "",
   now = () => Date.now(),
 } = {}) {
   const paths = {
@@ -114,7 +117,7 @@ export function createVideoHost({
     edits: join(home, "edits.json"),
   };
   const edits = createEditStore(paths.edits);
-  const cutter = createCutRunner({ clipfarm, ffmpeg, ffprobe, workspaceRoot: paths.work, edits, now });
+  const cutter = createCutRunner({ clipfarm, ffmpeg, ffprobe, workspaceRoot: paths.work, inbox, edits, now });
   const exact = (request) => Boolean(request?.direction || request?.cutPlan);
   const savedPlan = loadPlanHistory(paths.plan);
   let currentProjectFile = savedPlan?.projectFile || "";

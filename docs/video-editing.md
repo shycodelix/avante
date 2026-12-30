@@ -88,6 +88,14 @@ How it fits together:
   frame count, length, sound and fast start must match the plan, and the caption
   band must differ from the bare source, or the job fails and delivers nothing.
 - The source is hashed before and after. It is opened for reading only.
+- Phone footage that skips frames is rendered at a steady rate, in sync with its
+  sound. Recordings without an index (`.ts`, `.mpg`) are first copied into one
+  inside the job's work folder.
+- A follow-up belongs to the version it was asked about. If the edit changed
+  while it waited, it is refused instead of undoing the newer change.
+- Only the person at this computer can name a file on it. For anybody else the
+  host must pass `createVideoHost({ inbox })`, the folder it saves their uploads
+  to. No host does yet, so exact cuts from Telegram or the API are refused.
 - Versions live in `~/.avante/video/edits.json`. A follow-up changes only the
   last edit by the same person: Telegram chat and sender, the API host's
   `owner`, or this computer. Finished files are never replaced.

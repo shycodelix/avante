@@ -542,32 +542,38 @@ export function cutPlanRenders(plan, { cuts = null } = {}) {
     const segments = segmentsOf(cut), seconds = cutSeconds(cut);
     const lines = captionsOnCut(plan, cut);
     const frames = segments.reduce((sum, [a, b]) => sum + frameCount(a, b, source.fps), 0);
+    // Frames that skip, or start later than the sound, need a steady clock.
+    const offGrid = source.variable === true || source.unindexed === true;
     const clipfarm = aspect !== "source" && seconds >= CLIPFARM_SECONDS.min && seconds <= CLIPFARM_SECONDS.max;
     return {
       name: `${cut.id}-${slug(aspect)}`, cut: cut.id, aspect, segments, seconds, frames, crop, lines,
       cleanup: plan.audio?.cleanup === true, hasAudio: source.hasAudio === true, quality: plan.quality, crf: CRF[plan.quality],
       loudness: plan.brand?.loudness ?? plan.audio?.loudness ?? -14, brand: plan.brand, focusX: cut.focusX ?? 0.5,
-      deliver: clipfarm ? "clipfarm" : "ffmpeg",
-      prepare: !clipfarm || segments.length > 1 || lines.length > 0 || plan.audio?.cleanup === true,
+      deliver: clipfarm ? "clipfarm" : "ffmpeg", steadyFps: offGrid ? source.fps : 0,
+      prepare: !clipfarm || offGrid || segments.length > 1 || lines.length > 0 || plan.audio?.cleanup === true,
     };
   }));
 }
 
 /** The one FFmpeg graph: exact parts, then crop, captions and sound. */
 export function prepareArgs(render, { input, output, captions = "", final = false }) {
-  const pieces = [], { segments, crop, hasAudio } = render;
+  const pieces = [], { segments, crop, hasAudio, steadyFps } = render;
+  // Phones skip frames when nothing moves. Those parts keep their own clock, so
+  // a missing first frame cannot pull the picture ahead of the sound.
+  const rebase = steadyFps ? "null" : "setpts=PTS-STARTPTS", rebaseSound = steadyFps ? "anull" : "asetpts=PTS-STARTPTS";
+  const steady = steadyFps ? `fps=${steadyFps}:start_time=0,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=${render.frames},` : "";
   const args = ["-hide_banner", "-loglevel", "error", "-y"];
   // Each part opens the file at its own seek, so a cut late in a long stream
   // does not decode everything before it.
   segments.forEach(([a, b], index) => {
     args.push("-ss", a.toFixed(3), "-t", (b - a).toFixed(3), "-i", input);
-    pieces.push(`[${index}:v:0]setpts=PTS-STARTPTS[v${index}]`);
+    pieces.push(`[${index}:v:0]${rebase}[v${index}]`);
     // Ten-millisecond fades stop a join from clicking.
-    if (hasAudio) pieces.push(`[${index}:a:0]asetpts=PTS-STARTPTS${segments.length > 1 ? `,afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, b - a - 0.01).toFixed(3)}:d=0.01` : ""}[a${index}]`);
+    if (hasAudio) pieces.push(`[${index}:a:0]${rebaseSound}${segments.length > 1 ? `,afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, b - a - 0.01).toFixed(3)}:d=0.01` : ""}[a${index}]`);
   });
   const inputs = segments.map((_, index) => `[v${index}]${hasAudio ? `[a${index}]` : ""}`).join("");
   pieces.push(`${inputs}concat=n=${segments.length}:v=1:a=${hasAudio ? 1 : 0}[v]${hasAudio ? "[a]" : ""}`);
-  pieces.push(`[v]crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},setsar=1${captions ? `,subtitles=filename=${captions}` : ""}[vout]`);
+  pieces.push(`[v]${steady}crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},setsar=1${captions ? `,subtitles=filename=${captions}` : ""}[vout]`);
   if (hasAudio) {
     const sound = [render.cleanup ? NOISE_FILTER : "", final ? `loudnorm=I=${render.loudness}:TP=-1.5:LRA=11` : ""].filter(Boolean).join(",") || "anull";
     pieces.push(`[a]${sound},aresample=48000[aout]`);

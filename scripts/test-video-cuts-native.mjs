@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createVideoHost } from "./ava-video.mjs";
@@ -35,7 +35,7 @@ const original = digest(moving);
 
 const flatName = "other.mp4";
 let homes = 0;
-const newHost = (home = join(root, `home-${homes += 1}`)) => ({ home, ...createVideoHost({ home, clipfarm, ffmpeg, ffprobe, clipfarmHome: join(home, "clipfarm") }) });
+const newHost = (home = join(root, `home-${homes += 1}`), extra = {}) => ({ home, ...createVideoHost({ home, clipfarm, ffmpeg, ffprobe, clipfarmHome: join(home, "clipfarm"), ...extra }) });
 const say = (host, text, attachments = [], owner = "local") => handleVideoRequest({ text, attachments, owner }, { queue: host.queue, propose: host.propose });
 const done = (result) => { assert.equal(result.ok, true, result.job?.error || result.line); return result.job; };
 
@@ -169,6 +169,76 @@ test("cancelling, a changed file and a draft leave nothing behind", { timeout: 1
   const approved = done(await handleVideoRequest({ command: "edit", instruction: "", cutPlan: draft.proposal.plan }, { queue: clean.queue }));
   assert.deepEqual(clean.edits.current(clean.edits.last("local")).cuts, draft.proposal.plan.cuts);
   assert.equal(approved.receipt.version, 1);
+});
+
+test("phone footage that skips frames, and recordings without an index, are cut in sync", { timeout: 120000 }, async () => {
+  const skips = join(root, "skips.mp4"), broadcast = join(root, "broadcast.ts");
+  // White flash and beep together at 3 s and 8 s; frames go missing right where the second part starts.
+  const flash = "drawbox=c=white:t=fill:enable='between(t,3,3.2)+between(t,8,8.2)'";
+  const beep = "aevalsrc='if(between(t,3,3.2)+between(t,8,8.2),0.6*sin(2*PI*880*t),0)':s=48000:d=12";
+  ff("-f", "lavfi", "-i", "color=black:s=320x180:r=30:d=12", "-f", "lavfi", "-i", beep, "-vf", `${flash},select='not(eq(mod(n,7),3))*not(between(n,205,225))'`, "-fps_mode", "vfr", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", skips);
+  ff("-f", "lavfi", "-i", "color=black:s=320x180:r=30:d=12", "-f", "lavfi", "-i", beep, "-vf", flash, "-c:v", "libx264", "-preset", "ultrafast", "-g", "250", "-pix_fmt", "yuv420p", "-c:a", "aac", broadcast);
+  const host = newHost();
+  for (const file of [skips, broadcast]) {
+    const job = done(await say(host, "cut 0:02-0:04 and 0:07-0:09 and join them", [file]));
+    const picture = frames(job.outputs[0].path).map((frame) => frame[300] > 128);
+    assert.equal(picture.length, 120, file);
+    const raw = ff("-i", job.outputs[0].path, "-ac", "1", "-ar", "8000", "-f", "s16le", "-");
+    const loud = (at) => { let peak = 0; for (let i = Math.round(at * 8000) * 2; i < Math.min(raw.length - 1, Math.round((at + 0.02) * 8000) * 2); i += 2) peak = Math.max(peak, Math.abs(raw.readInt16LE(i))); return peak > 3000; };
+    for (const wanted of [1, 3]) {
+      const seen = picture.findIndex((lit, index) => lit && index / 30 > wanted - 0.5) / 30;
+      let heard = wanted - 0.5;
+      while (heard < 4 && !loud(heard)) heard += 0.01;
+      assert.ok(Math.abs(seen - wanted) < 0.07 && Math.abs(seen - heard) < 0.08, `${file}: flash at ${seen.toFixed(3)} s, beep at ${heard.toFixed(3)} s`);
+    }
+    const plain = done(await say(host, "cut 0:02 to 0:06", [file]));
+    assert.equal(Number(video(plain.outputs[0].path).nb_read_frames), 120);
+  }
+});
+
+test("missing captions are caught even when the picture is moving", { timeout: 120000 }, async () => {
+  // The real FFmpeg with its caption step taken out, as a broken font setup would.
+  const broken = join(root, "no-captions.mjs");
+  writeFileSync(broken, `import { spawnSync } from "node:child_process";
+const args = process.argv.slice(2).map((arg) => arg.replace(/,subtitles=filename=[^\\[,]+/, ""));
+process.exit(spawnSync(${JSON.stringify(ffmpeg)}, args, { stdio: "inherit" }).status ?? 1);`);
+  const host = newHost(undefined, { ffmpeg: [process.execPath, broken] });
+  const job = (await say(host, "cut 0:07 to 0:12 with captions", [moving, srt])).job;
+  assert.equal(job.status, "failed");
+  assert.match(job.error, /shows no captions/);
+  assert.equal(existsSync(host.paths.out), false);
+});
+
+test("two follow-ups asked for together cannot undo each other", { timeout: 120000 }, async () => {
+  const host = newHost(), later = (text) => handleVideoRequest({ text }, { queue: host.queue, run: false });
+  done(await say(host, "cut 0:01-0:04 and 0:06-0:09", [moving]));
+  const first = await later("make cut 1 longer by 1 second"), second = await later("make cut 2 1 second shorter");
+  assert.equal((await host.queue.run(first.job.id)).status, "done");
+  const refused = await host.queue.run(second.job.id);
+  assert.equal(refused.status, "failed");
+  assert.match(refused.error, /the edit changed after this was asked for/);
+  const ends = () => host.edits.current(host.edits.last("local")).cuts.map((cut) => Math.round(cut.end));
+  assert.deepEqual(ends(), [5, 9], "the first change is still there");
+  done(await say(host, "make cut 2 1 second shorter"));
+  assert.deepEqual(ends(), [5, 8]);
+});
+
+test("a remote sender cannot reach files on this computer", { timeout: 120000 }, async () => {
+  const inbox = join(root, "inbox"), sent = join(inbox, "sent.mp4");
+  mkdirSync(inbox);
+  copyFileSync(moving, sent);
+  const closed = newHost(), open = newHost(undefined, { inbox }), refusal = /only edit files you send here/;
+  const mine = (await say(closed, "cut 0:01 to 0:04, plan only", [moving])).proposal.plan;
+  for (const host of [closed, open]) {
+    assert.match((await say(host, `cut ${moving} 0:01 to 0:04`, [], "telegram:9:7")).line, refusal, "named in the text");
+    assert.match((await say(host, "cut 0:01 to 0:04", [moving], "telegram:9:7")).line, refusal, "named as an attachment");
+    assert.match((await handleVideoRequest({ command: "edit", instruction: "", cutPlan: mine, owner: "api" }, { queue: host.queue })).line, refusal, "named in a plan");
+    assert.match((await say(host, "cut 0:01 to 0:04", [join(inbox, "..", "moving.mp4")], "api")).line, refusal, "climbing out of the folder");
+    assert.equal(host.queue.list().length, 0);
+  }
+  assert.match((await say(closed, "cut 0:01 to 0:04", [sent], "telegram:9:7")).line, refusal);
+  assert.match((await say(open, "cut 0:07 to 0:10 with captions", [sent, srt], "telegram:9:7")).line, refusal, "a transcript is a file too");
+  done(await say(open, "cut 0:01 to 0:04", [sent], "telegram:9:7"));
 });
 
 test("asking for clips renders each ranked moment and says so when there are fewer", { timeout: 120000 }, async () => {

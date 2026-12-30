@@ -224,6 +224,8 @@ test("every entry point hands over the same direction", async () => {
   assert.equal(seen.length, 4);
   for (const request of seen) assert.deepEqual(request.direction, seen[0].direction);
   assert.deepEqual(seen.map((request) => request.owner), ["telegram:9:7", "local", "local", "user-1"], "a body cannot name its own owner");
+  await videoApiHandler({ body: { text: said, attachments: ["talk.mp4"] }, queue });
+  assert.equal(seen.at(-1).owner, "api", "a caller nobody signed in is not the person at this computer");
   assert.equal(api.body.job.receipt.files[0].frames, 600);
 });
 

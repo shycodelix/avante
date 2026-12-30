@@ -10,7 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { VideoCancelledError } from "../../packages/avante-engine-sdk/src/video-edit.js";
 import {
@@ -28,6 +28,18 @@ const PROBE_ARGS = ["-v", "error", "-show_entries", "format=duration,format_name
 // network, so only containers that hold their own media are opened.
 const CONTAINERS = new Set(["mov", "mp4", "m4a", "3gp", "3g2", "mj2", "matroska", "webm", "avi", "mpeg", "mpegts", "flv", "ogg", "asf", "mxf"]);
 
+// Broadcast streams carry no index: a seek can land past the picture.
+const UNINDEXED = new Set(["mpegts", "mpeg"]);
+const STEADY_RATES = [10, 12, 15, 24000 / 1001, 24, 25, 30000 / 1001, 30, 50, 60000 / 1001, 60, 120, 240];
+
+/** Average and nominal rate disagree when a file skips frames, as phones do. */
+function frameRate(video) {
+  const average = rate(video.avg_frame_rate), nominal = rate(video.r_frame_rate);
+  if (!average || !nominal || Math.abs(nominal / average - 1) < 0.005) return { fps: average || nominal, variable: false };
+  const near = nominal > average && nominal < average * 1.5 ? nominal : average;
+  return { fps: STEADY_RATES.reduce((best, value) => Math.abs(value - near) < Math.abs(best - near) ? value : best), variable: true };
+}
+
 function rate(value) {
   const [n, d] = String(value ?? "").split("/").map(Number);
   return n > 0 && d > 0 ? n / d : 0;
@@ -43,7 +55,7 @@ export function readProbe(json) {
   const duration = Number(probe.format?.duration ?? video.duration);
   return {
     duration, width: turn ? video.height : video.width, height: turn ? video.width : video.height,
-    fps: rate(video.avg_frame_rate) || rate(video.r_frame_rate), hasAudio: Boolean(audio),
+    ...frameRate(video), unindexed: String(probe.format?.format_name ?? "").split(",").some((name) => UNINDEXED.has(name)), hasAudio: Boolean(audio),
     videoCodec: video.codec_name, audioCodec: audio?.codec_name ?? "none", pixelFormat: video.pix_fmt ?? "",
   };
 }
@@ -90,6 +102,8 @@ function readSidecars(files) {
   return found;
 }
 
+const EDIT_MOVED = "the edit changed after this was asked for, so nothing was replaced; say it again to change the newest version";
+
 /** Every edit on this machine with all of its versions, newest edit last. */
 export function createEditStore(path) {
   const load = () => {
@@ -106,6 +120,7 @@ export function createEditStore(path) {
     catch (error) { rmSync(temporary, { force: true }); throw error; }
   };
   const historyOf = (edit) => createEdlHistory({ limit: 50, state: edit.history, validate: checkCutPlan });
+  const find = (id, owner) => load().find((edit) => edit.id === id && edit.owner === owner) ?? null;
   const last = (owner) => load().filter((edit) => edit.owner === owner).at(-1) ?? null;
   const step = (owner, move) => {
     const edits = load(), edit = edits.filter((entry) => entry.owner === owner).at(-1);
@@ -116,14 +131,16 @@ export function createEditStore(path) {
     save(edits);
     return { ok: true, id: edit.id, lines: [`${move === "undo" ? "undid" : "redid"}: ${result.label}`, ...result.diffLines], plan: result.plan };
   };
+  const revisionOf = (edit) => edit?.history?.present ? createHash("sha256").update(JSON.stringify(edit.history.present)).digest("hex") : "";
   return {
-    last,
+    last, find, revisionOf,
     current: (edit) => edit?.history?.present ?? null,
     /** Record a rendered version. `editId` continues an edit; without it a new one starts. */
-    record({ editId = "", owner, plan, label, jobId, selected }) {
+    record({ editId = "", base = "", owner, plan, label, jobId, selected }) {
       const edits = load();
       let edit = editId ? edits.find((entry) => entry.id === editId && entry.owner === owner) : null;
       if (editId && !edit) throw new Error("the edit this follows is gone from the edit list");
+      if (edit && base && revisionOf(edit) !== base) throw new CutPlanError(EDIT_MOVED);
       if (!edit) {
         const next = edits.reduce((max, entry) => Math.max(max, Number(/^edit-(\d+)$/.exec(entry.id)?.[1] ?? 0)), 0) + 1;
         edit = { id: `edit-${next}`, owner, selected: "", jobs: [], history: null };
@@ -142,7 +159,7 @@ export function createEditStore(path) {
 const lastLine = (text) => String(text ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).at(-1)?.slice(0, 300) ?? "";
 
 export function createCutRunner({
-  clipfarm = "", ffmpeg = "ffmpeg", ffprobe = "ffprobe", workspaceRoot, edits, timeoutMs = 30 * 60 * 1000, now = () => Date.now(), env = process.env,
+  clipfarm = "", ffmpeg = "ffmpeg", ffprobe = "ffprobe", workspaceRoot, inbox = "", edits, timeoutMs = 30 * 60 * 1000, now = () => Date.now(), env = process.env,
 }) {
   const tools = { clipfarm: asCommand(clipfarm || resolveClipfarmBinary(), "clipfarm"), ffmpeg: asCommand(ffmpeg, "ffmpeg"), ffprobe: asCommand(ffprobe, "ffprobe") };
   const missing = {
@@ -172,6 +189,19 @@ export function createCutRunner({
     return { ...sourceFingerprint(real), name: basename(real), ...media };
   }
 
+  /**
+   * Only the person at this computer may name any file on it. Whatever a remote
+   * sender's text, attachment name or plan says, their files must sit in the
+   * folder the host saves uploads to, and without such a folder there are none.
+   */
+  function assertReachable(owner, files) {
+    if (owner === "local") return;
+    for (const file of files) {
+      const real = inbox && existsSync(file) ? relative(realpathSync(inbox), realpathSync(file)) : "..";
+      if (!real || isAbsolute(real) || /^\.\.(?:[\\/]|$)/.test(real)) throw new CutPlanError("I can only edit files you send here, and this Ava is not set up to receive them yet");
+    }
+  }
+
   const sameFile = (a, b) => a.sha256 === b.sha256 && a.size === b.size;
 
   /**
@@ -181,6 +211,7 @@ export function createCutRunner({
    */
   function prepare(request) {
     const { direction, owner = "local" } = request;
+    assertReachable(owner, [request.source, request.cutPlan?.source?.path, ...(request.sidecars ?? [])].filter(Boolean));
     const extras = readSidecars(request.sidecars);
     if (request.cutPlan) {
       const plan = checkCutPlan(JSON.parse(JSON.stringify(request.cutPlan)));
@@ -198,7 +229,7 @@ export function createCutRunner({
       if (request.source && realpathSync(request.source) !== source.path) throw new CutPlanError(`the last edit is of ${previous.source.name}, not ${basename(request.source)}; name the times to cut from the new video`);
     }
     const source = previous ? previous.source : openSource(request.source);
-    const next = { ...request, source: source.path, sourceInfo: source, editId: edit?.id ?? "", selected: edit?.selected ?? "", label: direction.said.replace(/\s+/g, " ").slice(0, 80) || "edit" };
+    const next = { ...request, source: source.path, sourceInfo: source, editId: edit?.id ?? "", base: edits.revisionOf(edit), selected: edit?.selected ?? "", label: direction.said.replace(/\s+/g, " ").slice(0, 80) || "edit" };
     const askedForWords = direction.captions === true && !extras.transcript && !previous?.captions?.cards?.length;
     if (direction.tighten || direction.clips !== null || askedForWords) return next;
     return { ...next, ...resolvePlan(next, extras, {}) };
@@ -207,7 +238,8 @@ export function createCutRunner({
   function resolvePlan(request, extras, { silences = null, candidates = null }) {
     const { direction, owner = "local" } = request;
     if (direction.revision) {
-      const previous = edits.current(edits.last(owner));
+      const edit = edits.find(request.editId, owner), previous = edits.current(edit);
+      if (!previous || edits.revisionOf(edit) !== request.base) throw new CutPlanError(EDIT_MOVED);
       const out = reviseCutPlan(previous, direction, { ...extras, silences, selected: request.selected });
       return { cutPlan: out.plan, render: out.render, selected: out.selected };
     }
@@ -278,31 +310,42 @@ export function createCutRunner({
     return extra;
   }
 
-  /** Bright-to-dark change inside the caption band, output against bare source. */
-  async function captionsVisible({ render, plan, output, work, isCancelled, size }) {
+  /**
+   * The finished frame against the same moment without captions. Its neighbours
+   * are compared too: in moving footage being one frame out changes as much of
+   * the picture as a caption does, and that must not count as one.
+   */
+  async function captionsVisible({ render, plan, input, output, work, isCancelled, size }) {
     const line = [...render.lines].sort((a, b) => (b.end - b.start) - (a.end - a.start))[0];
     const at = (line.start + line.end) / 2;
     let left = at, from = render.segments[0][0];
     for (const [a, b] of render.segments) { if (left < b - a) { from = a + left; break; } left -= b - a; }
     const crop = `crop=${render.crop.width}:${render.crop.height}:${render.crop.x}:${render.crop.y}`;
-    const shot = async (input, seconds, filter, name) => {
+    const fps = plan.source.fps, seek = Math.max(0, from - 0.5), nth = Math.round((from - seek) * fps);
+    const shot = async (input, seconds, filter, name, count = 1) => {
       const file = join(work, name);
-      const result = await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-ss", seconds.toFixed(3), "-i", input, "-frames:v", "1", "-vf", `${filter}scale=${size.width}:${size.height},format=gray`, "-f", "rawvideo", file], { cwd: work, isCancelled });
+      const result = await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-ss", seconds.toFixed(3), "-i", input, "-frames:v", String(count), "-vf", `${filter}scale=${size.width}:${size.height},format=gray`, "-f", "rawvideo", file], { cwd: work, isCancelled });
       return result.ok && existsSync(file) ? readFileSync(file) : null;
     };
-    const [finished, bare] = await Promise.all([shot(output, at, "", `${render.name}-with.gray`), shot(plan.source.path, from, `${crop},`, `${render.name}-bare.gray`)]);
-    if (!finished || !bare || finished.length !== bare.length) return false;
-    let changed = 0;
-    for (let index = 0; index < bare.length; index += 1) if (Math.abs(finished[index] - bare[index]) > 60) changed += 1;
-    return changed / bare.length > 0.0008;
+    const [finished, bare] = await Promise.all([shot(output, at, "", `${render.name}-with.gray`), shot(input, seek, `fps=${fps}:start_time=0,trim=start_frame=${Math.max(0, nth - 1)}:end_frame=${nth + 2},setpts=PTS-STARTPTS,${crop},`, `${render.name}-bare.gray`, 3)]);
+    const area = size.width * size.height;
+    if (finished?.length !== area || !bare?.length || bare.length % area) return false;
+    for (let offset = 0; offset < bare.length; offset += area) {
+      let changed = 0;
+      for (let index = 0; index < area; index += 1) if (Math.abs(finished[index] - bare[offset + index]) > 60) changed += 1;
+      if (changed / area <= 0.0008) return false;
+    }
+    return true;
   }
 
   /** Decode the whole file and compare it with what the plan promised. */
-  async function verify({ render, plan, output, work, isCancelled }) {
+  async function verify({ render, plan, input, output, work, isCancelled }) {
     const result = await run("ffprobe", ["-count_packets", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate,nb_read_packets,pix_fmt,duration", "-of", "json", output], { cwd: work, isCancelled });
     if (!result.ok) throw new Error(`${render.name} cannot be opened after export`);
-    const probe = JSON.parse(result.stdout), media = readProbe(probe);
-    const frames = Number(probe.streams.find((stream) => stream.codec_type === "video").nb_read_packets);
+    const probe = JSON.parse(result.stdout), video = probe.streams?.find((stream) => stream.codec_type === "video");
+    if (!video) throw new Error(`${render.name} failed its check: it came out without a picture`);
+    const media = readProbe(probe);
+    const frames = Number(video.nb_read_packets);
     const decode = await run("ffmpeg", ["-v", "error", "-xerror", "-i", output, "-map", "0", "-f", "null", "-"], { cwd: work, isCancelled });
     const wanted = render.deliver === "clipfarm" && render.prepare ? shapeCrop(render.crop.width, render.crop.height, render.aspect) : render.crop;
     const faults = [];
@@ -313,7 +356,7 @@ export function createCutRunner({
     if (Math.abs(frames - render.frames) > render.segments.length) faults.push(`has ${frames} frames, not ${render.frames}`);
     if (Math.abs(media.duration - render.seconds) > 0.1 + render.segments.length / plan.source.fps) faults.push(`runs ${media.duration.toFixed(2)} s, not ${render.seconds} s`);
     if (!isFastStart(output)) faults.push("cannot start before it has fully loaded");
-    const captions = render.lines.length ? await captionsVisible({ render, plan, output, work, isCancelled, size: wanted }) : false;
+    const captions = render.lines.length ? await captionsVisible({ render, plan, input, output, work, isCancelled, size: wanted }) : false;
     if (render.lines.length && !captions) faults.push("shows no captions");
     if (faults.length) throw new Error(`${render.name} failed its check: it ${faults.join("; it ")}`);
     return {
@@ -322,9 +365,18 @@ export function createCutRunner({
     };
   }
 
-  async function renderOne({ render, plan, work, stage, ctx }) {
+  /** A copy of the same streams with an index, made only for files without one. */
+  async function indexed(source, { work, isCancelled }) {
+    if (!source.unindexed) return source.path;
+    const copy = join(work, "source.mkv");
+    const made = await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", source.path, "-map", "0:v:0", ...(source.hasAudio ? ["-map", "0:a:0"] : []), "-c", "copy", copy], { cwd: work, isCancelled });
+    if (!made.ok) throw new Error(`could not index ${source.name}: ${lastLine(made.stderr)}`);
+    return copy;
+  }
+
+  async function renderOne({ render, plan, original, work, stage, ctx }) {
     const output = join(stage, `${render.name}.mp4`), { isCancelled } = ctx;
-    let input = plan.source.path, start = render.segments[0][0], end = render.segments[0][1];
+    let input = original, start = render.segments[0][0], end = render.segments[0][1];
     let media = { duration: plan.source.duration, width: plan.source.width, height: plan.source.height, fps: plan.source.fps, has_audio: plan.source.hasAudio, video_codec: plan.source.videoCodec, audio_codec: plan.source.audioCodec, size_bytes: plan.source.size };
     if (render.prepare) {
       const final = render.deliver === "ffmpeg", master = final ? output : join(work, `${render.name}.mov`);
@@ -333,7 +385,7 @@ export function createCutRunner({
         captions = `${render.name}.ass`;
         writeFileSync(join(work, captions), captionScript(render.lines, { width: render.crop.width, height: render.crop.height, aspect: render.aspect, brand: render.brand }).text);
       }
-      const made = await run("ffmpeg", prepareArgs(render, { input: plan.source.path, output: master, captions, final }), { cwd: work, isCancelled });
+      const made = await run("ffmpeg", prepareArgs(render, { input: original, output: master, captions, final }), { cwd: work, isCancelled });
       if (!made.ok) throw new Error(`ffmpeg could not make ${render.name}: ${lastLine(made.stderr)}`);
       if (!final) {
         input = master; start = 0;
@@ -354,7 +406,7 @@ export function createCutRunner({
       if (/QA FAIL/.test(made.stdout)) check = made.stdout.split(/\r?\n/).filter((line) => /✗/.test(line) && !/caption contrast/.test(line)).map((line) => line.replace(/^\s*✗\s*/, "").trim()).join("; ");
       if (render.prepare) rmSync(input, { force: true });
     }
-    const receipt = await verify({ render, plan, output, work, isCancelled });
+    const receipt = await verify({ render, plan, input: original, output, work, isCancelled });
     if (render.lines.length) writeFileSync(join(stage, `${render.name}.srt`), toSrt(render.lines));
     return { ...receipt, ...(check ? { check } : {}) };
   }
@@ -385,18 +437,20 @@ export function createCutRunner({
       if (!sameFile(sourceFingerprint(plan.source.path), plan.source)) throw new CutPlanError("the video changed after this edit was queued");
       const renders = cutPlanRenders(plan, { cuts: request.render });
       // A near-lossless master is the largest thing a job writes.
-      const need = Math.max(...renders.map((entry) => entry.crop.width * entry.crop.height * entry.frames * (entry.prepare ? 0.35 : 0.1))) + 200e6;
+      const need = Math.max(...renders.map((entry) => entry.crop.width * entry.crop.height * entry.frames * (entry.prepare ? 0.35 : 0.1))) + (plan.source.unindexed ? plan.source.size : 0) + 200e6;
       const disk = statfsSync(work), free = disk.bavail * disk.bsize;
       if (free < need) throw new CutPlanError(`not enough free disk space: this edit needs about ${Math.ceil(need / 1e9)} GB`);
+      if (request.editId && edits.revisionOf(edits.find(request.editId, request.owner ?? "local")) !== request.base) throw new CutPlanError(EDIT_MOVED);
+      const original = await indexed(plan.source, { work, isCancelled: ctx.isCancelled });
       const receipt = [];
       for (const [index, render] of renders.entries()) {
         ctx.checkCancelled();
         ctx.progress(15 + Math.round((index / renders.length) * 75), `rendering ${render.name}`);
-        receipt.push(await timed("export", "export", render.deliver, () => renderOne({ render, plan, work, stage, ctx })));
+        receipt.push(await timed("export", "export", render.deliver, () => renderOne({ render, plan, original, work, stage, ctx })));
       }
       if (!sameFile(sourceFingerprint(plan.source.path), plan.source)) throw new Error("the video changed while it was being edited, so these files were not kept");
       ctx.checkCancelled();
-      const saved = edits.record({ editId: request.editId, owner: request.owner ?? "local", plan, label: request.label || "edit", jobId: job.id, selected: request.selected });
+      const saved = edits.record({ editId: request.editId, base: request.base, owner: request.owner ?? "local", plan, label: request.label || "edit", jobId: job.id, selected: request.selected });
       ctx.plan({ label: request.label || "edit", before: null, after: plan, edit: saved });
       const asked = request.direction?.clips;
       return {

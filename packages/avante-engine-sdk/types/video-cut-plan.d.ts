@@ -6,6 +6,10 @@ export type CutShape = "9:16" | "16:9" | "1:1" | "source";
 export interface CutSource {
   path: string; name: string; size: number; sha256: string; duration: number; width: number; height: number; fps: number;
   hasAudio: boolean; videoCodec?: string; audioCodec?: string; pixelFormat?: string;
+  /** The file skips frames, as phones do; `fps` is then the steady rate it is rendered at. */
+  variable?: boolean;
+  /** The file has no index, so it is copied into one before anything seeks in it. */
+  unindexed?: boolean;
 }
 export interface CutWord { text: string; start: number; end: number; }
 export interface CutCard extends CutWord { words?: CutWord[]; }
@@ -21,7 +25,7 @@ export interface CutPlan {
 export interface CutRender {
   name: string; cut: string; aspect: CutShape; segments: [number, number][]; seconds: number; frames: number;
   crop: { x: number; y: number; width: number; height: number }; lines: CutCard[]; cleanup: boolean; hasAudio: boolean;
-  quality: string; crf: number; loudness: number; brand: CutBrand | null; focusX: number; deliver: "clipfarm" | "ffmpeg"; prepare: boolean;
+  quality: string; crf: number; loudness: number; brand: CutBrand | null; focusX: number; deliver: "clipfarm" | "ffmpeg"; steadyFps: number; prepare: boolean;
 }
 interface CutExtras { transcript?: CutTranscript | null; transcriptNote?: string; silences?: [number, number][] | null; brand?: Record<string, unknown> | null; }
 
