@@ -983,8 +983,8 @@ export function planEnsemble(prompt, { lanes = ["uncensored-code", "deep-synth"]
 export function judgeCandidates(candidates = []) {
   const score = (candidate) => (candidate?.ok ? 2 : 0) + (candidate?.complete ? 1 : 0) - Math.max(0, candidate?.todos || 0);
   const ranked = [...candidates].sort((a, b) => score(b) - score(a) || String(a?.id).localeCompare(String(b?.id)));
-  const best = ranked[0] || null;
-  return { best, ranked, reason: !best ? "empty" : score(best) > 0 ? "verified" : "no verifiable candidate" };
+  const best = ranked.find((candidate) => candidate?.ok === true && score(candidate) > 0) ?? null;
+  return { best, ranked, reason: best ? "verified" : ranked.length ? "no verifiable candidate" : "empty" };
 }
 
 
