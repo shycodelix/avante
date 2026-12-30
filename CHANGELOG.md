@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (22139e9)
+- add whole MIT is-typedarray 1.0.0 and is-error 2.2.2 with adapters and tests (R-700, R-701) (fb999b8)
 - add whole MIT is-valid-glob 1.0.0 and is-url 1.2.4 with adapters and tests (R-698, R-699) (dedf26d)
 - add whole MIT is-uppercase 1.0.0 and is-function 1.0.2 with adapters and tests (R-696, R-697) (326d02f)
 - add whole MIT is-whitespace 0.3.0 and is-lowercase 1.0.0 with adapters and tests (R-694, R-695) (af41195)
@@ -556,6 +556,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7a8855f)
 - refresh embedded and changelog for R-698 and R-699 closure (5536c6a)
 - rebuild the avante engine (dd6a4bf)
 - refresh embedded and changelog for R-696 and R-697 closure (b7bc8c3)
@@ -1959,7 +1960,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- propose and claim R-700 is-typedarray and R-701 is-error absorbs (f4a5c97)
+- close R-700 is-typedarray and R-701 is-error absorbs (25bd447)
+- propose and claim R-700 is-typedarray and R-701 is-error absorbs (fe8b3b0)
 - close R-698 is-valid-glob and R-699 is-url absorbs (2af0300)
 - propose and claim R-698 is-valid-glob and R-699 is-url absorbs (734c451)
 - close R-696 is-uppercase and R-697 is-function absorbs (e72957a)
@@ -3104,4 +3106,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3994 commits scanned -->
+<!-- 3996 commits scanned -->
