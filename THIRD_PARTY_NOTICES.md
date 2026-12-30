@@ -985,6 +985,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT jshttp/etag 2.0.0 repository at tag v2.0.0 with published dist files and licence under vendor/etag (R-627); separate Node-only ESM adapter for deterministic ETag generation.
 
+### fast-deep-equal 3.1.5
+
+- Licence: MIT
+- Licence text: https://github.com/epoberezkin/fast-deep-equal/blob/3317885ecadeddb501c373187b6591f00778cc41/LICENSE
+- Source: https://github.com/epoberezkin/fast-deep-equal
+- Copyright: Copyright (c) 2017 Evgeny Poberezkin
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT epoberezkin/fast-deep-equal 3.1.5 repository at tag v3.1.5 plus generated runtime files from the published npm tarball with licence under vendor/fast-deep-equal (R-652); separate Node-only ESM interop adapter for deep equality.
+
 ### fast-json-stable-stringify 2.1.0
 
 - Licence: MIT
