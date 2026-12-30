@@ -558,6 +558,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e5867bd)
 - rebuild the avante engine (54fb203)
 - refresh embedded and changelog for R-702 and R-703 closure (592e1f4)
 - rebuild the avante engine (bb1ee92)
@@ -1966,6 +1967,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- keep R-477 slat experiment local after frame pacing checks (db60c3a)
 - record R-477 café support and desktop performance hold (e14653b)
 - close R-702 is-alphanumeric and R-703 is-es2016-keyword absorbs (38f2946)
 - propose and claim R-702 is-alphanumeric and R-703 is-es2016-keyword absorbs (df9e40f)
@@ -3116,4 +3118,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4008 commits scanned -->
+<!-- 4010 commits scanned -->
