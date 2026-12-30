@@ -1925,7 +1925,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-679 is-arrayish absorb with measurements (653b692)
+- propose R-680 fast-safe-stringify and R-681 cssesc absorb rows (984c869)
+- close R-679 is-arrayish absorb with measurements (3d7c341)
 - claim R-679 is-arrayish absorb (b9efce7)
 - close R-678 longest absorb with measurements (ea85856)
 - claim R-678 longest absorb (51e054f)
@@ -3048,4 +3049,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3927 commits scanned -->
+<!-- 3929 commits scanned -->
