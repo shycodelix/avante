@@ -1877,6 +1877,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-667 and claim R-669 by claude (a5b6807)
 - propose R668 exclude revoked lessons from cached local Ava search (1c533ba)
 - close R-664 kind-of absorb with measurements (824c21d)
 - claim R-664 kind-of absorb (104a764)
@@ -2970,4 +2971,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3834 commits scanned -->
+<!-- 3835 commits scanned -->
