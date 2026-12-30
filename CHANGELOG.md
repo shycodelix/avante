@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT kind-of 6.0.3 with adapter and property test (R-664) (8bc894f)
 - add whole MIT json5 2.2.3 with adapter and property test (R-663) (63cf460)
 - absorb MIT lowercase-keys 4.0.1 as R-660 (6210396)
 - absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
@@ -528,6 +529,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9ebde87)
 - refresh embedded and changelog for R-663 closure (8a5b8d4)
 - refresh embedded and changelog for R-663 (da5bb0a)
 - rebuild the avante engine (91515d4)
@@ -1858,6 +1860,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-664 kind-of absorb (104a764)
 - close R-663 json5 absorb with measurements (f3a8513)
 - claim R-663 json5 absorb (09657b6)
 - claim R-667 by claude (12b8218)
@@ -2948,4 +2951,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3806 commits scanned -->
+<!-- 3809 commits scanned -->
