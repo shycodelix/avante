@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT escape-goat 5.0.0 as R-659 (ca60b8c)
 - absorb MIT leven 4.1.0 as R-658 (aeb864a)
 - absorb MIT strip-json-comments 5.1.0 as R-657 (f61263f)
 - absorb MIT is-plain-object 5.1.0 as R-654 (fb73686)
@@ -522,6 +523,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9411766)
+- refresh embedded and changelog for R-659 (435c044)
 - rebuild the avante engine (e2c2725)
 - refresh embedded and changelog after R-658 merge (a3d96f3)
 - rebuild the avante engine (4a03192)
@@ -1822,7 +1825,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-659 escape-goat absorb (6a4e2e9)
 - close R656 by hosanna (b000c83)
+- claim R-659 escape-goat absorb (e890e7d)
 - close R-658 leven absorb (7265c9a)
 - claim R-658 leven absorb (f00a471)
 - record R-477 basin contact, fallback and pacing evidence (ba1fc01)
@@ -2894,4 +2899,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3737 commits scanned -->
+<!-- 3744 commits scanned -->

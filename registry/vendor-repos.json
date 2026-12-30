@@ -76622,6 +76622,37 @@
       },
       "count": 14,
       "bytes": 20568
+    },
+    {
+      "name": "escape-goat",
+      "repo": "https://github.com/sindresorhus/escape-goat",
+      "branch": "main",
+      "commit": "4a65718c16a75d2ec92a1275f6c637ed7908ecd4",
+      "folder": "vendor/escape-goat",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-30",
+      "note": "Whole MIT sindresorhus/escape-goat repository at tag v5.0.0 commit 4a65718c16a75d2ec92a1275f6c637ed7908ecd4 in vendor/escape-goat; newest published version; zero runtime deps/peers/optional and no install or prepare hook; all 5 published package files match upstream hashes. Browser-safe ESM adapter packages/avante-engine-sdk/src/escape-goat.js; test scripts/test-escape-goat.mjs (R-659).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "f00abbbec82eab06cc706889c3adb3505c24ce48306ee69bc576f3aad9d3b2ab",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "f153a28eaba926a51c2e9437db43ea437754dd75448245e4ad1fc48a52ed4feb",
+        "index.d.ts": "e00e79bbf8f3c82e2169f8187b65af43b278d2dc0752f0428ec9b7c33f748434",
+        "index.js": "e5669ccb09f865c8767a8b8df014355ab60f37fd7b38c210a6f21d9594fef355",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "logo.jpg": "702291f4200a1bac66e55d6fab5a95379241d79d73a7d9c0c10cdd159b273b22",
+        "package.json": "6cc1fab717464669d0c2c73b44811f6be4e163b28400763a94897dbfaff32702",
+        "readme.md": "424f4a9195f0ec8abe9b2db61581f6b1fa18a0fa2ca8bc164f2c17b4609110d9",
+        "test.js": "669dc94fcc3453fe29d2f38226a9687fe7beb44933b37f310256aaa3d32f7453"
+      },
+      "count": 14,
+      "bytes": 1798658
     }
   ]
 }
