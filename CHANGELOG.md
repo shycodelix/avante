@@ -1944,6 +1944,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-690 and R-691 absorbs (29dc992)
 - close R-688 is-alphabetical and R-689 is-decimal absorbs (3126f42)
 - propose R-688 to R-691 and claim R-688/R-689 absorbs (c3774de)
 - close R-686 is-hexadecimal and R-687 is-whitespace-character absorbs (e32c1e0)
@@ -3078,4 +3079,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3963 commits scanned -->
+<!-- 3964 commits scanned -->

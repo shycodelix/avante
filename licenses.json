@@ -3620,6 +3620,36 @@
       "paths": [
         "vendor/is-decimal/"
       ]
+    },
+    {
+      "id": "is-word-character",
+      "name": "is-word-character 1.0.4",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/wooorm/is-word-character/blob/c69ac2f7221ff5b515fd1f61424738dd6dcb96f2/license",
+      "source": "https://github.com/wooorm/is-word-character",
+      "copyright": "Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT wooorm/is-word-character 1.0.4 repository at tag 1.0.4 with licence under vendor/is-word-character (R-690); separate browser-safe ESM adapter for deterministic word character checks in config and report inputs.",
+      "paths": [
+        "vendor/is-word-character/"
+      ]
+    },
+    {
+      "id": "is-natural-number",
+      "name": "is-natural-number 4.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/shinnn/is-natural-number.js/blob/a19fa22c16d1f2b9fafafbcf887efc3cbcd1ae81/LICENSE",
+      "source": "https://github.com/shinnn/is-natural-number.js",
+      "copyright": "Copyright (c) 2014 - 2016 Shinnosuke Watanabe",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT shinnn/is-natural-number.js 4.0.1 repository at tag v4.0.1 with licence under vendor/is-natural-number (R-691); separate browser-safe ESM adapter for deterministic natural number checks in config and report inputs.",
+      "paths": [
+        "vendor/is-natural-number/"
+      ]
     }
   ]
 }

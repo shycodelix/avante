@@ -77367,6 +77367,65 @@
       },
       "count": 12,
       "bytes": 6956
+    },
+    {
+      "name": "is-word-character",
+      "repo": "https://github.com/wooorm/is-word-character",
+      "branch": "main",
+      "commit": "c69ac2f7221ff5b515fd1f61424738dd6dcb96f2",
+      "folder": "vendor/is-word-character",
+      "version": "1.0.4",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+      "date": "2026-12-30",
+      "note": "Whole MIT wooorm/is-word-character repository at tag 1.0.4 commit c69ac2f7221ff5b515fd1f61424738dd6dcb96f2 in vendor/is-word-character; published 1.0.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-690).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".gitignore": "b5c6d22d9808fd070ba6e85815a09919c97fdb6c926da43679742ca615ec85d6",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "2375771d5334a3e336cc6e33557a6af68d5da68ca224915688131c9df2190fbb",
+        ".travis.yml": "1760b35a7dac6534c1ac97295f95c18282ecc60207a7408eeacef06537cc1b25",
+        "AVANTE-PROVENANCE.md": "966f0fb23df9a790c03c3875289f86410beffbdab4638537aa085a9605f82464",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "3c0f41bd53c675bfb44aea7d3b7396cb6ad9fb1b0ffefed61215fd74569d21c9",
+        "license": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+        "package.json": "299965dfb42f3f3cb788a307576b7dc0ecb6e693b61ba1678c34159ae0c3d3aa",
+        "readme.md": "d1319daddae48ed1479c5d183dab2bb41c6d6d65bafbe0ee4d70aa705beb45e2",
+        "test.js": "660e9b7c826a121137fc12f70f2c374efaf0092ddd0cde7cd1ba42494c681b16"
+      },
+      "count": 12,
+      "bytes": 7923
+    },
+    {
+      "name": "is-natural-number",
+      "repo": "https://github.com/shinnn/is-natural-number.js",
+      "branch": "master",
+      "commit": "a19fa22c16d1f2b9fafafbcf887efc3cbcd1ae81",
+      "folder": "vendor/is-natural-number",
+      "version": "4.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "4ceea53e36c7ff67a946e9905e50b41f350ef7b107c59afec9b91cbe97fbcaea",
+      "date": "2026-12-30",
+      "note": "Whole MIT shinnn/is-natural-number.js repository at tag v4.0.1 commit a19fa22c16d1f2b9fafafbcf887efc3cbcd1ae81 in vendor/is-natural-number; published 4.0.1, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-691).",
+      "files": {
+        ".editorconfig": "6d6796f174b736bcd7a68999e30d2f19a3719ad92355dcc0cfdfce8a66864553",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "0b2e7bd6fe8e195b1b6eea336b8bf52a906125a75a799e1bfa3b7cf6d918efe7",
+        ".travis.yml": "d5db2e78062335208bfcc8a886f852465b5a238fecf95bd7d2c0198919052342",
+        "AVANTE-PROVENANCE.md": "3dcdee3987538eddf9c5db8ffefdf7c9bdabdbc0fe46d1721ef84f09d7243726",
+        "LICENSE": "4ceea53e36c7ff67a946e9905e50b41f350ef7b107c59afec9b91cbe97fbcaea",
+        "README.md": "cc6e2779c2d4fe4cec1694afa531326a3ea3fa5214734f399f602a35a3aeb887",
+        "bower.json": "5b27098b2c95e5618569dcf3e13f3c007791887ac2413401864ba0d6080a980e",
+        "browser.js": "7108a42400cd07a36ac49617b2510e8de535756c95e4f55008da82cb173b74da",
+        "index.js": "148a60f1befbff7fd045400fdd2630a34a9c7e88baf3d69bad30f64eddb85eab",
+        "index.jsnext.js": "22afb5e6a438a40dce7e3ba8b8a2190da3d1a52f2b5f3ef01702c29b879c0c9d",
+        "package.json": "9170a51c5342b4a707c55517d66f7459ee82efa50169f1d9a1d98b345fbf6acb",
+        "test.js": "85f2095627b2ffc7ff3264ef7100d6726ce5296aa4f347fe57d66233f01f54e9"
+      },
+      "count": 13,
+      "bytes": 10237
     }
   ]
 }
