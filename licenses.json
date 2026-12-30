@@ -3170,6 +3170,21 @@
       "paths": [
         "vendor/is-stream/"
       ]
+    },
+    {
+      "id": "is-docker",
+      "name": "is-docker 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-docker/blob/59379f14b6dda26a0167fce55d80bf546857f92d/license",
+      "source": "https://github.com/sindresorhus/is-docker",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-29",
+      "note": "Whole MIT sindresorhus/is-docker 4.0.0 repository at tag v4.0.0 with licence under vendor/is-docker (R-649); separate Node-only ESM adapter for Docker container detection.",
+      "paths": [
+        "vendor/is-docker/"
+      ]
     }
   ]
 }

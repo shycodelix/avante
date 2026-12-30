@@ -76389,6 +76389,37 @@
       },
       "count": 14,
       "bytes": 17892
+    },
+    {
+      "name": "is-docker",
+      "repo": "https://github.com/sindresorhus/is-docker",
+      "branch": "main",
+      "commit": "59379f14b6dda26a0167fce55d80bf546857f92d",
+      "folder": "vendor/is-docker",
+      "version": "4.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-29",
+      "note": "Whole MIT sindresorhus/is-docker repository at tag v4.0.0 commit 59379f14b6dda26a0167fce55d80bf546857f92d in vendor/is-docker; newest published version; no build hook; published 6 package files match upstream hashes. Node-only ESM adapter packages/avante-engine-sdk/src/is-docker.js; test scripts/test-is-docker.mjs (R-649).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "cabd73d26cbbc670a8a8bb332006ce7c9e7d87a7d5d3aafdfabcf252467c1f70",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "2275bb018f74ff598924c828d5e7f6e1ab2af0b645c193328dd1d8efc545fedf",
+        "cli.js": "f08aa00b111ebaa3cf221db6883771d0048b3d5085ed160eafe5ddc2dd57f63b",
+        "index.d.ts": "c7b726233b40a362211795f661be875227e3cd76965c550ec35637e5506dcc27",
+        "index.js": "bf4259c387d90e9211c071e8ee84cee7cac848dbc5438e57538013c75e0f029b",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "1f253718aec891fd75b8951bdce6e1016720306c339435d68088e012fb46c270",
+        "readme.md": "ca3aec6aa72c4c8049a70cb915a0237b73328b0ccb7eda1e3ba556e8bc1e1baa",
+        "test.js": "a56a43bbb0674cba39994b1f595ee452442de39b5f39e8cbb4aca43eb571d40f"
+      },
+      "count": 14,
+      "bytes": 7356
     }
   ]
 }
