@@ -528,6 +528,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-663 (da5bb0a)
 - rebuild the avante engine (91515d4)
 - rebuild the avante engine (19631b4)
 - refresh embedded and changelog for R-662 closure (4a56da5)
@@ -1856,6 +1857,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-663 json5 absorb with measurements (f3a8513)
 - claim R-663 json5 absorb (09657b6)
 - claim R-667 by claude (12b8218)
 - close R-662 with host-class measurements (6892d87)
@@ -2945,4 +2947,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3802 commits scanned -->
+<!-- 3804 commits scanned -->
