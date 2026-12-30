@@ -261,6 +261,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- serialize Ava Telegram UI callbacks (R-650) (24b733c)
 - reject unverified candidate recommendations (R645) (27dfd25)
 - preserve journal turn ID continuity (R638) (b8e0306)
 - report fine timing changes in EDL diffs (R637) (387cbba)
@@ -510,6 +511,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (45bec52)
 - rebuild the avante engine (0882450)
 - refresh embedded and changelog for R-647 (83c84b0)
 - rebuild the avante engine (5032b87)
@@ -2817,4 +2819,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3640 commits scanned -->
+<!-- 3642 commits scanned -->
