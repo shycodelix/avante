@@ -77309,6 +77309,64 @@
       },
       "count": 12,
       "bytes": 7855
+    },
+    {
+      "name": "is-alphabetical",
+      "repo": "https://github.com/wooorm/is-alphabetical",
+      "branch": "main",
+      "commit": "a2b5486bec2543d16782b2d56f79e70bd1075c51",
+      "folder": "vendor/is-alphabetical",
+      "version": "1.0.4",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+      "date": "2026-12-30",
+      "note": "Whole MIT wooorm/is-alphabetical repository at tag 1.0.4 commit a2b5486bec2543d16782b2d56f79e70bd1075c51 in vendor/is-alphabetical; published 1.0.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-688).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".gitignore": "d989ed5818d28f05f772ebd92a9d969652ea15f26089be624b500a2fdd375977",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "8103435e1af5b208b468ff4457c45aadef5a38ba4baac59bc69ec0e6a601479d",
+        ".travis.yml": "ce98b478ca15d81cbf6d05f474e7819bad69e6332acd14d599ecc9ff547ab3b5",
+        "AVANTE-PROVENANCE.md": "363535b73a96aaf6c286e1871c128b0e1f4e30895850fffaf64c9f81840af79a",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "56447007c062e3b4cc6377a39737a1a78e759ec20dc36708762f00a8d07887a7",
+        "license": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+        "package.json": "4be29f7f184707493efc0c7a63ede08adb5536ff1a0697e0d42a463ebea99531",
+        "readme.md": "b4752057a462ed7e78aa9d2fd89b8ec81c53f284ab3e49cba1898b9587acb74b",
+        "test.js": "3b5c5c382aa7e58c3cf26b16baf0376772294ab8f1fdb4ff5f2df669373b40f4"
+      },
+      "count": 12,
+      "bytes": 7472
+    },
+    {
+      "name": "is-decimal",
+      "repo": "https://github.com/wooorm/is-decimal",
+      "branch": "main",
+      "commit": "eccc588e219ad3067099fc5f5f2e3950eccdc41e",
+      "folder": "vendor/is-decimal",
+      "version": "1.0.4",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+      "date": "2026-12-30",
+      "note": "Whole MIT wooorm/is-decimal repository at tag 1.0.4 commit eccc588e219ad3067099fc5f5f2e3950eccdc41e in vendor/is-decimal; published 1.0.4, zero runtime dependencies, pure CJS source browser-safe, no install/prepare/prepublish hook (R-689).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".gitignore": "485cf8eeb902610dd413849407a05b0857668caf9936dd63b4e7d8d17ba0768e",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "bf60df64d77c82db5b39fc182073c89ca23590b214294126a993ef93cabf962c",
+        ".travis.yml": "07816f48e770df839834498ab07ddfc5d3ce5da145eeca7cee35578322ee95a7",
+        "AVANTE-PROVENANCE.md": "014ff380e9d542dceb47ba0ca96c38b4800891f5f96dd0472ae6127a22de48dd",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "05040e038355435b5830e9c9feb0e89281fee771b4bfb9c3cd90a831d5edad55",
+        "license": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+        "package.json": "380742b627022b428f316f4b3a988d25eab8803fe09c429cef2dc3861abda2f7",
+        "readme.md": "e2985139f46ad5ed37f41170fddef77197a1aec788b0c533969dc822329c0050",
+        "test.js": "a16591e5b5ebfd05abd91d0567f8665a748e775a3dcac5536b14c562eec2292e"
+      },
+      "count": 12,
+      "bytes": 6956
     }
   ]
 }

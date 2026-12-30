@@ -1940,6 +1940,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- propose R-688 to R-691 and claim R-688/R-689 absorbs (1a36b5e)
 - close R-686 is-hexadecimal and R-687 is-whitespace-character absorbs (e32c1e0)
 - close R-684 is-buffer and R-685 is-fullwidth-code-point absorbs (792cbb3)
 - close R-682 array-find-index and R-683 isarray absorbs (1b8f2c2)
