@@ -3200,6 +3200,21 @@
       "paths": [
         "vendor/ms/"
       ]
+    },
+    {
+      "id": "fast-deep-equal",
+      "name": "fast-deep-equal 3.1.5",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/epoberezkin/fast-deep-equal/blob/3317885ecadeddb501c373187b6591f00778cc41/LICENSE",
+      "source": "https://github.com/epoberezkin/fast-deep-equal",
+      "copyright": "Copyright (c) 2017 Evgeny Poberezkin",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT epoberezkin/fast-deep-equal 3.1.5 repository at tag v3.1.5 plus generated runtime files from the published npm tarball with licence under vendor/fast-deep-equal (R-652); separate Node-only ESM interop adapter for deep equality.",
+      "paths": [
+        "vendor/fast-deep-equal/"
+      ]
     }
   ]
 }
