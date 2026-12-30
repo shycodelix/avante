@@ -519,6 +519,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (561f9e4)
 - refresh embedded and changelog after R-654 merge (5f6ae0d)
 - refresh embedded and changelog after R-654 master merge (98c6457)
 - rebuild the avante engine (f7936fc)
@@ -1806,6 +1807,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Telegram rate-limit metadata fix (R656) (a5f6f5d)
 - close R-654 is-plain-object absorb (1e697c5)
 - close R655 by hosanna (01843ca)
 - claim R-654 is-plain-object absorb (6fda5bc)
@@ -2868,4 +2870,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 3705 commits scanned -->
+<!-- 3707 commits scanned -->
