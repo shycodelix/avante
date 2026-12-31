@@ -78182,6 +78182,65 @@
       },
       "count": 14,
       "bytes": 5975
+    },
+    {
+      "name": "is-git-url",
+      "repo": "https://github.com/jonschlinkert/is-git-url",
+      "branch": "master",
+      "commit": "396965ffabf2f46656c8af4c47bef1d69f09292e",
+      "folder": "vendor/is-git-url",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "768ad4389c32b8043e2716b25f85a18943613fce0b1a0fecd2f42a24a7ca6a1e",
+      "date": "2026-12-30",
+      "note": "Whole MIT jonschlinkert/is-git-url repository at tag `1.0.0` commit 396965ffabf2f46656c8af4c47bef1d69f09292e in vendor/is-git-url; published 1.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-718).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".gitignore": "2bc760f0191a245e19a5ca63f1548c31d5ca0936c3e92e96afe8d4b8fb6ccbc8",
+        ".travis.yml": "a0463b04c6f11ebd55037a09807abe7c6a5fa65041167d68207832084d67ead6",
+        ".verb.md": "d6bdc8a5d84184a2ae06ddbf2d7231f50835ad1a38fb9e8ab5e8fa2b940754c6",
+        "AVANTE-PROVENANCE.md": "d1ca485bfb2ee0cf4b922d25a22d714333c12635f452afd048e3f37e69cb6310",
+        "LICENSE": "768ad4389c32b8043e2716b25f85a18943613fce0b1a0fecd2f42a24a7ca6a1e",
+        "README.md": "ff5cfd0cf2c140b8998dd9e9c30865ef96deedffb879e009ab4157a59094308a",
+        "index.js": "56de02811b9bbcddc781486ee7ecd0af21803f0389e00064e72f459519ff667e",
+        "package.json": "4c17932cc2855362b3e05af8a72942eecedd283331561c569b6f20a6a6f3d13f",
+        "test.js": "39d67e0d0acda1469be026f1bc959f60c54987d7fb8bb286eb12ec33204d4658"
+      },
+      "count": 12,
+      "bytes": 14751
+    },
+    {
+      "name": "is-numeric",
+      "repo": "https://github.com/miguelmota/is-numeric",
+      "branch": "master",
+      "commit": "0e4d69bd2f1a05d5cfd3d0920be7a370beae6313",
+      "folder": "vendor/is-numeric",
+      "version": "0.0.9",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "defeef50f92084933084afb33482f105809ed9f282c89bdd0e28022679e2b11d",
+      "date": "2026-12-30",
+      "note": "Whole MIT miguelmota/is-numeric repository at no release tag; pinned master commit commit 0e4d69bd2f1a05d5cfd3d0920be7a370beae6313 in vendor/is-numeric; published 0.0.9, zero runtime dependencies, pure UMD main with no Node API, no install/prepare/prepublish hook (R-719).",
+      "files": {
+        ".editorconfig": "f2e551bb3b2325c7426a12038e96aab239ec553a32c9e0af5820eca862dcff06",
+        ".gitattributes": "3e9a3df1d86abd1baa13b36af1cd9df1bf7ae520d370e5263201d1a4d5299f09",
+        ".gitignore": "e28c3759fbe58c1bbe43dfad2643e92a8bf419ef3d3a37159c54f0401cfa172e",
+        ".jscsrc": "8719d8a523f1229a23f93935d4973f278130abede78d8e167d612af7e00ef082",
+        ".travis.yml": "57af9c036a314a5d0a29623943966fc027680a880837dc820236f2e3fcba4b67",
+        "AVANTE-PROVENANCE.md": "6b6ad9ca90d3fd351b37eb244b73ea9af082b3c1ace46a07bd3afe975c7800e9",
+        "CHANGELOG.md": "cd0b2837cfac7e9f28ca40f24e2c6ed7f8cf9dc51a88ea9399754e32314931eb",
+        "LICENSE.md": "defeef50f92084933084afb33482f105809ed9f282c89bdd0e28022679e2b11d",
+        "README.md": "01da069ca9cdd8a09956b8e4a7fe932f55fac8b0ad84d19b17195372dc75306b",
+        "is-numeric.js": "9d895c83632a60059f61197df651b87aeb6701dbbfe6c01b9b97f01255b98b75",
+        "package-lock.json": "97f078bb3d78faa3a261855f3ecce5438c3951c63db8882ba051e5efdd95464c",
+        "package.json": "576342ac75dfdb06902c1eea533838ec33d9620659a738df86f3db5a2fa23b7c",
+        "test/is-numeric.js": "ff1050164d621453d191ddd3bea59df9e66af7cd5882bc6b0a90b53f38684b24"
+      },
+      "count": 13,
+      "bytes": 11927
     }
   ]
 }
