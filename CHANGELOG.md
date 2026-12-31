@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole BSD-3-Clause ieee754 1.2.1 and MIT merge-descriptors 2.0.0 with adapters and tests (R-734, R-735) (4d21f9d)
 - add whole MIT utils-merge 1.0.1 and unpipe 1.0.0 with adapters and tests (R-730, R-731) (feb938b)
 - add whole ISC wrappy 1.0.2 and inherits 2.0.4 with adapters and tests (R-728, R-729) (f636b41)
 - add whole MIT bytes 3.1.2 and toidentifier 1.0.1 with adapters and tests (R-726, R-727) (7c4fdaa)
@@ -577,6 +578,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e13db01)
 - rebuild the avante engine (320de2d)
 - rebuild the avante engine (ab7e19e)
 - rebuild the avante engine (a919181)
@@ -2033,6 +2035,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-734 ieee754 and R-735 merge-descriptors absorbs (957b5ae)
 - record R-477 production journey and Shy #124 measurements (b6fee5b)
 - record R-477 local nose hoop seam verification (04b4163)
 - record R-477 live kiosk and #123 depth evidence (281f398)
@@ -3213,4 +3216,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4138 commits scanned -->
+<!-- 4142 commits scanned -->

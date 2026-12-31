@@ -4250,6 +4250,36 @@
       "paths": [
         "vendor/unpipe/"
       ]
+    },
+    {
+      "id": "ieee754",
+      "name": "ieee754 1.2.1",
+      "kind": "code",
+      "licence": "BSD-3-Clause",
+      "licenceUrl": "https://github.com/feross/ieee754/blob/b60d148be9cad718f9ff007c211c2427cdc180a4/LICENSE",
+      "source": "https://github.com/feross/ieee754",
+      "copyright": "Copyright 2008 Fair Oaks Labs, Inc. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole BSD-3-Clause ieee754 1.2.1 repository at tag `v1.2.1` with licence under vendor/ieee754 (R-734); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/ieee754/"
+      ]
+    },
+    {
+      "id": "merge-descriptors",
+      "name": "merge-descriptors 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/merge-descriptors/blob/b497f611ec85031e00c2f3cdbb327a550028a7bf/license",
+      "source": "https://github.com/sindresorhus/merge-descriptors",
+      "copyright": "MIT License Copyright (c) Jonathan Ong <me@jongleberry.com> Copyright (c) Douglas Christopher Wilson <doug@somethingdoug.com>",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT merge-descriptors 2.0.0 repository at tag `v2.0.0` with licence under vendor/merge-descriptors (R-735); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/merge-descriptors/"
+      ]
     }
   ]
 }
