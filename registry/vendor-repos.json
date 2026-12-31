@@ -78303,6 +78303,66 @@
       },
       "count": 16,
       "bytes": 247375
+    },
+    {
+      "name": "is-gif",
+      "repo": "https://github.com/sindresorhus/is-gif",
+      "branch": "main",
+      "commit": "6996c439a5a0d882b865a57e295585a01e5233e2",
+      "folder": "vendor/is-gif",
+      "version": "4.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-gif repository at tag `v4.0.1` commit 6996c439a5a0d882b865a57e295585a01e5233e2 in vendor/is-gif; published 4.0.1, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-722).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "c863833cffe4f661b9161198a7e0a5fa7d0d26709364c34753e9278101733f08",
+        "fixture.gif": "7e564a1b350397af0f4af17d5ee2ff992178d13a576484ff1f101540a7980350",
+        "fixture.png": "0fcb56fdef19dde2af4c135514a33ff6325aad4d0a01fd7893d715dc14ae0d50",
+        "index.js": "ce9c0ed5ae5ec00dd273c0af89471ff23320c8868ce14c649b5100ce1e1a8a34",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "1c3b6547967a39857514f1d30de11949c511c6b5e713a86861f1695172740def",
+        "readme.md": "a3c352b6d1a1f6d038662c8064b97d49df29950da50eb08ed1fdeb78ad23a82a",
+        "test.js": "5e6896123fac050535b493752b4744bc15bfba84b164e56d52f0218055abc5c6"
+      },
+      "count": 13,
+      "bytes": 79554
+    },
+    {
+      "name": "is-webp",
+      "repo": "https://github.com/sindresorhus/is-webp",
+      "branch": "main",
+      "commit": "c5b5eff2b315c9100edec30354af06aee5797e41",
+      "folder": "vendor/is-webp",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-webp repository at tag `v2.0.0` commit c5b5eff2b315c9100edec30354af06aee5797e41 in vendor/is-webp; published 2.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-723).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "e913e7614691420379f288d90964e901cee4a76d9cb1fddb7b981e0edf4ae5ea",
+        "fixture.png": "0fcb56fdef19dde2af4c135514a33ff6325aad4d0a01fd7893d715dc14ae0d50",
+        "fixture.webp": "7c724cd0d9dc7edd16ba92d1aa6a70bde43671a71c21ecf1a0896ee111de9299",
+        "index.js": "feabf27b1bd56d863196c204e5ba8eb6f275f5f7cd0ea8b40e2aca9f2f972bad",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "20f3a86886d66b0f2b76ab8c7c604d9a64f689470b671f52c3d9bffc031732c7",
+        "readme.md": "dc568381760cf8e97d0546ff832abe80e3a572abda9aff11a9ee316bd7f31451",
+        "test.js": "f9e0d0414cb63303b157ce3014c4ad48d5b97c6ddb0f61cd26af62c059b389ef"
+      },
+      "count": 13,
+      "bytes": 64998
     }
   ]
 }
