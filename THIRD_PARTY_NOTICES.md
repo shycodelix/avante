@@ -565,6 +565,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/arr-union 3.1.0 repository at tag 3.1.0 with licence under vendor/arr-union (R-693); separate browser-safe ESM adapter for deterministic strict-equality array union in config and report inputs.
 
+### array-chunk 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/hzlmn/array-chunk/blob/b09446548e27ed18c1ab73276762c8dec9bd04ee/license
+- Source: https://github.com/hzlmn/array-chunk
+- Copyright: The MIT License (MIT) Copyright (c) Oleh Kuchuk <kuchuklehjs@gmail.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-chunk 1.0.0 repository at tag `1.0.0` with licence under vendor/array-chunk (R-768); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### array-equal 2.0.0
 
 - Licence: MIT
@@ -584,6 +594,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/array-find-index 1.0.2 repository at tag v1.0.2 with licence under vendor/array-find-index (R-682); separate browser-safe ESM adapter for deterministic predicate index lookup in report and config inputs.
+
+### array-head 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/wilmoore/array-head.js/blob/bccbb44f14e0b1874fcbabf81686996d79a23cc0/license
+- Source: https://github.com/wilmoore/array-head.js
+- Copyright: The MIT License (MIT) Copyright (c) Wil Moore III <wil.moore@wilmoore.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-head 0.1.0 repository at tag `v0.1.0` with licence under vendor/array-head (R-769); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### array-range 1.0.1
 
