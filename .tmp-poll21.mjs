@@ -21,9 +21,9 @@ while(true){
   if(snapshot!==last){ console.log(new Date().toISOString(),snapshot); last=snapshot; }
   if(pr.state==='open' && pr.mergeable===true && pr.mergeable_state==='clean' && checks.length>0 && pending===0 && bad.length===0){
     const commits=api('GET',`/repos/shycodelix/avante/pulls/${n}/commits?per_page=100`).map(c=>c.commit.message.split('\n')[0]);
-    const hasClaim=commits.some(m=>m.startsWith('claim R-744')||m.includes('claim R-744'));
+    const hasClaim=commits.some(m=>m.startsWith('claim R-7'));
     const hasFeat=commits.some(m=>m.startsWith('feat(absorb):'));
-    const hasClose=commits.some(m=>m.startsWith('docs(roadmap): close R-744'));
+    const hasClose=commits.some(m=>m.startsWith('docs(roadmap): close R-7'));
     const hasBuild=commits.some(m=>m.startsWith('build: refresh embedded and changelog'));
     console.log('commits',commits.length,{hasClaim,hasFeat,hasClose,hasBuild});
     if(!(hasClaim&&hasFeat&&hasClose&&hasBuild)) throw Error('missing required commit types');

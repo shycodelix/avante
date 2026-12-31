@@ -1335,6 +1335,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-27
 - Note: Whole MIT WebReflection/html-escaper repository at version 3.0.3 commit c6e2b50d7b6f486afb3ddc92bfcfec89857b75d7 in vendor/html-escaper with LICENSE.txt and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written HTML escape map in packages/avante-engine-sdk/src/proposal-tools.js with the adapter (pass 77).
 
+### html-tags 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/html-tags/blob/fb6a7256553d25b9daa7db4e4adcbaa819720fee/license
+- Source: https://github.com/sindresorhus/html-tags
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT html-tags 5.1.0 repository at tag `v5.1.0` with licence under vendor/html-tags (R-748); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### ideogram-oss/ideogram4
 
 - Licence: Apache-2.0
@@ -2755,6 +2765,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
+### split-on-first 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/split-on-first/blob/7ef74ece990d3f424bb1128daf44b5a49202b290/license
+- Source: https://github.com/sindresorhus/split-on-first
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT split-on-first 4.0.0 repository at tag `v4.0.0` with licence under vendor/split-on-first (R-749); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### sprintf-js 1.1.3
 
