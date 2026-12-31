@@ -4100,6 +4100,36 @@
       "paths": [
         "vendor/is-jpg/"
       ]
+    },
+    {
+      "id": "is-gif",
+      "name": "is-gif 4.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-gif/blob/6996c439a5a0d882b865a57e295585a01e5233e2/license",
+      "source": "https://github.com/sindresorhus/is-gif",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-gif 4.0.1 repository at tag `v4.0.1` with licence under vendor/is-gif (R-722); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-gif/"
+      ]
+    },
+    {
+      "id": "is-webp",
+      "name": "is-webp 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-webp/blob/c5b5eff2b315c9100edec30354af06aee5797e41/license",
+      "source": "https://github.com/sindresorhus/is-webp",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-webp 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-webp (R-723); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-webp/"
+      ]
     }
   ]
 }

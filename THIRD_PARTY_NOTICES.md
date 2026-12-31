@@ -1495,6 +1495,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/is-generator-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-generator-fn (R-713); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### is-gif 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-gif/blob/6996c439a5a0d882b865a57e295585a01e5233e2/license
+- Source: https://github.com/sindresorhus/is-gif
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT sindresorhus/is-gif 4.0.1 repository at tag `v4.0.1` with licence under vendor/is-gif (R-722); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-git-url 1.0.0
 
 - Licence: MIT
@@ -1805,6 +1815,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole ISC shinnn/is-var-name 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-var-name (R-711); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### is-webp 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-webp/blob/c5b5eff2b315c9100edec30354af06aee5797e41/license
+- Source: https://github.com/sindresorhus/is-webp
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT sindresorhus/is-webp 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-webp (R-723); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-whitespace 0.3.0
 
