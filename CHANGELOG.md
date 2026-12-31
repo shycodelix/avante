@@ -571,6 +571,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-726 and R-727 closure (a6b2bb0)
 - rebuild the avante engine (c84fca1)
 - refresh embedded and changelog for R-724 and R-725 closure (e463e41)
 - rebuild the avante engine (7d2de40)
@@ -3035,6 +3036,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- retrigger vendor-agents clone check after transient 403 (9bf7796)
 - vendor the four absorbed agent and skill repos at their pinned commits (54aed18)
 - refresh mergeability for R-633 (b0ddfa8)
 - refresh embedded mirror after second master merge (3cca2df)
@@ -3180,4 +3182,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4090 commits scanned -->
+<!-- 4093 commits scanned -->
