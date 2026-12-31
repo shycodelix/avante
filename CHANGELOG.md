@@ -573,6 +573,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f887934)
 - refresh embedded and changelog for R-730 and R-731 closure (e532bc6)
 - rebuild the avante engine (5224c3c)
 - refresh embedded and changelog for R-728 and R-729 closure (782a36d)
@@ -2015,6 +2016,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 live kiosk and #123 depth evidence (281f398)
 - close R-730 utils-merge and R-731 unpipe absorbs (63a349b)
 - close R-728 wrappy and R-729 inherits absorbs (f86eaca)
 - close R-726 bytes and R-727 toidentifier absorbs (cba36bf)
@@ -3191,4 +3193,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4106 commits scanned -->
+<!-- 4108 commits scanned -->
