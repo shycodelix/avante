@@ -201,8 +201,12 @@ test("R-774 call-site wiring: render.js imports the tinycolor2 adapter for lumin
     if (rel === "packages/avante-engine-sdk/src/tinycolor2.js" || rel.startsWith("scripts/test-")) continue;
     if (/vendor\/tinycolor2|src\/tinycolor2\.js|["']\.\/tinycolor2\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 1, "one production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-tinycolor2.md"), /1 existing production call site was changed/);
+  assert.equal(refs, 2, "two production JavaScript files import the adapter");
+  const captions = read("packages/avante-engine-sdk/src/captions.js");
+  assert.match(captions, /import \{ tinycolor \} from "\.\/tinycolor2\.js";/);
+  assert.match(captions, /tinycolor\.readability\(/);
+  assert.doesNotMatch(captions, /function luminance/);
+  assert.match(read("docs/absorb-tinycolor2.md"), /2 existing production call sites were changed/);
   assert.match(read("docs/absorb-tinycolor2.md"), /nothing can\s+be safely halved/);
 });
 

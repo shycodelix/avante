@@ -163,17 +163,20 @@ test("R-780 property: 400 seeded CSV inputs match raw vendor and explicit typed 
   })();
 });
 
-test("R-780 call-site evaluation: no production udsv adapter import exists", () => {
+test("R-780 call-site evaluation: artifacts.js imports the udsv adapter for CSV parsing", () => {
+  const source = read("packages/avante-engine-sdk/src/artifacts.js");
+  assert.match(source, /import \{ udsv \} from "\.\/udsv\.js";/);
+  assert.doesNotMatch(source, /let quoted = false/);
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
   let refs = 0;
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/udsv.js" || rel.startsWith("scripts/test-")) continue;
     const text = read(rel);
-    if (/vendor\/udsv|src\/udsv\.js/.test(text)) refs += 1;
+    if (/vendor\/udsv|src\/udsv\.js|["']\.\/udsv\.js["']/.test(text)) refs += 1;
   }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-udsv.md"), /0 existing\s+production call sites were changed/);
-  assert.match(read("docs/absorb-udsv.md"), /nothing can\s+be safely halved/);
+  assert.equal(refs, 1, "one production JavaScript imports the adapter");
+  assert.match(read("docs/absorb-udsv.md"), /1 existing production call site was changed/);
+  assert.match(read("docs/absorb-udsv.md"), /nothing can be safely halved/);
 });
 
 test("R-780 browser-safe ESM boundary: adapter and vendor use no Node API, no browser run claimed", () => {

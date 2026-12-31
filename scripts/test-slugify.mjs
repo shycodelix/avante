@@ -76,10 +76,15 @@ test("property: every slugifyTask result is a bounded ASCII slug with at most ei
   }
 });
 
-test("night-runner.js uses the vendored slugify through the adapter", () => {
+test("night-runner.js and workspots.js use the vendored slugify through the adapter", () => {
   const source = readFileSync(new URL("../packages/avante-engine-sdk/src/night-runner.js", import.meta.url), "utf8");
   assert.match(source, /import \{ slugifySlug \} from "\.\/slugify\.js";/);
   assert.match(source, /slugifySlug\(text, \{ lower: true, strict: true, trim: true \}\)/);
   assert.doesNotMatch(source, /\.replace\(\/\[\^a-z0-9\]\+\/g, "-"\)/);
+  const workspots = readFileSync(new URL("../packages/avante-engine-sdk/src/workspots.js", import.meta.url), "utf8");
+  assert.match(workspots, /import \{ slugifySlug \} from "\.\/slugify\.js";/);
+  assert.match(workspots, /slugifySlug\(String\(text \?\? ""\), \{ lower: true, strict: true, trim: true \}\)/);
+  assert.doesNotMatch(workspots, /replace\(\/\[\^a-z0-9\]\+\/g, "-"\)/);
+  assert.match(readFileSync(new URL("../docs/absorb-slugify.md", import.meta.url), "utf8"), /workspots\.js/);
   assert.equal(slugifySlug("Hello World", { lower: true, strict: true }), "hello-world");
 });

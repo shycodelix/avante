@@ -7,6 +7,8 @@
    the frame colour the caption sits on, never against assumed white.
    --------------------------------------------------------------------------- */
 
+import { tinycolor } from "./tinycolor2.js";
+
 /** 9:16 safe-area fractions (top, bottom, left, right chrome keep-out). */
 export const SAFE_AREA_916 = Object.freeze({ top: 0.12, bottom: 0.24, left: 0.05, right: 0.14 });
 
@@ -81,19 +83,9 @@ export function fitsSafeArea(text, width, fontSize) {
   return String(text).length * fontSize * 0.62 <= boxWidth;
 }
 
-function luminance([r, g, b]) {
-  const channel = (value) => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
 /** WCAG contrast ratio between two [r,g,b] colours (1..21). */
 export function frameContrastRatio(a, b) {
-  const [la, lb] = [luminance(a), luminance(b)];
-  const [lighter, darker] = la >= lb ? [la, lb] : [lb, la];
-  return (lighter + 0.05) / (darker + 0.05);
+  return tinycolor.readability({ r: a[0], g: a[1], b: a[2] }, { r: b[0], g: b[1], b: b[2] });
 }
 
 /** White caption text against the frame colour it sits on. */
