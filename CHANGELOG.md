@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT arr-flatten 1.1.0 and MIT array-slice 1.1.0 with adapters and tests (R-746, R-747) (53ef24d)
 - add whole ISC json-stringify-safe 5.0.1 and MIT hash-sum 2.0.0 with adapters and tests (R-744, R-745) (868396c)
 - add whole MIT json-parse-better-errors 1.0.2 and BSD-3-Clause sprintf-js 1.1.3 with adapters and tests (R-742, R-743) (1e37ea2)
 - add whole MIT cli-boxes 4.0.1 and emoji-regex 11.0.0 with adapters and tests (R-740, R-741) (1bcdf88)
@@ -584,6 +585,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (809b464)
 - refresh embedded and changelog for R-744 and R-745 closure (b45869f)
 - rebuild the avante engine (276ded3)
 - refresh embedded and changelog for R-742 and R-743 closure (0e349b6)
@@ -2054,6 +2056,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-746 arr-flatten and R-747 array-slice absorbs (b0cf5a9)
 - close R-744 json-stringify-safe and R-745 hash-sum absorbs (b411688)
 - close R-742 json-parse-better-errors and R-743 sprintf-js absorbs (e109911)
 - close R-740 cli-boxes and R-741 emoji-regex absorbs (da03e06)
@@ -3241,4 +3244,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4179 commits scanned -->
+<!-- 4183 commits scanned -->

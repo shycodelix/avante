@@ -545,6 +545,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
 
+### arr-flatten 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/arr-flatten/blob/2f47651a69aa1603b70a3895084952a95791fa7b/LICENSE
+- Source: https://github.com/jonschlinkert/arr-flatten
+- Copyright: The MIT License (MIT) Copyright (c) 2014-2017, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT arr-flatten 1.1.0 repository at tag `1.1.0` with licence under vendor/arr-flatten (R-746); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### arr-union 3.1.0
 
 - Licence: MIT
@@ -564,6 +574,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/array-find-index 1.0.2 repository at tag v1.0.2 with licence under vendor/array-find-index (R-682); separate browser-safe ESM adapter for deterministic predicate index lookup in report and config inputs.
+
+### array-slice 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/array-slice/blob/984db8fff30ec5f71f3ce308c320cf3e1fd89c41/LICENSE
+- Source: https://github.com/jonschlinkert/array-slice
+- Copyright: The MIT License (MIT) Copyright (c) 2014-2017, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-slice 1.1.0 repository at tag `1.1.0` with licence under vendor/array-slice (R-747); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### array-uniq 3.0.0
 
