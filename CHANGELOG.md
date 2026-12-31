@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT to-fast-properties 4.0.0 and MIT has-own-prop 3.1.0 with adapters and tests (R-750, R-751) (b0a0388)
 - add whole MIT html-tags 5.1.0 and MIT split-on-first 4.0.0 with adapters and tests (R-748, R-749) (591ea6f)
 - add whole MIT arr-flatten 1.1.0 and MIT array-slice 1.1.0 with adapters and tests (R-746, R-747) (53ef24d)
 - add whole ISC json-stringify-safe 5.0.1 and MIT hash-sum 2.0.0 with adapters and tests (R-744, R-745) (868396c)
@@ -586,6 +587,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (47d125b)
 - rebuild the avante engine (dbc4a24)
 - refresh embedded and changelog for R-748 and R-749 closure (d3f0cfb)
 - rebuild the avante engine (27f8bc3)
@@ -2061,6 +2063,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-750 to-fast-properties and R-751 has-own-prop absorbs (280bead)
 - close R-748 html-tags and R-749 split-on-first absorbs (fffba9b)
 - close R-746 arr-flatten and R-747 array-slice absorbs (b0cf5a9)
 - close R-744 json-stringify-safe and R-745 hash-sum absorbs (b411688)
@@ -3251,4 +3254,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4193 commits scanned -->
+<!-- 4197 commits scanned -->
