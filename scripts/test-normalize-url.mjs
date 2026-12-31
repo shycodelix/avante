@@ -164,17 +164,17 @@ test("R-782 property: 400 seeded URLs and options match raw vendor and explicit 
   })();
 });
 
-test("R-782 call-site evaluation: no production normalize-url adapter import exists", () => {
+test("R-782 call-site evaluation: cards.js pageCard imports the normalize-url adapter", () => {
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
-  let refs = 0;
-  for (const rel of sourceFiles) {
-    if (rel === "packages/avante-engine-sdk/src/normalize-url.js" || rel.startsWith("scripts/test-")) continue;
-    const text = read(rel);
-    if (/vendor\/normalize-url|src\/normalize-url\.js/.test(text)) refs += 1;
-  }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-normalize-url.md"), /0 existing\s+production call sites were changed/);
-  assert.match(read("docs/absorb-normalize-url.md"), /nothing can\s+be safely halved/);
+  const refs = sourceFiles.filter((rel) => rel !== "packages/avante-engine-sdk/src/normalize-url.js" && !rel.startsWith("scripts/test-") && /vendor\/normalize-url|["'].*normalize-url\.js["']/.test(read(rel)));
+  assert.deepEqual(refs, ["packages/avante-engine-sdk/src/cards.js"], "one production JavaScript file imports the adapter");
+  const cards = read("packages/avante-engine-sdk/src/cards.js");
+  assert.match(cards, /import \{ normalizeUrl \} from "\.\/normalize-url\.js";/);
+  assert.doesNotMatch(cards, /if \(!\/\^https\?:\$\/\.test\(parsed\.protocol\)\)/);
+  const absorb = read("docs/absorb-normalize-url.md");
+  assert.match(absorb, /cards\.js/);
+  assert.match(absorb, /strips\s+credentials/);
+  assert.match(absorb, /nothing can\s+be safely halved/);
 });
 
 test("R-782 browser-safe ESM boundary: adapter and vendor use no Node API, no browser run claimed", () => {

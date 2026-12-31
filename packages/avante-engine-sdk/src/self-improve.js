@@ -24,6 +24,7 @@ import { nightActionAllowed } from "./night-runner.js";
 import { LESSONS_JOURNAL_PATH, lessonState, recordLesson } from "./lessons.js";
 import { cutTextAt } from "./text-cut.js";
 import { normalizeNewline } from "./normalize-newline.js";
+import { slugifySlug } from "./slugify.js";
 
 export const SELF_IMPROVE_PATH = "memory/self-improve.jsonl";
 export const IMPROVE_QUEUE_PATH = "memory/improve-queue.jsonl";
@@ -532,7 +533,7 @@ export function queueFromTaskLesson({ queueText = "", lesson = {}, day = "" } = 
 /* ----------------------------- materialise and land ----------------------------- */
 
 const slugify = (text = "") =>
-  String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").filter(Boolean).slice(0, 8).join("-") || "improvement";
+  slugifySlug(String(text ?? ""), { lower: true, strict: true, trim: true }).split("-").filter(Boolean).slice(0, 8).join("-") || "improvement";
 
 /**
  * The hard-limit gate for one proposal. "land" means allowed; "ask" means a
