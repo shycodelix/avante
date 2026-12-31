@@ -79474,6 +79474,63 @@
       },
       "count": 13,
       "bytes": 5414
+    },
+    {
+      "name": "trim-left",
+      "repo": "https://github.com/sindresorhus/trim-left",
+      "branch": "main",
+      "commit": "9f6174b5d53886aeb4e49bb22d9a3293afff1998",
+      "folder": "vendor/trim-left",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/trim-left repository at tag `v2.0.0` commit 9f6174b5d53886aeb4e49bb22d9a3293afff1998 in vendor/trim-left; published 2.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-758).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "bd1978b18aaad19424d1f349fbc2de74c557178eeed829b82d79aad0e6be0081",
+        "index.js": "a7b9b3b5c3788194ba87a9be3d7c41ee64b37d828cacff6cacf38c05dccb52f0",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "b08fd186d357f4a40910c0f85dc568c7236ead4f5860d2a23f445717a3e72488",
+        "readme.md": "be4f749c35be99ad65fea2e11dd79daa69b31e6f69a82c2e5c8b005092b91fcb",
+        "test.js": "094888827e164f8518e50e7d010200e705119c5f18952ac00befb6313b1d10bf"
+      },
+      "count": 11,
+      "bytes": 4235
+    },
+    {
+      "name": "strip-bom-string",
+      "repo": "https://github.com/jonschlinkert/strip-bom-string",
+      "branch": "master",
+      "commit": "c67b05e878ba2e0c586eb428cb470372ad001a80",
+      "folder": "vendor/strip-bom-string",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "aab63d733edfbb74393d94d75ece4ca89577d9f4a852a4cb18fb25cc8e254209",
+      "date": "2026-12-31",
+      "note": "Whole MIT jonschlinkert/strip-bom-string repository at tag `1.0.0` commit c67b05e878ba2e0c586eb428cb470372ad001a80 in vendor/strip-bom-string; published 1.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-759).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "207ce78763e0a12909d851809776aa6b263690fb93abcac4156b81722bf4567b",
+        ".gitignore": "2bc760f0191a245e19a5ca63f1548c31d5ca0936c3e92e96afe8d4b8fb6ccbc8",
+        ".travis.yml": "4b34b83bdf25ffc02721cc18b1f2c87c977772069315aeda7d8c8ed752f3cdb0",
+        ".verb.md": "e69a0f35be1513259b2d04d48e470ed1a2b36c35995db23c4711b800f78a2fc7",
+        "AVANTE-PROVENANCE.md": "3e4d74374c02a697826e3050cf64454cef0cf2652d1af86241d6b4f0f3cc380b",
+        "LICENSE": "aab63d733edfbb74393d94d75ece4ca89577d9f4a852a4cb18fb25cc8e254209",
+        "README.md": "aa04a94c21c57afe012582e61ec724152a77fc876a896097e235279d2b51142b",
+        "index.js": "b330497e7308422a0d2f57ce5a1d72fa1043d0504f069bf73d084fcbbd026603",
+        "package.json": "c2934f71a799371c0c9ccf45b083361764a9156a8ec3e5bf294bc49be6928027",
+        "test.js": "d888b7663081edbdb073cead74b7a544a6b32c53968e410c71d20cd23b0c1dea"
+      },
+      "count": 12,
+      "bytes": 11233
     }
   ]
 }
