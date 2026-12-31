@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- make R-593 shared voice-tone contract the engine source (111704b)
 - wire pass 30 adapter call sites and compact is-stream adapter (a95daa4)
 - wire four absorbed adapters into engine call sites (R-785) (0bcd89c)
 - wire absorbed adapters into four engine call sites (R-784) (2df2181)
@@ -607,6 +608,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7c5cb98)
 - refresh embedded mirror and changelog for R-648 pass 30 (3360411)
 - rebuild the avante engine (4ce4dcf)
 - refresh embedded and changelog for R-785 Part B record (a485e75)
@@ -2132,6 +2134,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-593 with pass 30 shared voice proof (b7b1933)
 - close R-648 with pass 30 proof and call-site batch (83bd8d4)
 - record R-785 Part B consumer pins and absorb screen (49ae80c)
 - close R-785 with pass 29 call-site proof (0f94a37)
@@ -3203,6 +3206,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-593 pass 30 shared voice module (7bdc75d)
 - claim R-648 pass 30 is-stream closure and call-site batch (d79cdac)
 - claim R-785 pass 29 call-site wiring (538e617)
 - remove temporary pass 21 poll script (14312ce)
@@ -3353,4 +3357,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4337 commits scanned -->
+<!-- 4342 commits scanned -->
