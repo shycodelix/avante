@@ -605,6 +605,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-31
 - Note: Whole MIT array-head 0.1.0 repository at tag `v0.1.0` with licence under vendor/array-head (R-769); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### array-min 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/gillstrom/array-min/blob/79771784721d7d91d7f84f7353ecd43613068df3/license
+- Source: https://github.com/gillstrom/array-min
+- Copyright: The MIT License (MIT) Copyright (c) Andreas Gillström <andreasgillstrom@gmail.com> (github.com/gillstrom)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-min 1.1.0 repository at tag `1.1.0` with licence under vendor/array-min (R-770); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### array-range 1.0.1
 
 - Licence: MIT
@@ -614,6 +624,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole MIT array-range 1.0.1 repository at tag `v1.0.1` with licence under vendor/array-range (R-762); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### array-shuffle 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-shuffle/blob/7a3bd16755529d8b2caebe357a74d71a7e5f022c/license
+- Source: https://github.com/sindresorhus/array-shuffle
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-shuffle 4.1.0 repository at tag `v4.1.0` with licence under vendor/array-shuffle (R-771); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### array-slice 1.1.0
 

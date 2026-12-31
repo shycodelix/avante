@@ -79819,6 +79819,63 @@
       },
       "count": 13,
       "bytes": 8594
+    },
+    {
+      "name": "array-min",
+      "repo": "https://github.com/gillstrom/array-min",
+      "branch": "master",
+      "commit": "79771784721d7d91d7f84f7353ecd43613068df3",
+      "folder": "vendor/array-min",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "8949b2ba58a823c693244638c52760970e0782812df926d94c8a26c7c9016e7b",
+      "date": "2026-12-31",
+      "note": "Whole MIT gillstrom/array-min repository at tag `1.1.0` commit 79771784721d7d91d7f84f7353ecd43613068df3 in vendor/array-min; published 1.1.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-770).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "28187f8d7156d96a72feaf9f162ec687aad4f7e373cafa3bad2f934a4d3324f2",
+        "AVANTE-PROVENANCE.md": "4098c4da8a5ab51a8a9ebba0f17c98c58b842dafed7254d2bcc333f8c2b23c7f",
+        "index.js": "02849bd167de0b97a8d37b363d4efbf264e6e2107d5cfa459258a47c18b6aa9e",
+        "license": "8949b2ba58a823c693244638c52760970e0782812df926d94c8a26c7c9016e7b",
+        "package.json": "dc6042565d52b6dcc9cb72e5e846b53ebd47ce1cb438534f98aa4385fd011cef",
+        "readme.md": "cb9a784f6345b4a529f2cb03836e0f69703fa6c41115a832c88e6ba1cb5b2ad0",
+        "test.js": "ff9d9cbf62d5712cf438b0476ae7b170107afb26124464e2acbb1a62b679c5a7"
+      },
+      "count": 10,
+      "bytes": 3647
+    },
+    {
+      "name": "array-shuffle",
+      "repo": "https://github.com/sindresorhus/array-shuffle",
+      "branch": "main",
+      "commit": "7a3bd16755529d8b2caebe357a74d71a7e5f022c",
+      "folder": "vendor/array-shuffle",
+      "version": "4.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/array-shuffle repository at tag `v4.1.0` commit 7a3bd16755529d8b2caebe357a74d71a7e5f022c in vendor/array-shuffle; published 4.1.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-771).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "cabd73d26cbbc670a8a8bb332006ce7c9e7d87a7d5d3aafdfabcf252467c1f70",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "03581d57de48585d534007fc39a5b98bfd87461a2741eb96fe5b60606cf90ebc",
+        "index.d.ts": "c0f4d0ca7fbbe0144572535b042d3c58dccffeb3be7971e6500fab01d0c4ad2c",
+        "index.js": "39065fa8aef8aaea831a306d6010ce6ac982bff875415ef19b02d3651905eb83",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "d032a7e0ebf561e516af54d2ee8792a8128e19baffd12536bb0909316f7d768b",
+        "readme.md": "58ddf04d46a6e5cdcda8ad44616b3588acfab71324f3c9e5ce04066bc03073e7",
+        "test.js": "fb8aea6a3af5b886daa7499f5b209317a6fbed80b28536dccd55e0ee2a202905"
+      },
+      "count": 13,
+      "bytes": 11643
     }
   ]
 }

@@ -4820,6 +4820,36 @@
       "paths": [
         "vendor/array-head/"
       ]
+    },
+    {
+      "id": "array-min",
+      "name": "array-min 1.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/gillstrom/array-min/blob/79771784721d7d91d7f84f7353ecd43613068df3/license",
+      "source": "https://github.com/gillstrom/array-min",
+      "copyright": "The MIT License (MIT) Copyright (c) Andreas Gillström <andreasgillstrom@gmail.com> (github.com/gillstrom)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT array-min 1.1.0 repository at tag `1.1.0` with licence under vendor/array-min (R-770); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/array-min/"
+      ]
+    },
+    {
+      "id": "array-shuffle",
+      "name": "array-shuffle 4.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/array-shuffle/blob/7a3bd16755529d8b2caebe357a74d71a7e5f022c/license",
+      "source": "https://github.com/sindresorhus/array-shuffle",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT array-shuffle 4.1.0 repository at tag `v4.1.0` with licence under vendor/array-shuffle (R-771); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/array-shuffle/"
+      ]
     }
   ]
 }
