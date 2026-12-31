@@ -2556,6 +2556,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-27
 - Note: Whole MIT parse-ms repository at version 5.0.0 commit c065907a36031d0ec5eadd99d93d5a4caf48c376 in vendor/parse-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written timer decomposition in panel.js formatTimer (pass 97).
 
+### parse-unit 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/mattdesl/parse-unit/blob/d6e30cd1e8d6c01c6fce70a924789398aa277bfc/LICENSE.md
+- Source: https://github.com/mattdesl/parse-unit
+- Copyright: The MIT License (MIT) Copyright (c) 2014 Matt DesLauriers
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT parse-unit 1.0.1 repository at tag `v1.0.1` with licence under vendor/parse-unit (R-764); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### path-is-absolute 2.0.0
 
 - Licence: MIT
@@ -2855,6 +2865,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
+### split-lines 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/split-lines/blob/149eec42a2e946321ea2b2e5cc6b2df9a4c04653/license
+- Source: https://github.com/sindresorhus/split-lines
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT split-lines 3.0.0 repository at tag `v3.0.0` with licence under vendor/split-lines (R-765); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### split-on-first 4.0.0
 

@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT parse-unit 1.0.1 and MIT split-lines 3.0.0 with adapters and tests (R-764, R-765) (fd87e0b)
 - add whole MIT array-range 1.0.1 and MIT array-union 3.0.1 with adapters and tests (R-762, R-763) (71116aa)
 - add whole MIT is-empty-obj 1.0.15 and MIT is-undefined 1.0.13 with adapters and tests (R-760, R-761) (cc14865)
 - add whole MIT trim-left 2.0.0 and MIT strip-bom-string 1.0.0 with adapters and tests (R-758, R-759) (1fcb5d1)
@@ -593,6 +594,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b4190d5)
 - refresh embedded and changelog for R-762 and R-763 closure (f313307)
 - rebuild the avante engine (bf00f21)
 - rebuild the avante engine (70c8fca)
@@ -2083,6 +2085,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-764 parse-unit and R-765 split-lines absorbs (b4ec2ce)
 - close R-762 array-range and R-763 array-union absorbs (19f97ff)
 - checkpoint R-477 matched desktop timing repeats (ca34088)
 - close R-760 is-empty-obj and R-761 is-undefined absorbs (da955df)
@@ -3281,4 +3284,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4237 commits scanned -->
+<!-- 4241 commits scanned -->
