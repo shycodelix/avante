@@ -4580,6 +4580,36 @@
       "paths": [
         "vendor/trim-right/"
       ]
+    },
+    {
+      "id": "dashify",
+      "name": "dashify 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/dashify/blob/fa443fb71e6be2f1f030514d8a52d318bd7c46fa/LICENSE",
+      "source": "https://github.com/jonschlinkert/dashify",
+      "copyright": "The MIT License (MIT) Copyright (c) 2015-present, Jon Schlinkert.",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT dashify 2.0.0 repository at tag `2.0.0` with licence under vendor/dashify (R-754); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/dashify/"
+      ]
+    },
+    {
+      "id": "trim-off-newlines",
+      "name": "trim-off-newlines 1.0.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/stevemao/trim-off-newlines/blob/c3b28d395cf249f77803e9e42e302d129e8b8a8f/license",
+      "source": "https://github.com/stevemao/trim-off-newlines",
+      "copyright": "The MIT License (MIT) Copyright (c) Steve Mao <maochenyan@gmail.com> (github.com/stevemao)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT trim-off-newlines 1.0.3 repository at tag `v1.0.3` with licence under vendor/trim-off-newlines (R-755); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/trim-off-newlines/"
+      ]
     }
   ]
 }
