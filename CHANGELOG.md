@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT json-parse-better-errors 1.0.2 and BSD-3-Clause sprintf-js 1.1.3 with adapters and tests (R-742, R-743) (1e37ea2)
 - add whole MIT cli-boxes 4.0.1 and emoji-regex 11.0.0 with adapters and tests (R-740, R-741) (1bcdf88)
 - add whole MIT ansi-styles 7.0.0 and array-unique 0.3.2 with adapters and tests (R-738, R-739) (e07314d)
 - add whole MIT mimic-response 4.0.0 and strict-uri-encode 2.0.0 with adapters and tests (R-736, R-737) (1e3868d)
@@ -582,6 +583,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f202fa9)
 - refresh embedded and changelog for R-740 and R-741 closure (1e15491)
 - rebuild the avante engine (5bad1ba)
 - refresh embedded and changelog for R-738 and R-739 closure (58ee92d)
@@ -2048,6 +2050,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-742 json-parse-better-errors and R-743 sprintf-js absorbs (e109911)
 - close R-740 cli-boxes and R-741 emoji-regex absorbs (da03e06)
 - close R-738 ansi-styles and R-739 array-unique absorbs (dc715d0)
 - close R-736 mimic-response and R-737 strict-uri-encode absorbs (ffab7e4)
@@ -3233,4 +3236,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4167 commits scanned -->
+<!-- 4171 commits scanned -->

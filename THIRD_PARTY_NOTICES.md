@@ -2006,6 +2006,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-26
 - Note: Whole BSD-3-Clause kpdecker/jsdiff repository at version 1.4.0 commit 27a750e9116e6ade6303bc24a9be72f6845e00ed in vendor/jsdiff with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Backs ordered line counts and hunk-only unified patches in diffCard (pass 76).
 
+### json-parse-better-errors 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/zkat/json-parse-better-errors/blob/0f36e75d0add7e247d84a34361c8c01abd6e22c8/LICENSE.md
+- Source: https://github.com/zkat/json-parse-better-errors
+- Copyright: Copyright 2017 Kat Marchán
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT json-parse-better-errors 1.0.2 repository at tag `v1.0.2` with licence under vendor/json-parse-better-errors (R-742); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### json5 2.2.3
 
 - Licence: MIT
@@ -2705,6 +2715,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
+### sprintf-js 1.1.3
+
+- Licence: BSD-3-Clause
+- Licence text: https://github.com/alexei/sprintf.js/blob/3a0d8c26d291b5bd9f1974877ecc50739921d6f5/LICENSE
+- Source: https://github.com/alexei/sprintf.js
+- Copyright: Copyright (c) 2007-present, Alexandru Mărășteanu <hello@alexei.ro>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole BSD-3-Clause sprintf-js 1.1.3 repository at tag `1.1.3` with licence under vendor/sprintf-js (R-743); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### ssri 14.0.0
 
