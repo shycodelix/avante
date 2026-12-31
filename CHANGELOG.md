@@ -337,6 +337,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- allow querystringify static CJS bridge in R-605 browser graph (8798126)
 - scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
 - align R-701 is-error vendor byte count with the master registry (fe01a55)
 - keep what the old reader got right, and wait in more words (R-674) (200c06a)
@@ -604,6 +605,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-784 (f1d4012)
 - rebuild the avante engine (298f880)
 - refresh embedded and changelog for R-782 and R-783 (e54bd1a)
 - rebuild the avante engine (f627a6d)
@@ -3329,4 +3331,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4307 commits scanned -->
+<!-- 4309 commits scanned -->
