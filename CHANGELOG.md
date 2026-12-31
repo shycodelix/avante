@@ -607,6 +607,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Build
 
 - rebuild embedded mirror and changelog for R-785 (a366e53)
+- rebuild the avante engine (e9b6320)
+- rebuild the avante engine (b4070f9)
 - rebuild the avante engine (b204ef2)
 - refresh changelog for R-784 browser bridge fix (39188da)
 - rebuild the avante engine (5712e88)
@@ -2125,6 +2127,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - close R-785 with pass 29 call-site proof (0f94a37)
+- record exact Shy #124 native visibility release hold (87d27e4)
 - record R-477 wardrobe clearance, material and preview proof (3e5fb80)
 - record R-477 window crown geometry and browser proof (ffbaf01)
 - close R-784 after call-site wiring (d7b82d2)
@@ -3097,6 +3100,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- bridge fecha in browser graph and disposable checkout checks (01b9548)
 - keep fraction.js on the main branch expectation (98e7629)
 - correct main-branch expectation for array-find-index in absorb guard (4e9a9ce)
 - fix R-677 empty-body POSIX bracket fixture (abf9769)
@@ -3340,4 +3344,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4320 commits scanned -->
+<!-- 4325 commits scanned -->
