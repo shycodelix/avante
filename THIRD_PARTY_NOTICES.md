@@ -2876,6 +2876,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-24
 - Note: Whole MIT strip-bom repository at version 5.0.0 commit c691ec5724be8bb61e9df269a2577fcba41353f7 in vendor/strip-bom with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written CSV BOM strip helper in artifacts.js (pass 54).
 
+### strip-bom-string 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/strip-bom-string/blob/c67b05e878ba2e0c586eb428cb470372ad001a80/LICENSE
+- Source: https://github.com/jonschlinkert/strip-bom-string
+- Copyright: The MIT License (MIT) Copyright (c) 2015, 2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT strip-bom-string 1.0.0 repository at tag `1.0.0` with licence under vendor/strip-bom-string (R-759); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### strip-comments 2.0.1
 
 - Licence: MIT
@@ -2985,6 +2995,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole MIT toidentifier 1.0.1 repository at tag `v1.0.1` with licence under vendor/toidentifier (R-727); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### trim-left 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/trim-left/blob/9f6174b5d53886aeb4e49bb22d9a3293afff1998/license
+- Source: https://github.com/sindresorhus/trim-left
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT trim-left 2.0.0 repository at tag `v2.0.0` with licence under vendor/trim-left (R-758); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### trim-newlines 5.0.0
 
