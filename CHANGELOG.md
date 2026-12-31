@@ -606,6 +606,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cf05739)
 - refresh changelog for R-785 CI fix (1f5d9ad)
 - rebuild embedded mirror and changelog for R-785 (a366e53)
 - rebuild the avante engine (e9b6320)
@@ -2127,6 +2128,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-785 Part B consumer pins and absorb screen (49ae80c)
 - close R-785 with pass 29 call-site proof (0f94a37)
 - record exact Shy #124 native visibility release hold (87d27e4)
 - record R-477 wardrobe clearance, material and preview proof (3e5fb80)
@@ -3345,4 +3347,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4327 commits scanned -->
+<!-- 4329 commits scanned -->
