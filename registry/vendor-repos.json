@@ -78241,6 +78241,68 @@
       },
       "count": 13,
       "bytes": 11927
+    },
+    {
+      "name": "is-gzip",
+      "repo": "https://github.com/kevva/is-gzip",
+      "branch": "master",
+      "commit": "13dab7c877787bd5cff9de5482b1736f00df99c6",
+      "folder": "vendor/is-gzip",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "69dee148a2cc470554dfa7142e830662062394d0fe67cddd379aba90dc60d6b3",
+      "date": "2026-12-31",
+      "note": "Whole MIT kevva/is-gzip repository at tag `v2.0.0` commit 13dab7c877787bd5cff9de5482b1736f00df99c6 in vendor/is-gzip; published 2.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-720).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "c84b6bab48cc9d31907f0452eaa5a6cc8e56f434adc28653a901260a7096aa94",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".travis.yml": "14d2c0a4a9bbfb78c5fc203f56e22527178e822ae4d6f16c7085823f513d7f14",
+        "AVANTE-PROVENANCE.md": "823053a3fe3aaa7c278d9315d06c7c443213f3a143550943ca002abd4bb20b6e",
+        "fixture.tar.gz": "9c7fb1602b62dcea06d210c4a066b2f754df6fc3c74ad8fb4d0d7d0b346a2ad7",
+        "index.js": "a6eec63129dd7e0102e9a25204078ce9dde0f6eb9ee6233ffcbc2370b5b8fa7f",
+        "license": "69dee148a2cc470554dfa7142e830662062394d0fe67cddd379aba90dc60d6b3",
+        "package.json": "782406c2a1dcf780944deb80072d0dde257f1f373d4cdbb19a28637fc550e7b2",
+        "readme.md": "521b3543f5ea022c4882ab4d31fd628eba09515e0021282465fb18543f24eea7",
+        "test.js": "992a2e34cec1bda2a7081d3c52958de93dfcffca22e413116d89db3ee024a984"
+      },
+      "count": 12,
+      "bytes": 5622
+    },
+    {
+      "name": "is-jpg",
+      "repo": "https://github.com/sindresorhus/is-jpg",
+      "branch": "main",
+      "commit": "a1f9fc4dfaed76e043b54cfdf84361e2a1e7a354",
+      "folder": "vendor/is-jpg",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-jpg repository at tag `v3.0.0` commit a1f9fc4dfaed76e043b54cfdf84361e2a1e7a354 in vendor/is-jpg; published 3.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-721).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "f7ec962576251261a9a0d9bbec27c185f5287b0fb25745c3c3bf2943c03a1777",
+        "fixture-imageoptim.jpg": "f5276f01f71b6615b956d7983931e152f185a7268f2450620308986f01f76ac1",
+        "fixture-issue1.jpg": "49ad80ba17aca144122c96358d5ef00c7c6d1ac1c49eb767d28fbef6da7de7ce",
+        "fixture-tiny.jpg": "0b8d8b5f15046343fd32f451df93acc2bdd9e6373be478b968e4cad6b6647351",
+        "fixture.jpg": "fe7c7546c00a1aa1943c2623504d282fe40071ff8dee9950b999497b06465d3a",
+        "fixture.png": "0fcb56fdef19dde2af4c135514a33ff6325aad4d0a01fd7893d715dc14ae0d50",
+        "index.js": "31c953ff32a88af4e94e46bedd26c6745bfbee0649f844b65c07a2aecfe6efc8",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "e354903442f847d889daa8e73883b3bbbac8da022afac7db80cecedb39efc522",
+        "readme.md": "578c97e80bde526f001c4e7859f88c6c6ccbe2d356d8af84f42f1ed277569993",
+        "test.js": "f39087cb4108fcc2613e93b147643cfd197583483127aa72aaa8dbd25387492f"
+      },
+      "count": 16,
+      "bytes": 247375
     }
   ]
 }
