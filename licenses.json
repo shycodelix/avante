@@ -4340,6 +4340,36 @@
       "paths": [
         "vendor/strict-uri-encode/"
       ]
+    },
+    {
+      "id": "ansi-styles",
+      "name": "ansi-styles 7.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/chalk/ansi-styles/blob/c1c3dd4e017a2938807aaff0d361f46d086aeab7/license",
+      "source": "https://github.com/chalk/ansi-styles",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT ansi-styles 7.0.0 repository at tag `v7.0.0` with licence under vendor/ansi-styles (R-738); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/ansi-styles/"
+      ]
+    },
+    {
+      "id": "array-unique",
+      "name": "array-unique 0.3.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jonschlinkert/array-unique/blob/5dd2bcce28a0bb1e02d163003a775d6982675012/LICENSE",
+      "source": "https://github.com/jonschlinkert/array-unique",
+      "copyright": "The MIT License (MIT) Copyright (c) 2014-2016, Jon Schlinkert",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT array-unique 0.3.2 repository at tag `0.3.2` with licence under vendor/array-unique (R-739); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/array-unique/"
+      ]
     }
   ]
 }
