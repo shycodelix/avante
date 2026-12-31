@@ -4940,6 +4940,36 @@
       "paths": [
         "vendor/lz-string/"
       ]
+    },
+    {
+      "id": "querystringify",
+      "name": "querystringify 2.2.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/unshiftio/querystringify/blob/73db95a504f988dce3f790e174e298ceb2b46a8e/LICENSE",
+      "source": "https://github.com/unshiftio/querystringify",
+      "copyright": "Unshift.io, Arnout Kazemier, the Contributors",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT querystringify 2.2.0 repository at tag `2.2.0` with licence under vendor/querystringify (R-778); separate browser-safe ESM adapter for URL query string parsing and stringifying.",
+      "paths": [
+        "vendor/querystringify/"
+      ]
+    },
+    {
+      "id": "sql-escape-string",
+      "name": "sql-escape-string 1.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/thlorenz/sql-escape-string/blob/496768a2c9d00662e24afb8500140a70e8c31a2f/LICENSE",
+      "source": "https://github.com/thlorenz/sql-escape-string",
+      "copyright": "Thorsten Lorenz",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT sql-escape-string 1.1.0 repository at tag `v1.1.0` with licence under vendor/sql-escape-string (R-779); separate browser-safe ESM adapter for SQL string escaping with optional backslash support.",
+      "paths": [
+        "vendor/sql-escape-string/"
+      ]
     }
   ]
 }
