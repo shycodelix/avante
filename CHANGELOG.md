@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT mimic-response 4.0.0 and strict-uri-encode 2.0.0 with adapters and tests (R-736, R-737) (1e3868d)
 - add whole MIT pify 6.1.0 and ee-first 1.1.1 with adapters and tests (R-732, R-733) (f094222)
 - add whole BSD-3-Clause ieee754 1.2.1 and MIT merge-descriptors 2.0.0 with adapters and tests (R-734, R-735) (4d21f9d)
 - add whole MIT utils-merge 1.0.1 and unpipe 1.0.0 with adapters and tests (R-730, R-731) (feb938b)
@@ -579,6 +580,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0bfc6c8)
 - refresh embedded and changelog for R-732 and R-733 closure (0bf3d1c)
 - rebuild the avante engine (e02d16a)
 - refresh embedded and changelog for R-734 and R-735 closure (55e036a)
@@ -2039,6 +2041,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-736 mimic-response and R-737 strict-uri-encode absorbs (ffab7e4)
 - close R-732 pify and R-733 ee-first absorbs (411feca)
 - close R-734 ieee754 and R-735 merge-descriptors absorbs (957b5ae)
 - record R-477 production journey and Shy #124 measurements (b6fee5b)
@@ -3221,4 +3224,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4149 commits scanned -->
+<!-- 4153 commits scanned -->
