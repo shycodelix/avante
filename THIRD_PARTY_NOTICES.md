@@ -1425,6 +1425,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-31
 - Note: Whole BSD-3-Clause ieee754 1.2.1 repository at tag `v1.2.1` with licence under vendor/ieee754 (R-734); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### in-range 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/in-range/blob/babef63474651323161b92ffae35166dcb3d204c/license
+- Source: https://github.com/sindresorhus/in-range
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT in-range 3.0.0 repository at tag `v3.0.0` with licence under vendor/in-range (R-767); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### indent-string 6.0.0
 
 - Licence: MIT
@@ -3035,6 +3045,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-23
 - Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
+
+### titleize 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/titleize/blob/2b0e933d7cda2e1938baa973a04b8398bd9ce9e2/license
+- Source: https://github.com/sindresorhus/titleize
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT titleize 4.0.0 repository at tag `v4.0.0` with licence under vendor/titleize (R-766); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### to-fast-properties 4.0.0
 

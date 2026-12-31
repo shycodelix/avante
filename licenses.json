@@ -4760,6 +4760,36 @@
       "paths": [
         "vendor/split-lines/"
       ]
+    },
+    {
+      "id": "titleize",
+      "name": "titleize 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/titleize/blob/2b0e933d7cda2e1938baa973a04b8398bd9ce9e2/license",
+      "source": "https://github.com/sindresorhus/titleize",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT titleize 4.0.0 repository at tag `v4.0.0` with licence under vendor/titleize (R-766); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/titleize/"
+      ]
+    },
+    {
+      "id": "in-range",
+      "name": "in-range 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/in-range/blob/babef63474651323161b92ffae35166dcb3d204c/license",
+      "source": "https://github.com/sindresorhus/in-range",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT in-range 3.0.0 repository at tag `v3.0.0` with licence under vendor/in-range (R-767); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/in-range/"
+      ]
     }
   ]
 }
