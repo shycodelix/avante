@@ -4910,6 +4910,36 @@
       "paths": [
         "vendor/fecha/"
       ]
+    },
+    {
+      "id": "fraction.js",
+      "name": "fraction.js 5.2.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/rawify/Fraction.js/blob/859b36ee3de85172343b1cee23f3fb5d018ed091/LICENSE",
+      "source": "https://github.com/rawify/Fraction.js",
+      "copyright": "Robert Eisele",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT fraction.js 5.2.2 repository at tag `v5.2.2` with licence under vendor/fraction.js (R-776); separate browser-safe ESM adapter for exact rational arithmetic, comparison and rounding.",
+      "paths": [
+        "vendor/fraction.js/"
+      ]
+    },
+    {
+      "id": "lz-string",
+      "name": "lz-string 1.5.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/pieroxy/lz-string/blob/4a94308c1e684fb98866f7ba1288f3db6d9f8801/LICENSE",
+      "source": "https://github.com/pieroxy/lz-string",
+      "copyright": "pieroxy",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT lz-string 1.5.0 repository at tag `1.5.0` with licence under vendor/lz-string (R-777); separate browser-safe ESM adapter for lossless string compression for base64, URI, UTF16 and byte forms.",
+      "paths": [
+        "vendor/lz-string/"
+      ]
     }
   ]
 }

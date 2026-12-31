@@ -1335,6 +1335,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT jshttp/forwarded 0.2.0 repository at tag v0.2.0 with licence under vendor/forwarded (R-624); separate Node-only adapter for deterministic X-Forwarded-For parsing.
 
+### fraction.js 5.2.2
+
+- Licence: MIT
+- Licence text: https://github.com/rawify/Fraction.js/blob/859b36ee3de85172343b1cee23f3fb5d018ed091/LICENSE
+- Source: https://github.com/rawify/Fraction.js
+- Copyright: Robert Eisele
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT fraction.js 5.2.2 repository at tag `v5.2.2` with licence under vendor/fraction.js (R-776); separate browser-safe ESM adapter for exact rational arithmetic, comparison and rounding.
+
 ### Free Claude Code
 
 - Licence: AGPL-3.0-only
@@ -2315,6 +2325,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit b4490031ca9b5e39463a2d86599fec187c60eaff in vendor/lumix-engine with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: premake5/Vulkan toolchain not installed, build skipped. No file copied into Avante MIT source.
+
+### lz-string 1.5.0
+
+- Licence: MIT
+- Licence text: https://github.com/pieroxy/lz-string/blob/4a94308c1e684fb98866f7ba1288f3db6d9f8801/LICENSE
+- Source: https://github.com/pieroxy/lz-string
+- Copyright: pieroxy
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT lz-string 1.5.0 repository at tag `1.5.0` with licence under vendor/lz-string (R-777); separate browser-safe ESM adapter for lossless string compression for base64, URI, UTF16 and byte forms.
 
 ### Makeph/coldforge
 
