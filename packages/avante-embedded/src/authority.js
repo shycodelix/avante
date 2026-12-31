@@ -17,6 +17,8 @@
    half lives in `scripts/lib/decisions.mjs`.
    --------------------------------------------------------------------------- */
 
+import { slugifySlug } from "./slugify.js";
+
 /** Where the table lives, relative to the repo root. */
 export const AUTHORITY_PATH = "registry/authority.json";
 
@@ -158,7 +160,7 @@ export function ruleForGap(action = {}, { id, rung = "ask", text } = {}) {
   if (!action.kind) throw new Error("authority: a gap rule needs the action's kind");
   const kinds = Array.isArray(action.kind) ? action.kind : [action.kind];
   return {
-    id: id || `gap-${kinds.join("-")}`.replace(/[^a-z0-9-]/gi, "-").toLowerCase(),
+    id: id || `gap-${slugifySlug(kinds.join("-"), { lower: true, strict: true, trim: true })}`,
     rung,
     when: { kind: kinds },
     text: text || `Seen once and decided by Andy: ${kinds.join(", ")}.`,

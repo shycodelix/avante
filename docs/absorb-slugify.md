@@ -1,4 +1,4 @@
-# Absorb MIT slugify 1.6.9 for URL and file slugs (R-785 call-site record)
+# Absorb MIT slugify 1.6.9 for URL and file slugs (R-785/R-648 call-site record)
 
 ## Verdict
 
@@ -31,8 +31,25 @@ fallback are kept. The hand-written slug expression was deleted.
 **1 existing production call site was changed**: 1 line removed and 2 lines
 added in `workspots.js`; nothing can be safely halved further. This is a
 capability fix for accented letters, proved by the pass 29
-fail-before/pass-after property test. There are now 2 production call sites
+fail-before/pass-after property test. There were then 2 production call sites
 for the adapter: `night-runner.js` and `workspots.js`.
+
+Pass 30 (R-648 batch) wired three more existing production call sites that
+repeated the same hand-written slug rule: `self-improve.js` `slugify` (docs
+note path and landing branch), `game-studio.js` default game id, and
+`authority.js` `ruleForGap` gap id. Before, accented letters were dropped:
+`Añadir café` became `a-adir-caf`, and a `café` gap became `gap-caf-` with a
+trailing hyphen. After, the adapter transliterates through the vendor map and
+returns `anadir-cafe` and `gap-cafe`; the eight-word cap and `improvement`
+fallback stay in `self-improve.js`, `game` stays the `game-studio.js`
+fallback, and the `gap-` prefix stays in `authority.js`. The hand-written slug
+expressions were deleted. **3 existing production call sites were changed**:
+`self-improve.js` 1 line removed and 2 added, `game-studio.js` 1 removed and
+2 added, `authority.js` 1 removed and 2 added (11 added, 8 removed total with
+`cards.js` below); nothing can be safely halved further. There are now 5
+production call sites for the adapter: `night-runner.js`, `workspots.js`,
+`self-improve.js`, `game-studio.js` and `authority.js`. Proved by the pass 30
+fail-before/pass-after property tests in `scripts/test-call-sites-pass30.mjs`.
 
 ## Invariants and proof
 
@@ -44,15 +61,17 @@ for the adapter: `night-runner.js` and `workspots.js`.
    `scripts/test-slugify.mjs`.
 3. **Adapter parity:** `slugifySlug` equals the vendored `slugify` on fixed
    inputs. Proved by `scripts/test-slugify.mjs`.
-4. **Slug invariants:** every `slugifyTask` and `planSlug` result is a bounded
-   ASCII slug with at most the configured number of words and the expected
-   fallback; accented letters transliterate instead of disappearing. Proved by
-   fixed fixtures and 400 seeded inputs in `scripts/test-slugify.mjs` and
-   `scripts/test-call-sites-pass29.mjs`.
+4. **Slug invariants:** every `slugifyTask`, `planSlug`, self-improve docs
+   path, game id and authority gap id result is a bounded ASCII slug with at
+   most the configured number of words and the expected fallback; accented
+   letters transliterate instead of disappearing. Proved by fixed fixtures and
+   400 seeded inputs in `scripts/test-slugify.mjs`,
+   `scripts/test-call-sites-pass29.mjs` and `scripts/test-call-sites-pass30.mjs`.
 5. **No-copy and separate wiring:** vendor files stay under `vendor/slugify`,
-   the adapter is imported only by the recorded call sites in `night-runner.js`
-   and `workspots.js`, and `check-absorb` passes. Proved by
-   `scripts/test-slugify.mjs` and `check-absorb`.
+   the adapter is imported only by the recorded call sites in `night-runner.js`,
+   `workspots.js`, `self-improve.js`, `game-studio.js` and `authority.js`, and
+   `check-absorb` passes. Proved by `scripts/test-slugify.mjs` and
+   `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import

@@ -7,6 +7,7 @@
    --------------------------------------------------------------------------- */
 
 import { cutTextAt } from "./text-cut.js";
+import { slugifySlug } from "./slugify.js";
 
 export const GAME_LOOP_STAGES = Object.freeze(["design", "build", "playtest", "capture"]);
 export const MAX_SCORES = 10;
@@ -20,7 +21,7 @@ const cleanScore = (value) => {
 export function createGameProject({ id, title, idea = "" } = {}) {
   if (!title) throw new Error("a game project needs a title");
   return {
-    id: String(id || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game"),
+    id: String(id || slugifySlug(String(title ?? ""), { lower: true, strict: true, trim: true }) || "game"),
     title: String(title),
     idea: String(idea || ""),
     stage: "design",
