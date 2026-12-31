@@ -605,8 +605,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
-- refresh changelog for R-784 browser bridge fix (39188da)
-- refresh embedded and changelog for R-784 (f1d4012)
+- rebuild the avante engine (5712e88)
 - rebuild the avante engine (298f880)
 - refresh embedded and changelog for R-782 and R-783 (e54bd1a)
 - rebuild the avante engine (f627a6d)
@@ -2120,7 +2119,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- close R-784 after call-site wiring (d7b82d2)
+- record R-477 wardrobe clearance, material and preview proof (3e5fb80)
+- record R-477 window crown geometry and browser proof (ffbaf01)
 - close R-782 and R-783 after normalize-url and is-unsafe absorption (4d9692e)
 - close R-780 and R-781 after udsv and parse-diff absorption (f51e2e4)
 - close R-778 and R-779 after querystringify and sql-escape-string absorption (3beeb12)
@@ -3332,4 +3332,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4310 commits scanned -->
+<!-- 4307 commits scanned -->
