@@ -4310,6 +4310,36 @@
       "paths": [
         "vendor/ee-first/"
       ]
+    },
+    {
+      "id": "mimic-response",
+      "name": "mimic-response 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/mimic-response/blob/2cb991bc4801a88e0cff37768d41379fabaa8eef/license",
+      "source": "https://github.com/sindresorhus/mimic-response",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT mimic-response 4.0.0 repository at tag `v4.0.0` with licence under vendor/mimic-response (R-736); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/mimic-response/"
+      ]
+    },
+    {
+      "id": "strict-uri-encode",
+      "name": "strict-uri-encode 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/kevva/strict-uri-encode/blob/0b2dfae92f37618e1cb5f15911bb717e45b71385/license",
+      "source": "https://github.com/kevva/strict-uri-encode",
+      "copyright": "The MIT License (MIT) Copyright (c) Kevin Martensson <kevinmartensson@gmail.com> (github.com/kevva)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT strict-uri-encode 2.0.0 repository at tag `v2.0.0` with licence under vendor/strict-uri-encode (R-737); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/strict-uri-encode/"
+      ]
     }
   ]
 }

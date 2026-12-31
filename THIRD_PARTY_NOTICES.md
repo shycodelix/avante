@@ -2116,6 +2116,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-29
 - Note: Whole MIT broofa/mime repository at tag v4.1.2 commit f2e2240c96e64ea60dcbfb9cff54aeda24126b2b in vendor/mime with LICENSE, AVANTE-PROVENANCE.md and the 12 published mime@4.1.2 dist files. Separate part; no file enters or mixes with Avante MIT source. Deterministic MIME type lookup adapter (R-612).
 
+### mimic-response 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/mimic-response/blob/2cb991bc4801a88e0cff37768d41379fabaa8eef/license
+- Source: https://github.com/sindresorhus/mimic-response
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT mimic-response 4.0.0 repository at tag `v4.0.0` with licence under vendor/mimic-response (R-736); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### minimatch 9.0.9
 
 - Licence: ISC
@@ -2665,6 +2675,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole ISC npm/ssri repository at tag v14.0.0 with nested ISC minipass tree and licence under node_modules (R-618); separate adapter for deterministic Subresource Integrity hashes.
+
+### strict-uri-encode 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/kevva/strict-uri-encode/blob/0b2dfae92f37618e1cb5f15911bb717e45b71385/license
+- Source: https://github.com/kevva/strict-uri-encode
+- Copyright: The MIT License (MIT) Copyright (c) Kevin Martensson <kevinmartensson@gmail.com> (github.com/kevva)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT strict-uri-encode 2.0.0 repository at tag `v2.0.0` with licence under vendor/strict-uri-encode (R-737); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### string-truncate 1.0.0
 
