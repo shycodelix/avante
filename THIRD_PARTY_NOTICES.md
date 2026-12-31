@@ -1695,6 +1695,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-plain-object 5.1.0 repository at tag v5.1.0 plus generated runtime files from the published npm tarball with licence under vendor/is-plain-object (R-654); separate browser-safe ESM adapter for plain-object checks.
 
+### is-png 3.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-png/blob/b410a545b1d1767a7499958289f6eb70eeb267c2/license
+- Source: https://github.com/sindresorhus/is-png
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT sindresorhus/is-png 3.0.1 repository at tag `v3.0.1` with licence under vendor/is-png (R-724); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-positive 3.1.0
 
 - Licence: MIT
@@ -2685,6 +2695,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Nested MIT time-span runtime dependency of is-ip (R-615).
+
+### tiny-emitter 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/scottcorgan/tiny-emitter/blob/a6026cc94da5d2d164104dd30586eee6bb4fb29c/LICENSE
+- Source: https://github.com/scottcorgan/tiny-emitter
+- Copyright: Copyright (c) 2017 Scott Corgan
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT scottcorgan/tiny-emitter 2.1.0 repository at tag `2.1.0` with licence under vendor/tiny-emitter (R-725); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### tinyqueue 3.0.0
 

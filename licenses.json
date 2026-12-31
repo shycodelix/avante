@@ -4130,6 +4130,36 @@
       "paths": [
         "vendor/is-webp/"
       ]
+    },
+    {
+      "id": "is-png",
+      "name": "is-png 3.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-png/blob/b410a545b1d1767a7499958289f6eb70eeb267c2/license",
+      "source": "https://github.com/sindresorhus/is-png",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-png 3.0.1 repository at tag `v3.0.1` with licence under vendor/is-png (R-724); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-png/"
+      ]
+    },
+    {
+      "id": "tiny-emitter",
+      "name": "tiny-emitter 2.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/scottcorgan/tiny-emitter/blob/a6026cc94da5d2d164104dd30586eee6bb4fb29c/LICENSE",
+      "source": "https://github.com/scottcorgan/tiny-emitter",
+      "copyright": "Copyright (c) 2017 Scott Corgan",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT scottcorgan/tiny-emitter 2.1.0 repository at tag `2.1.0` with licence under vendor/tiny-emitter (R-725); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/tiny-emitter/"
+      ]
     }
   ]
 }
