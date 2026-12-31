@@ -79412,6 +79412,68 @@
       },
       "count": 10,
       "bytes": 6841
+    },
+    {
+      "name": "detect-newline",
+      "repo": "https://github.com/sindresorhus/detect-newline",
+      "branch": "main",
+      "commit": "78057f25d73b201958ef7415ecde5d1ab662f2f2",
+      "folder": "vendor/detect-newline",
+      "version": "4.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/detect-newline repository at tag `v4.0.1` commit 78057f25d73b201958ef7415ecde5d1ab662f2f2 in vendor/detect-newline; published 4.0.1, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-756).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "b83112cf5375efa8aeb0053d462f3cadd97b8f08be266d4e51289d842ca49b37",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "2a16061158af7c27ada70a6d082ddb5052226b1038d379d7d1b4717dbcbd186b",
+        "index.d.ts": "92ac6eb42672017a4ff88b26cb65f380d18448dd39d085de04d6488b56b4409e",
+        "index.js": "c2a8777c8f0d4e019ad88f67c4a162e00a413e274d61d8bd6104955d038cdde5",
+        "index.test-d.ts": "c03ed96e8ece4f896bc859b71925e9c03f22e41d9227739f12365d7741916b30",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "e65500eebd452513a0f9f078820fd42259566c26ed6bda4ed43d543b7fe4126f",
+        "readme.md": "590a68fc67b9f59e476ef2042bf7eed424dfbf751a218633a7e13a1ea5a836a6",
+        "test.js": "402178e08cf4d483093f45fbb8b97654164b5661af0121cab15d6602c6196851"
+      },
+      "count": 15,
+      "bytes": 6797
+    },
+    {
+      "name": "array-equal",
+      "repo": "https://github.com/sindresorhus/array-equal",
+      "branch": "main",
+      "commit": "78dc254249db512fee04c32b733cffd3bf768164",
+      "folder": "vendor/array-equal",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "e6dde063cd9b9be71024a4e304edf09256b6b846a9c3bc10adc710eff45fcec9",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/array-equal repository at tag `v2.0.0` commit 78dc254249db512fee04c32b733cffd3bf768164 in vendor/array-equal; published 2.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-757).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "32f40e610a970e79f950320c2d51852dd907273ef4430e34bb4085a4fcd6bbac",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "be49f48384476a03d5a97d7f83d8f0b5c7bcb00878e1b45a8cc57e19a0abdc64",
+        "index.d.ts": "bb03b1de0e99f87de7f057d1fe7e48bc8fddaefcb61e09504acac8c7f23c6342",
+        "index.js": "e96c697605a5df147451a6ebb48dd6de2398cedc86b11b48d232cfc8e60dec23",
+        "license": "e6dde063cd9b9be71024a4e304edf09256b6b846a9c3bc10adc710eff45fcec9",
+        "package.json": "71eaf01da7cb58074aa4406c53b8195785ec62b8cde1596a8e22758a7f864890",
+        "readme.md": "8dc30c85be975c59f330d45d4cad37073ca61e34b3d8e670021730f295e1bfab",
+        "test.js": "94a519b0187f52b8e4ffec547c51618653013a6fa7124142d965911357029e3b"
+      },
+      "count": 13,
+      "bytes": 5414
     }
   ]
 }
