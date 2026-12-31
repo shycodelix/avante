@@ -79194,6 +79194,68 @@
       },
       "count": 14,
       "bytes": 7377
+    },
+    {
+      "name": "to-fast-properties",
+      "repo": "https://github.com/sindresorhus/to-fast-properties",
+      "branch": "main",
+      "commit": "bec19f4a16261c906a2bc1e87bb8ce64cf77d381",
+      "folder": "vendor/to-fast-properties",
+      "version": "4.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "709d7ac04000a8f8efaabd46f5f43697bbd2d750281fda3fa23ddd8a03705883",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/to-fast-properties repository at tag `v4.0.0` commit bec19f4a16261c906a2bc1e87bb8ce64cf77d381 in vendor/to-fast-properties; published 4.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-750).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "5801a1954f38c75e3b9921bf78a2e6388ae85d75be71dc85c6d93d5b68bfb4a3",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "a0fe947b6f15436f0694522fef3af299fc913ba84dacbc19ded0b81ebeb9dcd0",
+        "index.d.ts": "62604b9d6e92419e39557fd2be585162788878d26dc7742fddb23e0af514a062",
+        "index.js": "0335604dfc2f6c37685deaa4554fe5890d92c7bf0aa722852c53bc3f91500578",
+        "index.test-d.ts": "65030ff11f4624f847397bac77c1371dc6bf7f58dc3b6cee50170390a452f097",
+        "license": "709d7ac04000a8f8efaabd46f5f43697bbd2d750281fda3fa23ddd8a03705883",
+        "package.json": "fa384fd3a13707a3ad39161ec9b107fdcadc092ff75ba84486b51df880171c9d",
+        "readme.md": "371d6a681149647197dd7e83e44573e99e8a6a9107621826604f727942e3938f",
+        "test.js": "60d3fc8057323cfff2dbea3ef056706b4b5f29899ce5fc0df9f28aaac0d801c3"
+      },
+      "count": 15,
+      "bytes": 6117
+    },
+    {
+      "name": "has-own-prop",
+      "repo": "https://github.com/sindresorhus/has-own-prop",
+      "branch": "main",
+      "commit": "b71c34da65e95fdab6ca1e1d9399fbdd11cc2a63",
+      "folder": "vendor/has-own-prop",
+      "version": "3.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/has-own-prop repository at tag `v3.1.0` commit b71c34da65e95fdab6ca1e1d9399fbdd11cc2a63 in vendor/has-own-prop; published 3.1.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-751).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "8f040fe08f3234eea556a4626ee75b2a55e5249a78273882388563351e90093f",
+        "index.d.ts": "0579e47e51587bfca9d18009ccab4ff853376ce4b92087067b2c2de090c4f26f",
+        "index.js": "7a84423a2ea7ae87b07404a8b5e9938c75b0ea35e58ae06b7a70026657c89e1f",
+        "index.test-d.ts": "e5a1199047b6b63b3648406951cdddf4c7a9c2a1bdff7db899f8e933621da834",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "7df26ad42171b219afe4e2d8f95c800860d8f9272696766bd8d49fcf2c992957",
+        "readme.md": "e6c7de278f21d5c4e95cd667ae3e548356a2516d29be3f3adf38787212b9547e",
+        "test.js": "0f4e203dc184daeb9bc0ffe087ba800878dc0604721827aadb372d1653bd3a23"
+      },
+      "count": 13,
+      "bytes": 4854
     }
   ]
 }
