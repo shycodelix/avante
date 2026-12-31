@@ -577,6 +577,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ab7e19e)
 - rebuild the avante engine (a919181)
 - rebuild the avante engine (b42b404)
 - rebuild the avante engine (f887934)
@@ -2031,6 +2032,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 local nose hoop seam verification (04b4163)
 - record R-477 live kiosk and #123 depth evidence (281f398)
 - close R-730 utils-merge and R-731 unpipe absorbs (63a349b)
 - close R-728 wrappy and R-729 inherits absorbs (f86eaca)
@@ -3209,4 +3211,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4132 commits scanned -->
+<!-- 4136 commits scanned -->
