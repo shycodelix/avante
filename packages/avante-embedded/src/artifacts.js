@@ -25,6 +25,7 @@
 
 import { cutTextAt } from "./text-cut.js";
 import { stripBom } from "./strip-bom.js";
+import { udsv } from "./udsv.js";
 import { escapeHtml } from "./escape-html.js";
 import { deepClone } from "./rfdc.js";
 
@@ -66,33 +67,19 @@ function textOf(value) {
 
 /* -------------------------------------------------------------------- CSV --- */
 
-/** RFC 4180-style CSV parse. Quotes and embedded newlines are handled. */
+/** RFC 4180-style CSV parse through the vendored uDSV parser. */
 export function parseCsv(text) {
   const input = stripBom(text);
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < input.length; i += 1) {
-    const ch = input[i];
-    if (quoted) {
-      if (ch === '"') {
-        if (input[i + 1] === '"') { cell += '"'; i += 1; } else quoted = false;
-      } else cell += ch;
-      continue;
-    }
-    if (ch === '"') { quoted = true; continue; }
-    if (ch === ",") { row.push(cell); cell = ""; continue; }
-    if (ch === "\r") {
-      if (input[i + 1] === "\n") i += 1;
-      row.push(cell); rows.push(row); row = []; cell = "";
-      continue;
-    }
-    if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; continue; }
-    cell += ch;
+  if (!input) return [];
+  const csv = /[\r\n]/.test(input) ? input : `${input}\n`;
+  let rows;
+  try {
+    rows = udsv.initParser(udsv.inferSchema(csv, { header: () => [] })).stringArrs(csv);
+  } catch {
+    rows = udsv.initParser(udsv.inferSchema(csv, { header: () => [], col: "\u0001", encl: '"' })).stringArrs(csv);
   }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((entry) => !(entry.length === 1 && entry[0] === "" && rows.length > 1));
+  if (input.startsWith("\uFEFF") && rows.length) rows[0][0] = `\uFEFF${rows[0][0]}`;
+  return rows.filter((row) => !(row.length === 1 && row[0] === "" && rows.length > 1));
 }
 
 export function toCsv(rows) {
