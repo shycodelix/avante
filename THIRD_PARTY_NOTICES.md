@@ -1575,6 +1575,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole ISC emilbayes/is-domain-name 1.0.1 repository at tag `v1.0.1` with licence under vendor/is-domain-name (R-709); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### is-empty-obj 1.0.15
+
+- Licence: MIT
+- Licence text: https://github.com/IonicaBizau/is-empty-obj/blob/ec6319fdb2f1d623a0b8ab09e9ad219c4c5cdcd3/LICENSE
+- Source: https://github.com/IonicaBizau/is-empty-obj
+- Copyright: The MIT License (MIT) Copyright (c) 2016-26 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT is-empty-obj 1.0.15 repository at tag `1.0.15` with licence under vendor/is-empty-obj (R-760); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-error 2.2.2
 
 - Licence: MIT
@@ -1935,6 +1945,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT hughsk/is-typedarray 1.0.0 repository at tag v1.0.0 with licence under vendor/is-typedarray (R-700); separate browser-safe ESM adapter for deterministic typed array checks in config and report inputs.
+
+### is-undefined 1.0.13
+
+- Licence: MIT
+- Licence text: https://github.com/IonicaBizau/is-undefined/blob/12c6bf0bad59157f87aa0c573b9783e6bde43177/LICENSE
+- Source: https://github.com/IonicaBizau/is-undefined
+- Copyright: The MIT License (MIT) Copyright (c) 2016-26 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT is-undefined 1.0.13 repository at tag `1.0.13` with licence under vendor/is-undefined (R-761); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-uppercase 1.0.0
 

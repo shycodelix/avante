@@ -1,0 +1,13 @@
+"use strict";
+
+/**
+ * isUndefined
+ * Checks if a value is undefined or not.
+ *
+ * @name isUndefined
+ * @function
+ * @param {Anything} input The input value.
+ * @returns {Boolean} `true`, if the input is `undefined`, `false` otherwise.
+ */
+let u;
+module.exports = input => input === u;

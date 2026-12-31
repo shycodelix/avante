@@ -4670,6 +4670,36 @@
       "paths": [
         "vendor/strip-bom-string/"
       ]
+    },
+    {
+      "id": "is-empty-obj",
+      "name": "is-empty-obj 1.0.15",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/IonicaBizau/is-empty-obj/blob/ec6319fdb2f1d623a0b8ab09e9ad219c4c5cdcd3/LICENSE",
+      "source": "https://github.com/IonicaBizau/is-empty-obj",
+      "copyright": "The MIT License (MIT) Copyright (c) 2016-26 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT is-empty-obj 1.0.15 repository at tag `1.0.15` with licence under vendor/is-empty-obj (R-760); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-empty-obj/"
+      ]
+    },
+    {
+      "id": "is-undefined",
+      "name": "is-undefined 1.0.13",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/IonicaBizau/is-undefined/blob/12c6bf0bad59157f87aa0c573b9783e6bde43177/LICENSE",
+      "source": "https://github.com/IonicaBizau/is-undefined",
+      "copyright": "The MIT License (MIT) Copyright (c) 2016-26 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT is-undefined 1.0.13 repository at tag `1.0.13` with licence under vendor/is-undefined (R-761); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-undefined/"
+      ]
     }
   ]
 }

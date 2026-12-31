@@ -79531,6 +79531,62 @@
       },
       "count": 12,
       "bytes": 11233
+    },
+    {
+      "name": "is-empty-obj",
+      "repo": "https://github.com/IonicaBizau/is-empty-obj",
+      "branch": "master",
+      "commit": "ec6319fdb2f1d623a0b8ab09e9ad219c4c5cdcd3",
+      "folder": "vendor/is-empty-obj",
+      "version": "1.0.15",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+      "date": "2026-12-31",
+      "note": "Whole MIT IonicaBizau/is-empty-obj repository at tag `1.0.15` commit ec6319fdb2f1d623a0b8ab09e9ad219c4c5cdcd3 in vendor/is-empty-obj; published 1.0.15, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-760).",
+      "files": {
+        ".github/FUNDING.yml": "5cf7e77e17a0357fbda265a0f5434b4d1a99a4f2d0e47aace1ea7b10bef4601e",
+        ".gitignore": "f92e9f7d68404fb10dee298a8e44feb35893e660d11d210f70c53da4b2989b9b",
+        "AVANTE-PROVENANCE.md": "58b1a5c4e8bc892ca9207befc9d6de3176d1f515ba76a8524c852a40c4c43ce4",
+        "CONTRIBUTING.md": "12f6ad2abc02be0c6a295def5e4b75457459d86f2199ee1fa32cb60e94138bee",
+        "DOCUMENTATION.md": "4269696e50d89fe7875d1022d5f815e91f88d16d90a437aef61969795f1e12ef",
+        "LICENSE": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+        "README.md": "3d4370cbc8fc35f5461a4c08e473a0da36533dd18e92f00872f278a41599394e",
+        "example/index.js": "6e21d73b8c09fb0549c39aa57d9b9073dcd42520bc240a61a1903dd255a2547f",
+        "lib/index.js": "0b8c94d734d8bf0630b7237ab120a59cdd3348f97ad25179debea93c185abe90",
+        "package.json": "800a1a4388f19d9649cec62963e2bce26d647d8951f908633a26f4b04a389e58",
+        "test/index.test.js": "f0a4cca36e8a583bd0f0629c085eab5122119fca3e50d6c6877f5359e52331e1"
+      },
+      "count": 11,
+      "bytes": 9972
+    },
+    {
+      "name": "is-undefined",
+      "repo": "https://github.com/IonicaBizau/is-undefined",
+      "branch": "master",
+      "commit": "12c6bf0bad59157f87aa0c573b9783e6bde43177",
+      "folder": "vendor/is-undefined",
+      "version": "1.0.13",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+      "date": "2026-12-31",
+      "note": "Whole MIT IonicaBizau/is-undefined repository at tag `1.0.13` commit 12c6bf0bad59157f87aa0c573b9783e6bde43177 in vendor/is-undefined; published 1.0.13, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-761).",
+      "files": {
+        ".github/FUNDING.yml": "5cf7e77e17a0357fbda265a0f5434b4d1a99a4f2d0e47aace1ea7b10bef4601e",
+        ".gitignore": "f92e9f7d68404fb10dee298a8e44feb35893e660d11d210f70c53da4b2989b9b",
+        "AVANTE-PROVENANCE.md": "70fbf6982310f1302c3da128d55d9a3f6a29968ed0ce873b377c82569ecf3791",
+        "CONTRIBUTING.md": "12f6ad2abc02be0c6a295def5e4b75457459d86f2199ee1fa32cb60e94138bee",
+        "DOCUMENTATION.md": "4f15a73a71ea3b13ff436a711e3a06bedd519002b266024804b4f058f2f1c269",
+        "LICENSE": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+        "README.md": "f5f9b475b6a48d11991fca05b8f98cc79389238c3735d4f0f30dce42486e8d2b",
+        "example/index.js": "8bd39ef5ab282394e34765197567a7e57a5e0675f53d824d3ec4f96f70829ff2",
+        "lib/index.js": "54cc2530d6fc656f99dc6134ec847580791d2c7c0299b3720bf9537e991e4a64",
+        "package.json": "02167a5ecd4ee803735d4e60c30941284e2590d565b9470f930052f430aed40b",
+        "test/index.js": "f7925c3eca30318d16e63950c5c52061f9ba45952347f1995d0c1713b41958e9"
+      },
+      "count": 11,
+      "bytes": 9532
     }
   ]
 }
