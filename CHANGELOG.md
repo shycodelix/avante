@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-gif 4.0.1 and is-webp 2.0.0 with adapters and tests (R-722, R-723) (2e84f19)
 - add whole MIT is-gzip 2.0.0 and is-jpg 3.0.0 with adapters and tests (R-720, R-721) (44fefac)
 - add whole MIT is-git-url 1.0.0 and is-numeric 0.0.9 with adapters and tests (R-718, R-719) (97407d6)
 - add whole MIT is-letter 2.0.0 and is-observable 3.0.0 with adapters and tests (R-716, R-717) (b27e91c)
@@ -568,6 +569,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a47bc18)
 - refresh embedded and changelog for R-720 and R-721 closure (7eff229)
 - rebuild the avante engine (2b925ba)
 - refresh embedded and changelog for R-718 and R-719 closure (a58ab9a)
@@ -2000,6 +2002,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-722 is-gif and R-723 is-webp absorbs (07d8be4)
 - close R-720 is-gzip and R-721 is-jpg absorbs (8e15c42)
 - close R-718 is-git-url and R-719 is-numeric absorbs (bbb6400)
 - close R-716 is-letter and R-717 is-observable absorbs (96c7c27)
@@ -3169,4 +3172,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4074 commits scanned -->
+<!-- 4078 commits scanned -->
