@@ -1505,6 +1505,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-git-url 1.0.0 repository at tag `1.0.0` with licence under vendor/is-git-url (R-718); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### is-gzip 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/kevva/is-gzip/blob/13dab7c877787bd5cff9de5482b1736f00df99c6/license
+- Source: https://github.com/kevva/is-gzip
+- Copyright: Copyright (c) Kevin Mårtensson <kevinmartensson@gmail.com> (github.com/kevva)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT kevva/is-gzip 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-gzip (R-720); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-hexadecimal 1.0.4
 
 - Licence: MIT
@@ -1534,6 +1544,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT hemanth/is-iterable 1.1.2 repository at tag v1.1.2 with licence under vendor/is-iterable (R-704); separate browser-safe ESM adapter for deterministic iterable checks in config and report inputs.
+
+### is-jpg 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-jpg/blob/a1f9fc4dfaed76e043b54cfdf84361e2a1e7a354/license
+- Source: https://github.com/sindresorhus/is-jpg
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT sindresorhus/is-jpg 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-jpg (R-721); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-letter 2.0.0
 

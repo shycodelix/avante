@@ -4070,6 +4070,36 @@
       "paths": [
         "vendor/is-numeric/"
       ]
+    },
+    {
+      "id": "is-gzip",
+      "name": "is-gzip 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/kevva/is-gzip/blob/13dab7c877787bd5cff9de5482b1736f00df99c6/license",
+      "source": "https://github.com/kevva/is-gzip",
+      "copyright": "Copyright (c) Kevin Mårtensson <kevinmartensson@gmail.com> (github.com/kevva)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT kevva/is-gzip 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-gzip (R-720); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-gzip/"
+      ]
+    },
+    {
+      "id": "is-jpg",
+      "name": "is-jpg 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-jpg/blob/a1f9fc4dfaed76e043b54cfdf84361e2a1e7a354/license",
+      "source": "https://github.com/sindresorhus/is-jpg",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-jpg 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-jpg (R-721); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-jpg/"
+      ]
     }
   ]
 }
