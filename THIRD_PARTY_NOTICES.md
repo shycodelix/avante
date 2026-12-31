@@ -1285,6 +1285,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
 
+### inherits 2.0.4
+
+- Licence: ISC
+- Licence text: https://github.com/isaacs/inherits/blob/9a2c29400c6d491e0b7beefe0c32efa3b462545d/LICENSE
+- Source: https://github.com/isaacs/inherits
+- Copyright: Copyright (c) Isaac Z. Schlueter
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole ISC inherits 2.0.4 repository at tag `v2.0.4` with licence under vendor/inherits (R-729); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### ini 7.0.0
 
 - Licence: ISC
@@ -2815,6 +2825,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
+
+### wrappy 1.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/npm/wrappy/blob/71d91b6dc5bdeac37e218c2cf03f9ab55b60d214/LICENSE
+- Source: https://github.com/npm/wrappy
+- Copyright: Copyright (c) Isaac Z. Schlueter and Contributors
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole ISC wrappy 1.0.2 repository at tag `v1.0.2` with licence under vendor/wrappy (R-728); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### xml-escape 1.1.0
 

@@ -78488,6 +78488,61 @@
       },
       "count": 15,
       "bytes": 13398
+    },
+    {
+      "name": "wrappy",
+      "repo": "https://github.com/npm/wrappy",
+      "branch": "main",
+      "commit": "71d91b6dc5bdeac37e218c2cf03f9ab55b60d214",
+      "folder": "vendor/wrappy",
+      "version": "1.0.2",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "date": "2026-12-31",
+      "note": "Whole ISC npm/wrappy repository at tag `v1.0.2` commit 71d91b6dc5bdeac37e218c2cf03f9ab55b60d214 in vendor/wrappy; published 1.0.2, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-728).",
+      "files": {
+        ".gitignore": "be6aaad9730fce4eb79ae6bc26c38338419b4f1e8f47cec921f5d5dcd73c1a7a",
+        ".travis.yml": "ca0c6ce330b02439e3d4592a42d948dc634253849421bf3e5c6cb1acda944e77",
+        "AVANTE-PROVENANCE.md": "d31eadb02852c21975234f24cd9f849f9fbff2ba36dd939e256a1e7e60180ad1",
+        "LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "README.md": "0d2537e86a9e5ae85d8e53910d779895179035c9daa35555874ec19f1225c224",
+        "package.json": "712ac9c4c3cef8bc79f42cf6075ff18551f4cb768f35158214fd643853ad7abc",
+        "test/basic.js": "cff4848cc860d6dad474f59a93540602dc24073a87f72bc856bed855177644b2",
+        "wrappy.js": "153453c4d84a3c2f13589c37055a7daff61d48475dcce554f7eedad15fc7b3e5"
+      },
+      "count": 8,
+      "bytes": 4903
+    },
+    {
+      "name": "inherits",
+      "repo": "https://github.com/isaacs/inherits",
+      "branch": "main",
+      "commit": "9a2c29400c6d491e0b7beefe0c32efa3b462545d",
+      "folder": "vendor/inherits",
+      "version": "2.0.4",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b",
+      "date": "2026-12-31",
+      "note": "Whole ISC isaacs/inherits repository at tag `v2.0.4` commit 9a2c29400c6d491e0b7beefe0c32efa3b462545d in vendor/inherits; published 2.0.4, zero runtime dependencies, pure CommonJS browser source with no Node API, no install/prepare/prepublish hook (R-729).",
+      "files": {
+        ".gitignore": "5f5026786289124c2ddedabbe613f53c53e2879a8c8a8c47d908022c3f227231",
+        ".travis.yml": "d0e9e70256407a63c7ca6f232e4f1e5e9515b9b82919b5d4abb6d79f8d224cb1",
+        "AVANTE-PROVENANCE.md": "ba94b6e1a0f469df24046a92d10cac3982c6753e707acca0d90fe6648008f2c7",
+        "CONTRIBUTING.md": "c84bd7e28ad5e4cef8d912af625c13ab6d1f5da79d18129b254e20009b74a470",
+        "LICENSE": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b",
+        "README.md": "b33c8be1ca837d9e4c9b0e04a550feacbc101556164d3cdbb875aed6ccbb8a29",
+        "inherits.js": "bb380f32bef5feb18678f0f45f88073fed5d7a0069a309132cb2080cd553d5c7",
+        "inherits_browser.js": "ad322a7b1dec60f3d2ebda2091816469efb55b567d241cf3cf0fa4c5a4afe500",
+        "package-lock.json": "5ab8ffed00734c4bed1bec7cb6a5d0ead8b6547fb523847359692e4ad5c2228d",
+        "package.json": "be645800bc94fd8de29c8ae91690549b316cc437100108aeea7b2f347693cc80",
+        "test/browser.js": "ea29d3ffb8c3b570155a9470680bc98f123586eb12780285b272e678c3b6ce0b",
+        "test/builtin.js": "2b018a87653181eb6b827330d53e7b82814ca51d284ab08202ab2a3c6a5d4c12",
+        "test/old.js": "7f84a308703223bd7250d708879e488390e68bb50db1deea3f1a362180a08fc9"
+      },
+      "count": 13,
+      "bytes": 127171
     }
   ]
 }
