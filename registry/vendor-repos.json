@@ -79876,6 +79876,58 @@
       },
       "count": 13,
       "bytes": 11643
+    },
+    {
+      "name": "common-prefix",
+      "repo": "https://github.com/hughsk/common-prefix",
+      "branch": "master",
+      "commit": "3525a73ef8f9475d918a3c37e6473a3f3251e032",
+      "folder": "vendor/common-prefix",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b",
+      "date": "2026-12-31",
+      "note": "Whole MIT hughsk/common-prefix repository at tag `v1.1.0` commit 3525a73ef8f9475d918a3c37e6473a3f3251e032 in vendor/common-prefix; published 1.1.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-772).",
+      "files": {
+        ".gitignore": "9ec9a291b1de7d4eae8f439ee884b496d9b63a3f4ca28bc351cf71c63e7b8572",
+        ".npmignore": "54b411b58f7282421559de0cd973d7150794374b5c10c5d625bd37b10778c4d8",
+        "AVANTE-PROVENANCE.md": "d107e317cfa4c5e6b4fed246e5864cf4158d86c057ffe612b7520d6b731b3af2",
+        "LICENSE.md": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b",
+        "README.md": "ee8652a44320bdc33047744d9221e7e4a9650aeb97f3bdee73c90719cb8e267c",
+        "index.js": "04cb335caa4d200137c993c666b9aca52b57cf89ae3633a9103c73bbb09aed76",
+        "package.json": "114c3347ad6cd64b8535bf0ab54426c141a614aca1257e592b9356b8091987ab",
+        "test.js": "f045d9b9e9f607fa1c4184cb4b9761c2ca8e59a2fc50526158603ec69d40c42c"
+      },
+      "count": 8,
+      "bytes": 4269
+    },
+    {
+      "name": "wrap-text",
+      "repo": "https://github.com/IonicaBizau/wrap-text",
+      "branch": "master",
+      "commit": "9a35cd99d001f84fc594f2a89a40b67c100c44fc",
+      "folder": "vendor/wrap-text",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+      "date": "2026-12-31",
+      "note": "Whole MIT IonicaBizau/wrap-text repository at tag `2.0.0` commit 9a35cd99d001f84fc594f2a89a40b67c100c44fc in vendor/wrap-text; published 2.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-773).",
+      "files": {
+        ".github/FUNDING.yml": "5cf7e77e17a0357fbda265a0f5434b4d1a99a4f2d0e47aace1ea7b10bef4601e",
+        ".gitignore": "f92e9f7d68404fb10dee298a8e44feb35893e660d11d210f70c53da4b2989b9b",
+        "AVANTE-PROVENANCE.md": "c91105437e3ddab8fd92677a6b88c28ddaada8e7335950ef375803b4dc1edcc7",
+        "CONTRIBUTING.md": "12f6ad2abc02be0c6a295def5e4b75457459d86f2199ee1fa32cb60e94138bee",
+        "DOCUMENTATION.md": "1c5902da55e2900796bf65e5f1e17318371928f2d2b12882f981249cca4d25c3",
+        "LICENSE": "5ba3ec22a45526d85143fc4de9a1b653c970b3fd472888494847361d11f0b489",
+        "README.md": "c9777e556627efb4896cfcc8a95d2132b61704c98fa436434c4d4fe9127b89f2",
+        "example/index.js": "593c42c53ef02a4c55fa978e220435bc1ac17e797f55a3294c20a6eb339bdc71",
+        "lib/index.js": "7e56c760110eb920779165d2a11ef32379d3c7cdb1d1f3f9f1ce738435e48e03",
+        "package.json": "4c3a9dbee2721adb3262613844380e4f768de6c4169c68d33968cadd278eb8c8"
+      },
+      "count": 10,
+      "bytes": 14780
     }
   ]
 }

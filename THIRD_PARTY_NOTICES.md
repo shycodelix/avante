@@ -895,6 +895,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT collapse-white-space repository at version 2.1.0 commit 728911c098ddc70e6500cbdded13899e419c2f1f in vendor/collapse-white-space with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written whitespace collapse in feeds.js oneLine (pass 47).
 
+### common-prefix 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/hughsk/common-prefix/blob/3525a73ef8f9475d918a3c37e6473a3f3251e032/LICENSE.md
+- Source: https://github.com/hughsk/common-prefix
+- Copyright: Hugh Kennedy <hughskennedy@gmail.com> (http://hughsk.io/); LICENSE.md has no copyright line
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT common-prefix 1.1.0 repository at tag `v1.1.0` with licence under vendor/common-prefix (R-772); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### contactout/campaigns
 
 - Licence: MIT
@@ -3245,6 +3255,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
+
+### wrap-text 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/IonicaBizau/wrap-text/blob/9a35cd99d001f84fc594f2a89a40b67c100c44fc/LICENSE
+- Source: https://github.com/IonicaBizau/wrap-text
+- Copyright: The MIT License (MIT) Copyright (c) 2016-26 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT wrap-text 2.0.0 repository at tag `2.0.0` with licence under vendor/wrap-text (R-773); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### wrappy 1.0.2
 
