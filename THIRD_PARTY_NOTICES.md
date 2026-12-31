@@ -985,6 +985,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole ISC earcut repository at commit 90f0e763296627bc61213999a7595b5ee0492144 in vendor/earcut with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon triangulation adapter for Kanda (R-262/R-264).
 
+### ee-first 1.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/jonathanong/ee-first/blob/512e0ce4cc3643f603708f965a97b61b1a9c0441/LICENSE
+- Source: https://github.com/jonathanong/ee-first
+- Copyright: The MIT License (MIT) Copyright (c) 2014 Jonathan Ong me@jongleberry.com
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT ee-first 1.1.1 repository at tag `1.1.1` with licence under vendor/ee-first (R-733); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### email-regex 6.1.0
 
 - Licence: MIT
@@ -2385,6 +2395,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-15
 - Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, starts enabled with an explicit off switch, and no file from it enters or mixes with Avante MIT source.
+
+### pify 6.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/pify/blob/749ba6ad3a5bf746dd9a780d914013764515e554/license
+- Source: https://github.com/sindresorhus/pify
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT pify 6.1.0 repository at tag `v6.1.0` with licence under vendor/pify (R-732); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### pixel-point/toolcraft
 

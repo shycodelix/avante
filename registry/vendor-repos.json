@@ -78658,6 +78658,64 @@
       },
       "count": 12,
       "bytes": 8446
+    },
+    {
+      "name": "pify",
+      "repo": "https://github.com/sindresorhus/pify",
+      "branch": "main",
+      "commit": "749ba6ad3a5bf746dd9a780d914013764515e554",
+      "folder": "vendor/pify",
+      "version": "6.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/pify repository at tag `v6.1.0` commit 749ba6ad3a5bf746dd9a780d914013764515e554 in vendor/pify; published 6.1.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-732).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "b17a0dd9d3d8a49a14b7b53b354bbccc82522bf623e23f8aa03e47094b5b7307",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "dfdc7cf698b6da7d77eac6b2ab7d762698d0d924254632a249827e6a01064a03",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "d192dde4c8a95741a73a408bc6ef8a1bb8f7cb4804c1b1414f432e5488ab0caf",
+        "index.d.ts": "a8757ae01907d4323804e116aa9143c1760aa5fdef894f3706de84fda3c16746",
+        "index.js": "8f6afb020b2a1b9e96ea8aa5759a18645884a14f81e572ceac7203b04d097679",
+        "index.test-d.ts": "5a5f7f49669fac991080d54e4e6f1a622e0974aed10f349d7a963880b30bd41c",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "optimization-test.js": "b4335e367babcd67a0812f792afb1241b1d5b38eb80a158f48170ccce39d7f75",
+        "package.json": "ad8fcc7e0f73327b3d527a9ab4cabd2aac9022d7c873ae92e656974dde1f2b92",
+        "readme.md": "530d4065734971a7b552991e48438778fb358e06280f05c6be55d6274e8d798d",
+        "test.js": "4d998b4b64093ceb98c3c916cca7ed9a3cb4b8ffe8a8c145b5d3abaff21c5bf2"
+      },
+      "count": 16,
+      "bytes": 31758
+    },
+    {
+      "name": "ee-first",
+      "repo": "https://github.com/jonathanong/ee-first",
+      "branch": "master",
+      "commit": "512e0ce4cc3643f603708f965a97b61b1a9c0441",
+      "folder": "vendor/ee-first",
+      "version": "1.1.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "965ef284f7f4c176842ec2e87fa13e79feed777d56d7a21a5a3b38f1bb6dc288",
+      "date": "2026-12-31",
+      "note": "Whole MIT jonathanong/ee-first repository at tag `1.1.1` commit 512e0ce4cc3643f603708f965a97b61b1a9c0441 in vendor/ee-first; published 1.1.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-733).",
+      "files": {
+        ".gitignore": "19a2364609574a2dab0b7de6fb3b701e41a74084b288a9de1ba2353487d27aa4",
+        ".travis.yml": "902ba93847520fd6d08703aa4d1847d3ca14cdab0d41796f552ae07cd761cf09",
+        "AVANTE-PROVENANCE.md": "89de2f5e0e60592d4bbc9a48cfe720716b6028fbfd9d9b8a14d020405c916b82",
+        "LICENSE": "965ef284f7f4c176842ec2e87fa13e79feed777d56d7a21a5a3b38f1bb6dc288",
+        "README.md": "4480e03d020436e665886a99120abb2ee7fb422850e1b53ccbdbdbd251414c23",
+        "index.js": "29d3cccddc7148f48715bfc94eb6f7b9f9132a5ecb704b9d4b713de87e7603dd",
+        "package.json": "a4eece6ff6b38bf7ac107323f381cc60500097a9cbdd473f5d5b45e68822cb89",
+        "test/test.js": "d998c70d7babb212df0210f3c89e5971a8368099dd062a4276686bb2c1e171ca"
+      },
+      "count": 8,
+      "bytes": 10087
     }
   ]
 }
