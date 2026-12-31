@@ -189,16 +189,20 @@ test("R-774 property: 400 seeded colours match raw vendor and explicit hex, rgb,
   })();
 });
 
-test("R-774 call-site evaluation: no production tinycolor2 adapter import exists", () => {
+test("R-774 call-site wiring: render.js imports the tinycolor2 adapter for luminance and contrast", () => {
+  const source = read("packages/avante-engine-sdk/src/render.js");
+  assert.match(source, /import \{ tinycolor \} from "\.\/tinycolor2\.js";/);
+  assert.match(source, /tinycolor\(hex\)/);
+  assert.match(source, /tinycolor\.readability\(a, b\)/);
+  assert.doesNotMatch(source, /channelLuminance|hex-rgb\.js/);
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
   let refs = 0;
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/tinycolor2.js" || rel.startsWith("scripts/test-")) continue;
-    const text = read(rel);
-    if (/vendor\/tinycolor2|src\/tinycolor2\.js/.test(text)) refs += 1;
+    if (/vendor\/tinycolor2|src\/tinycolor2\.js|["']\.\/tinycolor2\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-tinycolor2.md"), /0 existing\s+production call sites were changed/);
+  assert.equal(refs, 1, "one production JavaScript imports the adapter");
+  assert.match(read("docs/absorb-tinycolor2.md"), /1 existing production call site was changed/);
   assert.match(read("docs/absorb-tinycolor2.md"), /nothing can\s+be safely halved/);
 });
 

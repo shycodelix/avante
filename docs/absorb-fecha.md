@@ -31,10 +31,18 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share date formatting and parsing for config, reports and logs.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 28 (R-784) wired one existing production call site:
+`packages/avante-engine-sdk/src/reminders.js` `manilaStamp` and
+`manilaMinute` (imports `./fecha.js`). Before, the Manila wall clock was
+formatted by hand with `manilaFields` and `padStart`. After, a shifted
+instant exposes its UTC fields as local fields to fecha, which formats
+`YYYY-MM-DDTHH:mm:ss` and `YYYY-MM-DDTHH:mm` plus `+08:00`. Years below 1000
+now pad to four digits (`0999-12-31T23:00:00+08:00` instead of
+`999-12-31T23:00:00+08:00`) and an invalid Date throws from fecha. The old
+`padStart` import left this call site.
+**1 existing production call site was changed**: 5 lines removed and 10 lines
+added in `reminders.js`; nothing can be safely halved further. Proved by the
+pass 28 fail-before/pass-after property test.
 
 ## Invariants and proof
 
@@ -50,8 +58,9 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Date formatting and parsing invariants:** the helper formats local date components with year, month, day, weekday, month-name, 12-hour, 24-hour, minute, second, millisecond and AM/PM tokens, expands English day and month names, parses matching strings into local dates, rejects invalid calendar dates and malformed strings as null, and throws for invalid Date values passed to format. Proved by fixed fixtures and 400 seeded dates and masks against raw vendor and explicit formatting and parsing models.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/fecha`, no production source imports the adapter, and
-   `check-absorb` passes. Proved by the call-site test and `check-absorb`.
+   `vendor/fecha`, the adapter is imported only by the recorded call site in
+   `packages/avante-engine-sdk/src/reminders.js`, and `check-absorb` passes.
+   Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import

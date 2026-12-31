@@ -30,6 +30,7 @@ import { isFiniteNumber } from "./is-finite.js";
 import { stripFinalNewline } from "./strip-final-newline.js";
 import { compactDuration } from "./pretty-ms.js";
 import { escapeRegexText as escapeText } from "./regex-escape.js";
+import { LZString } from "./lz-string.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -574,7 +575,7 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", day 
     save() {
       if (!store) return session;
       try {
-        store.setItem(key, JSON.stringify({ journal, model, permission, ads, turn }));
+        store.setItem(key, LZString.compressToBase64(JSON.stringify({ journal, model, permission, ads, turn })));
       } catch {
         /* a full or refused store is not a reason to lose the turn */
       }
@@ -585,7 +586,10 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", day 
       try {
         const raw = store.getItem(key);
         if (!raw) return session;
-        const saved = JSON.parse(raw);
+        const trimmed = raw.trimStart();
+        const text = trimmed.startsWith("{") || trimmed.startsWith("[") ? raw : LZString.decompressFromBase64(raw);
+        if (!text) return session;
+        const saved = JSON.parse(text);
         if (typeof saved.journal === "string") journal = saved.journal;
         // The old shape held a window of rows. Read it once, as the first turns.
         else if (Array.isArray(saved.rows)) journal = appendTurns("", saved.rows, { day: day || "before" });

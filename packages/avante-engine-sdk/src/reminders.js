@@ -23,7 +23,7 @@
    --------------------------------------------------------------------------- */
 
 import { cronFieldMatches, cronValid } from "./ai-cli.js";
-import { padStart } from "./pad-start.js";
+import fecha from "./fecha.js";
 import { parseDuration } from "./parse-duration.js";
 import { createBoundedCache } from "./quick-lru.js";
 
@@ -66,16 +66,21 @@ export function manilaFields(instant) {
   };
 }
 
+/** A shifted instant whose local fields are the Manila wall clock. */
+function manilaWall(instant) {
+  const d = new Date(Number(instant) + OFFSET_MS);
+  for (const [local, utc] of [["getFullYear", "getUTCFullYear"], ["getMonth", "getUTCMonth"], ["getDate", "getUTCDate"], ["getHours", "getUTCHours"], ["getMinutes", "getUTCMinutes"], ["getSeconds", "getUTCSeconds"]]) d[local] = d[utc].bind(d);
+  return d;
+}
+
 /** An instant as `2026-12-14T15:00:00+08:00`. */
 export function manilaStamp(instant) {
-  const f = manilaFields(instant);
-  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}:${padStart(f.second, 2)}+08:00`;
+  return `${fecha.format(manilaWall(instant), "YYYY-MM-DDTHH:mm:ss")}+08:00`;
 }
 
 /** The slot key of an instant: its Manila minute, to the minute. */
 export function manilaMinute(instant) {
-  const f = manilaFields(instant);
-  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}+08:00`;
+  return `${fecha.format(manilaWall(instant), "YYYY-MM-DDTHH:mm")}+08:00`;
 }
 
 /** The instant of a Manila wall clock. Never the machine's zone. */

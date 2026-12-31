@@ -31,10 +31,15 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share compact text storage and URL-safe state encoding for config and report data.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 28 (R-784) wired one existing production call site:
+`packages/avante-engine-sdk/src/ai-cli.js` agent session `save()` and `load()`
+(imports `./lz-string.js`). Before, the session JSON was stored uncompressed.
+After, `save()` stores `compressToBase64(JSON.stringify(...))` and `load()`
+decompresses compressed rows while still reading legacy plain JSON rows. A
+long repeated journal stores as base64 LZ text and round-trips losslessly;
+legacy rows from the old path still load. **1 existing production call site was changed**: 2 lines removed and 6 lines
+added in `ai-cli.js`; nothing can be safely halved further. Proved by the
+pass 28 fail-before/pass-after property test.
 
 ## Invariants and proof
 
@@ -50,8 +55,9 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Lossless compression invariants:** the helper compresses and decompresses strings losslessly in plain LZ, base64, URI-safe, UTF16 and big-endian byte forms, yields deterministic compressed output matching the vendor, returns empty output for null input, returns null when decompressing an empty or malformed string, and preserves empty strings through a compress-decompress round trip. Proved by fixed fixtures and 400 seeded ASCII, control, accented, CJK and emoji texts against raw vendor compressed outputs and an identity round-trip model.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/lz-string`, no production source imports the adapter, and
-   `check-absorb` passes. Proved by the call-site test and `check-absorb`.
+   `vendor/lz-string`, the adapter is imported only by the recorded call site
+   in `packages/avante-engine-sdk/src/ai-cli.js`, and `check-absorb` passes.
+   Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import

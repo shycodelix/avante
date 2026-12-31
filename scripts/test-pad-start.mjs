@@ -55,10 +55,10 @@ test("R-439 property: padStart matches the vendor base for integer inputs", () =
   assert.equal(padStart(5, 4), "0005");
 });
 
-test("R-439 call site: reminders.js uses the adapter with no hand-written pad helper", () => {
+test("R-439 call site: R-784 moved reminders.js Manila formatting to fecha with no pad-start import", () => {
   const source = read("packages", "avante-engine-sdk", "src", "reminders.js");
-  assert.match(source, /import \{ padStart \} from "\.\/pad-start\.js";/);
-  assert.doesNotMatch(source, /const pad = \(value, size = 2\) => String\(value\)\.padStart\(size, "0"\);/);
+  assert.doesNotMatch(source, /import \{ padStart \} from "\.\/pad-start\.js";/);
+  assert.match(source, /import fecha from "\.\/fecha\.js";/);
   assert.ok(!source.includes("pad(f."), "old pad helper calls are gone");
   const instant = new Date("2026-12-14T07:00:05Z");
   assert.equal(manilaStamp(instant), "2026-12-14T15:00:05+08:00");

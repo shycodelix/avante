@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- wire absorbed adapters into four engine call sites (R-784) (2df2181)
 - absorb MIT normalize-url and MIT is-unsafe capabilities (db17677)
 - absorb MIT udsv and MIT parse-diff capabilities (86a0d67)
 - absorb MIT querystringify and MIT sql-escape-string capabilities (82e6807)
@@ -336,6 +337,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- allow querystringify static CJS bridge in R-605 browser graph (8798126)
 - scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
 - align R-701 is-error vendor byte count with the master registry (fe01a55)
 - keep what the old reader got right, and wait in more words (R-674) (200c06a)
@@ -603,6 +605,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh changelog for R-784 browser bridge fix (39188da)
+- refresh embedded and changelog for R-784 (f1d4012)
 - rebuild the avante engine (298f880)
 - refresh embedded and changelog for R-782 and R-783 (e54bd1a)
 - rebuild the avante engine (f627a6d)
@@ -2116,7 +2120,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- record R-477 window crown geometry and browser proof (ffbaf01)
+- close R-784 after call-site wiring (d7b82d2)
 - close R-782 and R-783 after normalize-url and is-unsafe absorption (4d9692e)
 - close R-780 and R-781 after udsv and parse-diff absorption (f51e2e4)
 - close R-778 and R-779 after querystringify and sql-escape-string absorption (3beeb12)
@@ -3328,4 +3332,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4305 commits scanned -->
+<!-- 4310 commits scanned -->

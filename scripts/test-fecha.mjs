@@ -213,16 +213,19 @@ test("R-775 property: 400 seeded dates and masks match raw vendor and explicit f
   })();
 });
 
-test("R-775 call-site evaluation: no production fecha adapter import exists", () => {
+test("R-775 call-site wiring: reminders.js imports the fecha adapter for Manila stamps", () => {
+  const source = read("packages/avante-engine-sdk/src/reminders.js");
+  assert.match(source, /import fecha from "\.\/fecha\.js";/);
+  assert.match(source, /fecha\.format\(/);
+  assert.doesNotMatch(source, /import \{ padStart \} from "\.\/pad-start\.js";/);
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
   let refs = 0;
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/fecha.js" || rel.startsWith("scripts/test-")) continue;
-    const text = read(rel);
-    if (/vendor\/fecha|src\/fecha\.js/.test(text)) refs += 1;
+    if (/vendor\/fecha|src\/fecha\.js|["']\.\/fecha\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-fecha.md"), /0 existing\s+production call sites were changed/);
+  assert.equal(refs, 1, "one production JavaScript imports the adapter");
+  assert.match(read("docs/absorb-fecha.md"), /1 existing production call site was changed/);
   assert.match(read("docs/absorb-fecha.md"), /nothing can\s+be safely halved/);
 });
 

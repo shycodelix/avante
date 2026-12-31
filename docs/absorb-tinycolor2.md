@@ -31,10 +31,19 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share colour parsing, conversion and contrast checks for config and report colours.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 28 (R-784) wired one existing production call site:
+`packages/avante-engine-sdk/src/render.js` `luminance` and `contrastRatio`
+(imports `./tinycolor2.js`). Before, only six-digit hex colours were parsed by
+hand and all other input returned null. After, valid CSS colours such as
+`red`, `#abc` and `rgb(255, 0, 0)` return the adapter luminance and readability
+contrast; invalid values still return null. The hand-written channel helper,
+hex regex, `hexRgb` import and contrast formula were deleted.
+**1 existing production call site was changed**: 18 lines removed and 9 lines
+added in `render.js`; nothing can be safely halved further. This is a
+capability fix for valid non-six-digit colours, proved by the pass 28
+fail-before/pass-after property test. Other hand-rolled luminance sites in
+`captions.js` and `video-brief.js` were left unchanged to keep the call site
+small.
 
 ## Invariants and proof
 
@@ -50,8 +59,9 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Colour parsing, conversion and contrast invariants:** the helper parses hex, rgb, hsl and named colours, expands shorthand hex, reports invalid strings as invalid black, converts rgb to hex and preserves alpha, computes WCAG relative luminance with the 0.03928 threshold and the 21:1 black-white contrast ratio, applies AA and AAA readability thresholds for small and large text, and returns the most readable candidate colour. Proved by fixed fixtures and 400 seeded colours against raw vendor and explicit hex, rgb, luminance and contrast models.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/tinycolor2`, no production source imports the adapter, and
-   `check-absorb` passes. Proved by the call-site test and `check-absorb`.
+   `vendor/tinycolor2`, the adapter is imported only by the recorded call site
+   in `packages/avante-engine-sdk/src/render.js`, and `check-absorb` passes.
+   Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import
