@@ -606,6 +606,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-785 Part B record (a485e75)
 - rebuild the avante engine (cf05739)
 - refresh changelog for R-785 CI fix (1f5d9ad)
 - rebuild embedded mirror and changelog for R-785 (a366e53)
@@ -3347,4 +3348,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4329 commits scanned -->
+<!-- 4331 commits scanned -->
