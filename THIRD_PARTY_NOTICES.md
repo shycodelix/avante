@@ -585,6 +585,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/array-find-index 1.0.2 repository at tag v1.0.2 with licence under vendor/array-find-index (R-682); separate browser-safe ESM adapter for deterministic predicate index lookup in report and config inputs.
 
+### array-range 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/mattdesl/array-range/blob/d8b6fbdfc29caf846be02229325dfb4967f1dcd6/LICENSE.md
+- Source: https://github.com/mattdesl/array-range
+- Copyright: The MIT License (MIT) Copyright (c) 2014 Matt DesLauriers
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-range 1.0.1 repository at tag `v1.0.1` with licence under vendor/array-range (R-762); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### array-slice 1.1.0
 
 - Licence: MIT
@@ -594,6 +604,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole MIT array-slice 1.1.0 repository at tag `1.1.0` with licence under vendor/array-slice (R-747); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### array-union 3.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-union/blob/c9e401d946d70eb46149ad67973c911c6ad2a335/license
+- Source: https://github.com/sindresorhus/array-union
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-union 3.0.1 repository at tag `v3.0.1` with licence under vendor/array-union (R-763); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### array-uniq 3.0.0
 

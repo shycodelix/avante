@@ -79587,6 +79587,63 @@
       },
       "count": 11,
       "bytes": 9532
+    },
+    {
+      "name": "array-range",
+      "repo": "https://github.com/mattdesl/array-range",
+      "branch": "master",
+      "commit": "d8b6fbdfc29caf846be02229325dfb4967f1dcd6",
+      "folder": "vendor/array-range",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "91515553fda3d86e82454bab0eb876a2cb9a31c0dcb8be640870fed624e53697",
+      "date": "2026-12-31",
+      "note": "Whole MIT mattdesl/array-range repository at tag `v1.0.1` commit d8b6fbdfc29caf846be02229325dfb4967f1dcd6 in vendor/array-range; published 1.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-762).",
+      "files": {
+        ".gitignore": "84a3b30d58462e8958dc6d1a1bff4d666db70e7cb94799e3eb8790f04d000e37",
+        ".npmignore": "ec2e9580b6612d7f6252be41178a16ea3423030a70f8b2964823d7955c3dbcfa",
+        "AVANTE-PROVENANCE.md": "7d6936f3da3e93ab04327852c0bee2425c7e2b90fc384589d9d6b48386ba9990",
+        "LICENSE.md": "91515553fda3d86e82454bab0eb876a2cb9a31c0dcb8be640870fed624e53697",
+        "README.md": "f85d4f726451fe5f12e3cc3568fd9ee34d3d06e4f1100c3af6f11c94ded4bcbd",
+        "index.js": "43adc1f5d00dbb8dfb559d61ba74294b172b9d54f63bc2302224fb01703b0f75",
+        "package.json": "08162e89406cf675ea0b90c7ba288e1796e67b19b64a15b133e55645ddf46a6f",
+        "test.js": "ffc69c434b089f1906eddd8effd737bcf65cae6fd730557fb71b9867d6a218ec"
+      },
+      "count": 8,
+      "bytes": 5135
+    },
+    {
+      "name": "array-union",
+      "repo": "https://github.com/sindresorhus/array-union",
+      "branch": "main",
+      "commit": "c9e401d946d70eb46149ad67973c911c6ad2a335",
+      "folder": "vendor/array-union",
+      "version": "3.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/array-union repository at tag `v3.0.1` commit c9e401d946d70eb46149ad67973c911c6ad2a335 in vendor/array-union; published 3.0.1, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-763).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "a0b85c5afe86ce87d734dc0ef02b35592634dd4e6c67c64bef7dd02c2578d9b4",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "3d379542e9872baa5170dcb8fb322a3b97b123455aaecf389412f54b6c959d51",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "cb4251258dbd4949a1e8491802b6e887166a87795c435982aa89d59888e3d879",
+        "index.d.ts": "fee5b431900c13231f41fe847902cafa0c3ff03c396889a60ea637bdd1ed3b02",
+        "index.js": "14b162e29845fdbb9e3472662c0f318b93ba74953fe05a10778c2c58b42975b5",
+        "index.test-d.ts": "c2ad79165cbd7a9884fe13d8a68f7f47b9033935e6d72ad07de952ba979624db",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "bf4cfdff540b9fc91d75b555b5966fe63be689185153481d53ca045cfbc5c786",
+        "readme.md": "6946fb92c12aa5bc2802f15f16bb7ed17e21f74be6e31d78ded62901dd497d6a",
+        "test.js": "67483d56cbe88a2c804865e542e871fa51194266ec0dcf0ea23ee6cea30cbe91"
+      },
+      "count": 15,
+      "bytes": 6008
     }
   ]
 }
