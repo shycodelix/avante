@@ -4880,6 +4880,36 @@
       "paths": [
         "vendor/wrap-text/"
       ]
+    },
+    {
+      "id": "tinycolor2",
+      "name": "tinycolor2 1.4.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/bgrins/TinyColor/blob/ff16c083d0598612cff9d1f98a3a06e8d9c82112/LICENSE",
+      "source": "https://github.com/bgrins/TinyColor",
+      "copyright": "Brian Grinstead",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT tinycolor2 1.4.2 repository at tag `1.4.2` with licence under vendor/tinycolor2 (R-774); separate browser-safe ESM adapter for colour parsing, conversion and WCAG contrast helpers.",
+      "paths": [
+        "vendor/tinycolor2/"
+      ]
+    },
+    {
+      "id": "fecha",
+      "name": "fecha 4.2.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/taylorhakes/fecha/blob/b0f5695f4ec48d79e381c056fc6f4dda29025b43/LICENSE",
+      "source": "https://github.com/taylorhakes/fecha",
+      "copyright": "Taylor Hakes",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT fecha 4.2.1 repository at tag `4.2.1` with licence under vendor/fecha (R-775); separate browser-safe ESM adapter for date formatting and parsing with masks and i18n.",
+      "paths": [
+        "vendor/fecha/"
+      ]
     }
   ]
 }
