@@ -573,6 +573,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b42b404)
 - rebuild the avante engine (f887934)
 - refresh embedded and changelog for R-730 and R-731 closure (e532bc6)
 - rebuild the avante engine (5224c3c)
@@ -635,6 +636,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - rebuild the avante engine (f053127)
 - rebuild the avante engine (6ee6e6f)
 - rebuild the avante engine (0f61cd0)
+- refresh embedded and changelog for R-680 and R-681 proposals (32333df)
 - rebuild the avante engine (cdb055f)
 - refresh embedded and changelog for R-679 (ff5e427)
 - rebuild the avante engine (3070cfa)
@@ -2066,6 +2068,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - record R-477 cartridge clipping and paddle proof (9ac49e9)
 - record R-477 landscape PC and six-room return evidence (16fcfe6)
 - record R-477 lift approach and return proof (cc6399a)
+- propose R-680 fast-safe-stringify and R-681 cssesc absorb rows (984c869)
 - close R-679 is-arrayish absorb with measurements (3d7c341)
 - claim R-679 is-arrayish absorb (b9efce7)
 - close R-678 longest absorb with measurements (ea85856)
@@ -3193,4 +3196,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4108 commits scanned -->
+<!-- 4114 commits scanned -->
