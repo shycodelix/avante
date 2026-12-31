@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT normalize-url and MIT is-unsafe capabilities (db17677)
 - absorb MIT udsv and MIT parse-diff capabilities (86a0d67)
 - absorb MIT querystringify and MIT sql-escape-string capabilities (82e6807)
 - absorb MIT fraction.js and MIT lz-string capabilities (fc3631f)
@@ -602,6 +603,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded and changelog for R-782 and R-783 (e54bd1a)
+- rebuild the avante engine (f627a6d)
 - refresh embedded and changelog for R-780 and R-781 (4eca457)
 - rebuild the avante engine (acba406)
 - refresh embedded and changelog for R-778 and R-779 (6b9ee62)
@@ -2112,6 +2115,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-782 and R-783 after normalize-url and is-unsafe absorption (4d9692e)
 - close R-780 and R-781 after udsv and parse-diff absorption (f51e2e4)
 - close R-778 and R-779 after querystringify and sql-escape-string absorption (3beeb12)
 - close R-776 and R-777 after fraction.js and lz-string absorption (bee076c)
@@ -3322,4 +3326,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4296 commits scanned -->
+<!-- 4302 commits scanned -->

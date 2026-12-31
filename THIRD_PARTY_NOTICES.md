@@ -2056,6 +2056,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-31
 - Note: Whole MIT is-undefined 1.0.13 repository at tag `1.0.13` with licence under vendor/is-undefined (R-761); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### is-unsafe 2.0.4
+
+- Licence: MIT
+- Licence text: https://github.com/NaturalIntelligence/is-unsafe/blob/90f93ac66d772d0a7a3b5609e95872138be7dcb7/LICENSE
+- Source: https://github.com/NaturalIntelligence/is-unsafe
+- Copyright: Natural Intelligence
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT is-unsafe 2.0.4 repository at tag `v2.0.4` with licence under vendor/is-unsafe (R-783); separate browser-safe ESM adapter for is-unsafe.
+
 ### is-uppercase 1.0.0
 
 - Licence: MIT
@@ -2505,6 +2515,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-26
 - Note: Whole MIT jonschlinkert/normalize-path repository at version 3.0.0 tag 3.0.0 commit ea100bbecf851e2cc89e54e295e91af7b835fe63 in vendor/normalize-path with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Normalizes path separators before the shared skill root-boundary check (pass 78).
+
+### normalize-url 10.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/normalize-url/blob/5d0151dd3a702f96becc90241331259d5642b735/license
+- Source: https://github.com/sindresorhus/normalize-url
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT normalize-url 10.0.0 repository at tag `v10.0.0` with licence under vendor/normalize-url (R-782); separate browser-safe ESM adapter for normalize-url.
 
 ### object-assign 4.1.1
 

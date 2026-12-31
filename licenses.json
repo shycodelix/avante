@@ -5000,6 +5000,36 @@
       "paths": [
         "vendor/parse-diff/"
       ]
+    },
+    {
+      "id": "normalize-url",
+      "name": "normalize-url 10.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/normalize-url/blob/5d0151dd3a702f96becc90241331259d5642b735/license",
+      "source": "https://github.com/sindresorhus/normalize-url",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT normalize-url 10.0.0 repository at tag `v10.0.0` with licence under vendor/normalize-url (R-782); separate browser-safe ESM adapter for normalize-url.",
+      "paths": [
+        "vendor/normalize-url/"
+      ]
+    },
+    {
+      "id": "is-unsafe",
+      "name": "is-unsafe 2.0.4",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/NaturalIntelligence/is-unsafe/blob/90f93ac66d772d0a7a3b5609e95872138be7dcb7/LICENSE",
+      "source": "https://github.com/NaturalIntelligence/is-unsafe",
+      "copyright": "Natural Intelligence",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT is-unsafe 2.0.4 repository at tag `v2.0.4` with licence under vendor/is-unsafe (R-783); separate browser-safe ESM adapter for is-unsafe.",
+      "paths": [
+        "vendor/is-unsafe/"
+      ]
     }
   ]
 }
