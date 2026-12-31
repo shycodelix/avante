@@ -608,6 +608,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh embedded mirror after R-593 ledger sha fix (f209cf5)
+- refresh embedded mirror and changelog for R-593 pass 30 (4be361a)
 - rebuild the avante engine (7c5cb98)
 - refresh embedded mirror and changelog for R-648 pass 30 (3360411)
 - rebuild the avante engine (4ce4dcf)
@@ -2134,6 +2136,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- correct R-593 full implementation sha (1766ca6)
 - close R-593 with pass 30 shared voice proof (b7b1933)
 - close R-648 with pass 30 proof and call-site batch (83bd8d4)
 - record R-785 Part B consumer pins and absorb screen (49ae80c)
@@ -3357,4 +3360,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4342 commits scanned -->
+<!-- 4346 commits scanned -->
