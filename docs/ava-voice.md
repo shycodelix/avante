@@ -7,6 +7,16 @@ the cards from `cards.js` ride beside the reply.
 There is **no speed target** for this piece and no timing claim. Nothing was
 deleted: this is a new layer over existing replies.
 
+## Shared tone contract
+
+`packages/avante-engine-sdk/src/voice-tone.js` holds the tone strings once:
+`PROSE_RULE`, `CASUAL_WIT`, `NO_COPY`, `BANTER_LIMITS`, `WORK_TONE`, the
+`VOICE_RULES` and `PERSONALITY` arrays, and `banterAllowed`. `ai-cli.js` imports
+that module instead of repeating the literals, and the site copy mirrors it in
+`packages/avante-engine/src/voice-tone.js` for the hosted prompts and vendored
+agent. Work-critical code, patch, financial and quality-critical text gets no
+banter; casual chat keeps at most one brief original quip.
+
 ## The five rules
 
 1. **Acknowledge first, then work.** `composeTurn({ prompt, body, tool: true })`
