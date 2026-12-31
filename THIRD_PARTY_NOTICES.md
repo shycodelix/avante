@@ -1495,6 +1495,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT sindresorhus/is-generator-fn 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-generator-fn (R-713); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### is-git-url 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/is-git-url/blob/396965ffabf2f46656c8af4c47bef1d69f09292e/LICENSE
+- Source: https://github.com/jonschlinkert/is-git-url
+- Copyright: Copyright (c) 2014-2015, 2017, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT jonschlinkert/is-git-url 1.0.0 repository at tag `1.0.0` with licence under vendor/is-git-url (R-718); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-hexadecimal 1.0.4
 
 - Licence: MIT
@@ -1584,6 +1594,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT jonschlinkert/is-number 7.0.0 repository at tag 7.0.0 with licence under vendor/is-number (R-644); separate Node-only ESM interop adapter for finite-number checks.
+
+### is-numeric 0.0.9
+
+- Licence: MIT
+- Licence text: https://github.com/miguelmota/is-numeric/blob/0e4d69bd2f1a05d5cfd3d0920be7a370beae6313/LICENSE.md
+- Source: https://github.com/miguelmota/is-numeric
+- Copyright: Copyright (C) 2015 Miguel Mota
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT miguelmota/is-numeric 0.0.9 repository at no release tag; pinned master commit with licence under vendor/is-numeric (R-719); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-obj 3.0.0
 
