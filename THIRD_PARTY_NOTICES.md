@@ -1245,6 +1245,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT davidmarkclements/fast-safe-stringify 2.1.1 repository at tag v2.1.1 with licence under vendor/fast-safe-stringify (R-680); separate browser-safe ESM adapter for deterministic safe JSON-like stringification in report and config inputs.
 
+### fecha 4.2.1
+
+- Licence: MIT
+- Licence text: https://github.com/taylorhakes/fecha/blob/b0f5695f4ec48d79e381c056fc6f4dda29025b43/LICENSE
+- Source: https://github.com/taylorhakes/fecha
+- Copyright: Taylor Hakes
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT fecha 4.2.1 repository at tag `4.2.1` with licence under vendor/fecha (R-775); separate browser-safe ESM adapter for date formatting and parsing with masks and i18n.
+
 ### filename-regex 2.0.1
 
 - Licence: MIT
@@ -3085,6 +3095,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole MIT scottcorgan/tiny-emitter 2.1.0 repository at tag `2.1.0` with licence under vendor/tiny-emitter (R-725); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### tinycolor2 1.4.2
+
+- Licence: MIT
+- Licence text: https://github.com/bgrins/TinyColor/blob/ff16c083d0598612cff9d1f98a3a06e8d9c82112/LICENSE
+- Source: https://github.com/bgrins/TinyColor
+- Copyright: Brian Grinstead
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT tinycolor2 1.4.2 repository at tag `1.4.2` with licence under vendor/tinycolor2 (R-774); separate browser-safe ESM adapter for colour parsing, conversion and WCAG contrast helpers.
 
 ### tinyqueue 3.0.0
 
