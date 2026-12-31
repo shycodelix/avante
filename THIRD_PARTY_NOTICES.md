@@ -1525,6 +1525,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT hemanth/is-iterable 1.1.2 repository at tag v1.1.2 with licence under vendor/is-iterable (R-704); separate browser-safe ESM adapter for deterministic iterable checks in config and report inputs.
 
+### is-letter 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/piecioshka/is-letter/blob/4132ad0381fbb22aa07ec69b43369ff5f950e790/LICENSE
+- Source: https://github.com/piecioshka/is-letter
+- Copyright: Copyright (c) 2026 Piotr Kowalski
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT piecioshka/is-letter 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-letter (R-716); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-lowercase 1.0.0
 
 - Licence: MIT
@@ -1594,6 +1604,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT bendrucker/is-object-like 1.0.1 repository at tag v1.0.1 with licence under vendor/is-object-like (R-706); separate browser-safe ESM adapter for deterministic object-like checks in config and report inputs.
+
+### is-observable 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-observable/blob/89da41f26c54167652ea766048efd5f01dc9cdc4/license
+- Source: https://github.com/sindresorhus/is-observable
+- Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT sindresorhus/is-observable 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-observable (R-717); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-path-inside 4.0.0
 

@@ -4010,6 +4010,36 @@
       "paths": [
         "vendor/is-negative/"
       ]
+    },
+    {
+      "id": "is-letter",
+      "name": "is-letter 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/piecioshka/is-letter/blob/4132ad0381fbb22aa07ec69b43369ff5f950e790/LICENSE",
+      "source": "https://github.com/piecioshka/is-letter",
+      "copyright": "Copyright (c) 2026 Piotr Kowalski",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT piecioshka/is-letter 2.0.0 repository at tag `v2.0.0` with licence under vendor/is-letter (R-716); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-letter/"
+      ]
+    },
+    {
+      "id": "is-observable",
+      "name": "is-observable 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-observable/blob/89da41f26c54167652ea766048efd5f01dc9cdc4/license",
+      "source": "https://github.com/sindresorhus/is-observable",
+      "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-30",
+      "note": "Whole MIT sindresorhus/is-observable 3.0.0 repository at tag `v3.0.0` with licence under vendor/is-observable (R-717); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/is-observable/"
+      ]
     }
   ]
 }
