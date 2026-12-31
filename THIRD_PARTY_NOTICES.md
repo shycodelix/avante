@@ -955,6 +955,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).
 
+### dashify 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/dashify/blob/fa443fb71e6be2f1f030514d8a52d318bd7c46fa/LICENSE
+- Source: https://github.com/jonschlinkert/dashify
+- Copyright: The MIT License (MIT) Copyright (c) 2015-present, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT dashify 2.0.0 repository at tag `2.0.0` with licence under vendor/dashify (R-754); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### decamelize 7.0.0
 
 - Licence: MIT
@@ -2965,6 +2975,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/trim-newlines 5.0.0 repository at tag v5.0.0 with licence under vendor/trim-newlines (R-632); separate browser-safe ESM adapter for deterministic leading/trailing newline removal.
+
+### trim-off-newlines 1.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/stevemao/trim-off-newlines/blob/c3b28d395cf249f77803e9e42e302d129e8b8a8f/license
+- Source: https://github.com/stevemao/trim-off-newlines
+- Copyright: The MIT License (MIT) Copyright (c) Steve Mao <maochenyan@gmail.com> (github.com/stevemao)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT trim-off-newlines 1.0.3 repository at tag `v1.0.3` with licence under vendor/trim-off-newlines (R-755); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### trim-right 2.0.0
 

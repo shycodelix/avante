@@ -79355,6 +79355,63 @@
       },
       "count": 13,
       "bytes": 4969
+    },
+    {
+      "name": "dashify",
+      "repo": "https://github.com/jonschlinkert/dashify",
+      "branch": "master",
+      "commit": "fa443fb71e6be2f1f030514d8a52d318bd7c46fa",
+      "folder": "vendor/dashify",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9",
+      "date": "2026-12-31",
+      "note": "Whole MIT jonschlinkert/dashify repository at tag `2.0.0` commit fa443fb71e6be2f1f030514d8a52d318bd7c46fa in vendor/dashify; published 2.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-754).",
+      "files": {
+        ".editorconfig": "0a660b911b74872af7359e34ea26548a6ff1efe719866a09cdcb65bf896e5eb3",
+        ".eslintrc.json": "da0ae7f8c82ae996ad8e1e4172ed41ee9a6ec237e4f524dcd4e97a07b9f67629",
+        ".gitattributes": "a669bc88db48afb00fffa498b84301a1097ce8c3e2c2937c4baec5e2c5897de7",
+        ".gitignore": "8e12f04ab50ff7098ca147d7eb87554c1b6d743d12424a47a5ee1bb0514b1866",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".travis.yml": "58e1692a3b4bf001d6e8ce6dc6e05d94863ecf56e16f170b7f3576a5bc5ebea5",
+        ".verb.md": "682dc1cc4df6efe0e991c88b2296401bbd987afe63630f991b9dfa2c43899c68",
+        "AVANTE-PROVENANCE.md": "94ddac1b650d337022633ba614a5fc7a445caabf6c22841ee8f9f3d1edeba5bd",
+        "LICENSE": "e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9",
+        "README.md": "6800236409bcba01d460bd935a417f96cca8bd1f46959bce1df28053d161bc42",
+        "index.js": "c5395bab0f498a3b7704e1eae3b47fc96f0c767facb8a68181ff46ccbe16ee40",
+        "package.json": "ae9856383dcd99f268e8d02436b1221de875f7667bf7ed19434e3c9c025cef9e",
+        "test.js": "00377201646feb8cd95b6220a4531d7be6a01f617c494d8c6b2c234e2185d804"
+      },
+      "count": 13,
+      "bytes": 15706
+    },
+    {
+      "name": "trim-off-newlines",
+      "repo": "https://github.com/stevemao/trim-off-newlines",
+      "branch": "master",
+      "commit": "c3b28d395cf249f77803e9e42e302d129e8b8a8f",
+      "folder": "vendor/trim-off-newlines",
+      "version": "1.0.3",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "7fc8259528842b80448511b520c421b4b86b238d2eac8f2cc9ffe2ef9793f832",
+      "date": "2026-12-31",
+      "note": "Whole MIT stevemao/trim-off-newlines repository at tag `v1.0.3` commit c3b28d395cf249f77803e9e42e302d129e8b8a8f in vendor/trim-off-newlines; published 1.0.3, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-755).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".travis.yml": "076f39332d2429b76339b57451f1732036ded7fc2c8bdc51720224540367fb93",
+        "AVANTE-PROVENANCE.md": "63bcf633771132a45dd0141af9755e5eb34fa97d292d8765910d32a0828f4439",
+        "index.js": "ad387815506f0cdc54c97193f8efc82471903bac4fcbfbf05c30c3225c0dd8cf",
+        "license": "7fc8259528842b80448511b520c421b4b86b238d2eac8f2cc9ffe2ef9793f832",
+        "package.json": "5bf4763354fd90aca67d342fb10e1beec5df2e26b27a5e3e72cb279915ae0fc7",
+        "readme.md": "0042526db8a7d2aca1b2503d5e307a56f5dbc019f325d50a476c153b1d61c2c2",
+        "test.js": "04143505f38395e13452f90af517dd20b37cc69204063555731ac0e1b6240ef7"
+      },
+      "count": 10,
+      "bytes": 6841
     }
   ]
 }
