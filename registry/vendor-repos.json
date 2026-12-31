@@ -78543,6 +78543,64 @@
       },
       "count": 13,
       "bytes": 127171
+    },
+    {
+      "name": "utils-merge",
+      "repo": "https://github.com/jaredhanson/utils-merge",
+      "branch": "master",
+      "commit": "680a65305312a990751fd32b83bd2c12d67809d4",
+      "folder": "vendor/utils-merge",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "6e7d699cdd1e4fa837ba7718ea49841aa67201b449ea8b3f9cf274be15974a64",
+      "date": "2026-12-31",
+      "note": "Whole MIT jaredhanson/utils-merge repository at tag `v1.0.1` commit 680a65305312a990751fd32b83bd2c12d67809d4 in vendor/utils-merge; published 1.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-730).",
+      "files": {
+        ".gitignore": "fe3bd4082022d82245b7ad161c424f5a5fea345a4a63a0004844a500c6f91652",
+        ".jshintrc": "92e446aabfe3b9461375de7dd917e3427588a842f7fea8bd068501bb87c1a9c0",
+        ".npmignore": "3841a300f5ce46d39aba5e9e221b3c90d518612606930e8103f3c9ae7e784c0d",
+        ".travis.yml": "6a9dbb75f73647ce925605b14c4dc2959e05af4f79357fe7651c831c89a12793",
+        "AVANTE-PROVENANCE.md": "10f7319846345cccfbd2f83103578e3931653ba72205b387c3972e9c028414b9",
+        "CONTRIBUTING.md": "b3c27df956d9245a0926004a0b5cc92015bb54c5e300b631bcb30f636df7472e",
+        "LICENSE": "6e7d699cdd1e4fa837ba7718ea49841aa67201b449ea8b3f9cf274be15974a64",
+        "Makefile": "0aed04a333dcd6761503d1b2a470d95835ce9f5e20c3ca1c59a67d7b67379733",
+        "README.md": "f6672db98c83976565016569515c4fe33d8d9f0ea1f41044fcb1c91b1155fda8",
+        "index.js": "ec62860d6445addffd574f640451ea92e0558b6df793b2e0f1c7175fc2ff6366",
+        "package.json": "6238e6d7e2fddd3e4826014b4e69cb20d332b472999728a7157db454c69121b8",
+        "test/bootstrap/node.js": "24fd17b972da6017c9d43fee97fd7c8507144318af9b81da28c323b0ddc95ddb",
+        "test/bootstrap/testling.js": "167765c3dd4cd3bef2c106526726817761457651aafc517a341a610c6d921445",
+        "test/index.test.js": "448e303e160ccf88311e5644bae5ecfdb642be0d0ab4815ab91c863851e95b04",
+        "test/module.test.js": "bec79ae886fba6b4f657d7e5c18f1746be411389764c3daf8ea99014c3474e79"
+      },
+      "count": 15,
+      "bytes": 7487
+    },
+    {
+      "name": "unpipe",
+      "repo": "https://github.com/stream-utils/unpipe",
+      "branch": "master",
+      "commit": "d2df901c06487430e78dca62b6edb8bb2fc5e99d",
+      "folder": "vendor/unpipe",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "1a526fbe8d8577f5a4b1c2821842b55b7c0e18862531c62ae4ce69c9b19b74b6",
+      "date": "2026-12-31",
+      "note": "Whole MIT stream-utils/unpipe repository at tag `v1.0.0` commit d2df901c06487430e78dca62b6edb8bb2fc5e99d in vendor/unpipe; published 1.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-731).",
+      "files": {
+        ".gitignore": "ebf4554a2afffc478fb2de6ba8d5c884447d84c1c6f9d7096906775ade068483",
+        ".travis.yml": "05e5807fdeef0b906b25ecda949275722102cfcc80e8530f68f24d7559859d7a",
+        "AVANTE-PROVENANCE.md": "33bfa9ffd42fd2dba364e750764daeb0d31dbc8e67f5509ab6d17cdeddf2d6f7",
+        "HISTORY.md": "6f6dc64d92c2450fd3a2fe41ca1dd3ebeb9c2321ac3c308728f5de69fe6c6fec",
+        "LICENSE": "1a526fbe8d8577f5a4b1c2821842b55b7c0e18862531c62ae4ce69c9b19b74b6",
+        "README.md": "b091938be61f002fc626c4dfabf66cf14ff0b5a8fa9758c9dbbdc37ab818cb5d",
+        "index.js": "69cd57b5cdd08c42410ebc0d92235e334f1fb985e6eb2dcfb1c692db674411bd",
+        "package.json": "28b717f978d2a4fc72cd08236931443b63fe6586102df3d1967e2b21ea8c5e11",
+        "test/test.js": "2e7f4956f9b738c4b0306fa691cc53bbadd725bc27df789f2cfe499f129098c6"
+      },
+      "count": 9,
+      "bytes": 9670
     }
   ]
 }

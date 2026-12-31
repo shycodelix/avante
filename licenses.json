@@ -4220,6 +4220,36 @@
       "paths": [
         "vendor/inherits/"
       ]
+    },
+    {
+      "id": "utils-merge",
+      "name": "utils-merge 1.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jaredhanson/utils-merge/blob/680a65305312a990751fd32b83bd2c12d67809d4/LICENSE",
+      "source": "https://github.com/jaredhanson/utils-merge",
+      "copyright": "Copyright (c) 2013-2017 Jared Hanson",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT utils-merge 1.0.1 repository at tag `v1.0.1` with licence under vendor/utils-merge (R-730); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/utils-merge/"
+      ]
+    },
+    {
+      "id": "unpipe",
+      "name": "unpipe 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/stream-utils/unpipe/blob/d2df901c06487430e78dca62b6edb8bb2fc5e99d/LICENSE",
+      "source": "https://github.com/stream-utils/unpipe",
+      "copyright": "Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT unpipe 1.0.0 repository at tag `v1.0.0` with licence under vendor/unpipe (R-731); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/unpipe/"
+      ]
     }
   ]
 }

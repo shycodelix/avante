@@ -2786,6 +2786,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-16
 - Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
 
+### unpipe 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/stream-utils/unpipe/blob/d2df901c06487430e78dca62b6edb8bb2fc5e99d/LICENSE
+- Source: https://github.com/stream-utils/unpipe
+- Copyright: Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT unpipe 1.0.0 repository at tag `v1.0.0` with licence under vendor/unpipe (R-731); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### url-join 6.0.1
 
 - Licence: MIT
@@ -2795,6 +2805,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-27
 - Note: Whole MIT jfromaniello/url-join repository at version 6.0.1 commit 55fbbcea22334cbd6dbc1638cfdaaa7fb6d9c46a in vendor/url-join with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written local lane and Telegram URL joining in packages/avante-engine-sdk/src/local-lane.js and packages/avante-engine-sdk/src/telegram-bot.js with the adapter (pass 79).
+
+### utils-merge 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/jaredhanson/utils-merge/blob/680a65305312a990751fd32b83bd2c12d67809d4/LICENSE
+- Source: https://github.com/jaredhanson/utils-merge
+- Copyright: Copyright (c) 2013-2017 Jared Hanson
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT utils-merge 1.0.1 repository at tag `v1.0.1` with licence under vendor/utils-merge (R-730); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### validate-npm-package-name 8.0.0
 
