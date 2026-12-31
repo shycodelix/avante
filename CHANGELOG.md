@@ -595,6 +595,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8c91395)
 - refresh embedded and changelog for R-766 and R-767 closure (3572624)
 - rebuild the avante engine (e727389)
 - refresh embedded and changelog for R-764 and R-765 closure (f94fc72)
@@ -2089,6 +2090,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- verify R-477 solver-aware portrait startup and 32 captures (3e2a8b8)
 - close R-766 titleize and R-767 in-range absorbs (46da31f)
 - close R-764 parse-unit and R-765 split-lines absorbs (b4ec2ce)
 - close R-762 array-range and R-763 array-union absorbs (19f97ff)
@@ -3289,4 +3291,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4249 commits scanned -->
+<!-- 4251 commits scanned -->
