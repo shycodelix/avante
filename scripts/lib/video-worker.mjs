@@ -8,7 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 
 const HEARTBEAT_MS = 2000;
@@ -22,6 +22,8 @@ const stopPath = (home, jobId) => join(home, `stop-${String(jobId).replace(/[^\w
 
 /** Swap a finished file into place. Windows refuses while somebody reads it. */
 export function replaceFile(temporary, path) {
+  const file = openSync(temporary, "r+");
+  try { fsyncSync(file); } finally { closeSync(file); }
   for (let attempt = 0; ; attempt += 1) {
     try { renameSync(temporary, path); return; }
     catch (error) {
@@ -56,7 +58,7 @@ function create(path, text) {
 function clearDead(home) {
   const guard = `${lockPath(home)}.clearing`;
   if (!create(guard, "")) {
-    try { if (Date.now() - statSync(guard).mtimeMs > 10000) rmSync(guard, { force: true }); } catch { /* the other waiter finished */ }
+    try { if (Date.now() - statSync(guard).mtimeMs > 2000) rmSync(guard, { force: true }); } catch { /* the other waiter finished */ }
     return;
   }
   try { if (existsSync(lockPath(home)) && !currentWorker(home)) rmSync(lockPath(home), { force: true }); }
@@ -89,19 +91,30 @@ export const INTERRUPTED = "interrupted: Ava closed before this finished. Nothin
 /**
  * Call while holding the folder: with no other worker alive, a job still marked
  * running belongs to one that died. It is closed honestly, never re-run unasked.
+ * Save the result before clearing anything up, so dying here changes nothing.
  */
-export function closeInterrupted(jobs, { home, now = () => Date.now() }) {
-  const closed = [];
+export function closeInterrupted(jobs, { home, now = () => Date.now(), delivered = () => null, takeBack = () => null }) {
+  const closed = [], finished = [];
   const next = jobs.map((job) => {
     if (job.status !== "running") return job;
-    closed.push(job.id);
-    // An encoder can outlive the process that started it and still hold a file.
-    try { rmSync(join(home, "work", job.id), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* the next job has its own folder */ }
+    // Its files were handed over and that was written down; only the word "done" is missing.
+    const handed = delivered(job.delivery, job);
     clearStop(home, job.id);
-    const error = `${INTERRUPTED}; say "retry ${job.id}" to run it again`;
+    if (handed) {
+      finished.push(job.id);
+      const note = `${handed.edit ? `${handed.edit}; ` : ""}Ava closed just after delivering this`;
+      return { ...job, status: "done", progress: 100, statusLine: "done", outputs: handed.files, output: handed.files[0]?.path ?? "", finishedAt: now(), note, logs: [...(job.logs ?? []), `job ${job.id} done: found delivered after a restart`] };
+    }
+    closed.push(job.id);
+    const { kept = [], stuck = [] } = (job.delivery && takeBack(job.delivery, { explain: true })) || {};
+    const what = [
+      kept.length ? `You had already renamed or moved ${kept.join(", ")}, so it was left alone, but it does not count as an edit` : "",
+      stuck.length ? `${stuck.join(", ")} is open in another program; it does not count as an edit and is removed once it is closed` : "",
+    ].filter(Boolean).join(". ");
+    const error = `${what ? `interrupted: Ava closed before this finished. ${what}` : INTERRUPTED}; say "retry ${job.id}" to run it again`;
     return { ...job, status: "failed", error, finishedAt: now(), logs: [...(job.logs ?? []), `job ${job.id} failed: ${error}`] };
   });
-  return { jobs: next, closed };
+  return { jobs: next, closed, finished };
 }
 
 /** What the person asked for, without what preparing it had worked out. */

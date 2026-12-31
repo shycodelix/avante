@@ -18,9 +18,10 @@
      node scripts/ava-video.mjs edits [show|undo|redo]
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -38,6 +39,7 @@ import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief
 import { describeCutPlan } from "../packages/avante-engine-sdk/src/video-cut-plan.js";
 import { createClipfarmRunner, sourceBindingForProject } from "./lib/video-runner.mjs";
 import { createCutRunner, createEditStore } from "./lib/video-cut-runner.mjs";
+import { createDelivery } from "./lib/video-delivery.mjs";
 import { askToStop, clearStop, closeInterrupted, currentWorker, replaceFile, requestAgain, stopAsked, takeWorker } from "./lib/video-worker.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,16 +64,24 @@ export function loadJobs(path = JOBS_PATH) {
 }
 
 export function saveJobs(jobs, path = JOBS_PATH) {
+  saveText(`${JSON.stringify({ jobs }, null, 2)}\n`, path);
+}
+
+/** Replace a file whole, or leave it as it was. */
+function saveText(text, path) {
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.${process.pid}.tmp`;
   try {
-    writeFileSync(temporary, `${JSON.stringify({ jobs }, null, 2)}\n`);
+    writeFileSync(temporary, text);
     replaceFile(temporary, path);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw error;
   }
 }
+
+/** Written once a highlight job's files are out; gone when the job is saved as done. */
+const deliveredNote = (home, jobId) => join(home, "work", String(jobId).replace(/[^\w-]/g, ""), "delivered.json");
 
 function readPlanFile(file) {
   if (!file) throw new Error("no plan file given");
@@ -107,6 +117,8 @@ export function createVideoHost({
   // The folder a remote surface saves uploads to. Without it only the person at
   // this computer can cut files here.
   inbox = "",
+  // How a finished file is copied out; tests make it fail.
+  copyOutput = null,
   now = () => Date.now(),
 } = {}) {
   const paths = {
@@ -142,13 +154,12 @@ export function createVideoHost({
     for (const choice of plan.creative?.thumbnailSelections || []) frameTimeForClip(plan, choice);
   };
   const history = createEdlHistory({ limit: 20, state: savedPlan, validate: checkCandidate });
+  const planStoreText = () => `${JSON.stringify({ version: 2, projectFile: currentProjectFile, sourceBinding: currentBinding, ...history.state() }, null, 2)}\n`;
+  // The highlight job now running, and the plan to go back to if its files never arrive.
+  let held = null;
   const savePlanStore = () => {
-    mkdirSync(dirname(paths.plan), { recursive: true });
-    const temporary = `${paths.plan}.${process.pid}.tmp`;
-    try {
-      writeFileSync(temporary, `${JSON.stringify({ version: 2, projectFile: currentProjectFile, sourceBinding: currentBinding, ...history.state() }, null, 2)}\n`);
-      renameSync(temporary, paths.plan);
-    } catch (error) { rmSync(temporary, { force: true }); throw error; }
+    if (held) held.changed = true;
+    else saveText(planStoreText(), paths.plan);
   };
   const planSummary = (result, { initial = false } = {}) => {
     const depth = history.depth();
@@ -242,14 +253,32 @@ export function createVideoHost({
     workspaceRoot: paths.work,
     now,
   });
+  /* Plan history follows delivered files, like exact edits do. What a highlight
+     job works out is held in memory, and saved with a note of the files it
+     handed over, so a crash in between can be finished instead of guessed at. */
+  const highlight = async (job, ctx) => {
+    while (held) await held.over;
+    let end;
+    held = { job: job.id, changed: false, state: history.state(), file: currentProjectFile, binding: currentBinding, over: new Promise((finish) => { end = finish; }), end: () => end() };
+    ctx.checkCancelled();
+    const result = await highlights(job, ctx);
+    if (!result?.ok) return result;
+    return { ...result, commit({ delivery: id, outputs }) {
+      const plan = held.changed ? planStoreText() : "", note = deliveredNote(home, job.id);
+      saveText(JSON.stringify({ id, files: outputs, plan }), note);
+      try { if (plan) saveText(plan, paths.plan); } catch (error) { rmSync(note, { force: true }); throw error; }
+      held.changed = held.state = null;
+    } };
+  };
   const runner = Object.assign(async (job, ctx) => {
     // A selected cut (R-411) is refused by its own renderer unless its project
     // and source were matched first, so it cannot point anywhere new.
     if (!Object.hasOwn(job.request, "creativeSelection")) cutter.assertReachable(job.request);
     clearStop(home, job.id);
     const isCancelled = () => ctx.isCancelled() || stopAsked(home, job.id);
-    return (exact(job.request) ? cutter : highlights)(job, { ...ctx, isCancelled, checkCancelled() { if (isCancelled()) throw new VideoCancelledError(); } });
+    return (exact(job.request) ? cutter : highlight)(job, { ...ctx, isCancelled, checkCancelled() { if (isCancelled()) throw new VideoCancelledError(); } });
   }, { prepareRequest: highlights.prepareRequest });
+  const delivery = createDelivery(paths.out, copyOutput ? { copy: copyOutput } : {});
   let queue;
   queue = createVideoQueue({
     runner,
@@ -262,18 +291,11 @@ export function createVideoHost({
     now,
     jobs: loadJobs(paths.jobs),
     onPlan,
-    writeOutput({ job, output, name }) {
-      mkdirSync(paths.out, { recursive: true });
-      // Job numbers start again if the job list is ever cleared. A finished
-      // video from before that is somebody's work, so it is never replaced.
-      const wanted = `${job.id}-${basename(name)}`, extension = extname(wanted);
-      for (let copy = 1; copy < 1000; copy += 1) {
-        const destination = join(paths.out, copy === 1 ? wanted : `${wanted.slice(0, wanted.length - extension.length)} (${copy})${extension}`);
-        try { copyFileSync(output.tempPath, destination, constants.COPYFILE_EXCL); return destination; }
-        catch (error) { if (error?.code !== "EEXIST") throw error; }
-      }
-      throw new Error(`the output folder already has too many files named ${wanted}`);
-    },
+    deliveryId: randomUUID,
+    // Unlike a progress note, this one has to reach the disk.
+    onDelivery: () => saveJobs(queue.list(), paths.jobs),
+    writeOutput: ({ job, output, name }) => delivery.write({ id: job.delivery, jobId: job.id, name, from: output.tempPath }),
+    discardOutput: (_job, entry) => rmSync(entry.path, { force: true, maxRetries: 10, retryDelay: 50 }),
     onChange() {
       saveJobs(queue.list(), paths.jobs);
     },
@@ -283,6 +305,16 @@ export function createVideoHost({
     },
     onFinish(job) {
       clearStop(home, job.id);
+      if (held?.job === job.id) {
+        const { state, file, binding, end } = held;
+        held = null;
+        if (state) { history.restore(state); currentProjectFile = file; currentBinding = binding; }
+        end();
+      }
+      // If how it ended cannot be saved, what is left here tells the next start.
+      saveJobs(queue.list(), paths.jobs);
+      if (job.status === "done") delivery.settle(job.delivery);
+      else if (job.delivery) delivery.takeBack(job.delivery);
       rmSync(join(paths.work, job.id), { recursive: true, force: true });
     },
   });
@@ -419,9 +451,26 @@ function printPlanResult(result) {
 }
 
 /** Close jobs whose worker died. Only safe while holding the folder. */
-function recover() {
-  const { jobs, closed } = closeInterrupted(loadJobs(), { home: VIDEO_HOME });
-  if (closed.length) saveJobs(jobs);
+export function recoverVideoHome(home = VIDEO_HOME) {
+  const list = join(home, "jobs.json"), delivery = createDelivery(join(home, "out")), edits = createEditStore(join(home, "edits.json"));
+  const delivered = (id, job) => {
+    if (!id) return null;
+    const edit = edits.delivered(id);
+    if (edit || !job) return edit;
+    try {
+      const note = JSON.parse(readFileSync(deliveredNote(home, job.id), "utf8"));
+      if (note.id !== id) return null;
+      if (note.plan) saveText(note.plan, join(home, "plan-history.json"));
+      return note;
+    } catch (error) { if (error?.code === "ENOENT" || error instanceof SyntaxError) return null; throw error; }
+  };
+  const { jobs, closed, finished } = closeInterrupted(loadJobs(list), { home, delivered, takeBack: delivery.takeBack });
+  if (closed.length || finished.length) saveJobs(jobs, list);
+  delivery.sweep(jobs, delivered);
+  // Half-written lists from a process that died; nobody else writes while this one holds the folder.
+  for (const name of existsSync(home) ? readdirSync(home) : []) if (/^(?:jobs|edits|plan-history)\.json\.\d+\.tmp$/.test(name)) rmSync(join(home, name), { force: true });
+  // An encoder can outlive the process that started it and still hold a file.
+  for (const job of jobs) if (["done", "failed", "cancelled"].includes(job.status)) { try { rmSync(dirname(deliveredNote(home, job.id)), { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* the next start tries again */ } }
   return closed;
 }
 
@@ -429,7 +478,7 @@ function recover() {
 async function asWorker(action) {
   const worker = await takeWorker(VIDEO_HOME, { onWait: () => console.error("another video job is running; this one starts after it") });
   try {
-    for (const id of recover()) console.error(`${id} was interrupted earlier; "retry ${id}" runs it again`);
+    for (const id of recoverVideoHome()) console.error(`${id} was interrupted earlier; "retry ${id}" runs it again`);
     const host = createVideoHost();
     // Ctrl+C stops the job properly the first time and the process the second.
     process.once("SIGINT", () => host.queue.cancel());
@@ -508,7 +557,7 @@ async function main(argv = process.argv.slice(2)) {
   if (request?.draft) return printResult(await cliVideoInvoke({ argv, propose: request.direction ? (draft) => createVideoHost().propose(draft) : null }));
   if (request?.kind === "cancel" && currentWorker(VIDEO_HOME)) return cancelElsewhere(request.args.jobId);
   // Looking at the list never waits, unless a dead worker left it out of date.
-  const looks = !request || request.missingSource || (request.kind === "status" && (currentWorker(VIDEO_HOME) || !loadJobs().some((job) => job.status === "running")));
+  const looks = !request || request.missingSource || request.clarify || (request.kind === "status" && (currentWorker(VIDEO_HOME) || !loadJobs().some((job) => job.status === "running")));
   const invoke = async ({ queue }) => printResult(await cliVideoInvoke({ argv, queue }));
   return looks ? invoke(createVideoHost()) : asWorker(invoke);
 }
@@ -518,7 +567,7 @@ function printResult(result) {
     console.log(result?.line || usage());
     return 0;
   }
-  if (result.missingSource) {
+  if (result.missingSource || result.clarify) {
     console.log(result.line || VIDEO_ASK_FOR_FILE);
     return 2;
   }
@@ -541,8 +590,14 @@ function printResult(result) {
     console.log(JSON.stringify(result.proposal.plan, null, 2));
     return 0;
   }
-  if (result.draft) {
+  if (result.outline) {
+    console.error(result.line);
+    for (const line of result.outline.lines) console.error(line);
+    console.error(`not looked at yet: ${result.outline.unchecked.join("; ")}`);
+  } else if (result.draft) {
     console.log(result.line);
+  }
+  if (result.draft) {
     if (result.proposalNote) console.error(`video: ${result.proposalNote}`);
     console.log(JSON.stringify(result.draftPlan, null, 2));
     return 0;

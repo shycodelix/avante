@@ -14,7 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { diffPlans, frameTimeForClip } from "./edl.js";
-import { isVideoDirection, readAudioCleanup, readClipCount, readVideoDirection } from "./video-direction.js";
+import { isStrictDraft, isVideoDirection, outlineDirection, readAspects, readAudioCleanup, readCaptions, readClipCount, readVideoDirection, wantsApproval, withoutRefusedShapes } from "./video-direction.js";
 export { frameTimeForClip } from "./edl.js";
 
 /** The skill name registered in registry/skills.json. */
@@ -94,7 +94,7 @@ export function videoHelpText() {
 const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+|a\s+)?(?:proposed\s+)?plan\s+(?:first|before\s+(?:you\s+)?(?:export|render)(?:ing)?))\b/i;
 
 function isDraftIntent(text) {
-  return DRAFT_INTENT_RE.test(String(text ?? ""));
+  return DRAFT_INTENT_RE.test(String(text ?? "")) || isStrictDraft(text) || wantsApproval(text);
 }
 
 function isReferenceIntent(text) {
@@ -193,13 +193,13 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
     const value = platformMatch[1];
     platform = value.includes("youtube") || value === "shorts" ? "youtube_shorts" : value.includes("reel") || value.includes("instagram") ? "instagram_reels" : "tiktok";
   }
+  const shapes = readAspects(text), saidCaptions = readCaptions(text);
   const quality = /\b(high|best|quality high)\b/.test(text) ? "high" : /\b(small|tiny|low|smallest)\b/.test(text) ? "small" : "balanced";
   let aspect = "9:16";
-  if (/\b(16:9|landscape|horizontal|wide)\b/.test(text)) aspect = "16:9";
-  else if (/\b(1:1|square)\b/.test(text)) aspect = "1:1";
-  else if (/\b(9:16|vertical|portrait)\b/.test(text)) aspect = "9:16";
-  const captionsOff = /\b(?:captions?|subtitles?)\s+(?:off|no)\b|\bno captions?\b|\bwithout captions?\b|\bhide captions?\b/.test(text);
-  const captions = !captionsOff && (kind === "captions" || /\b(captions?|subtitles?)\b/.test(text));
+  if (shapes.includes("16:9")) aspect = "16:9";
+  else if (shapes.includes("1:1")) aspect = "1:1";
+  const captionsOff = saidCaptions === false;
+  const captions = !captionsOff && (kind === "captions" || saidCaptions === true);
   const thumbnail = /\b(thumbnail|thumb)\b/.test(text);
   const audioCleanup = readAudioCleanup(text);
   const trimMatch = /\b(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?)\b/.exec(text);
@@ -231,10 +231,16 @@ function directed(request, said, { attachments = [], owner = "", cutPlan = null,
   // whichever renderer the request goes to.
   if (owner) request.owner = owner;
   const direction = readVideoDirection(said), kind = request.requestedKind || request.kind;
+  if (request.kind === "draft" && isStrictDraft(said)) request.strict = true;
   // Captions and reframing are about the video that was sent, all of it. Only
   // /edit and /clip leave the choice of a moment to the highlight picker.
   const whole = (kind === "captions" || kind === "reframe") && direction.clips === null && VIDEO_FILE_RE.test(request.source ?? "") && !isUrl(request.source) && !request.instruction?.match(/\b(?:best|highlights?|moments?)\b/i);
-  if (!direction.exact && !cutPlan && !whole && !(plain && direction.clips !== null)) return request;
+  const picked = !direction.exact && !cutPlan && !whole && !(plain && direction.clips !== null);
+  // Wording that asks for a thing and refuses it gets one question, not a guess.
+  const question = direction.clarify || (kind === "captions" && direction.captions === false ? "Do you want captions on this or not?" : "")
+    || ((picked || kind === "reframe") && !direction.aspects.length && direction.refused.aspects.includes("9:16") ? "Which shape do you want: 16:9 or 1:1?" : "");
+  if (question) request.clarify = question;
+  if (picked) return request;
   if (kind === "reframe" && !direction.aspects.length && !direction.revision) direction.aspects = ["9:16"];
   // The command itself is part of the direction: /captions asks for captions.
   if (kind === "captions" && direction.captions === null) direction.captions = true;
@@ -386,9 +392,14 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
 }
 
 function refineInstructionFor(kind, instruction, args) {
-  const text = String(instruction ?? "").trim();
+  // Clipfarm looks for "add caption" or "wide" anywhere in the words, so a
+  // refusal it would misread is taken out and said its own way instead.
+  let text = withoutRefusedShapes(instruction).replace(/\s+/g, " ").trim();
+  const readsAsOff = /no caption|captions off|hide caption|remove caption/i.test(text);
+  if (/\b(?:captions?|subtitles?)\b/i.test(text) && readsAsOff !== Boolean(args.captionsOff)) text = text.replace(/\b(?:captions?|subtitles?)\b/gi, "").replace(/\s+/g, " ").trim();
   const parts = [];
   if (text) parts.push(text);
+  if (args.captionsOff && !/no caption|captions off|hide caption|remove caption/i.test(text)) parts.push("captions off");
   const saysCaptionsOn = /\bcaptions?\s+on\b|\badd captions?\b|\bburn captions?\b|\bshow captions?\b/i.test(text);
   if ((kind === "captions" || (args.captions && !args.captionsOff)) && !saysCaptionsOn) parts.push("captions on");
   if (kind === "reframe") {
@@ -444,15 +455,17 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
     ],
   });
   const refine = refineInstructionFor(request.kind, request.instruction, args);
+  const every = args.clips > 1 && args.aspect === "9:16";
   if (!selected && refine) {
     steps.push({
       stage: "refine",
       tool: "clipfarm",
       category: request.kind === "reframe" ? "reframe" : "cut",
-      argv: ["refine", projectId, "1", refine],
+      // How many clips there are is only known after ingest, so the runner repeats this.
+      argv: ["refine", projectId, every ? "{clip}" : "1", refine],
     });
   }
-  if (args.clips > 1 && args.aspect === "9:16") {
+  if (every) {
     steps.push({
       stage: "export",
       tool: "clipfarm",
@@ -710,6 +723,9 @@ export function createVideoQueue({
   onMetrics = null,
   onPlan = null,
   prepareRequest = null,
+  deliveryId = null,
+  onDelivery = null,
+  discardOutput = null,
   outDir = "out",
 } = {}) {
   if (typeof runner !== "function") throw new Error("video queue: a runner is required");
@@ -936,10 +952,15 @@ export function createVideoQueue({
       if (!result || result.ok === false) return finishRun(fail(job, result?.error || "video edit failed"));
       const outputs = Array.isArray(result.outputs) ? result.outputs.filter(Boolean) : [];
       const written = [];
+      let committed = null;
       try {
         // Synchronous by contract: once the final check passes, no await can
         // interleave a cancel before the files are written.
         ctx.checkCancelled();
+        // Written down first, and allowed to fail: if this process dies between
+        // here and "done", the next one has to know what it was handing over.
+        job.delivery = typeof deliveryId === "function" ? String(deliveryId()) : "";
+        if (typeof onDelivery === "function") { replace(job); onDelivery(snapshot(job)); }
         for (const output of outputs) {
           const name = String(output.name || `${job.id}-output`);
           let destination = output.tempPath || output.path || name;
@@ -949,11 +970,16 @@ export function createVideoQueue({
           }
           written.push({ name, path: String(destination || name) });
         }
+        ctx.checkCancelled();
+        // An edit only becomes the one "the previous edit" means once its files are out.
+        if (typeof result.commit === "function") committed = result.commit({ delivery: job.delivery, outputs: written.map((entry) => ({ ...entry })) });
       } catch (error) {
+        if (typeof discardOutput === "function") {
+          for (const entry of written) { try { discardOutput(snapshot(job), entry); } catch { pushLog(job, `job ${job.id}: could not remove ${entry.path}`); } }
+        }
         if (ctx.isCancelled() || error instanceof VideoCancelledError) return finishRun(finishCancelled(job));
         return finishRun(fail(job, error?.message || "could not write output"));
       }
-      if (ctx.isCancelled()) return finishRun(finishCancelled(job));
       job.status = "done";
       job.progress = 100;
       job.statusLine = "done";
@@ -966,9 +992,9 @@ export function createVideoQueue({
         : null;
       job.outputs = written;
       // What was measured on the finished files, when the runner measured them.
-      if (result.receipt) job.receipt = JSON.parse(JSON.stringify(result.receipt));
+      if (result.receipt) job.receipt = JSON.parse(JSON.stringify({ ...result.receipt, ...committed?.receipt }));
       job.output = written[0]?.path || "";
-      job.note = String(result.note || videoDoneNote(job.request, { files: written, captionsBurnedIn: result.captionsBurnedIn === true })).replace(/\s+/g, " ").trim();
+      job.note = String(committed?.note || result.note || videoDoneNote(job.request, { files: written, captionsBurnedIn: result.captionsBurnedIn === true })).replace(/\s+/g, " ").trim();
       pushLog(job, `job ${job.id} done: ${job.output}${job.note ? ` — ${job.note}` : ""}`);
       replace(job);
       notify(job);
@@ -1023,6 +1049,9 @@ export function createVideoQueue({
 export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true, propose = null } = {}) {
   const request = parseVideoRequest(input, { attachments });
   if (!request) return null;
+  if (request.clarify) {
+    return { ok: false, kind: request.kind, ...(request.draft ? { draft: true } : {}), surface, request, job: null, clarify: true, ask: request.clarify, line: request.clarify };
+  }
   if (request.kind === "draft") {
     if (request.missingSource) {
       return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE, rendered: false, uploaded: false, posted: false, output: "", files: [], queueEntries: 0, draftPlan: null };
@@ -1033,7 +1062,9 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
       : planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
     let proposal = null;
     let proposalNote = "";
-    if (typeof propose === "function" && request.direction) {
+    // Told not to touch the footage: what follows is read from the words alone.
+    const outline = request.strict ? outlineDirection(request.direction ?? readVideoDirection(request.instruction)) : null;
+    if (typeof propose === "function" && request.direction && !request.strict) {
       try { proposal = await propose(request); } catch (error) { proposalNote = String(error?.message || error); }
     }
     return {
@@ -1041,6 +1072,7 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
       kind: "draft",
       ...(proposal ? { proposal } : {}),
       ...(proposalNote ? { proposalNote } : {}),
+      ...(outline ? { strict: true, outline } : {}),
       requestedKind: request.requestedKind,
       draft: true,
       draftId,
@@ -1176,7 +1208,7 @@ export async function videoApiHandler({ body, queue, run = true, propose = null,
   const result = await handleVideoRequest(input, { queue, surface: "api", run, propose });
   if (!result) return { status: 400, body: { ok: false, line: "not a video request" } };
   const ok = result.ok || result.kind === "status" || result.kind === "cancel";
-  const status = ok ? 200 : result.missingSource || result.invalidSelection || result.invalidDirection ? 400 : 500;
+  const status = ok ? 200 : result.missingSource || result.clarify || result.invalidSelection || result.invalidDirection ? 400 : 500;
   return {
     status,
     body: {

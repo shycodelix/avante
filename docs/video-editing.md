@@ -107,6 +107,27 @@ or crashes during a render, nothing is delivered, the next command marks that jo
 as interrupted, and `retry` runs it again. It is never re-run unasked, and nothing
 stays running in the background.
 
+Drafts come in two kinds. "Show me the plan first" and "plan only" may read the
+video, so the plan has real times. "Do not process yet", "don't start yet" and
+"hold off" may not: no tool runs, and the answer is an outline from the words
+plus a list of what still has to be checked.
+
+What you turn down stays out: "do not make a vertical copy", "don't add
+captions", "do not clean up the audio". If the words ask for something and
+refuse it too, Ava asks one question and does nothing. Refusing noise reduction
+does not make the sound bit-identical: it is still encoded and levelled.
+
+The words are read by rules, in English, and rules miss things. On 200 sentences
+written before the reader had seen them it got 145 right, against 123 for the one
+it replaced. It asks when it meets a verb it does not know. Misspellings
+("captoins") and remarks that never name a wish ("vertical makes it look cheap")
+still slip through, so read the plan or the "captions / shape / sound" lines
+before trusting a long sentence.
+
+An edit becomes "the previous edit" only once its files are in the output
+folder. If a copy fails, the disk fills, the job is cancelled or Ava is killed,
+the last delivered version stays current and the unfinished files are removed.
+
 What works, and where:
 
 | | Command line | Desktop, API, Telegram adapters | Notes |

@@ -2,11 +2,12 @@
    Every fixture is generated here; no real footage, account or network. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createVideoHost } from "./ava-video.mjs";
 import { handleVideoRequest, videoApiHandler } from "../packages/avante-engine-sdk/src/video-edit.js";
 
@@ -301,4 +302,56 @@ test("the older commands cannot reach this computer's files for a remote sender 
     assert.match(JSON.stringify(api.body), refusal);
     assert.equal(existsSync(host.paths.out), false);
   }
+});
+
+test("R-674: a real render that cannot be delivered never becomes the previous edit", { timeout: 120000 }, async () => {
+  const home = join(root, "undelivered"), before = digest(moving);
+  const full = newHost(home, { copyOutput() { throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" }); } });
+  const lost = await say(full, "Cut 00:02 to 00:06", [moving]);
+  assert.equal(lost.ok, false);
+  assert.match(lost.job.error, /no space left/);
+  const roomy = newHost(home);
+  assert.equal((await say(roomy, "make cut 1 one second shorter")).ok, false, "there is no delivered edit to change yet");
+  const first = done(await say(roomy, "Cut 00:02 to 00:06", [moving]));
+  assert.equal(first.receipt.version, 1);
+  const again = newHost(home, { copyOutput() { throw new Error("EIO: the drive went away"); } });
+  assert.equal((await say(again, "make cut 1 two seconds shorter")).ok, false);
+  const last = newHost(home), shorter = done(await say(last, "make cut 1 one second shorter"));
+  assert.equal(shorter.receipt.version, 2);
+  assert.equal(video(shorter.output).nb_read_frames, String(Math.round(3 * 30000 / 1001)), "one second off the delivered four, not off the lost two");
+  assert.equal(digest(moving), before);
+  assert.deepEqual(readdirSync(join(home, "out")).length, 2);
+});
+
+test("R-674: a kill during the hand-over is settled on the next start", { timeout: 120000 }, async () => {
+  const script = resolve("scripts/ava-video.mjs");
+  for (const [moment, status, outputs] of [["copied", "failed", 0], ["recorded", "done", 1]]) {
+    const home = join(root, `killed-${moment}`), env = { ...process.env, AVANTE_VIDEO_HOME: home, CLIPFARM_BIN: clipfarm, CLIPFARM_FFMPEG: ffmpeg, CLIPFARM_FFPROBE: ffprobe };
+    const code = `
+      import { copyFileSync, renameSync } from "node:fs";
+      import { createVideoHost } from ${JSON.stringify(pathToFileURL(script).href)};
+      import { handleVideoRequest } from ${JSON.stringify(pathToFileURL(resolve("packages/avante-engine-sdk/src/video-edit.js")).href)};
+      const host = createVideoHost();
+      const die = () => process.kill(process.pid, "SIGKILL");
+      if (${JSON.stringify(moment)} === "recorded") host.queue.subscribe((job) => { if (job.status === "running" && job.plan) die(); });
+      else { const record = host.edits.record; host.edits.record = (...args) => die() || record(...args); }
+      await handleVideoRequest({ text: "Cut 00:02 to 00:05", attachments: [${JSON.stringify(moving)}], owner: "local" }, { queue: host.queue });`;
+    const run = (...args) => new Promise((finish) => { let out = ""; const child = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "pipe"] }); child.stdout.on("data", (chunk) => { out += chunk; }); child.stderr.on("data", (chunk) => { out += chunk; }); child.on("close", (exit) => finish({ exit, out })); });
+    assert.notEqual((await run("--input-type=module", "-e", code)).exit, 0, moment);
+    assert.equal(JSON.parse(readFileSync(join(home, "jobs.json"), "utf8")).jobs[0].status, "running", "the crash left the list out of date");
+    const { out } = await run(script, "status");
+    const [job] = JSON.parse(readFileSync(join(home, "jobs.json"), "utf8")).jobs;
+    assert.equal(job.status, status, `${moment}: ${out}`);
+    const left = existsSync(join(home, "out")) ? readdirSync(join(home, "out")) : [];
+    assert.equal(left.length, outputs, `${moment}: ${left}`);
+    if (outputs) assert.equal(video(job.output).nb_read_frames, String(Math.round(3 * 30000 / 1001)));
+    assert.equal(existsSync(join(home, "edits.json")), outputs === 1);
+  }
+});
+
+test("R-674: refusals reach the finished file", { timeout: 120000 }, async () => {
+  const job = done(await say(newHost(), "Cut 00:07 to 00:10. Landscape only. Do not make a vertical copy. Don't add captions. Do not clean up the audio.", [moving]));
+  assert.deepEqual(job.outputs.map(({ name }) => name), ["cut-1-16x9.mp4"]);
+  assert.equal(job.receipt.files[0].captions, false);
+  assert.equal(job.receipt.files[0].frames, Math.round(10 * 30000 / 1001) - Math.round(7 * 30000 / 1001));
 });
