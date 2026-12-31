@@ -565,6 +565,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/arr-union 3.1.0 repository at tag 3.1.0 with licence under vendor/arr-union (R-693); separate browser-safe ESM adapter for deterministic strict-equality array union in config and report inputs.
 
+### array-equal 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-equal/blob/78dc254249db512fee04c32b733cffd3bf768164/license
+- Source: https://github.com/sindresorhus/array-equal
+- Copyright: MIT License Copyright (c) Jonathan Ong <me@jongleberry.com> and Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-equal 2.0.0 repository at tag `v2.0.0` with licence under vendor/array-equal (R-757); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### array-find-index 1.0.2
 
 - Licence: MIT
@@ -1014,6 +1024,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/detect-indent 8.0.0 repository at tag v8.0.0 with fixtures and licence under vendor/detect-indent (R-634); separate browser-safe ESM adapter for deterministic indentation detection.
+
+### detect-newline 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/detect-newline/blob/78057f25d73b201958ef7415ecde5d1ab662f2f2/license
+- Source: https://github.com/sindresorhus/detect-newline
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT detect-newline 4.0.1 repository at tag `v4.0.1` with licence under vendor/detect-newline (R-756); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### devalue 6.0.4
 
