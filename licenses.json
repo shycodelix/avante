@@ -4790,6 +4790,36 @@
       "paths": [
         "vendor/in-range/"
       ]
+    },
+    {
+      "id": "array-chunk",
+      "name": "array-chunk 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/hzlmn/array-chunk/blob/b09446548e27ed18c1ab73276762c8dec9bd04ee/license",
+      "source": "https://github.com/hzlmn/array-chunk",
+      "copyright": "The MIT License (MIT) Copyright (c) Oleh Kuchuk <kuchuklehjs@gmail.com>",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT array-chunk 1.0.0 repository at tag `1.0.0` with licence under vendor/array-chunk (R-768); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/array-chunk/"
+      ]
+    },
+    {
+      "id": "array-head",
+      "name": "array-head 0.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/wilmoore/array-head.js/blob/bccbb44f14e0b1874fcbabf81686996d79a23cc0/license",
+      "source": "https://github.com/wilmoore/array-head.js",
+      "copyright": "The MIT License (MIT) Copyright (c) Wil Moore III <wil.moore@wilmoore.com>",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT array-head 0.1.0 repository at tag `v0.1.0` with licence under vendor/array-head (R-769); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/array-head/"
+      ]
     }
   ]
 }

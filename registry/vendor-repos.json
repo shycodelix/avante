@@ -79760,6 +79760,65 @@
       },
       "count": 13,
       "bytes": 6274
+    },
+    {
+      "name": "array-chunk",
+      "repo": "https://github.com/hzlmn/array-chunk",
+      "branch": "master",
+      "commit": "b09446548e27ed18c1ab73276762c8dec9bd04ee",
+      "folder": "vendor/array-chunk",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "62d724031843a6f3e35e6498a271dd51f630c00752dfded4f757d35bb6e7f594",
+      "date": "2026-12-31",
+      "note": "Whole MIT hzlmn/array-chunk repository at tag `1.0.0` commit b09446548e27ed18c1ab73276762c8dec9bd04ee in vendor/array-chunk; published 1.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-768).",
+      "files": {
+        ".editorconfig": "29f415a7134062e36faa312c9bf4a20dd48375c5895003b2ff0fc01cc21b7ab8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "919a1ae052b8c44a0dfc6b29f831f29db88eea5dc70aa5f01d9366841b74347d",
+        ".travis.yml": "8c66324840e4a9407cbf6857a1d2636e1235da1d02d79bcefb5283f9d0a6cced",
+        "AVANTE-PROVENANCE.md": "c2268a13b34a85b424554ed6ff984959c8c3686bdc8e7afed7715e67aa34ab18",
+        "index.js": "4f4b50b501923c8236fcc82ce2823d5a92a9e3c10e5c3400e894e77df31d74ee",
+        "license": "62d724031843a6f3e35e6498a271dd51f630c00752dfded4f757d35bb6e7f594",
+        "package-lock.json": "9f17d6030086c6ad3e4ecb3bb434e126504f91a8488bf1d5924b0c5d6367230c",
+        "package.json": "323e0008f9615d6c1652f57e7ff67f1d75da6dfdf7f21d4bb3518cecfbe9185b",
+        "readme.md": "3cf7da51ff422a74d0fd92b0a255bcb728a605d1d03a8da9aebc6fe182f39031",
+        "test.js": "c71625e1c432665b1a83bc54b85e3334ceb527051de0ef0a32ecca39d46b507d"
+      },
+      "count": 12,
+      "bytes": 17124
+    },
+    {
+      "name": "array-head",
+      "repo": "https://github.com/wilmoore/array-head.js",
+      "branch": "master",
+      "commit": "bccbb44f14e0b1874fcbabf81686996d79a23cc0",
+      "folder": "vendor/array-head",
+      "version": "0.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "fe1d4af1658bd7fdcbd408ba2345f6bd81d127051a53e0efda1bdf8af709a081",
+      "date": "2026-12-31",
+      "note": "Whole MIT wilmoore/array-head.js repository at tag `v0.1.0` commit bccbb44f14e0b1874fcbabf81686996d79a23cc0 in vendor/array-head; published 0.1.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-769).",
+      "files": {
+        ".editorconfig": "04527be08c4518d5805ae15068e2b525448adbab129a8990288ff0d4d7af64d8",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".gitignore": "564a5bde21df60ce33f527673fb7099ae1d93e2adc519bdfbc9a0bdaeb528859",
+        ".npmignore": "0cb85287bd6435b6c453fa0cf96f277b38dd75c5744cb1fae70c6386624490a3",
+        ".travis.yml": "5b0397617698885692f92d7ed028a35ef8ae4a7e72f47cceb97bc2da07b9b3e4",
+        "AVANTE-PROVENANCE.md": "b65582fd9a4357a5c768d3f6b54c8da8f3530e4ddfc481df2cfe598615acba0b",
+        "changelog.md": "3bdcc59d8968d147d255b15713d7c25dfeed888424dd65f48a9e452bd4157e8b",
+        "contributing.md": "18134ca7e517e8e781ca9f9d004dabe72859b9f2af1144ecae2a8c03eb934e6f",
+        "index.js": "3bcee9d3cc8d4ee204554011034db8c3bf29be637f0598da62eadb495c6ce2fe",
+        "license": "fe1d4af1658bd7fdcbd408ba2345f6bd81d127051a53e0efda1bdf8af709a081",
+        "package.json": "121f1ec148a6cfaa16d71a550bdddc1fbb2f3bd69380330906685d7198886d8d",
+        "readme.md": "5a951b25835753219901961db08e051d99f4016b1cb9f439d5e04c035b61c79b",
+        "test.js": "10e09e7fdc17ac3f91151f6293bbd453fe1991c7543994a537ce251085e46776"
+      },
+      "count": 13,
+      "bytes": 8594
     }
   ]
 }
