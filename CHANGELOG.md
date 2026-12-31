@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT fraction.js and MIT lz-string capabilities (fc3631f)
 - absorb MIT tinycolor2 and MIT fecha capabilities (3f8b751)
 - absorb MIT common-prefix and MIT wrap-text helpers (afeb20a)
 - absorb MIT array-min and MIT array-shuffle helpers (4379640)
@@ -599,6 +600,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (86ce970)
 - refresh embedded and changelog for R-774 and R-775 (16e49af)
 - rebuild the avante engine (314ba0d)
 - refresh embedded and changelog for R-772 and R-773 (e55413a)
@@ -2103,6 +2105,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-776 and R-777 after fraction.js and lz-string absorption (bee076c)
 - close R-774 and R-775 after tinycolor2 and fecha absorption (56f7bbb)
 - close R-772 and R-773 after common-prefix and wrap-text absorption (43b82f0)
 - close R-770 and R-771 after array-min and array-shuffle absorption (77052fa)
@@ -3309,4 +3312,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4277 commits scanned -->
+<!-- 4281 commits scanned -->
