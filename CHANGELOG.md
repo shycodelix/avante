@@ -596,6 +596,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5d56504)
 - refresh embedded and changelog for R-768 and R-769 (4e9f156)
 - rebuild the avante engine (9cd1586)
 - rebuild the avante engine (8c91395)
@@ -2093,6 +2094,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 camera pointer proof and exact preview (f90f448)
 - close R-768 and R-769 after array-chunk and array-head absorption (b40986c)
 - verify R-477 solver-aware portrait startup and 32 captures (3e2a8b8)
 - close R-766 titleize and R-767 in-range absorbs (46da31f)
@@ -3295,4 +3297,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4257 commits scanned -->
+<!-- 4259 commits scanned -->
