@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* R-518 test-only browser-style linker. No Node globals or built-in module
-   bridges in the VM. The existing browser UMD globals for the two CJS-only
+   bridges in the VM. The existing browser UMD globals for the three CJS-only
    dependencies are bridged as default ESM exports, just as a browser bundler
    would expose them. The guard and callers themselves are always real ESM. */
 import assert from "node:assert/strict";
@@ -24,6 +24,7 @@ assert.equal(noNodeGlobals.runInContext(ctx), true);
 const umd = new Map([
   [join(vendorRoot, "pluralize", "pluralize.js"), "pluralize"],
   [join(vendorRoot, "slugify", "slugify.js"), "slugify"],
+  [join(vendorRoot, "fecha", "lib", "fecha.umd.js"), "fecha"],
 ]);
 
 if (entry === "index.js") {
@@ -56,7 +57,7 @@ if (entry === "index.js") {
     if (global) {
       new Script(source, { filename: file }).runInContext(ctx);
       const value = ctx[global];
-      assert.equal(typeof value, "function");
+      assert.ok(typeof value === "function" || (value && typeof value === "object"));
       mod = new SyntheticModule(["default"], function () { this.setExport("default", value); }, { context: ctx, identifier: file });
     } else {
       mod = new SourceTextModule(source, { context: ctx, identifier: file });

@@ -52,7 +52,7 @@ test("R-585 JSON plan diffs and history match the adapter's stable key order", (
 });
 
 
-// Run the real modules in an isolated browser-style ESM graph. Only the three
+// Run the real modules in an isolated browser-style ESM graph. Only the four
 // existing static CommonJS bundler bridges are supplied; the adapter's dynamic
 // CJS load is refused, and no app operation or transport is invoked.
 async function browserParityProof() {
@@ -69,7 +69,7 @@ async function browserParityProof() {
   const refused = [];
   const cache = new Map();
   const bridges = new Map();
-  for (const name of ["pluralize/pluralize.js", "base64-js/index.js", "querystringify/index.js"]) {
+  for (const name of ["pluralize/pluralize.js", "base64-js/index.js", "querystringify/index.js", "fecha/lib/fecha.umd.js"]) {
     const url = new URL(name, vendor).href;
     bridges.set(url, (await import(url)).default);
   }
