@@ -2646,6 +2646,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-27
 - Note: Whole MIT Ionică Bizău/regex-escape.js repository at version 5.0.0 commit 87eb8e3a16ae2f931638c701596404fd82fd9b21 in vendor/regex-escape with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written regex escape maps in packages/avante-engine-sdk/src/ai-cli.js and packages/avante-engine-sdk/src/ava-voice.js with the adapter (pass 78).
 
+### repeat-element 1.1.4
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/repeat-element/blob/f2314f3fcf642c7c1c30cdefbd087a1da775e0d7/LICENSE
+- Source: https://github.com/jonschlinkert/repeat-element
+- Copyright: The MIT License (MIT) Copyright (c) 2015-present, Jon Schlinkert.
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT repeat-element 1.1.4 repository at tag `1.1.4` with licence under vendor/repeat-element (R-752); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### resolve-uri 3.1.3
 
 - Licence: MIT
@@ -2955,6 +2965,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-29
 - Note: Whole MIT sindresorhus/trim-newlines 5.0.0 repository at tag v5.0.0 with licence under vendor/trim-newlines (R-632); separate browser-safe ESM adapter for deterministic leading/trailing newline removal.
+
+### trim-right 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/trim-right/blob/73ea799f19070ec45801c6c17f432d1ebf526bad/license
+- Source: https://github.com/sindresorhus/trim-right
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT trim-right 2.0.0 repository at tag `v2.0.0` with licence under vendor/trim-right (R-753); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### TypeChat 0.3.0 component
 
