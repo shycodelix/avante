@@ -1,0 +1,54 @@
+{
+    "name": "is-letter",
+    "description": "🔨 Is it a letter?",
+    "version": "2.0.0",
+    "license": "MIT",
+    "author": {
+        "name": "Piotr Kowalski",
+        "email": "piecioshka@gmail.com",
+        "url": "https://piecioshka.pl/"
+    },
+    "scripts": {
+        "test": "jasmine src/**/**.spec.js",
+        "coverage": "nyc npm run test && nyc report --reporter=html"
+    },
+    "devDependencies": {
+        "jasmine": "^3.5.0",
+        "nyc": "^15.0.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+ssh://git@github.com/piecioshka/is-letter.git"
+    },
+    "engines": {
+        "node": ">=12"
+    },
+    "keywords": [
+        "is",
+        "letter",
+        "checker",
+        "validator"
+    ],
+    "files": [
+        "src",
+        "README.md",
+        "package.json",
+        "!**/*.spec.*",
+        "LICENSE"
+    ],
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./src/index.d.mts",
+                "default": "./src/index.mjs"
+            },
+            "require": {
+                "types": "./src/index.d.ts",
+                "default": "./src/index.js"
+            }
+        },
+        "./package.json": "./package.json"
+    }
+}
