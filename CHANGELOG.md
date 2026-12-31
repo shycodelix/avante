@@ -586,6 +586,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dbc4a24)
 - refresh embedded and changelog for R-748 and R-749 closure (d3f0cfb)
 - rebuild the avante engine (27f8bc3)
 - refresh embedded and changelog for R-746 and R-747 closure (dbcf3ab)
@@ -3102,6 +3103,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- remove temporary pass 21 poll script (14312ce)
 - vendor the four absorbed agent and skill repos at their pinned commits (c272c87)
 - retrigger vendor-agents clone check after transient 403 (9bf7796)
 - vendor the four absorbed agent and skill repos at their pinned commits (54aed18)
@@ -3249,4 +3251,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4191 commits scanned -->
+<!-- 4193 commits scanned -->
