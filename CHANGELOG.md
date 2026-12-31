@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT cli-boxes 4.0.1 and emoji-regex 11.0.0 with adapters and tests (R-740, R-741) (1bcdf88)
 - add whole MIT ansi-styles 7.0.0 and array-unique 0.3.2 with adapters and tests (R-738, R-739) (e07314d)
 - add whole MIT mimic-response 4.0.0 and strict-uri-encode 2.0.0 with adapters and tests (R-736, R-737) (1e3868d)
 - add whole MIT pify 6.1.0 and ee-first 1.1.1 with adapters and tests (R-732, R-733) (f094222)
@@ -581,6 +582,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5bad1ba)
 - refresh embedded and changelog for R-738 and R-739 closure (58ee92d)
 - rebuild the avante engine (dff4990)
 - refresh embedded and changelog for R-736 and R-737 closure (e2f2715)
@@ -2045,6 +2047,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-740 cli-boxes and R-741 emoji-regex absorbs (da03e06)
 - close R-738 ansi-styles and R-739 array-unique absorbs (dc715d0)
 - close R-736 mimic-response and R-737 strict-uri-encode absorbs (ffab7e4)
 - close R-732 pify and R-733 ee-first absorbs (411feca)
@@ -3229,4 +3232,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4161 commits scanned -->
+<!-- 4165 commits scanned -->
