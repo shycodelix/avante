@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT is-empty-obj 1.0.15 and MIT is-undefined 1.0.13 with adapters and tests (R-760, R-761) (cc14865)
 - add whole MIT trim-left 2.0.0 and MIT strip-bom-string 1.0.0 with adapters and tests (R-758, R-759) (1fcb5d1)
 - add whole MIT detect-newline 4.0.1 and MIT array-equal 2.0.0 with adapters and tests (R-756, R-757) (5e9b765)
 - add whole MIT dashify 2.0.0 and MIT trim-off-newlines 1.0.3 with adapters and tests (R-754, R-755) (73d3df9)
@@ -591,6 +592,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (24f78b2)
 - refresh embedded and changelog for R-758 and R-759 closure (0768f8c)
 - rebuild the avante engine (24d726a)
 - refresh embedded and changelog for R-756 and R-757 closure (15e099c)
@@ -2076,6 +2078,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-760 is-empty-obj and R-761 is-undefined absorbs (da955df)
 - close R-758 trim-left and R-759 strip-bom-string absorbs (6e8e307)
 - close R-756 detect-newline and R-757 array-equal absorbs (1c3e551)
 - close R-754 dashify and R-755 trim-off-newlines absorbs (7c57c8f)
@@ -3271,4 +3274,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4223 commits scanned -->
+<!-- 4227 commits scanned -->
