@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole ISC wrappy 1.0.2 and inherits 2.0.4 with adapters and tests (R-728, R-729) (f636b41)
 - add whole MIT bytes 3.1.2 and toidentifier 1.0.1 with adapters and tests (R-726, R-727) (7c4fdaa)
 - add whole MIT is-png 3.0.1 and tiny-emitter 2.1.0 with adapters and tests (R-724, R-725) (4b3f156)
 - add whole MIT is-gif 4.0.1 and is-webp 2.0.0 with adapters and tests (R-722, R-723) (2e84f19)
@@ -571,6 +572,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8b45417)
 - refresh embedded and changelog for R-726 and R-727 closure (a6b2bb0)
 - rebuild the avante engine (c84fca1)
 - refresh embedded and changelog for R-724 and R-725 closure (e463e41)
@@ -2009,6 +2011,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-728 wrappy and R-729 inherits absorbs (f86eaca)
 - close R-726 bytes and R-727 toidentifier absorbs (cba36bf)
 - close R-724 is-png and R-725 tiny-emitter absorbs (63ac381)
 - close R-722 is-gif and R-723 is-webp absorbs (07d8be4)
@@ -3036,6 +3039,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (c272c87)
 - retrigger vendor-agents clone check after transient 403 (9bf7796)
 - vendor the four absorbed agent and skill repos at their pinned commits (54aed18)
 - refresh mergeability for R-633 (b0ddfa8)
@@ -3182,4 +3186,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4093 commits scanned -->
+<!-- 4098 commits scanned -->
