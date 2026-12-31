@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT utils-merge 1.0.1 and unpipe 1.0.0 with adapters and tests (R-730, R-731) (feb938b)
 - add whole ISC wrappy 1.0.2 and inherits 2.0.4 with adapters and tests (R-728, R-729) (f636b41)
 - add whole MIT bytes 3.1.2 and toidentifier 1.0.1 with adapters and tests (R-726, R-727) (7c4fdaa)
 - add whole MIT is-png 3.0.1 and tiny-emitter 2.1.0 with adapters and tests (R-724, R-725) (4b3f156)
@@ -572,6 +573,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5224c3c)
 - refresh embedded and changelog for R-728 and R-729 closure (782a36d)
 - rebuild the avante engine (8b45417)
 - refresh embedded and changelog for R-726 and R-727 closure (a6b2bb0)
@@ -2012,6 +2014,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-730 utils-merge and R-731 unpipe absorbs (63a349b)
 - close R-728 wrappy and R-729 inherits absorbs (f86eaca)
 - close R-726 bytes and R-727 toidentifier absorbs (cba36bf)
 - close R-724 is-png and R-725 tiny-emitter absorbs (63ac381)
@@ -3187,4 +3190,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4100 commits scanned -->
+<!-- 4104 commits scanned -->
