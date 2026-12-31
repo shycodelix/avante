@@ -725,6 +725,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT clamp repository at version 1.0.1 commit 377851f0cca9f3f134b53881e294782cccdae4d8 in vendor/clamp with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written clamp helper in media-compute.js (pass 48).
 
+### cli-boxes 4.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/cli-boxes/blob/2ec47ff9e5cdb7792939073af98d47896c643609/license
+- Source: https://github.com/sindresorhus/cli-boxes
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT cli-boxes 4.0.1 repository at tag `v4.0.1` with licence under vendor/cli-boxes (R-740); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### clipfarm
 
 - Licence: MIT
@@ -1024,6 +1034,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT email-regex repository at version 6.1.0 commit 0967de8c7ebf27f30fa332fc251a9d2e00ba504b in vendor/email-regex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written email redaction patterns in feeds.js, ava-index.js, lessons.js and night-runner.js (pass 58).
+
+### emoji-regex 11.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/mathiasbynens/emoji-regex/blob/28a10d9e23663582faed522853d2ddae38868ca9/LICENSE-MIT.txt
+- Source: https://github.com/mathiasbynens/emoji-regex
+- Copyright: Copyright Mathias Bynens <https://mathiasbynens.be/>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT emoji-regex 11.0.0 repository at tag `v11.0.0` with licence under vendor/emoji-regex (R-741); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### eracle/OpenOutreach
 

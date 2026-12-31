@@ -4370,6 +4370,36 @@
       "paths": [
         "vendor/array-unique/"
       ]
+    },
+    {
+      "id": "cli-boxes",
+      "name": "cli-boxes 4.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/cli-boxes/blob/2ec47ff9e5cdb7792939073af98d47896c643609/license",
+      "source": "https://github.com/sindresorhus/cli-boxes",
+      "copyright": "MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT cli-boxes 4.0.1 repository at tag `v4.0.1` with licence under vendor/cli-boxes (R-740); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/cli-boxes/"
+      ]
+    },
+    {
+      "id": "emoji-regex",
+      "name": "emoji-regex 11.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/mathiasbynens/emoji-regex/blob/28a10d9e23663582faed522853d2ddae38868ca9/LICENSE-MIT.txt",
+      "source": "https://github.com/mathiasbynens/emoji-regex",
+      "copyright": "Copyright Mathias Bynens <https://mathiasbynens.be/>",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT emoji-regex 11.0.0 repository at tag `v11.0.0` with licence under vendor/emoji-regex (R-741); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/emoji-regex/"
+      ]
     }
   ]
 }
