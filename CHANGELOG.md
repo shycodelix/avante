@@ -605,6 +605,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- refresh changelog for R-784 browser bridge fix (39188da)
 - refresh embedded and changelog for R-784 (f1d4012)
 - rebuild the avante engine (298f880)
 - refresh embedded and changelog for R-782 and R-783 (e54bd1a)
@@ -3331,4 +3332,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4309 commits scanned -->
+<!-- 4310 commits scanned -->
