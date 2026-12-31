@@ -525,6 +525,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT chalk/ansi-regex repository at tag v6.6.0 commit 7e21a3e137887b61c7f4148992c220548577ba3a in vendor/ansi-regex with license and AVANTE-PROVENANCE.md; published 6.6.0 package files match upstream hashes. Separate part; no file enters or mixes with Avante MIT source. Browser-safe deterministic ANSI escape matching adapter (R-611).
 
+### ansi-styles 7.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/chalk/ansi-styles/blob/c1c3dd4e017a2938807aaff0d361f46d086aeab7/license
+- Source: https://github.com/chalk/ansi-styles
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT ansi-styles 7.0.0 repository at tag `v7.0.0` with licence under vendor/ansi-styles (R-738); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### Armory
 
 - Licence: Zlib
@@ -564,6 +574,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-24
 - Note: Whole MIT array-uniq repository at version 3.0.0 commit 42335f573218c511c18551a22ab5605056e1fb97 in vendor/array-uniq with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written unique helper in work-receipt.js (pass 49).
+
+### array-unique 0.3.2
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/array-unique/blob/5dd2bcce28a0bb1e02d163003a775d6982675012/LICENSE
+- Source: https://github.com/jonschlinkert/array-unique
+- Copyright: The MIT License (MIT) Copyright (c) 2014-2016, Jon Schlinkert
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT array-unique 0.3.2 repository at tag `0.3.2` with licence under vendor/array-unique (R-739); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### arrify 3.0.0
 
