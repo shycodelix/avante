@@ -27,7 +27,7 @@ while(true){
     const hasBuild=commits.some(m=>m.startsWith('build: refresh embedded and changelog'));
     console.log('commits',commits.length,{hasClaim,hasFeat,hasClose,hasBuild});
     if(!(hasClaim&&hasFeat&&hasClose&&hasBuild)) throw Error('missing required commit types');
-    const merge=api('PUT',`/repos/shycodelix/avante/pulls/${n}/merge`,{merge_method:'merge',commit_title:`Merge pull request #${n}: R-744/R-745: absorb ISC json-stringify-safe and MIT hash-sum`});
+    const merge=api('PUT',`/repos/shycodelix/avante/pulls/${n}/merge`,{merge_method:'merge',commit_title:process.env.MERGE_TITLE||`Merge pull request #${n}`});
     console.log('MERGE',JSON.stringify(merge));
     break;
   }
