@@ -26,6 +26,7 @@
 import { scrubSecrets } from "./ava-secrets.js";
 import { redactEmails } from "./email-regex.js";
 import { slugifySlug } from "./slugify.js";
+import fecha from "./fecha.js";
 import { cutTextAt } from "./text-cut.js";
 
 export const NIGHT_WAKE_DEFAULT = "07:30";
@@ -104,9 +105,14 @@ export function manilaParts(nowMs = Date.now()) {
   };
 }
 
+function manilaDate(nowMs) {
+  const d = new Date(Number(nowMs) + MANILA_OFFSET_MINUTES * 60000);
+  for (const [local, utc] of [["getFullYear", "getUTCFullYear"], ["getMonth", "getUTCMonth"], ["getDate", "getUTCDate"], ["getHours", "getUTCHours"], ["getMinutes", "getUTCMinutes"], ["getSeconds", "getUTCSeconds"]]) d[local] = d[utc].bind(d);
+  return d;
+}
+
 export function manilaStamp(nowMs = Date.now()) {
-  const p = manilaParts(nowMs);
-  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+  return fecha.format(manilaDate(nowMs), "YYYY-MM-DD");
 }
 
 /** The next 07:30 Asia/Manila after `nowMs` (UTC+8, no DST, never machine TZ). */

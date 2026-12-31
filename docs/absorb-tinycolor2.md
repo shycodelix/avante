@@ -38,12 +38,23 @@ hand and all other input returned null. After, valid CSS colours such as
 `red`, `#abc` and `rgb(255, 0, 0)` return the adapter luminance and readability
 contrast; invalid values still return null. The hand-written channel helper,
 hex regex, `hexRgb` import and contrast formula were deleted.
-**1 existing production call site was changed**: 18 lines removed and 9 lines
-added in `render.js`; nothing can be safely halved further. This is a
-capability fix for valid non-six-digit colours, proved by the pass 28
-fail-before/pass-after property test. Other hand-rolled luminance sites in
-`captions.js` and `video-brief.js` were left unchanged to keep the call site
-small.
+**2 existing production call sites were changed** in total, nothing can be
+safely halved further. Pass 28 changed `render.js` (18 lines removed, 9 added),
+a capability fix for valid non-six-digit colours, proved by the pass 28
+fail-before/pass-after property test.
+
+Pass 29 (R-785) wired the second call site:
+`packages/avante-engine-sdk/src/captions.js` `frameContrastRatio` (imports
+`./tinycolor2.js`). Before, a hand-written `luminance` helper computed the
+WCAG channels for `[r,g,b]` arrays. After, `tinycolor.readability` takes the
+same three channels and returns the WCAG contrast; out-of-range or fractional
+channels are clamped and rounded like 8-bit colour (`[300, -10, 12.5]` becomes
+`[255, 0, 13]`) where the old formula did not clamp. The hand-written
+`luminance` helper and `frameContrastRatio` formula were deleted.
+**1 of the 2 call sites was changed in pass 29**: 11 lines removed and 3 lines
+added in `captions.js`; nothing can be safely halved further. Proved by the
+pass 29 fail-before/pass-after property test. The separate hand-rolled
+luminance in `video-brief.js` was left unchanged to keep the call site small.
 
 ## Invariants and proof
 
@@ -59,8 +70,9 @@ small.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Colour parsing, conversion and contrast invariants:** the helper parses hex, rgb, hsl and named colours, expands shorthand hex, reports invalid strings as invalid black, converts rgb to hex and preserves alpha, computes WCAG relative luminance with the 0.03928 threshold and the 21:1 black-white contrast ratio, applies AA and AAA readability thresholds for small and large text, and returns the most readable candidate colour. Proved by fixed fixtures and 400 seeded colours against raw vendor and explicit hex, rgb, luminance and contrast models.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/tinycolor2`, the adapter is imported only by the recorded call site
-   in `packages/avante-engine-sdk/src/render.js`, and `check-absorb` passes.
+   `vendor/tinycolor2`, the adapter is imported only by the recorded call sites
+   in `packages/avante-engine-sdk/src/render.js` and
+   `packages/avante-engine-sdk/src/captions.js`, and `check-absorb` passes.
    Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or

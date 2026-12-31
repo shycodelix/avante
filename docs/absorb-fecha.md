@@ -40,9 +40,18 @@ instant exposes its UTC fields as local fields to fecha, which formats
 now pad to four digits (`0999-12-31T23:00:00+08:00` instead of
 `999-12-31T23:00:00+08:00`) and an invalid Date throws from fecha. The old
 `padStart` import left this call site.
-**1 existing production call site was changed**: 5 lines removed and 10 lines
-added in `reminders.js`; nothing can be safely halved further. Proved by the
-pass 28 fail-before/pass-after property test.
+Pass 29 (R-785) wired the second call site:
+`packages/avante-engine-sdk/src/night-runner.js` `manilaStamp` (imports
+`./fecha.js`). Before, a hand-written `manilaParts` plus `padStart` built the
+Manila date string. After, a shifted instant exposes its UTC fields as local
+fields to fecha, which formats `YYYY-MM-DD`; four-digit years pad
+(`0999-12-31` instead of `999-12-31`) and an invalid Date throws from fecha.
+The hand-written `padStart` stamp expression was deleted.
+**2 existing production call sites were changed** in total: pass 28 changed
+`reminders.js` (5 lines removed, 10 added), and pass 29 changed
+`night-runner.js` (2 lines removed, 8 added); nothing can be safely halved
+further. Proved by the pass 28 and pass 29 fail-before/pass-after property
+tests.
 
 ## Invariants and proof
 
@@ -58,8 +67,9 @@ pass 28 fail-before/pass-after property test.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Date formatting and parsing invariants:** the helper formats local date components with year, month, day, weekday, month-name, 12-hour, 24-hour, minute, second, millisecond and AM/PM tokens, expands English day and month names, parses matching strings into local dates, rejects invalid calendar dates and malformed strings as null, and throws for invalid Date values passed to format. Proved by fixed fixtures and 400 seeded dates and masks against raw vendor and explicit formatting and parsing models.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/fecha`, the adapter is imported only by the recorded call site in
-   `packages/avante-engine-sdk/src/reminders.js`, and `check-absorb` passes.
+   `vendor/fecha`, the adapter is imported only by the recorded call sites in
+   `packages/avante-engine-sdk/src/reminders.js` and
+   `packages/avante-engine-sdk/src/night-runner.js`, and `check-absorb` passes.
    Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or

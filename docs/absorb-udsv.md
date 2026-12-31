@@ -31,10 +31,17 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share CSV parsing helpers.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 29 (R-785) wired one existing production call site:
+`packages/avante-engine-sdk/src/artifacts.js` `parseCsv` (imports
+`./udsv.js`). Before, a hand-written loop parsed CSV rows. After, uDSV
+parses the rows with `inferSchema(..., { header: () => [] })` so the header
+row stays in the result; BOM handling, blank-row filtering, CRLF/LF, quoted
+fields and embedded newlines are kept. A literal quote inside an unquoted
+field (`a,b\n1,x"y\n`) stays literal and does not swallow the row break, as
+the old parser did.
+**1 existing production call site was changed**: 24 lines removed and 11
+lines added in `artifacts.js`; nothing can be safely halved further. This is a
+correctness fix, proved by the pass 29 fail-before/pass-after property test.
 
 ## Invariants and proof
 
@@ -50,8 +57,9 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **CSV parsing and typing model:** quoted fields decode doubled quotes, typed rows match the explicit model and raw `typedObjs`/`stringObjs` output
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/udsv`, no production source imports the adapter, and
-   `check-absorb` passes. Proved by the call-site test and `check-absorb`.
+   `vendor/udsv`, the adapter is imported only by the recorded call site in
+   `packages/avante-engine-sdk/src/artifacts.js`, and `check-absorb` passes.
+   Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import

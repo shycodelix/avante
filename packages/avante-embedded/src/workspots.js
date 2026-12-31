@@ -23,6 +23,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { slugifySlug } from "./slugify.js";
 import { cutTextAt } from "./text-cut.js";
 import { normalizeNewline } from "./normalize-newline.js";
 
@@ -40,7 +41,7 @@ const flat = (value, max = 400) => {
 const cell = (value) => flat(value, 400).replace(/\|/g, "/");
 
 export function planSlug(text = "") {
-  const slug = String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").filter(Boolean).slice(0, 6).join("-");
+  const slug = slugifySlug(String(text ?? ""), { lower: true, strict: true, trim: true }).split("-").filter(Boolean).slice(0, 6).join("-");
   return slug || "handoff";
 }
 

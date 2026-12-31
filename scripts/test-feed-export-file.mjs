@@ -399,7 +399,7 @@ function copyDisposableCli(scratch) {
   mkdirSync(join(defaultRoot, sdk), { recursive: true });
   cpSync(join(ROOT, sdk, "src"), join(defaultRoot, sdk, "src"), { recursive: true });
   cpSync(join(ROOT, sdk, "package.json"), join(defaultRoot, sdk, "package.json"));
-  for (const dep of ["collapse-white-space", "email-regex", "normalize-newline", "pluralize", "slash", "slugify"]) {
+  for (const dep of ["collapse-white-space", "email-regex", "fecha", "normalize-newline", "pluralize", "slash", "slugify"]) {
     cpSync(join(ROOT, "vendor", dep), join(defaultRoot, "vendor", dep), { recursive: true });
   }
   writeFileSync(join(defaultRoot, "package.json"), '{"type":"module","name":"synthetic-default"}\n');

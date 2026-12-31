@@ -224,8 +224,12 @@ test("R-775 call-site wiring: reminders.js imports the fecha adapter for Manila 
     if (rel === "packages/avante-engine-sdk/src/fecha.js" || rel.startsWith("scripts/test-")) continue;
     if (/vendor\/fecha|src\/fecha\.js|["']\.\/fecha\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 1, "one production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-fecha.md"), /1 existing production call site was changed/);
+  assert.equal(refs, 2, "two production JavaScript files import the adapter");
+  const nightRunner = read("packages/avante-engine-sdk/src/night-runner.js");
+  assert.match(nightRunner, /import fecha from "\.\/fecha\.js";/);
+  assert.match(nightRunner, /fecha\.format\(/);
+  assert.doesNotMatch(nightRunner, /padStart\(2, "0"\)/);
+  assert.match(read("docs/absorb-fecha.md"), /2 existing production call sites were changed/);
   assert.match(read("docs/absorb-fecha.md"), /nothing can\s+be safely halved/);
 });
 

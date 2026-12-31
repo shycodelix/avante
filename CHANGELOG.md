@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- wire four absorbed adapters into engine call sites (R-785) (0bcd89c)
 - wire absorbed adapters into four engine call sites (R-784) (2df2181)
 - absorb MIT normalize-url and MIT is-unsafe capabilities (db17677)
 - absorb MIT udsv and MIT parse-diff capabilities (86a0d67)
@@ -605,6 +606,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild embedded mirror and changelog for R-785 (a366e53)
+- rebuild the avante engine (e9b6320)
 - rebuild the avante engine (b4070f9)
 - rebuild the avante engine (b204ef2)
 - refresh changelog for R-784 browser bridge fix (39188da)
@@ -2123,6 +2126,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-785 with pass 29 call-site proof (0f94a37)
 - record exact Shy #124 native visibility release hold (87d27e4)
 - record R-477 wardrobe clearance, material and preview proof (3e5fb80)
 - record R-477 window crown geometry and browser proof (ffbaf01)
@@ -3096,6 +3100,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- bridge fecha in browser graph and disposable checkout checks (01b9548)
 - keep fraction.js on the main branch expectation (98e7629)
 - correct main-branch expectation for array-find-index in absorb guard (4e9a9ce)
 - fix R-677 empty-body POSIX bracket fixture (abf9769)
@@ -3190,6 +3195,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-785 pass 29 call-site wiring (538e617)
 - remove temporary pass 21 poll script (14312ce)
 - vendor the four absorbed agent and skill repos at their pinned commits (c272c87)
 - retrigger vendor-agents clone check after transient 403 (9bf7796)
@@ -3338,4 +3344,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4318 commits scanned -->
+<!-- 4325 commits scanned -->
