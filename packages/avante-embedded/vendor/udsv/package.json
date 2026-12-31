@@ -1,0 +1,39 @@
+{
+  "name": "udsv",
+  "version": "0.7.3",
+  "description": "A small, fast CSV parser",
+  "main": "./dist/uDSV.cjs.js",
+  "module": "./dist/uDSV.mjs",
+  "types": "./dist/uDSV.d.ts",
+  "scripts": {
+    "build": "rollup -c --bundleConfigAsCjs",
+    "test": "node ./test/parse.spec.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leeoniya/uDSV.git"
+  },
+  "files": [
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "dist"
+  ],
+  "keywords": [
+    "csv",
+    "parse",
+    "parser"
+  ],
+  "author": "Leon Sorokin <leeoniya@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/leeoniya/uDSV/issues"
+  },
+  "homepage": "https://github.com/leeoniya/uDSV#readme",
+  "devDependencies": {
+    "@rollup/plugin-terser": "^0.4.4",
+    "papaparse": "^5.5.3",
+    "rollup": "^4.44.2",
+    "rollup-plugin-re": "^1.0.7"
+  }
+}

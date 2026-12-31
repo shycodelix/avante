@@ -1,0 +1,35 @@
+{
+  "name": "parse-diff",
+  "version": "0.15.0",
+  "description": "Unified diff parser",
+  "author": "Sergey Todyshev <stodyshev@gmail.com>",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:sergeyt/parse-diff.git"
+  },
+  "keywords": [
+    "diff",
+    "unidiff",
+    "parser"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "lint:fix": "biome check --write .",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "build:js": "esbuild index.ts --minify --format=cjs --platform=node --outfile=index.js",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build": "npm run build:js && npm run build:types",
+    "pretest": "npm run build",
+    "test": "node --test \"__tests__/*.spec.ts\"",
+    "ci": "npm run lint && npm run typecheck && npm test"
+  }
+}
