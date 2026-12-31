@@ -79699,6 +79699,67 @@
       },
       "count": 13,
       "bytes": 5884
+    },
+    {
+      "name": "titleize",
+      "repo": "https://github.com/sindresorhus/titleize",
+      "branch": "main",
+      "commit": "2b0e933d7cda2e1938baa973a04b8398bd9ce9e2",
+      "folder": "vendor/titleize",
+      "version": "4.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/titleize repository at tag `v4.0.0` commit 2b0e933d7cda2e1938baa973a04b8398bd9ce9e2 in vendor/titleize; published 4.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-766).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "2bbab59dec23ab4f74022ec70ad8d2e2c934bd70f5d885a53220c502e436ca21",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "218691aef55b628933e4ad7f3dc14e59cf660eed012083643d7ceef7b612399d",
+        "index.d.ts": "fa59353906b466c5e4d7408a56a7303b976c65ab0f29added0365c0892f7b2cb",
+        "index.js": "a1f485c629ead6776d265db3b678fd6e459212ad48bbf48911dd4eae814695b5",
+        "index.test-d.ts": "1b80d44b5e9db30a08e754067160b863d27b7ea299a3a1c579ac2f7883a29cc0",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "8c320184c0640a1823cbc9b2f6155eb7874434de8c9222a9bbbad9b363133ffd",
+        "readme.md": "08ee23553bbd8394cb3a764ab06df7b028b4c0fa4a4e285ffe6afa6a1fb7c18d",
+        "test.js": "c2cfcc2da89b57cb25b09c39df83562a9ee32cd58a2ceb5524454bdb7740b3c7"
+      },
+      "count": 14,
+      "bytes": 4870
+    },
+    {
+      "name": "in-range",
+      "repo": "https://github.com/sindresorhus/in-range",
+      "branch": "main",
+      "commit": "babef63474651323161b92ffae35166dcb3d204c",
+      "folder": "vendor/in-range",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/in-range repository at tag `v3.0.0` commit babef63474651323161b92ffae35166dcb3d204c in vendor/in-range; published 3.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-767).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "3d379542e9872baa5170dcb8fb322a3b97b123455aaecf389412f54b6c959d51",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "1afb4cb7783fcd15cfa16a8fbc8ae7075b8109c448acab9d98a5c8b8e34dcfa5",
+        "index.d.ts": "46d7d2050ec94d5160c2e80e6c23e678626c183ea3f8778bfdd78a637d9c1ec6",
+        "index.js": "9ff18df599e0065199dfd3a4bf345381bda732e244114bc23fa05e1a0b184998",
+        "index.test-d.ts": "26c2fb637024ede942791c54775757fb29d13411e8c1e00b37da1efd019761ff",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "c02018db90648d799a7d23fe983b26158dbe57d33e2c7b396f974c21b3d806ed",
+        "readme.md": "8e5003529a624f155d0229d2d0aaf10cb066bbbd354d5ddf76e1a2c2f30b5f95",
+        "test.js": "ca3dbb53444acb5e43ae1055b3a44a795533eee15e1c16722f73c4d5fb65bb5c"
+      },
+      "count": 13,
+      "bytes": 6274
     }
   ]
 }
