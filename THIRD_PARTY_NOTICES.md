@@ -1365,6 +1365,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-30
 - Note: Whole MIT Feross/is-buffer 2.0.5 repository at commit ec4bf3415108e8971375e6717ad63dde752faebf with licence under vendor/is-buffer (R-684); separate browser-safe ESM adapter for deterministic Buffer-like value checks in config and report inputs.
 
+### is-class 0.0.9
+
+- Licence: MIT
+- Licence text: https://github.com/miguelmota/is-class/blob/d38ee85cba43bc9f14838a05c24d6d7a3f52ce26/LICENSE
+- Source: https://github.com/miguelmota/is-class
+- Copyright: Copyright (C) 2014 Miguel Mota
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT miguelmota/is-class 0.0.9 repository at no release tag; pinned master commit with licence under vendor/is-class (R-714); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### is-decimal 1.0.4
 
 - Licence: MIT
@@ -1544,6 +1554,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-30
 - Note: Whole MIT jonschlinkert/is-negated-glob 1.0.0 repository at tag 1.0.0 with licence under vendor/is-negated-glob (R-705); separate browser-safe ESM adapter for deterministic negated glob checks in config and report inputs.
+
+### is-negative 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/kevva/is-negative/blob/54355c870aab5b671fc7abe261d004b326a2592d/license
+- Source: https://github.com/kevva/is-negative
+- Copyright: Copyright (c) Kevin Martensson <kevinmartensson@gmail.com> (github.com/kevva)
+- Modified: no
+- Added: 2026-12-30
+- Note: Whole MIT kevva/is-negative 2.1.0 repository at tag `2.1.0` with licence under vendor/is-negative (R-715); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### is-number 7.0.0
 
