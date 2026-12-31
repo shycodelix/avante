@@ -1275,6 +1275,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
+### hash-sum 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/bevacqua/hash-sum/blob/6b528bacaa7e1c9031cd649c718f4106a17e827d/license
+- Source: https://github.com/bevacqua/hash-sum
+- Copyright: The MIT License (MIT) Copyright © 2014 Nicolas Bevacqua
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT hash-sum 2.0.0 repository at tag `v2.0.0` with licence under vendor/hash-sum (R-745); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### he 2.0.0
 
 - Licence: MIT
@@ -2015,6 +2025,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole MIT json-parse-better-errors 1.0.2 repository at tag `v1.0.2` with licence under vendor/json-parse-better-errors (R-742); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### json-stringify-safe 5.0.1
+
+- Licence: ISC
+- Licence text: https://github.com/isaacs/json-stringify-safe/blob/3890dceab3ad14f8701e38ca74f38276abc76de5/LICENSE
+- Source: https://github.com/isaacs/json-stringify-safe
+- Copyright: The ISC License Copyright (c) Isaac Z. Schlueter and Contributors
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole ISC json-stringify-safe 5.0.1 repository at tag `v5.0.1` with licence under vendor/json-stringify-safe (R-744); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### json5 2.2.3
 

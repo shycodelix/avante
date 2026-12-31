@@ -4430,6 +4430,36 @@
       "paths": [
         "vendor/sprintf-js/"
       ]
+    },
+    {
+      "id": "json-stringify-safe",
+      "name": "json-stringify-safe 5.0.1",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/isaacs/json-stringify-safe/blob/3890dceab3ad14f8701e38ca74f38276abc76de5/LICENSE",
+      "source": "https://github.com/isaacs/json-stringify-safe",
+      "copyright": "The ISC License Copyright (c) Isaac Z. Schlueter and Contributors",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole ISC json-stringify-safe 5.0.1 repository at tag `v5.0.1` with licence under vendor/json-stringify-safe (R-744); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/json-stringify-safe/"
+      ]
+    },
+    {
+      "id": "hash-sum",
+      "name": "hash-sum 2.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/bevacqua/hash-sum/blob/6b528bacaa7e1c9031cd649c718f4106a17e827d/license",
+      "source": "https://github.com/bevacqua/hash-sum",
+      "copyright": "The MIT License (MIT) Copyright © 2014 Nicolas Bevacqua",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT hash-sum 2.0.0 repository at tag `v2.0.0` with licence under vendor/hash-sum (R-745); separate browser-safe ESM adapter for deterministic checks in config and report inputs.",
+      "paths": [
+        "vendor/hash-sum/"
+      ]
     }
   ]
 }

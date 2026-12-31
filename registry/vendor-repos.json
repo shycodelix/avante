@@ -78990,6 +78990,63 @@
       },
       "count": 26,
       "bytes": 209716
+    },
+    {
+      "name": "json-stringify-safe",
+      "repo": "https://github.com/isaacs/json-stringify-safe",
+      "branch": "master",
+      "commit": "3890dceab3ad14f8701e38ca74f38276abc76de5",
+      "folder": "vendor/json-stringify-safe",
+      "version": "5.0.1",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "date": "2026-12-31",
+      "note": "Whole ISC isaacs/json-stringify-safe repository at tag `v5.0.1` commit 3890dceab3ad14f8701e38ca74f38276abc76de5 in vendor/json-stringify-safe; published 5.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-744).",
+      "files": {
+        ".gitignore": "16b9ae08a2464b896306c046215d678e5dd2efa6e1bcb84740c24d2b0efe71e8",
+        ".npmignore": "d5cc148e9c2c9304f746b10cec504e3d563f690986e8d0e7a80e3678a95c701e",
+        "AVANTE-PROVENANCE.md": "616e29683dce693310c11663ab5c480b7f7343651d024f8d017541e3fa208699",
+        "CHANGELOG.md": "1335afdbf4478a9a55507ef8b3e363278ba4daf8077255def89b70c2dda5fc4d",
+        "LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "Makefile": "e481a830c3d610798ed39280657719f59057f008b9756431d53b4a227e031edb",
+        "README.md": "5155feb3756676087a364203a3a64d6118598f875482732c94077f3b55dd2324",
+        "package.json": "6622222846385e97eccb23d565553009037ee5e185392361f9677b58cdf29bf3",
+        "stringify.js": "952ffb7fc912b6168d6b9afb92cd12d4a01a4c55fe2eb82a9abce4def0a207c5",
+        "test/mocha.opts": "e071fd136e45c3f98746f7c7e535703d28a246159b9582cbdb0ec05df55bce6c",
+        "test/stringify_test.js": "54adbef6b39534734933475698a7b914de5d2e8698daecea99875d2343ba8000"
+      },
+      "count": 11,
+      "bytes": 13410
+    },
+    {
+      "name": "hash-sum",
+      "repo": "https://github.com/bevacqua/hash-sum",
+      "branch": "master",
+      "commit": "6b528bacaa7e1c9031cd649c718f4106a17e827d",
+      "folder": "vendor/hash-sum",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "8e07dd904e9341d592acf2a11b34ee64ef559773bc77e89a51f509eae654a6cc",
+      "date": "2026-12-31",
+      "note": "Whole MIT bevacqua/hash-sum repository at tag `v2.0.0` commit 6b528bacaa7e1c9031cd649c718f4106a17e827d in vendor/hash-sum; published 2.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-745).",
+      "files": {
+        ".editorconfig": "495a3cab4c9f9a6a63f4b90ef9b02606f057e2b212e830617456f3eb29de7281",
+        ".gitignore": "7c12a77f46e042412273b579d497f70d7ba24c3892a295b393a06c84fc4921c3",
+        ".jshintignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+        ".jshintrc": "ef4b4cdfcbf5c66d609feff86cd7baa0c1f2625c81dd5c6bfdc78f787ac5e0fc",
+        "AVANTE-PROVENANCE.md": "893ed5a0c9f6e6fbea000d26b611a6caa083f416b113b495dab7e989dc90caff",
+        "changelog.markdown": "719afc409c60e8cd45ee307dabee7144033988006b510385c4d08c508bedc867",
+        "hash-sum.js": "65864885ec40d747a8d8be777d2785636bab4c180d668da9e2b64d580af02e7f",
+        "license": "8e07dd904e9341d592acf2a11b34ee64ef559773bc77e89a51f509eae654a6cc",
+        "package-lock.json": "9537084593bcaa816f12c03388cce7563b92895b0ef39f4ef8897481f0d83a34",
+        "package.json": "98143ac87fd952cd97b99503d8786637c99d6daf8d0d65c669c0b64b7861dee7",
+        "readme.md": "1ee2932a4a7b78fc326a0386d5808dd668e5dd8f1579f5b87ce44af6868863d3",
+        "test.js": "8e8de09a48696e0c464b4ca3164a8aa5c097c0f3e90bdd4087c3fc501cfa44ec"
+      },
+      "count": 12,
+      "bytes": 20615
     }
   ]
 }
