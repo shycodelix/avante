@@ -2626,6 +2626,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-24
 - Note: Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).
 
+### parse-diff 0.15.0
+
+- Licence: MIT
+- Licence text: https://github.com/sergeyt/parse-diff/blob/c10205db32333b87fb0d8eba00a3b0fe9a2a223e/LICENSE
+- Source: https://github.com/sergeyt/parse-diff
+- Copyright: Sergey Todyshev
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT parse-diff 0.15.0 repository at tag `0.15.0` with licence under vendor/parse-diff (R-781); separate browser-safe ESM adapter for parse-diff.
+
 ### parse-duration 2.2.1
 
 - Licence: MIT
@@ -3235,6 +3245,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-22
 - Note: Whole TypeChat typescript/ component at commit 1d86acc1c0579197487588f9823b81a75d56588d in vendor/typechat with MIT LICENSE and AVANTE-PROVENANCE.md, plus core dist/esm compiled from the pinned src with TypeScript 5.9.3. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### udsv 0.7.3
+
+- Licence: MIT
+- Licence text: https://github.com/leeoniya/uDSV/blob/c11a444b26419b5a3c4db9c5c5400a4328e7741b/LICENSE
+- Source: https://github.com/leeoniya/uDSV
+- Copyright: Leon Sorokin
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT udsv 0.7.3 repository at tag `0.7.3` with licence under vendor/udsv (R-780); separate browser-safe ESM adapter for udsv.
 
 ### uint8array-extras 1.6.0
 

@@ -4970,6 +4970,36 @@
       "paths": [
         "vendor/sql-escape-string/"
       ]
+    },
+    {
+      "id": "udsv",
+      "name": "udsv 0.7.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/leeoniya/uDSV/blob/c11a444b26419b5a3c4db9c5c5400a4328e7741b/LICENSE",
+      "source": "https://github.com/leeoniya/uDSV",
+      "copyright": "Leon Sorokin",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT udsv 0.7.3 repository at tag `0.7.3` with licence under vendor/udsv (R-780); separate browser-safe ESM adapter for udsv.",
+      "paths": [
+        "vendor/udsv/"
+      ]
+    },
+    {
+      "id": "parse-diff",
+      "name": "parse-diff 0.15.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sergeyt/parse-diff/blob/c10205db32333b87fb0d8eba00a3b0fe9a2a223e/LICENSE",
+      "source": "https://github.com/sergeyt/parse-diff",
+      "copyright": "Sergey Todyshev",
+      "modified": false,
+      "added": "2026-12-31",
+      "note": "Whole MIT parse-diff 0.15.0 repository at tag `0.15.0` with licence under vendor/parse-diff (R-781); separate browser-safe ESM adapter for parse-diff.",
+      "paths": [
+        "vendor/parse-diff/"
+      ]
     }
   ]
 }
