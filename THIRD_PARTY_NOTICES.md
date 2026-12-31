@@ -1295,6 +1295,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
+### has-own-prop 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/has-own-prop/blob/b71c34da65e95fdab6ca1e1d9399fbdd11cc2a63/license
+- Source: https://github.com/sindresorhus/has-own-prop
+- Copyright: MIT License Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT has-own-prop 3.1.0 repository at tag `v3.1.0` with licence under vendor/has-own-prop (R-751); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### hash-sum 2.0.0
 
 - Licence: MIT
@@ -2915,6 +2925,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-23
 - Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
+
+### to-fast-properties 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/to-fast-properties/blob/bec19f4a16261c906a2bc1e87bb8ce64cf77d381/license
+- Source: https://github.com/sindresorhus/to-fast-properties
+- Copyright: MIT License Copyright (c) Petka Antonov, Benjamin Gruenbaum, John-David Dalton and Sindre Sorhus
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT to-fast-properties 4.0.0 repository at tag `v4.0.0` with licence under vendor/to-fast-properties (R-750); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### toidentifier 1.0.1
 
