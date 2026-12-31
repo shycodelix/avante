@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT repeat-element 1.1.4 and MIT trim-right 2.0.0 with adapters and tests (R-752, R-753) (47f37ad)
 - add whole MIT to-fast-properties 4.0.0 and MIT has-own-prop 3.1.0 with adapters and tests (R-750, R-751) (b0a0388)
 - add whole MIT html-tags 5.1.0 and MIT split-on-first 4.0.0 with adapters and tests (R-748, R-749) (591ea6f)
 - add whole MIT arr-flatten 1.1.0 and MIT array-slice 1.1.0 with adapters and tests (R-746, R-747) (53ef24d)
@@ -587,6 +588,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (43899ac)
 - refresh embedded and changelog for R-750 and R-751 closure (f84dfbb)
 - rebuild the avante engine (47d125b)
 - rebuild the avante engine (dbc4a24)
@@ -2064,6 +2066,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-752 repeat-element and R-753 trim-right absorbs (2814886)
 - close R-750 to-fast-properties and R-751 has-own-prop absorbs (280bead)
 - close R-748 html-tags and R-749 split-on-first absorbs (fffba9b)
 - close R-746 arr-flatten and R-747 array-slice absorbs (b0cf5a9)
@@ -3255,4 +3258,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4199 commits scanned -->
+<!-- 4203 commits scanned -->
