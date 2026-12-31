@@ -78424,6 +78424,71 @@
       },
       "count": 12,
       "bytes": 77940
+    },
+    {
+      "name": "bytes",
+      "repo": "https://github.com/visionmedia/bytes.js",
+      "branch": "master",
+      "commit": "9ddc13b6c66e0cb293616fba246e05db4b6cef4d",
+      "folder": "vendor/bytes",
+      "version": "3.1.2",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "e3b44af066615de2ea48d18d852d0762f18c0b2efcea714fa48a6f729d405b85",
+      "date": "2026-12-31",
+      "note": "Whole MIT visionmedia/bytes.js repository at tag `3.1.2` commit 9ddc13b6c66e0cb293616fba246e05db4b6cef4d in vendor/bytes; published 3.1.2, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-726).",
+      "files": {
+        ".editorconfig": "7bd6d83307b85e0401c9b1b1bd487f1e3f375c9be8ceff9ea32b0315815f992d",
+        ".eslintignore": "90ed43803c888775883fe1ae0e35ac7d84032c433ed4d0d6928302a085f28fd2",
+        ".eslintrc.yml": "33f02b70a1668e4d984be4f999fa8290561f0b615f67eb9f57eab9dd1da9096f",
+        ".github/workflows/ci.yml": "35395b7cea326292f91628262abac955443b5c8c92153ac32e2817570b40b5b2",
+        ".gitignore": "eadbe96b9d2a77fddd0528dbd1f2864a22c39f298efab427d1e1502a14bc61ab",
+        "AVANTE-PROVENANCE.md": "bc6a26b25002352eec8da102550038a3470638ff7f05da82d95d6c1f3eafe0ca",
+        "History.md": "b335e48648e33bd56c3bcadbdad4c5a8b419099e7369d3dc845c106ddb49fc1c",
+        "LICENSE": "e3b44af066615de2ea48d18d852d0762f18c0b2efcea714fa48a6f729d405b85",
+        "Readme.md": "761e5a8818f8de496a4df6632fa30df65b62e00d5db2b297096c63e07d61f740",
+        "index.js": "893fcbbbe962dc00e40dc2e4b20e76e92d874dd257345003c6575d940e91a37f",
+        "package.json": "99b21c09ce812dc76a06cd87c4753247cb9615c6a8501c5a5a9d9caa22ea2d12",
+        "test/.eslintrc.yml": "d5191500ede898e4317a74798ecefe46d3db55185bdeadc49bded8d02e1722e5",
+        "test/byte-format.js": "fc25012ee4ed7b2c24cdf2d4a6b5244603815f0ee2c8c611544e6574de039f63",
+        "test/byte-parse.js": "638dfa22d1762edaa1e350d198ea8406a35a1d90e2c79f9630de576aecfef5e1",
+        "test/bytes.js": "05fc3de4d882bfbdd420814fa836a04d7b3ddf2ab9c3310b83cb2ca57fbd2167"
+      },
+      "count": 15,
+      "bytes": 29717
+    },
+    {
+      "name": "toidentifier",
+      "repo": "https://github.com/component/toidentifier",
+      "branch": "master",
+      "commit": "a885785de8dc9eb3f5dba0c38de034ffdb68223f",
+      "folder": "vendor/toidentifier",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a832d679750e49ab433626ab196350b89964b60eb0d3edd3341887c7d5f4c128",
+      "date": "2026-12-31",
+      "note": "Whole MIT component/toidentifier repository at tag `v1.0.1` commit a885785de8dc9eb3f5dba0c38de034ffdb68223f in vendor/toidentifier; published 1.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-727).",
+      "files": {
+        ".editorconfig": "7bd6d83307b85e0401c9b1b1bd487f1e3f375c9be8ceff9ea32b0315815f992d",
+        ".eslintignore": "0b2e7bd6fe8e195b1b6eea336b8bf52a906125a75a799e1bfa3b7cf6d918efe7",
+        ".eslintrc.yml": "95d3bf1d09203cca50032eb1012cda8e85ef2d1f7b1e8d1342fd23a2ae7fc994",
+        ".gitattributes": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+        ".github/workflows/ci.yml": "ff2cf1202bc755ebb56c1d58dc082ca4becb1994604f71af9573966d323d987d",
+        ".gitignore": "70d114c3047c5a189d5384efa7413f45fd2f72b5247dc199d510173e130fcc4f",
+        "AVANTE-PROVENANCE.md": "891949c72dc66c8f3504480b78fcfc3f8f7f590e18d4b2afb060a75896a0e688",
+        "HISTORY.md": "4839c59f4e7364d7db5746d3f63fb54c0e81aa8b2c7dbd20009438d1d0864cf0",
+        "LICENSE": "a832d679750e49ab433626ab196350b89964b60eb0d3edd3341887c7d5f4c128",
+        "README.md": "bbc5b74840438ec9d0d189c10c013c3e0ad9e0add6f09cb16034b8f693d73ff8",
+        "index.js": "f9f26b0e90e2569b61d02ef2a92718624b8854592b1ede7f2c8879a69cfdba05",
+        "package.json": "f34c59f784d43da6e633390d85d14ca60539b4676159444f313c62fcfc3b68dc",
+        "scripts/version-history.js": "1bffee5a27625b71a5afa32f9003c7a8859bbc0079b2ed4cb6b8a50fc5a888a0",
+        "test/.eslintrc.yml": "d5191500ede898e4317a74798ecefe46d3db55185bdeadc49bded8d02e1722e5",
+        "test/index.js": "40de24f95a4c8430ae66c14174702575ed8c37f0217b63fa429d383cd9abde07"
+      },
+      "count": 15,
+      "bytes": 13398
     }
   ]
 }
+

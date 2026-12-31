@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add whole MIT bytes 3.1.2 and toidentifier 1.0.1 with adapters and tests (R-726, R-727) (7c4fdaa)
 - add whole MIT is-png 3.0.1 and tiny-emitter 2.1.0 with adapters and tests (R-724, R-725) (4b3f156)
 - add whole MIT is-gif 4.0.1 and is-webp 2.0.0 with adapters and tests (R-722, R-723) (2e84f19)
 - add whole MIT is-gzip 2.0.0 and is-jpg 3.0.0 with adapters and tests (R-720, R-721) (44fefac)
@@ -570,6 +571,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c84fca1)
 - refresh embedded and changelog for R-724 and R-725 closure (e463e41)
 - rebuild the avante engine (7d2de40)
 - refresh embedded and changelog for R-722 and R-723 closure (daad6a6)
@@ -2006,6 +2008,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-726 bytes and R-727 toidentifier absorbs (cba36bf)
 - close R-724 is-png and R-725 tiny-emitter absorbs (63ac381)
 - close R-722 is-gif and R-723 is-webp absorbs (07d8be4)
 - close R-720 is-gzip and R-721 is-jpg absorbs (8e15c42)
@@ -3177,4 +3180,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4086 commits scanned -->
+<!-- 4090 commits scanned -->

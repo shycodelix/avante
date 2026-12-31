@@ -655,6 +655,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-29
 - Note: Whole MIT juliangruber/brace-expansion repository at tag v2.0.2 commit a3efcee659ef0fb381e2b50d759c720900580a15 nested at vendor/minimatch/node_modules/brace-expansion with LICENSE as the pinned runtime dependency of minimatch 9.0.9 (R-608).
 
+### bytes 3.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/visionmedia/bytes.js/blob/9ddc13b6c66e0cb293616fba246e05db4b6cef4d/LICENSE
+- Source: https://github.com/visionmedia/bytes.js
+- Copyright: Copyright (c) 2012-2014 TJ Holowaychuk <tj@vision-media.ca>; Copyright (c) 2015 Jed Watson <jed.watson@me.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT bytes 3.1.2 repository at tag `3.1.2` with licence under vendor/bytes (R-726); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### camelcase 10.0.1
 
 - Licence: MIT
@@ -2715,6 +2725,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-23
 - Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
+
+### toidentifier 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/component/toidentifier/blob/a885785de8dc9eb3f5dba0c38de034ffdb68223f/LICENSE
+- Source: https://github.com/component/toidentifier
+- Copyright: Copyright (c) 2016 Douglas Christopher Wilson <doug@somethingdoug.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT toidentifier 1.0.1 repository at tag `v1.0.1` with licence under vendor/toidentifier (R-727); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### trim-newlines 5.0.0
 
