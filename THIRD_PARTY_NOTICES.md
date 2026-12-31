@@ -1265,6 +1265,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2 under vendor/ideogram4. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### ieee754 1.2.1
+
+- Licence: BSD-3-Clause
+- Licence text: https://github.com/feross/ieee754/blob/b60d148be9cad718f9ff007c211c2427cdc180a4/LICENSE
+- Source: https://github.com/feross/ieee754
+- Copyright: Copyright 2008 Fair Oaks Labs, Inc. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole BSD-3-Clause ieee754 1.2.1 repository at tag `v1.2.1` with licence under vendor/ieee754 (R-734); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
 ### indent-string 6.0.0
 
 - Licence: MIT
@@ -2075,6 +2085,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 8750c537e6c8f95806ba709e2ae5d940fd51bff3 in vendor/wavefunctioncollapse with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
+
+### merge-descriptors 2.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/merge-descriptors/blob/b497f611ec85031e00c2f3cdbb327a550028a7bf/license
+- Source: https://github.com/sindresorhus/merge-descriptors
+- Copyright: MIT License Copyright (c) Jonathan Ong <me@jongleberry.com> Copyright (c) Douglas Christopher Wilson <doug@somethingdoug.com>
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT merge-descriptors 2.0.0 repository at tag `v2.0.0` with licence under vendor/merge-descriptors (R-735); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
 ### mime 4.1.2
 

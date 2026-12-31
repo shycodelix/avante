@@ -78601,6 +78601,63 @@
       },
       "count": 9,
       "bytes": 9670
+    },
+    {
+      "name": "ieee754",
+      "repo": "https://github.com/feross/ieee754",
+      "branch": "master",
+      "commit": "b60d148be9cad718f9ff007c211c2427cdc180a4",
+      "folder": "vendor/ieee754",
+      "version": "1.2.1",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1",
+      "date": "2026-12-31",
+      "note": "Whole BSD-3-Clause feross/ieee754 repository at tag `v1.2.1` commit b60d148be9cad718f9ff007c211c2427cdc180a4 in vendor/ieee754; published 1.2.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-734).",
+      "files": {
+        ".airtap.yml": "2b4ac8a6c41955949f09af5cf4426c3fcb70e8277a86aace922d11a7604f86a8",
+        ".github/FUNDING.yml": "5341e104960af2dd31d51c6ff59d38c13e66ffa5707f1abdf5c70dfb12e6a64e",
+        ".npmignore": "0ad04c9b74d8fa279503a88b7a8869e3993d9b6f7c764353bdf1f3831a65e0f6",
+        ".travis.yml": "29efffa1358ab9afafc482ff824fe5a4f8f58cf0caddc1eea54e150704445d9e",
+        "AVANTE-PROVENANCE.md": "957c6f6482a427850f33649c2770af07d448588b0b9021002354b1c610878242",
+        "LICENSE": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1",
+        "README.md": "27827383727dcc6bb9f6f591e4b9204e35b6389bfba60df7a400371dac23b3ed",
+        "index.d.ts": "1eb4db5f83679b3b6f8683611c93938948aa2d5d5e3988755f9e3a289388b75e",
+        "index.js": "fe3e2b20c1ebb57c3b390c8f685ad1e04e6f493517fa7e432f4351bb77a1a4d0",
+        "package.json": "a8004b9c8dffe2e1b01a058ecf968a5d50beabcabc43cc98c655184ba6afc050",
+        "test/basic.js": "33b8cb0b55005086054c3dc17632bc4198a905d2a3728af52741192dddbf8f18"
+      },
+      "count": 11,
+      "bytes": 9245
+    },
+    {
+      "name": "merge-descriptors",
+      "repo": "https://github.com/sindresorhus/merge-descriptors",
+      "branch": "main",
+      "commit": "b497f611ec85031e00c2f3cdbb327a550028a7bf",
+      "folder": "vendor/merge-descriptors",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "70b126abc64d7ea06e1243349073935caa16fa47a41a571773ccf0b350b1d574",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/merge-descriptors repository at tag `v2.0.0` commit b497f611ec85031e00c2f3cdbb327a550028a7bf in vendor/merge-descriptors; published 2.0.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-735).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "031b54ee811aa1b0c37d55033238c65c5f8748723533fde6451bca8c63fc52f4",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "6dbe06a3f450e45ca25100ef47b1c0f131eb455ca11514a980feb787cae87cb8",
+        "index.d.ts": "d92e6cda77f261bb7f8b5dc0837b7453c3c3779516f3598e0d2ca5c1db684193",
+        "index.js": "ab8b36ec38b7c0e870e702af942c3f694c9915dbdb63e4d1b1cb774df8ba9d74",
+        "license": "70b126abc64d7ea06e1243349073935caa16fa47a41a571773ccf0b350b1d574",
+        "package.json": "36d6d2cd304c06d5b690625af7ecc07995d5e220eba014ee3818af8c51421fed",
+        "readme.md": "d9c4917499701480df5eaac3e8565a42b794be919009723133a2f0300cfede73",
+        "test.js": "caa0a4f1b82c7f0b699fcca736b65527edb3254b3209555a6b85b3d7d41c6ede"
+      },
+      "count": 12,
+      "bytes": 8446
     }
   ]
 }
