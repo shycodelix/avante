@@ -79644,6 +79644,61 @@
       },
       "count": 15,
       "bytes": 6008
+    },
+    {
+      "name": "parse-unit",
+      "repo": "https://github.com/mattdesl/parse-unit",
+      "branch": "master",
+      "commit": "d6e30cd1e8d6c01c6fce70a924789398aa277bfc",
+      "folder": "vendor/parse-unit",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "91515553fda3d86e82454bab0eb876a2cb9a31c0dcb8be640870fed624e53697",
+      "date": "2026-12-31",
+      "note": "Whole MIT mattdesl/parse-unit repository at tag `v1.0.1` commit d6e30cd1e8d6c01c6fce70a924789398aa277bfc in vendor/parse-unit; published 1.0.1, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-764).",
+      "files": {
+        ".gitignore": "84a3b30d58462e8958dc6d1a1bff4d666db70e7cb94799e3eb8790f04d000e37",
+        ".npmignore": "ec2e9580b6612d7f6252be41178a16ea3423030a70f8b2964823d7955c3dbcfa",
+        "AVANTE-PROVENANCE.md": "910d3eb19a7ca1235ecbfbb189104c8841b1800fcfc58c4c09f8a6a26b762d34",
+        "LICENSE.md": "91515553fda3d86e82454bab0eb876a2cb9a31c0dcb8be640870fed624e53697",
+        "README.md": "0d09f92c606f8d15f5cc1a456f6f1f6da41ef85ee5d1beebf3fccbb87c2821ba",
+        "index.js": "c0bec62ef14a0a63f441f94553119c3a45343897b40dc075347e726211f69294",
+        "package.json": "4c36a3dea3d339261380881839e2501961e6e07a56f5db6f3bee8a96fe07420c",
+        "test.js": "5954324b7ee31b2daff41d3a7639842c805eb819a01c1fbfe988e987d19c2189"
+      },
+      "count": 8,
+      "bytes": 4128
+    },
+    {
+      "name": "split-lines",
+      "repo": "https://github.com/sindresorhus/split-lines",
+      "branch": "main",
+      "commit": "149eec42a2e946321ea2b2e5cc6b2df9a4c04653",
+      "folder": "vendor/split-lines",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/split-lines repository at tag `v3.0.0` commit 149eec42a2e946321ea2b2e5cc6b2df9a4c04653 in vendor/split-lines; published 3.0.0, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-765).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "5e876dcb616356a4fc1c9e9e3b55c3b7e1d6257741fd5586595926d66ab70911",
+        "index.d.ts": "d51ee8ace1b3562a8b1368b3f1ee8d48fbe22d24df9fc964dc3c45a3a3cd935b",
+        "index.js": "5ae18aa58ef2d9d436ee75811151ddf4b3a9ac24506f1f1dc2dcea42b7b4f3c2",
+        "index.test-d.ts": "a840415aab1ef6d55857e527388ada725a27578af5075d874aaa5105ec123e86",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "7eb93b0ddb2113d77afdf18ddde0289b041212b9c9bbb4d91c9a04d36e5f3802",
+        "readme.md": "695375079b847896728fa124792532df4320dbf397ebed438f50a2a82c6ec332",
+        "test.js": "d427ebacb8af59dbcd3fdecaf5d842c011251718eb4b2506e35e08ff3dc98ed1"
+      },
+      "count": 13,
+      "bytes": 5884
     }
   ]
 }
