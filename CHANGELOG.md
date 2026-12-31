@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb MIT array-min and MIT array-shuffle helpers (4379640)
 - absorb MIT array-chunk and MIT array-head helpers (202d491)
 - add whole MIT titleize 4.0.0 and MIT in-range 3.0.0 with adapters and tests (R-766, R-767) (9697aa8)
 - add whole MIT parse-unit 1.0.1 and MIT split-lines 3.0.0 with adapters and tests (R-764, R-765) (fd87e0b)
@@ -596,6 +597,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (47a1c58)
 - rebuild the avante engine (5d56504)
 - refresh embedded and changelog for R-768 and R-769 (4e9f156)
 - rebuild the avante engine (9cd1586)
@@ -2094,6 +2096,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-770 and R-771 after array-min and array-shuffle absorption (77052fa)
 - record R-477 camera pointer proof and exact preview (f90f448)
 - close R-768 and R-769 after array-chunk and array-head absorption (b40986c)
 - verify R-477 solver-aware portrait startup and 32 captures (3e2a8b8)
@@ -3297,4 +3300,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4259 commits scanned -->
+<!-- 4263 commits scanned -->
