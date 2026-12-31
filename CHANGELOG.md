@@ -605,6 +605,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b4070f9)
+- rebuild the avante engine (b204ef2)
 - refresh changelog for R-784 browser bridge fix (39188da)
 - rebuild the avante engine (5712e88)
 - refresh embedded and changelog for R-784 (f1d4012)
@@ -2121,6 +2123,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record exact Shy #124 native visibility release hold (87d27e4)
 - record R-477 wardrobe clearance, material and preview proof (3e5fb80)
 - record R-477 window crown geometry and browser proof (ffbaf01)
 - close R-784 after call-site wiring (d7b82d2)
@@ -3335,4 +3338,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4315 commits scanned -->
+<!-- 4318 commits scanned -->
