@@ -312,6 +312,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 - scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
 - align R-701 is-error vendor byte count with the master registry (fe01a55)
+- keep what the old reader got right, and wait in more words (R-674) (200c06a)
+- read wishes word by word and ask about verbs it does not know (R-674) (6da68ba)
+- take back only what was handed over, and ask when a refusal is unclear (R-674) (f982775)
+- refuse what was refused, look only when allowed, count only what was delivered (R-674) (f4979fb)
 - exclude stale journal lessons from cached local search (R668) (760f7b2)
 - one worker at a time, honest crashes and cancel from anywhere (bf70f5b)
 - caption and reframe the whole video that was sent (R-667) (ab4bf4d)
@@ -573,6 +577,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a919181)
 - rebuild the avante engine (b42b404)
 - rebuild the avante engine (f887934)
 - refresh embedded and changelog for R-730 and R-731 closure (e532bc6)
@@ -650,11 +655,19 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - rebuild the avante engine (43b629c)
 - refresh embedded and changelog for R-673 closure (b0ffabd)
 - rebuild the avante engine (e10f00e)
+- regenerate the changelog (R-674) (4bf8763)
+- refresh the engine stamp and mirror (R-674) (35d012f)
+- regenerate the changelog (R-674) (1ca1cf5)
+- refresh the engine stamp and mirror (R-674) (8762ca5)
 - refresh embedded and changelog for R-672 closure (6c07524)
 - rebuild the avante engine (9b0f2a8)
 - rebuild the avante engine (c7ab197)
+- regenerate the changelog (R-674) (e82b132)
+- refresh the engine stamp and mirror (R-674) (ea39181)
 - rebuild the avante engine (5535985)
 - rebuild the avante engine (f0eaafc)
+- regenerate the changelog (R-674) (b6f8bc1)
+- refresh the engine stamp and mirror (R-674) (615b31e)
 - rebuild the avante engine (d800653)
 - regenerate the changelog (R-669) (3f54b86)
 - refresh the engine stamp and mirror (R-669) (2264f6b)
@@ -3196,4 +3209,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4114 commits scanned -->
+<!-- 4132 commits scanned -->
