@@ -11,7 +11,7 @@
    low-poly look.
    --------------------------------------------------------------------------- */
 
-import { hexRgb } from "./hex-rgb.js";
+import { tinycolor } from "./tinycolor2.js";
 
 export const PRESETS = {
   ultra: { id: "ultra", label: "Ultra", scale: 1, maxDpr: 2, shadows: true, bloom: true, fog: true, drawDistance: 1 },
@@ -332,27 +332,18 @@ export const PRESET_BADGE = {
   psx: "#D8A6FF",
 };
 
-function channelLuminance(value) {
-  const unit = value / 255;
-  return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
-}
-
-/** Relative luminance of a `#rrggbb` colour, per WCAG 2.x. */
+/** Relative luminance of a CSS colour, per WCAG 2.x; null when invalid. */
 export function luminance(hex) {
-  const value = String(hex);
-  if (!/^#?[0-9a-f]{6}$/i.test(value)) return null;
-  const { red, green, blue } = hexRgb(value);
-  return 0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue);
+  const colour = tinycolor(hex);
+  return colour.isValid() ? colour.getLuminance() : null;
 }
 
-/** The WCAG contrast ratio between two `#rrggbb` colours, 1..21. */
+/** The WCAG contrast ratio between two CSS colours, 1..21; null when invalid. */
 export function contrastRatio(foreground, background) {
-  const a = luminance(foreground);
-  const b = luminance(background);
-  if (a === null || b === null) return null;
-  const lighter = Math.max(a, b);
-  const darker = Math.min(a, b);
-  return (lighter + 0.05) / (darker + 0.05);
+  const a = tinycolor(foreground);
+  const b = tinycolor(background);
+  if (!a.isValid() || !b.isValid()) return null;
+  return tinycolor.readability(a, b);
 }
 
 /**

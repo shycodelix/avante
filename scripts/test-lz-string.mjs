@@ -171,16 +171,19 @@ test("R-777 property: 400 seeded texts round-trip through all codecs and match r
   })();
 });
 
-test("R-777 call-site evaluation: no production lz-string adapter import exists", () => {
+test("R-777 call-site wiring: ai-cli.js imports the lz-string adapter for agent session storage", () => {
+  const source = read("packages/avante-engine-sdk/src/ai-cli.js");
+  assert.match(source, /import \{ LZString \} from "\.\/lz-string\.js";/);
+  assert.match(source, /LZString\.compressToBase64\(/);
+  assert.match(source, /LZString\.decompressFromBase64\(/);
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
   let refs = 0;
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/lz-string.js" || rel.startsWith("scripts/test-")) continue;
-    const text = read(rel);
-    if (/vendor\/lz-string|src\/lz-string\.js/.test(text)) refs += 1;
+    if (/vendor\/lz-string|src\/lz-string\.js|["']\.\/lz-string\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-lz-string.md"), /0 existing\s+production call sites were changed/);
+  assert.equal(refs, 1, "one production JavaScript imports the adapter");
+  assert.match(read("docs/absorb-lz-string.md"), /1 existing production call site was changed/);
   assert.match(read("docs/absorb-lz-string.md"), /nothing can\s+be safely halved/);
 });
 

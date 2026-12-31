@@ -31,10 +31,14 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share URL query parsing and stringifying for config and report links.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 28 (R-784) wired one existing production call site:
+`packages/avante-engine-sdk/src/apps-providers.js` `query(params)` (imports
+`./querystringify.js`). Before, `URLSearchParams` encoded a space as `+` and
+percent-encoded `!*'()~`. After, querystringify encodes spaces as `%20` and
+leaves `!*'()~` literal, while the old empty/null/undefined filter is kept.
+**1 existing production call site was changed**: 3 lines removed and 4 lines
+added in `apps-providers.js`; nothing can be safely halved further. Proved by
+the pass 28 fail-before/pass-after property test.
 
 ## Invariants and proof
 
@@ -50,7 +54,8 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **Query parsing and stringifying invariants:** the parser extracts key-value pairs with optional equals signs, decodes plus signs as spaces, omits malformed percent encodings, keeps the first duplicate key and ignores keys that collide with inherited object properties, while the stringifier keeps own enumerable keys, turns null, undefined and NaN values into empty values, percent-encodes keys and values, skips unencodable lone surrogates, and applies the supplied string prefix, question mark for non-string prefixes, or no prefix for an empty string. Proved by fixed fixtures and 400 seeded objects and query strings against raw vendor and explicit query parsing and stringifying models.
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/querystringify`, no production source imports the adapter, and
+   `vendor/querystringify`, the adapter is imported only by the recorded call
+   site in `packages/avante-engine-sdk/src/apps-providers.js`, and
    `check-absorb` passes. Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure CommonJS vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or

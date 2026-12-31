@@ -100,16 +100,15 @@ test("R-552 property: adapter channels equal hand-written hex parsing on 600 see
   assert.equal(adapter.hexRgb("#11223380").alpha, Number.parseInt("80", 16) / 255);
 });
 
-test("R-552 call sites: render.js and video-brief.js import the adapter, have no hand-written channel parse, and luminance matches the old WCAG formula", () => {
+test("R-552 call sites: video-brief.js imports hex-rgb and R-784 render.js imports tinycolor2; hand-written channel parse is gone", () => {
   const render = read("packages", "avante-engine-sdk", "src", "render.js");
   const brief = read("packages", "avante-engine-sdk", "src", "video-brief.js");
   const adapterSource = read("packages", "avante-engine-sdk", "src", "hex-rgb.js");
-  assert.match(render, /import \{ hexRgb \} from "\.\/hex-rgb\.js";/);
+  assert.match(render, /import \{ tinycolor \} from "\.\/tinycolor2\.js";/);
+  assert.doesNotMatch(render, /hexRgb|channelLuminance/);
   assert.match(brief, /import \{ hexRgb \} from "\.\/hex-rgb\.js";/);
-  assert.doesNotMatch(render, /const red = parseInt\(value\.slice\(0, 2\), 16\)/);
   assert.doesNotMatch(brief, /parseInt\(hex\.slice\(start,start\+2\),16\)/);
   assert.match(adapterSource, /import hexRgb from "\.\.\/\.\.\/\.\.\/vendor\/hex-rgb\/index\.js";/);
-  assert.match(render, /hexRgb\(value\)/);
   assert.match(brief, /hexRgb\(hex\)/);
 
   const rng = seeded(5520);
@@ -119,8 +118,11 @@ test("R-552 call sites: render.js and video-brief.js import the adapter, have no
     assert.equal(luminance(hex), oldLuminance(hex), `${hex} luminance`);
     assert.equal(luminance(hex.toUpperCase()), oldLuminance(hex.toUpperCase()), `${hex} uppercase luminance`);
   }
-  for (const bad of ["", "#abc", "#1234567", "red", "##123456", " #123456", "#12345g", null, undefined, 123]) {
-    assert.equal(luminance(bad), null, `${JSON.stringify(bad)} is not a six-digit hex colour`);
+  for (const good of ["#abc", "red", "rgb(255, 0, 0)", " #123456"]) {
+    assert.equal(typeof luminance(good), "number", `${JSON.stringify(good)} is a valid CSS colour`);
+  }
+  for (const bad of ["", "#1234567", "##123456", "#12345g", null, undefined, 123]) {
+    assert.equal(luminance(bad), null, `${JSON.stringify(bad)} is not a CSS colour`);
   }
   assert.equal(luminance("#000000"), 0);
   assert.equal(luminance("#ffffff"), oldLuminance("#ffffff"));

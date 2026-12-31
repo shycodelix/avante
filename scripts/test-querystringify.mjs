@@ -197,16 +197,19 @@ test("R-778 property: 400 seeded query strings and objects match raw vendor and 
   })();
 });
 
-test("R-778 call-site evaluation: no production querystringify adapter import exists", () => {
+test("R-778 call-site wiring: apps-providers.js imports the querystringify adapter for tool query strings", () => {
+  const source = read("packages/avante-engine-sdk/src/apps-providers.js");
+  assert.match(source, /import \{ querystringify \} from "\.\/querystringify\.js";/);
+  assert.match(source, /querystringify\.stringify\(/);
+  assert.doesNotMatch(source, /new URLSearchParams/);
   const sourceFiles = [...walkJs("scripts"), ...walkJs("packages/avante-engine-sdk/src")];
   let refs = 0;
   for (const rel of sourceFiles) {
     if (rel === "packages/avante-engine-sdk/src/querystringify.js" || rel.startsWith("scripts/test-")) continue;
-    const text = read(rel);
-    if (/vendor\/querystringify|src\/querystringify\.js/.test(text)) refs += 1;
+    if (/vendor\/querystringify|src\/querystringify\.js|["']\.\/querystringify\.js["']/.test(read(rel))) refs += 1;
   }
-  assert.equal(refs, 0, "no production JavaScript imports the adapter");
-  assert.match(read("docs/absorb-querystringify.md"), /0 existing\s+production call sites were changed/);
+  assert.equal(refs, 1, "one production JavaScript imports the adapter");
+  assert.match(read("docs/absorb-querystringify.md"), /1 existing production call site was changed/);
   assert.match(read("docs/absorb-querystringify.md"), /nothing can\s+be safely halved/);
 });
 

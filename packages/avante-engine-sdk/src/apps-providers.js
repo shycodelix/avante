@@ -10,6 +10,7 @@
    --------------------------------------------------------------------------- */
 
 import { base64Decode, base64Encode, base64UrlEncode } from "./base64-js.js";
+import { querystringify } from "./querystringify.js";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 const NOTION_VERSION = "2022-06-28";
@@ -45,11 +46,11 @@ function repoParts(args) {
 }
 
 function query(params) {
-  const search = new URLSearchParams();
+  const filtered = {};
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+    if (value !== undefined && value !== null && value !== "") filtered[key] = String(value);
   }
-  const out = search.toString();
+  const out = querystringify.stringify(filtered);
   return out ? `?${out}` : "";
 }
 
