@@ -78363,6 +78363,67 @@
       },
       "count": 13,
       "bytes": 64998
+    },
+    {
+      "name": "is-png",
+      "repo": "https://github.com/sindresorhus/is-png",
+      "branch": "main",
+      "commit": "b410a545b1d1767a7499958289f6eb70eeb267c2",
+      "folder": "vendor/is-png",
+      "version": "3.0.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-31",
+      "note": "Whole MIT sindresorhus/is-png repository at tag `v3.0.1` commit b410a545b1d1767a7499958289f6eb70eeb267c2 in vendor/is-png; published 3.0.1, zero runtime dependencies, pure ESM source with no Node API, no install/prepare/prepublish hook (R-724).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "7e625fff4721f49848e6dba5d83504c9c7961b5730d9246436fb373d2c9fae6b",
+        "fixture.jpg": "fe7c7546c00a1aa1943c2623504d282fe40071ff8dee9950b999497b06465d3a",
+        "fixture.png": "0fcb56fdef19dde2af4c135514a33ff6325aad4d0a01fd7893d715dc14ae0d50",
+        "index.d.ts": "1ace3b4568ee1538f0a4923d370468cf6ce9ff7d5bbf145ed7e8894e211dfe59",
+        "index.js": "6f46f5f6e0742515f6d9615b90399789a5eb8a280c4d4ca767abe9853ae12741",
+        "index.test-d.ts": "287d3ed8bdf4b18bc82bf7ea4d0f1913cc6d1f7c5b6b2c5f87999fe118304348",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "7770e5fc082a42cbaa04cc7906b63d4bfd8e666f0b38b9cc56d3371bfba46c34",
+        "readme.md": "35bb7ba5744750cae3a61d7c1d944bda8374624212de772a6569d4382934c286",
+        "test.js": "7502cffcfb88dbade8b0dc184b1c22893decd12207c9c5fac4381f26195b0e76"
+      },
+      "count": 15,
+      "bytes": 119380
+    },
+    {
+      "name": "tiny-emitter",
+      "repo": "https://github.com/scottcorgan/tiny-emitter",
+      "branch": "master",
+      "commit": "a6026cc94da5d2d164104dd30586eee6bb4fb29c",
+      "folder": "vendor/tiny-emitter",
+      "version": "2.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "aada4c7da6a5be46beadf9d4f40d7dba9e222e57180d46289b2bb9112e65daae",
+      "date": "2026-12-31",
+      "note": "Whole MIT scottcorgan/tiny-emitter repository at tag `2.1.0` commit a6026cc94da5d2d164104dd30586eee6bb4fb29c in vendor/tiny-emitter; published 2.1.0, zero runtime dependencies, pure CommonJS main with no Node API; the included dist bundles, instance file and tests are not imported by the adapter, no install/prepare/prepublish hook (R-725).",
+      "files": {
+        ".gitignore": "cdccd1e86c45e5223f889a52b2bf3a9bd77d2b776df2ad9f202f0ca76e069b31",
+        "AVANTE-PROVENANCE.md": "4b5ea4a24d6816a4c76ab456346eae8e463c674f93f1d6043c0122fe75cf8431",
+        "LICENSE": "aada4c7da6a5be46beadf9d4f40d7dba9e222e57180d46289b2bb9112e65daae",
+        "README.md": "b4074bc7d14d45afaae333524ee6c13ab6d3d70e0d060cc5a76465a1523954a2",
+        "dist/tinyemitter.js": "4f4dff67182b96fdccceb032995bd97beb6e9c618cb2a58a70462049978181e6",
+        "dist/tinyemitter.min.js": "04f25915b53af871f06e21c997f56cf4de99cbcbec5f4420b2da0b7cf3962e3d",
+        "index.d.ts": "1b2e33985f50c790cb3adaaaf667f30447ce33306e5915d903f5451858567bc4",
+        "index.js": "3e3679233f20177d63d253e7c2645024fef51731d05df15621c62a48ba98e0d3",
+        "instance.js": "f2a82269c2b45696db0fd325229893b08fc6482fedfc1f06fb35a3c219ce0885",
+        "package.json": "f5328afd1e742ba9b107e316e5fc4c74ec81201bafad8eb8e6dc456ef6d628de",
+        "test/index.js": "b385fc0a89114e43bcda947462cf6ad2339b873d9e10588e37e2d744580ffc0f",
+        "yarn.lock": "aff89d07e447f16f9aed95e34185d655cc615b4d258b9c347d308a500102461f"
+      },
+      "count": 12,
+      "bytes": 77940
     }
   ]
 }
