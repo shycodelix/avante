@@ -27,9 +27,9 @@ At pin time:
 ## Separate adapter and browser boundary
 
 `packages/avante-engine-sdk/src/is-stream.js` is the separate browser-safe ESM
-adapter. It exports the named functions `isStream`, `isWritableStream`,
-`isReadableStream`, `isDuplexStream` and `isTransformStream`, plus provenance
-metadata, from `vendor/is-stream/index.js`. The module is plain ESM with no
+adapter (18 lines). It exports the named functions `isStream`,
+`isWritableStream`, `isReadableStream`, `isDuplexStream` and
+`isTransformStream`, plus provenance metadata, from `vendor/is-stream/index.js`. The module is plain ESM with no
 Node API, so browser safety is proved by source inspection and Node import. Its
 input checks are structural and work on plain objects as well as Node streams.
 No browser build or browser run was made here.

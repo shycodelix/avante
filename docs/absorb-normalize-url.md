@@ -31,10 +31,18 @@ including from the embedded mirror outside the repository.
 
 ## Call-site evaluation
 
-Existing config and report code does not share URL normalization helpers.
-**0 existing
-production call sites were changed**, no code was deleted, and
-nothing can be safely halved. No bug fix is claimed.
+Pass 30 (R-648 batch) wired one existing production call site:
+`packages/avante-engine-sdk/src/cards.js` `pageCard` (imports
+`./normalize-url.js`). Before, a hand-written `new URL` cleanup removed query
+and hash but kept credentials, so `https://user:pass@example.com/a?x=1#h`
+returned `https://user:pass@example.com/a`. After, `normalizeUrl` strips
+credentials, query and hash and returns `https://example.com/a`, while the
+http(s)-only check and ordinary host/path/trailing-slash output are kept; a
+bare host is now canonical without a trailing slash (`http://example.com`).
+The hand-written cleanup was deleted. **1 existing production
+call site was changed**: 5 lines removed and 4 added in `cards.js`; nothing can
+be safely halved further. This is a security fix for credentials in page cards,
+proved by the pass 30 fail-before/pass-after property test.
 
 ## Invariants and proof
 
@@ -50,8 +58,8 @@ nothing can be safely halved. No bug fix is claimed.
    and 400 seeded values. Proved by fixed and seeded tests.
 4. **URL normalization model:** normalized URLs match raw vendor output and the explicit scheme/host/path/query/hash model
 5. **No-copy and separate wiring:** vendor files stay under
-   `vendor/normalize-url`, no production source imports the adapter, and
-   `check-absorb` passes. Proved by the call-site test and `check-absorb`.
+   `vendor/normalize-url`, only `cards.js` imports the adapter in production,
+   and `check-absorb` passes. Proved by the call-site test and `check-absorb`.
 6. **Browser-safe ESM boundary:** the adapter imports the pure ESM vendor
    file; neither uses `node:` imports, `require`, `process`, `Buffer` or
    `__dirname`; docs state browser safety is source-level plus Node import

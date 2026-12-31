@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { normalizeUrl } from "./normalize-url.js";
 import { lineDiff, patchHunks } from "./jsdiff.js";
 import { truncateText } from "./string-truncate.js";
 
@@ -66,12 +67,10 @@ export function documentCard({ title = "Document", path = "", revision = null, s
 /** A web page worth opening. Only http(s) addresses are kept. */
 export function pageCard({ title = "Page", url = "", summary = "" } = {}) {
   let clean = "";
+  const text = String(url ?? "").trim();
   try {
-    const parsed = new URL(String(url));
-    if (!/^https?:$/.test(parsed.protocol)) throw new Error("scheme");
-    parsed.search = "";
-    parsed.hash = "";
-    clean = parsed.toString();
+    if (!/^https?:\/\//i.test(text)) throw new Error("scheme");
+    clean = normalizeUrl(text, { stripHash: true, removeQueryParameters: [/.*/], stripWWW: false, removeTrailingSlash: false, removeSingleSlash: false, removeExplicitPort: false });
   } catch {
     throw new Error("cards: a page card needs an http(s) url");
   }

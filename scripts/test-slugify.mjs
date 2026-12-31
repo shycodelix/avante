@@ -85,6 +85,12 @@ test("night-runner.js and workspots.js use the vendored slugify through the adap
   assert.match(workspots, /import \{ slugifySlug \} from "\.\/slugify\.js";/);
   assert.match(workspots, /slugifySlug\(String\(text \?\? ""\), \{ lower: true, strict: true, trim: true \}\)/);
   assert.doesNotMatch(workspots, /replace\(\/\[\^a-z0-9\]\+\/g, "-"\)/);
-  assert.match(readFileSync(new URL("../docs/absorb-slugify.md", import.meta.url), "utf8"), /workspots\.js/);
+  const absorb = readFileSync(new URL("../docs/absorb-slugify.md", import.meta.url), "utf8");
+  for (const name of ["workspots.js", "self-improve.js", "game-studio.js", "authority.js"]) assert.ok(absorb.includes(name), name + " is recorded in the absorb doc");
+  for (const rel of ["self-improve.js", "game-studio.js", "authority.js"]) {
+    const text = readFileSync(new URL("../packages/avante-engine-sdk/src/" + rel, import.meta.url), "utf8");
+    assert.match(text, /import \{ slugifySlug \} from "\.\/slugify\.js";/, rel + " imports the adapter");
+    assert.doesNotMatch(text, /replace\(\/\[\^a-z0-9\]\+\/g, "-"\)|replace\(\/\[\^a-z0-9-\]\/gi, "-"\)/, rel + " deletes the old slug regex");
+  }
   assert.equal(slugifySlug("Hello World", { lower: true, strict: true }), "hello-world");
 });
