@@ -80080,6 +80080,59 @@
       },
       "count": 17,
       "bytes": 176473
+    },
+    {
+      "name": "querystringify",
+      "repo": "https://github.com/unshiftio/querystringify",
+      "branch": "master",
+      "commit": "73db95a504f988dce3f790e174e298ceb2b46a8e",
+      "folder": "vendor/querystringify",
+      "version": "2.2.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "3b2a6a268aa815dec121d614245e03b5c68db1f044d5b525e36db7d5dc7fb9c3",
+      "date": "2026-12-31",
+      "note": "Whole MIT unshiftio/querystringify repository at tag `2.2.0` commit 73db95a504f988dce3f790e174e298ceb2b46a8e in vendor/querystringify; published 2.2.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-778).",
+      "files": {
+        ".gitignore": "be6aaad9730fce4eb79ae6bc26c38338419b4f1e8f47cec921f5d5dcd73c1a7a",
+        ".npmignore": "784a212d268f86737ebd1858fad77259ebff133c8e4854c4a9466c31075e95ff",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".travis.yml": "e83f618f98441996ef213f485ab60515e0199f06fdcb75c7c2296696250e7dea",
+        "AVANTE-PROVENANCE.md": "d206246f30ed9462ea9987bdd2bf72b5d48bb4e70c6e6f6e8a1d985f77365dd9",
+        "LICENSE": "3b2a6a268aa815dec121d614245e03b5c68db1f044d5b525e36db7d5dc7fb9c3",
+        "README.md": "6cc5bede0aa399657ae4cb76f0bea5d4051e3a8299f469ec2dd3870acdc1121d",
+        "index.js": "f7154ff748b206631dd5d5ca12059f103770be321e016c48e675c57b7b9c6918",
+        "package.json": "52a9fb122bf39ca64b3724f8d419273b0500918a186333a3a0c0f2db28f05073",
+        "test.js": "dfb60ec60c8c4aefae0a6de5c65ae99f5d4f705c2e257ab059a6cb3f82f3983d"
+      },
+      "count": 10,
+      "bytes": 11619
+    },
+    {
+      "name": "sql-escape-string",
+      "repo": "https://github.com/thlorenz/sql-escape-string",
+      "branch": "master",
+      "commit": "496768a2c9d00662e24afb8500140a70e8c31a2f",
+      "folder": "vendor/sql-escape-string",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a2e19265f99903753f8b0cbc3327b8ea09bc912905755601d5e1e8124025bcbc",
+      "date": "2026-12-31",
+      "note": "Whole MIT thlorenz/sql-escape-string repository at tag `v1.1.0` commit 496768a2c9d00662e24afb8500140a70e8c31a2f in vendor/sql-escape-string; published 1.1.0, zero runtime dependencies, pure CommonJS source with no Node API, no install/prepare/prepublish hook (R-779).",
+      "files": {
+        ".gitignore": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+        ".travis.yml": "1c8e536ebbb6853340ac8a0595513afed712ce8712f8b5d2dad726d3ad48a3c2",
+        "AVANTE-PROVENANCE.md": "0a7ead3887a799e2d8fef44d0987ff0d837a577db27c4cdd243c09dc4f061a1c",
+        "LICENSE": "a2e19265f99903753f8b0cbc3327b8ea09bc912905755601d5e1e8124025bcbc",
+        "README.md": "df4d6b5f00dc20741667dcf7cd22c9c569a649e51c702c30c840d48f22fbdae3",
+        "example.js": "42ebf26604c6e4d7f0f250c487f8c1332282d61af610e1ac3d071024ceeec8a7",
+        "package.json": "90cc36a659f7d7ce17fd351efc4868f2f78095f29de2a6575c548251388ce03d",
+        "sql-escape-string.js": "64e400f6a4f584a4e3b97fae2e2917e37aeb314c71592a879c5f958baa22acfa",
+        "test/sql-escape-string.js": "cd475d97c62a8c84d573589cbf452d9210e95a1e89c695a5657c3f66d86ac656"
+      },
+      "count": 9,
+      "bytes": 9909
     }
   ]
 }

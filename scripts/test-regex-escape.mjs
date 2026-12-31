@@ -47,7 +47,7 @@ test("R-558 vendor: regex-escape whole tree, MIT licence, provenance, registry a
   const registry = JSON.parse(read("registry", "vendor-repos.json"));
   const entry = registry.repos.find((item) => item.name === "regex-escape");
   assert.ok(entry, "regex-escape is registered");
-  assert.equal(registry.repos.length, 272);
+  assert.equal(registry.repos.length, 274);
   assert.equal(entry.repo, "https://github.com/IonicaBizau/regex-escape.js");
   assert.equal(entry.branch, "master");
   assert.equal(entry.commit, "87eb8e3a16ae2f931638c701596404fd82fd9b21");
@@ -79,7 +79,7 @@ test("R-558 vendor: regex-escape whole tree, MIT licence, provenance, registry a
   }
   assert.ok(!existsSync(join(ROOT, "vendor", "regex-escape", ".git")), "no git metadata is vendored");
   const licences = JSON.parse(read("licenses.json"));
-  assert.equal(licences.entries.length, 333);
+  assert.equal(licences.entries.length, 335);
   assert.ok(licences.entries.some((item) => item.id === "regex-escape" && item.licence === "MIT" && item.paths.includes("vendor/regex-escape/")));
   assert.ok(read("THIRD_PARTY_NOTICES.md").includes("regex-escape 5.0.0"));
   assert.ok(read("docs", "absorb-regex-escape.md").includes("vendor/regex-escape"));

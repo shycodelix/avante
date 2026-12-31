@@ -2766,6 +2766,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-27
 - Note: Whole MIT sindresorhus/pretty-ms repository at version 10.0.0 commit a0410bb189906b25000fc118ce06ba84c07971c6 in vendor/pretty-ms with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written relative age unit formatting in packages/avante-engine-sdk/src/ai-cli.js with the adapter (pass 76).
 
+### querystringify 2.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/unshiftio/querystringify/blob/73db95a504f988dce3f790e174e298ceb2b46a8e/LICENSE
+- Source: https://github.com/unshiftio/querystringify
+- Copyright: Unshift.io, Arnout Kazemier, the Contributors
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT querystringify 2.2.0 repository at tag `2.2.0` with licence under vendor/querystringify (R-778); separate browser-safe ESM adapter for URL query string parsing and stringifying.
+
 ### quick-lru 8.0.0
 
 - Licence: MIT
@@ -2985,6 +2995,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Modified: no
 - Added: 2026-12-31
 - Note: Whole BSD-3-Clause sprintf-js 1.1.3 repository at tag `1.1.3` with licence under vendor/sprintf-js (R-743); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
+
+### sql-escape-string 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/thlorenz/sql-escape-string/blob/496768a2c9d00662e24afb8500140a70e8c31a2f/LICENSE
+- Source: https://github.com/thlorenz/sql-escape-string
+- Copyright: Thorsten Lorenz
+- Modified: no
+- Added: 2026-12-31
+- Note: Whole MIT sql-escape-string 1.1.0 repository at tag `v1.1.0` with licence under vendor/sql-escape-string (R-779); separate browser-safe ESM adapter for SQL string escaping with optional backslash support.
 
 ### ssri 14.0.0
 
