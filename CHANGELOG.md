@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb agent-loop-guard and guard runAgentTurn loops (R-788) (fffa061)
 - make R-593 shared voice-tone contract the engine source (111704b)
 - wire pass 30 adapter call sites and compact is-stream adapter (a95daa4)
 - wire four absorbed adapters into engine call sites (R-785) (0bcd89c)
@@ -608,6 +609,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (63021cd)
 - rebuild the avante engine (3bec57c)
 - rebuild the avante engine (4401620)
 - rebuild the avante engine (fdd57bb)
@@ -3216,6 +3218,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- close R-788 and rebuild embedded copy (7b58f22)
 - close R-574 as already landed by site PRs 115 and 118 (4f15244)
 - close R-787 after site PR merge and final engine pin (cdea68f)
 - record pass 35 ESLint ignore, Kanda PR check and pin moves (1b9aa75)
@@ -3373,4 +3376,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4365 commits scanned -->
+<!-- 4369 commits scanned -->
