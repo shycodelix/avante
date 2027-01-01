@@ -613,6 +613,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c9cc8b8)
 - rebuild the avante engine (01073d3)
 - rebuild the avante engine (e7b2f34)
 - rebuild the avante engine (e32b9d9)
@@ -2156,6 +2157,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 bath geometry, browser evidence and release hold (f0a2181)
 - record R-477 cutlery geometry and matched frame evidence (0134e37)
 - close R-789 p-throttle absorb (9ec4045)
 - record R-477 drawer proof and release hold (e41d4e0)
@@ -3396,4 +3398,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4390 commits scanned -->
+<!-- 4392 commits scanned -->
