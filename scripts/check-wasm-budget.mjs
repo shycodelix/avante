@@ -25,6 +25,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { hasWasmOpt, WASM_OPT, reportOptimized, optimizeTo, measureBytes } from "./optimize-wasm.mjs";
 import { formatBytes } from "./lib/pretty-bytes.mjs";
+import { cargoFeatures } from "../packages/avante-engine-sdk/src/toml.js";
 
 const BUDGET = "crates/avante-engine/wasm-budget.json";
 const STAMP = "public/avante/build.json";
@@ -110,30 +111,16 @@ if (raw && typeof stamp.bytes === "number" && stamp.bytes !== raw.bytes) {
 
 /* Feature flags: every tier the worker advertises is a real crate feature, and
    nothing is on by default — a default feature is a build nobody chose. */
-const crate = readFileSync(CRATE, "utf8");
-// Line by line, because a Cargo.toml is comments and keys, and a multi-line
-// regex over it is a regex that will one day eat a comment.
-/** @type {string[]} */
-const declared = [];
-let inFeatures = false;
-let defaultLine = null;
-for (const line of crate.split("\n")) {
-  const trimmed = line.trim();
-  if (trimmed.startsWith("[")) {
-    inFeatures = trimmed === "[features]";
-    continue;
-  }
-  if (!inFeatures || trimmed.startsWith("#") || !trimmed.includes("=")) continue;
-  const name = trimmed.slice(0, trimmed.indexOf("=")).trim();
-  declared.push(name);
-  if (name === "default") defaultLine = trimmed.slice(trimmed.indexOf("=") + 1).trim();
-}
+const features = cargoFeatures(readFileSync(CRATE, "utf8"));
+const declared = Object.keys(features);
+const hasDefault = Object.hasOwn(features, "default");
+const defaultFeatures = hasDefault ? features.default : null;
 const wanted = ["bindings", ...(budget.tiers || []).map((/** @param {string} tier */ (tier) => `tier-${tier}`))];
 for (const name of wanted) {
   if (!declared.includes(name)) fail(`feature \`${name}\` is in the budget but not in ${CRATE}`);
 }
-if (defaultLine !== null && defaultLine !== "[]") {
-  fail(`the crate declares default features (${defaultLine.trim()}); a default is a build nobody chose`);
+if (hasDefault && !(Array.isArray(defaultFeatures) && defaultFeatures.length === 0)) {
+  fail(`the crate declares default features (${JSON.stringify(defaultFeatures)}); a default is a build nobody chose`);
 }
 console.log(`features: ${declared.join(", ")} (default empty)`);
 

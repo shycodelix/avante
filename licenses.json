@@ -5060,6 +5060,21 @@
       "paths": [
         "vendor/p-throttle/"
       ]
+    },
+    {
+      "id": "toml",
+      "name": "toml 5.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/BinaryMuse/toml-node/blob/9ebfa698682500bbd30ce28e612ecc0208d9f70e/LICENSE",
+      "source": "https://github.com/BinaryMuse/toml-node",
+      "copyright": "Michelle Tilley",
+      "modified": false,
+      "added": "2027-01-01",
+      "note": "Whole MIT toml 5.0.1 repository at tag `v5.0.1` with licence under vendor/toml (R-790); Node-only adapter parses Cargo.toml versions and features for engine scripts.",
+      "paths": [
+        "vendor/toml/"
+      ]
     }
   ]
 }

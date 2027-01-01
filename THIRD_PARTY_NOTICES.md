@@ -3236,6 +3236,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-31
 - Note: Whole MIT toidentifier 1.0.1 repository at tag `v1.0.1` with licence under vendor/toidentifier (R-727); separate browser-safe ESM adapter for deterministic checks in config and report inputs.
 
+### toml 5.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/BinaryMuse/toml-node/blob/9ebfa698682500bbd30ce28e612ecc0208d9f70e/LICENSE
+- Source: https://github.com/BinaryMuse/toml-node
+- Copyright: Michelle Tilley
+- Modified: no
+- Added: 2027-01-01
+- Note: Whole MIT toml 5.0.1 repository at tag `v5.0.1` with licence under vendor/toml (R-790); Node-only adapter parses Cargo.toml versions and features for engine scripts.
+
 ### trim-left 2.0.0
 
 - Licence: MIT

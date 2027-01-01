@@ -50,6 +50,7 @@ import {
   resolveRemoteTarget,
 } from "./pin-guard.mjs";
 import { SOURCES } from "./sources.mjs";
+import { cargoPackageVersion } from "../packages/avante-engine-sdk/src/toml.js";
 import { dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -198,10 +199,9 @@ function packageVersion(relative) {
   return JSON.parse(readFileSync(join(ROOT, relative), "utf8")).version;
 }
 
-/** The package version out of a Cargo.toml, which is not JSON. */
+/** The [package].version out of a Cargo.toml, parsed as TOML, not JSON. */
 function crateVersion(relative) {
-  const match = readFileSync(join(ROOT, relative), "utf8").match(/^\s*version\s*=\s*"([^"]+)"/m);
-  return match ? match[1] : null;
+  return cargoPackageVersion(readFileSync(join(ROOT, relative), "utf8"));
 }
 
 function readJson(relative) {
