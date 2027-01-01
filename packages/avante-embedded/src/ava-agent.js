@@ -18,6 +18,7 @@
 
 import { KEEP_TURNS, checkpointText, maybeCompact } from "./compaction.js";
 import { jsonrepair } from "../vendor/jsonrepair/lib/esm/index.js";
+import { LoopGuard } from "./agent-loop-guard.js";
 
 /** The configurable turn cap; 60 unless config or env says otherwise. */
 export const DEFAULT_TURN_CAP = 60;
@@ -103,6 +104,15 @@ export async function runAgentTurn({
   if (typeof complete !== "function") throw new Error("agent loop: complete is required");
   const requestedCap = Math.max(1, Math.trunc(Number(maxIterations) || DEFAULT_TURN_CAP));
   const cap = Number.isSafeInteger(requestedCap) ? requestedCap : DEFAULT_TURN_CAP;
+  const guard = new LoopGuard({
+    maxCalls: Math.max(1, cap) * 4,
+    repeatThreshold: 3,
+    stagnationThreshold: 2,
+    maxCycleLength: 8,
+    cycleThreshold: 2,
+    warn: false,
+    budgetWarnAt: 0,
+  });
   let state = {
     system,
     turns: [{ role: "user", text: String(prompt ?? "") }],
@@ -181,27 +191,38 @@ export async function runAgentTurn({
       const args = call.args && typeof call.args === "object" ? call.args : {};
       emit({ type: "tool_start", id, name, args });
       let ok = false;
-      let raw = "tool is not registered";
+      let raw = "tool could not complete";
+      let loopDecision = null;
       try {
-        // Only explicitly registered functions may run, not inherited members
-        // or getters. Keep stack and exception details out of model context.
-        const tool = tools && Object.getOwnPropertyDescriptor(tools, name)?.value;
-        if (typeof tool === "function") {
-          const output = await tool(args, { iteration, id });
-          raw = typeof output === "string"
-            ? output
-            : output && typeof output === "object"
-              ? String(output.output ?? output.text ?? JSON.stringify(output))
-              : String(output ?? "");
-          ok = output?.ok !== false;
+        const outcome = await guard.run(name, args, async () => {
+          // Only explicitly registered functions may run, not inherited members
+          // or getters. Keep stack and exception details out of model context.
+          const tool = tools && Object.getOwnPropertyDescriptor(tools, name)?.value;
+          if (typeof tool !== "function") return { ok: false, output: "tool is not registered" };
+          return await tool(args, { iteration, id });
+        });
+        if (!outcome.executed) {
+          emit({ type: "loop", code: outcome.decision.code, reason: outcome.decision.reason, iteration });
+          return finish("loop", { answer: lastText, error: outcome.decision.reason });
         }
-      } catch {
-        ok = false;
-        raw = "tool could not complete";
+        const output = outcome.result;
+        raw = typeof output === "string"
+          ? output
+          : output && typeof output === "object"
+            ? String(output.output ?? output.text ?? JSON.stringify(output))
+            : String(output ?? "");
+        ok = output?.ok !== false;
+        if (outcome.blocked) loopDecision = outcome.decision;
+      } catch (error) {
+        if (error?.loopGuardDecision && error.loopGuardDecision.allowed === false) loopDecision = error.loopGuardDecision;
       }
       const trimmed = raw.slice(0, Math.max(1, maxToolResultChars));
       emit({ type: "tool_end", id, name, ok, output: trimmed });
       state.turns.push({ role: "tool", tool: name, text: `${name}: ${ok ? "" : "error: "}${trimmed}` });
+      if (loopDecision) {
+        emit({ type: "loop", code: loopDecision.code, reason: loopDecision.reason, iteration });
+        return finish("loop", { answer: lastText, error: loopDecision.reason });
+      }
     }
   }
   return finish("cap", { answer: lastText });
