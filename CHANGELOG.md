@@ -608,6 +608,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3bec57c)
 - rebuild the avante engine (4401620)
 - rebuild the avante engine (fdd57bb)
 - rebuild the avante engine (2e8e17c)
@@ -3215,6 +3216,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- close R-574 as already landed by site PRs 115 and 118 (4f15244)
 - close R-787 after site PR merge and final engine pin (cdea68f)
 - record pass 35 ESLint ignore, Kanda PR check and pin moves (1b9aa75)
 - record pass 34 site PR, CI blocker and pin check (29cdbc0)
@@ -3371,4 +3373,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4362 commits scanned -->
+<!-- 4365 commits scanned -->
