@@ -212,6 +212,13 @@ export function createCutRunner({
   }
 
   const sameFile = (a, b) => a.sha256 === b.sha256 && a.size === b.size;
+  // A plan is bound to the source it was made from, including the timing and
+  // shape that decide its frames and crop, not just the bytes of the file.
+  const sameSource = (a, b) => sameFile(a, b)
+    && a.duration === b.duration && a.fps === b.fps && a.width === b.width && a.height === b.height
+    && Boolean(a.variable) === Boolean(b.variable) && Boolean(a.unindexed) === Boolean(b.unindexed)
+    && Boolean(a.hasAudio) === Boolean(b.hasAudio)
+    && (a.videoCodec ?? "") === (b.videoCodec ?? "") && (a.audioCodec ?? "") === (b.audioCodec ?? "") && (a.pixelFormat ?? "") === (b.pixelFormat ?? "");
 
   /**
    * Everything that can be decided before a job exists. Named times and simple
@@ -225,7 +232,7 @@ export function createCutRunner({
     if (request.cutPlan) {
       const plan = checkCutPlan(JSON.parse(JSON.stringify(request.cutPlan)));
       const source = openSource(plan.source.path);
-      if (!sameFile(source, plan.source)) throw new CutPlanError("the video changed after this plan was made; make the plan again");
+      if (!sameSource(source, plan.source)) throw new CutPlanError("this plan's source does not match the video on disk; make the plan again");
       return { ...request, source: source.path, cutPlan: { ...plan, owner, source }, render: plan.cuts.map((cut) => cut.id), label: "approved plan" };
     }
     let previous = null, edit = null;
@@ -234,7 +241,7 @@ export function createCutRunner({
       previous = edits.current(edit);
       if (!previous) throw new CutPlanError("there is no earlier edit to change yet; attach a video and say what to cut");
       const source = openSource(previous.source.path);
-      if (!sameFile(source, previous.source)) throw new CutPlanError(`${previous.source.name} changed since that edit, so its cuts may no longer line up; start again from the new file`);
+      if (!sameSource(source, previous.source)) throw new CutPlanError(`${previous.source.name} changed since that edit, so its cuts may no longer line up; start again from the new file`);
       if (request.source && realpathSync(request.source) !== source.path) throw new CutPlanError(`the last edit is of ${previous.source.name}, not ${basename(request.source)}; name the times to cut from the new video`);
     }
     const source = previous ? previous.source : openSource(request.source);

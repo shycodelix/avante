@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createVideoQueue, handleVideoRequest, parseVideoRequest } from "../packages/avante-engine-sdk/src/video-edit.js";
@@ -427,6 +428,31 @@ test("a verb the reader does not know gets a question, and a long paste stays qu
   const started = performance.now();
   for (const part of ["don't add music, or titles, or loud wobbly karaoke captions ", "a or b or ", "don't ", "it's not square, ", "please please "]) readVideoDirection(`Cut 00:18 to 00:42. ${part.repeat(5000 / part.length)}captions`);
   assert.ok(performance.now() - started < 3000, "the old pattern took minutes on far shorter text");
+});
+
+test("a plan bound to invented source timing or shape is refused before any job", async () => {
+  const home = join(root, "invented-source"), asset = join(home, "source.mp4"), probe = join(home, "ffprobe.mjs");
+  mkdirSync(home, { recursive: true });
+  writeFileSync(asset, "fixture bytes checked by the source fingerprint");
+  writeFileSync(probe, `console.log(JSON.stringify({format:{duration:"24.0",format_name:"mov,mp4,m4a,3gp,3g2,mj2"},streams:[{codec_type:"video",codec_name:"h264",width:640,height:360,avg_frame_rate:"30000/1001",r_frame_rate:"30000/1001",pix_fmt:"yuv420p"},{codec_type:"audio",codec_name:"aac"}]}));`);
+  const host = createVideoHost({ home: join(home, "ava"), ffprobe: [process.execPath, probe] });
+  const bytes = readFileSync(asset);
+  const real = {
+    path: asset, name: "source.mp4", size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"),
+    duration: 24, width: 640, height: 360, fps: 30000 / 1001, variable: false, unindexed: false,
+    hasAudio: true, videoCodec: "h264", audioCodec: "aac", pixelFormat: "yuv420p",
+  };
+  const direction = readVideoDirection("cut 0:01 to 0:04");
+  const plan = buildCutPlan({ direction, source: real });
+  const accepted = await host.propose({ requestedKind: "edit", direction, cutPlan: plan });
+  assert.equal(accepted.plan.source.duration, 24, "the real source is accepted");
+  for (const patch of [
+    { duration: 60 }, { fps: 25 }, { width: 1920 }, { height: 1080 }, { hasAudio: false },
+    { variable: true }, { unindexed: true }, { videoCodec: "hevc" }, { audioCodec: "opus" }, { pixelFormat: "yuv444p" },
+  ]) {
+    const invented = { ...plan, source: { ...plan.source, ...patch } };
+    await assert.rejects(() => host.propose({ requestedKind: "edit", direction, cutPlan: invented }), /this plan's source does not match the video on disk; make the plan again/, JSON.stringify(patch));
+  }
 });
 
 /* ---------- B. delivered or it did not happen ---------- */
