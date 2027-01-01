@@ -609,6 +609,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (025d62f)
 - rebuild the avante engine (63021cd)
 - rebuild the avante engine (3bec57c)
 - rebuild the avante engine (4401620)
@@ -2145,6 +2146,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 kitchen geometry, matched replay and release hold (d68f508)
 - correct R-593 full implementation sha (1766ca6)
 - close R-593 with pass 30 shared voice proof (b7b1933)
 - close R-648 with pass 30 proof and call-site batch (83bd8d4)
@@ -3376,4 +3378,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4369 commits scanned -->
+<!-- 4371 commits scanned -->
