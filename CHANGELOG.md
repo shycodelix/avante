@@ -615,6 +615,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c90655e)
 - rebuild the avante engine (ab4edca)
 - rebuild the avante engine (9ed37ef)
 - rebuild the avante engine (ff8f06e)
@@ -2167,6 +2168,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-674 for acceptance audit (62ae46e)
 - release R-674 for authorized Buffy transfer (c540425)
 - release R-473 claim after browser capability gate failure (34b6064)
 - claim R-473 and record Kanda Afterlight priority (0000652)
@@ -3415,4 +3417,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4409 commits scanned -->
+<!-- 4411 commits scanned -->
