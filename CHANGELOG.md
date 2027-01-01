@@ -343,6 +343,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- include vendor/toml in pin-guard CLI fixtures (d63e8a4)
 - keep unknown scoped /sdk packages separate (e61215f)
 - retain the 2-turn cap summary when the loop guard watches (#392) (e20fc07)
 - retain the 2-turn cap summary when the loop guard watches (da263d1)
@@ -614,6 +615,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9ed37ef)
 - rebuild the avante engine (ff8f06e)
 - rebuild the avante engine (1a359dc)
 - rebuild the avante engine (36f3ba2)
@@ -3411,4 +3413,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4405 commits scanned -->
+<!-- 4407 commits scanned -->
