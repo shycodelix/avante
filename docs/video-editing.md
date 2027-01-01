@@ -78,8 +78,9 @@ How it fits together:
 
 - `video-direction.js` reads the sentence: times, counts, shapes, captions,
   sound, and which earlier edit it means. Details nobody gave stay empty.
-- `video-cut-plan.js` turns that into a cut plan bound to the source file's hash.
-  Times sit on frame boundaries; the frame at the end time is not included.
+- `video-cut-plan.js` turns that into a cut plan bound to the source file's hash,
+  duration, frame rate, shape and media facts. Times sit on frame boundaries; the
+  frame at the end time is not included.
 - `scripts/lib/video-cut-runner.mjs` renders it. Clipfarm's own export writes
   the final file. Joined parts, noise reduction and captions are prepared first
   as a near-lossless master. Clipfarm only takes 2 to 60 seconds and three
@@ -87,7 +88,9 @@ How it fits together:
 - Each file is then opened, counted and decoded from start to finish. Size,
   frame count, length, sound and fast start must match the plan, and the caption
   band must differ from the bare source, or the job fails and delivers nothing.
-- The source is hashed before and after. It is opened for reading only.
+- The source is hashed before and after. Its duration, frame rate, shape and
+  media facts are compared with the plan before any job runs, so an invented or
+  mismatched source is refused. It is opened for reading only.
 - Phone footage that skips frames is rendered at a steady rate, in sync with its
   sound. Recordings without an index (`.ts`, `.mpg`) are first copied into one
   inside the job's work folder.
