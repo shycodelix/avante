@@ -14,6 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { diffPlans, frameTimeForClip } from "./edl.js";
+import { newId } from "./nanoid.js";
 import { isStrictDraft, isVideoDirection, outlineDirection, readAspects, readAudioCleanup, readCaptions, readClipCount, readVideoDirection, wantsApproval, withoutRefusedShapes } from "./video-direction.js";
 export { frameTimeForClip } from "./edl.js";
 
@@ -101,14 +102,8 @@ function isReferenceIntent(text) {
   return /\b(?:reference|inspiration)[- ]+only\b/i.test(String(text ?? ""));
 }
 
-function draftIdFor(request) {
-  const raw = `${request.requestedKind || "clip"}|${request.referenceOnly ? request.reference || "" : request.source || ""}|${request.instruction || ""}`;
-  let hash = 2166136261;
-  for (let index = 0; index < raw.length; index += 1) {
-    hash ^= raw.charCodeAt(index);
-    hash = Math.imul(hash, 16777619) >>> 0;
-  }
-  return `draft-${hash.toString(36)}`;
+function draftIdFor() {
+  return `draft-${newId()}`;
 }
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
