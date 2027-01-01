@@ -80370,6 +80370,40 @@
       },
       "count": 40,
       "bytes": 164925
+    },
+    {
+      "name": "agent-loop-guard",
+      "repo": "https://github.com/nextbridgehq/agent-loop-guard",
+      "branch": "main",
+      "commit": "354d233e85fd3f0a079af8857c7255e782b54ca6",
+      "folder": "vendor/agent-loop-guard",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "012941f19e34a5feb966d47a274dc381f64822928e432c8e3a018a893c340df0",
+      "date": "2027-01-01",
+      "version": "0.2.0",
+      "note": "Whole MIT agent-loop-guard 0.2.0 repository at commit 354d233e85fd3f0a079af8857c7255e782b54ca6 in vendor/agent-loop-guard; zero runtime dependencies, pure ESM Node >=18, detects repeated, stagnant and cyclic tool calls and enforces call budgets (R-788).",
+      "files": {
+        ".github/workflows/ci.yml": "c1c033c228c115d3395007c9b82b2700193e4e1551dcb9fb5eede217273676b8",
+        ".github/workflows/release.yml": "d7f994d153425103f74fadec8ee01e86958b61159a0927446918e7e18c079a38",
+        ".gitignore": "82cc4f40c7297ad00ed2fa3cf8d8cb4bfbe7623bd0a65e39e532e4d384df88c2",
+        "AVANTE-PROVENANCE.md": "c7046b6f1cfe3cbc3961ae17bcda4ea20b946139d549f4c6a47fb72de4791244",
+        "CHANGELOG.md": "f801ee8a5d9a4b03fc9a0e59bb7c9c8bc0afca902ba335d049bf007807fdc26f",
+        "LICENSE": "012941f19e34a5feb966d47a274dc381f64822928e432c8e3a018a893c340df0",
+        "README.md": "34cb12a502d587ffc9c461de605ddbd890302212dbd43682eeea327113067d86",
+        "examples/agent-loop.mjs": "ab0d4b30226608a4f2ba58828aacc16b5807689e97fbc0d41bb584489a2e6693",
+        "package-lock.json": "fd905f989a8c51b8518ec42c6e74ee91587768d13e51dab3d40e3f74900e622c",
+        "package.json": "e04fa68e8ebf970fa66c9a1be95a09a49b526136aa8c156c48e03996bcccbdff",
+        "src/index.d.ts": "e0ce31a8b7a2cf3ecd98c0a66045c1c44d608ca6f6807b21d72f89cc46ef15bc",
+        "src/index.js": "2f8079ebdb20b627c4b2ced3c467d4159701b839d62367a3f79586f637bc81a7",
+        "src/loop-guard.js": "c11a0e3e8cf4cd9c6d3c0bb24103bbc3eddfb9e9086cc15324e05217301811ed",
+        "src/signature.js": "073ec71bfd8fa22b101c3f376ec03d923ca6d10601bbdfb06bc9125b53ee449e",
+        "test/consumer.ts": "5f770f3cf9d905fcb77b9a0997d5b6b98043bafb3a3d0dbc40e530f1414f5f68",
+        "test/loop-guard-extensions.test.js": "15ecd694e11c1cf05e7513f8a5db8fb2db027cbb1a5ec8afe87b6cda6473e13a",
+        "test/loop-guard.test.js": "05c35865c58e2c0033ce85ecd9854cd05ab2423b5454f7bcca0609d029f12e7f"
+      },
+      "count": 17,
+      "bytes": 157522
     }
   ]
 }

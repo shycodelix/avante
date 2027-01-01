@@ -505,6 +505,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole dependency-free agent-loop repository at commit 76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627 in vendor/agent-loop with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### agent-loop-guard 0.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/nextbridgehq/agent-loop-guard/blob/354d233e85fd3f0a079af8857c7255e782b54ca6/LICENSE
+- Source: https://github.com/nextbridgehq/agent-loop-guard
+- Copyright: Nextbridge
+- Modified: no
+- Added: 2027-01-01
+- Note: Whole MIT agent-loop-guard 0.2.0 repository at commit 354d233e85fd3f0a079af8857c7255e782b54ca6 with licence under vendor/agent-loop-guard (R-788); separate Node ESM adapter wired into the Ava agent loop.
+
 ### AICommand
 
 - Licence: Unlicense

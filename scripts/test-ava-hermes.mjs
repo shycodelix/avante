@@ -178,8 +178,8 @@ test("the turn cap is 60 by default and the last iteration always posts a summar
   const capped = await runAgentTurn({
     prompt: "loop forever",
     maxIterations: 3,
-    complete: async () => ({ ok: true, text: "thinking", toolCalls: [{ id: "x", name: "ping", args: {} }] }),
-    tools: { ping: async () => "pong" },
+    complete: async ({ iteration }) => ({ ok: true, text: "thinking", toolCalls: [{ id: `x${iteration}`, name: "ping", args: { iteration } }] }),
+    tools: { ping: async ({ iteration }) => `pong ${iteration}` },
     onEvent: (event) => events.push(event),
   });
   assert.equal(capped.stopReason, "cap");
@@ -206,8 +206,8 @@ test("invalid loop budgets cannot disable Ava's default stop", async (t) => {
         // Return on the next call when testing old code, so a broken cap cannot hang the test.
         complete: async ({ iteration }) => iteration > DEFAULT_TURN_CAP
           ? { ok: true, text: "the cap was bypassed" }
-          : { ok: true, toolCalls: [{ name: "noop" }] },
-        tools: { noop: () => { toolRuns += 1; return "ok"; } },
+          : { ok: true, toolCalls: [{ name: "noop", args: { iteration } }] },
+        tools: { noop: ({ iteration }) => { toolRuns += 1; return `ok ${iteration}`; } },
       });
       assert.equal(stopped.cap, cap);
       assert.equal(stopped.stopReason, "cap");
@@ -229,12 +229,12 @@ test("property: every exit path ends with a non-empty summary and the last event
     const result = await runAgentTurn({
       prompt: "p",
       maxIterations: cap,
-      complete: async () => {
+      complete: async ({ iteration }) => {
         if (mode === "done") return { ok: true, text: "answer" };
-        if (mode === "cap") return { ok: true, text: "", toolCalls: [{ id: "t", name: "noop", args: {} }] };
+        if (mode === "cap") return { ok: true, text: "", toolCalls: [{ id: `t${iteration}`, name: "noop", args: { iteration } }] };
         return { ok: false, status: 400, error: "nope" };
       },
-      tools: { noop: async () => "ok" },
+      tools: { noop: async ({ iteration }) => `ok ${iteration}` },
       onEvent: (event) => events.push(event),
     });
     assert.ok(result.summary && result.summary.length > 0, `mode ${mode} summary empty`);
@@ -254,10 +254,10 @@ test("context compression folds a long loop and the answer still arrives", async
     complete: async ({ messages }) => {
       if (messages.some((message) => /folded/.test(message.text))) sawFold = true;
       call += 1;
-      if (call < 5) return { ok: true, text: "", toolCalls: [{ id: `c${call}`, name: "noop", args: {} }] };
+      if (call < 5) return { ok: true, text: "", toolCalls: [{ id: `c${call}`, name: "noop", args: { call } }] };
       return { ok: true, text: "answer after folds" };
     },
-    tools: { noop: async () => `result ${"detail ".repeat(20)}` },
+    tools: { noop: async ({ call }) => `result ${call} ${"detail ".repeat(20)}` },
   });
   assert.equal(result.ok, true);
   assert.equal(result.answer, "answer after folds");

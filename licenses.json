@@ -5030,6 +5030,21 @@
       "paths": [
         "vendor/is-unsafe/"
       ]
+    },
+    {
+      "id": "agent-loop-guard",
+      "name": "agent-loop-guard 0.2.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/nextbridgehq/agent-loop-guard/blob/354d233e85fd3f0a079af8857c7255e782b54ca6/LICENSE",
+      "source": "https://github.com/nextbridgehq/agent-loop-guard",
+      "copyright": "Nextbridge",
+      "modified": false,
+      "added": "2027-01-01",
+      "note": "Whole MIT agent-loop-guard 0.2.0 repository at commit 354d233e85fd3f0a079af8857c7255e782b54ca6 with licence under vendor/agent-loop-guard (R-788); separate Node ESM adapter wired into the Ava agent loop.",
+      "paths": [
+        "vendor/agent-loop-guard/"
+      ]
     }
   ]
 }
