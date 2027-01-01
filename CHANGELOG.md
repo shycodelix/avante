@@ -341,6 +341,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- retain the 2-turn cap summary when the loop guard watches (#392) (e20fc07)
 - retain the 2-turn cap summary when the loop guard watches (da263d1)
 - allow querystringify static CJS bridge in R-605 browser graph (8798126)
 - scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
@@ -610,6 +611,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (02ffbe2)
 - rebuild the avante engine (025d62f)
 - rebuild the avante engine (63021cd)
 - rebuild the avante engine (3bec57c)
@@ -2147,6 +2149,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- keep existing entries and record only the 2-turn cap fix (0897dce)
+- record the R-788 2-turn cap summary fix (82f6b07)
 - record R-477 kitchen geometry, matched replay and release hold (d68f508)
 - correct R-593 full implementation sha (1766ca6)
 - close R-593 with pass 30 shared voice proof (b7b1933)
@@ -3379,4 +3383,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4371 commits scanned -->
+<!-- 4376 commits scanned -->
