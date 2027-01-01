@@ -60,7 +60,7 @@ test("R-401: explicit draft intent wins before mutation parse; no queue, no run,
     attachments: ["/tmp/synthetic-clip.mp4"],
   }, { queue });
   assert.equal(result.draft, true, "draft intent must be recognised before clip mutation");
-  assert.match(result.draftId, /^draft-[a-z0-9]+$/);
+  assert.match(result.draftId, /^draft-[A-Za-z0-9_-]{21}$/);
   assert.equal(result.rendered, false);
   assert.equal(result.uploaded, false);
   assert.equal(result.posted, false);
