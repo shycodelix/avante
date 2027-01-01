@@ -49,14 +49,16 @@ export function importSpecifiers(source) {
  * and a second scope for the same package reads as a duplicate copy.
  */
 function canonicalPackage(spec, entries) {
-  const match = /^@([^/]+)\/(.+)$/.exec(spec) || /^([^@/][^/]*)\/(.+)$/.exec(spec);
+  const scoped = /^@([^/]+)\/(.+)$/.exec(spec);
+  const match = scoped || /^([^@/][^/]*)\/(.+)$/.exec(spec);
   if (!match) return null;
   const tail = match[2].split("/")[0];
+  const full = scoped ? `@${match[1]}/${tail}` : `${match[1]}/${tail}`;
   const known = [...entries.keys()]
     .map((key) => key.split("/").pop())
-    .filter((name) => name === tail || name.endsWith(`-${tail}`) || tail.endsWith(`-${name}`))
+    .filter((name) => name === tail || (tail.includes("-") && (name.endsWith(`-${tail}`) || tail.endsWith(`-${name}`))))
     .sort((a, b) => b.length - a.length)[0];
-  return known || tail;
+  return known || full;
 }
 
 function subpathOf(spec) {
@@ -110,7 +112,7 @@ export function assertConsumerImports(files, { entries = new Map(), root = ".", 
         // `avante-engine-sdk`), because the plant's spelling drops the prefix.
         const knownTail = [...entries.keys()].some((key) => {
           const known = key.split("/").pop();
-          return known === tail || known.endsWith(`-${tail}`) || tail.endsWith(`-${known}`);
+          return known === tail || (tail.includes("-") && (known.endsWith(`-${tail}`) || tail.endsWith(`-${known}`)));
         });
         if (knownTail && /^\/src\//.test(rest)) {
           problems.push(`${file}: raw-internal import "${spec}" reaches past ${name}'s public entry`);
