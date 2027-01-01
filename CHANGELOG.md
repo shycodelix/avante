@@ -608,6 +608,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (af7f5d9)
 - rebuild the avante engine (8d8f48a)
 - rebuild the avante engine (bcf55f8)
 - refresh embedded mirror after R-593 ledger sha fix (f209cf5)
@@ -3211,6 +3212,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- record pass 34 site PR, CI blocker and pin check (29cdbc0)
 - close R-786 and R-787 after pass 32 merge (4cf5172)
 - claim R-786 and R-787 call sites (6658d0b)
 - claim R-593 pass 30 shared voice module (7bdc75d)
@@ -3364,4 +3366,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4353 commits scanned -->
+<!-- 4356 commits scanned -->
