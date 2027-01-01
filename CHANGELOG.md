@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add MIT toml 5.0.1 and parse Cargo.toml at call sites (R-790) (be3abce)
 - add MIT p-throttle 8.1.1 as separate part (R-789) (719b3bf)
 - absorb agent-loop-guard and guard runAgentTurn loops (R-788) (fffa061)
 - make R-593 shared voice-tone contract the engine source (111704b)
@@ -613,6 +614,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (36f3ba2)
 - rebuild the avante engine (5e98ce5)
 - rebuild the avante engine (5d58a87)
 - rebuild the avante engine (ae7d75a)
@@ -2160,6 +2162,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-790 toml absorb (3e812c2)
 - claim R-790 toml absorb (004859d)
 - record R-477 sofa pose and Shy integration evidence (24476b7)
 - record R-477 continuous apartment and Seoul playthrough (baec990)
@@ -3404,4 +3407,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4398 commits scanned -->
+<!-- 4401 commits scanned -->
