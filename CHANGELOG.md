@@ -611,6 +611,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (30893f4)
 - rebuild the avante engine (f9f0a57)
 - rebuild the avante engine (02ffbe2)
 - rebuild the avante engine (025d62f)
@@ -2150,6 +2151,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-789 p-throttle absorb (cb08670)
 - record the R-661 loop guard cap summary fix (3f02b9e)
 - keep existing entries and record only the 2-turn cap fix (0897dce)
 - record the R-788 2-turn cap summary fix (82f6b07)
@@ -3385,4 +3387,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4378 commits scanned -->
+<!-- 4380 commits scanned -->
