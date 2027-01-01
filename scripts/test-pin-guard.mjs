@@ -352,7 +352,7 @@ function cliFixture() {
     for (const file of [
       "scripts/sync-avante.mjs", "scripts/pin-guard.mjs", "scripts/sources.mjs",
       "avante.manifest.json", "package.json", "crates/avante-engine/Cargo.toml",
-      "crates/avante-runtime/Cargo.toml", "packages/avante-engine-sdk",
+      "crates/avante-runtime/Cargo.toml", "packages/avante-engine-sdk", "vendor/toml",
       "public/avante/avante_engine.wasm", "public/avante/build.json",
       "public/avante/pkg/avante_engine_bg.wasm", "public/avante/pkg/avante_engine.js",
     ]) {
@@ -410,6 +410,58 @@ function runSync(args) {
     return { status: error.status, stdout: String(error.stdout ?? ""), stderr: String(error.stderr ?? "") };
   }
 }
+
+test("CLI fixture roots resolve the TOML adapter's vendor dependency and keep real pin checks", async () => {
+  const workspace = cliFixture().workspace;
+  const shallowRoot = fixtureDir("sync-toml-fixture-");
+  try {
+    const adapter = await import(
+      pathToFileURL(path.join(workspace, "packages/avante-engine-sdk/src/toml.js")).href
+    );
+    assert.equal(
+      adapter.cargoPackageVersion('[package]\nversion = "0.2.130"\n'),
+      "0.2.130",
+      "the CLI fixture root must resolve the adapter's vendor dependency",
+    );
+    const shallowFixture = shallowDistanceFixture(shallowRoot);
+    for (const root of [workspace, shallowFixture.shallow, shallowFixture.full]) {
+      assert.ok(
+        existsSync(path.join(root, "vendor/toml/index.js")),
+        `${path.basename(root)} CLI fixture must include vendor/toml/index.js`,
+      );
+      const fixtureAdapter = await import(
+        pathToFileURL(path.join(root, "packages/avante-engine-sdk/src/toml.js")).href
+      );
+      assert.equal(
+        fixtureAdapter.cargoPackageVersion('[package]\nversion = "0.2.130"\n'),
+        "0.2.130",
+        `${path.basename(root)} TOML adapter must resolve vendor/toml from its fixture root`,
+      );
+    }
+
+    const real = consumerFixture(HEAD);
+    try {
+      const scan = runSync(["--pins", "--json", "--root", real.arg]);
+      assert.equal(scan.status, 0, scan.stderr);
+      const [pin] = JSON.parse(scan.stdout).pins;
+      assert.equal(pin.revision, HEAD, "a real pin still compares the full pinned SHA");
+      assert.equal(pin.ok, true, "a real pinned SHA still resolves");
+    } finally {
+      rmSync(real.root, { recursive: true, force: true });
+    }
+
+    const invented = consumerFixture(INVENTED);
+    try {
+      const scan = runSync(["--pins", "--json", "--root", invented.arg]);
+      assert.equal(scan.status, 1, "an invented SHA must still fail the pin check");
+      assert.equal(JSON.parse(scan.stdout).pins[0].ok, false);
+    } finally {
+      rmSync(invented.root, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(shallowRoot, { recursive: true, force: true });
+  }
+});
 
 test("--check --json reports the distance to upstream and prints no table", needsHistory, () => {
   const fixture = consumerFixture(ROOT_COMMIT);
@@ -989,11 +1041,17 @@ function shallowDistanceFixture(root) {
     write("scripts/" + name, readFileSync(path.join(ROOT, "scripts", name)));
   }
   for (const file of ["package.json", "packages/avante-engine-sdk/package.json"]) {
-    write(file, '{"version":"1.0.0"}\n');
+    write(file, '{"version":"1.0.0","type":"module"}\n');
   }
   write("packages/avante-engine-sdk/src/index.js", "// fixture\n");
+  write(
+    "packages/avante-engine-sdk/src/toml.js",
+    readFileSync(path.join(ROOT, "packages/avante-engine-sdk/src/toml.js")),
+  );
+  mkdirSync(path.join(seed, "vendor"), { recursive: true });
+  cpSync(path.join(ROOT, "vendor/toml"), path.join(seed, "vendor/toml"), { recursive: true });
   for (const file of ["crates/avante-engine/Cargo.toml", "crates/avante-runtime/Cargo.toml"]) {
-    write(file, 'version = "1.0.0"\n');
+    write(file, '[package]\nversion = "1.0.0"\n');
   }
   const wasm = Buffer.from("hash-only fixture");
   for (const file of ["public/avante/avante_engine.wasm", "public/avante/pkg/avante_engine_bg.wasm", "public/avante/pkg/avante_engine.js"]) {
