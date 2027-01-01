@@ -107,7 +107,9 @@ export async function runAgentTurn({
   const guard = new LoopGuard({
     maxCalls: Math.max(1, cap) * 4,
     repeatThreshold: 3,
-    stagnationThreshold: 2,
+    // A 2-turn cap has only two calls, so the guard must let the second result
+    // land and keep the cap's own summary; three identical results still stop a loop.
+    stagnationThreshold: cap <= 2 ? 3 : 2,
     maxCycleLength: 8,
     cycleThreshold: 2,
     warn: false,

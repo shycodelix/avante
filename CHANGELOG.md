@@ -341,6 +341,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- retain the 2-turn cap summary when the loop guard watches (da263d1)
 - allow querystringify static CJS bridge in R-605 browser graph (8798126)
 - scope R-635 is-obj call-site regex to exact vendor paths (1fedb49)
 - align R-701 is-error vendor byte count with the master registry (fe01a55)
