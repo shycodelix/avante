@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add MIT p-throttle 8.1.1 as separate part (R-789) (719b3bf)
 - absorb agent-loop-guard and guard runAgentTurn loops (R-788) (fffa061)
 - make R-593 shared voice-tone contract the engine source (111704b)
 - wire pass 30 adapter call sites and compact is-stream adapter (a95daa4)
@@ -341,6 +342,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep unknown scoped /sdk packages separate (e61215f)
 - retain the 2-turn cap summary when the loop guard watches (#392) (e20fc07)
 - retain the 2-turn cap summary when the loop guard watches (da263d1)
 - allow querystringify static CJS bridge in R-605 browser graph (8798126)
