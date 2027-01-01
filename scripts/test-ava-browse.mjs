@@ -143,6 +143,33 @@ test("the Part C plants fail with the repository's own public entries", () => {
   assert.deepEqual([clean.rawInternal, clean.duplicate], [false, false], "a public import passes");
 });
 
+test("R-789 CI fail-before/pass-after: distinct scoped packages ending in /sdk are not one duplicated package", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const entries = publicEntries(root);
+  const thirdParty = assertConsumerImports(
+    [
+      { file: "anthropic.ts", source: `import Anthropic from "@anthropic-ai/sdk";` },
+      { file: "linear.ts", source: `import { LinearClient } from "@linear/sdk";` },
+      { file: "mcp.ts", source: `import { Client } from "@modelcontextprotocol/sdk/client/index.js";` },
+    ],
+    { entries, root, label: "third-party sdk spellings" },
+  );
+  assert.deepEqual([thirdParty.rawInternal, thirdParty.duplicate], [false, false], `distinct scoped packages must not collide: ${thirdParty.problems.join("; ")}`);
+  const deepThirdParty = assertConsumerImports(
+    [{ file: "deep.ts", source: `import x from "@anthropic-ai/sdk/src/foo.js";` }],
+    { entries, root, label: "third-party deep path" },
+  );
+  assert.equal(deepThirdParty.rawInternal, false, "a third-party /src/ subpath is not an engine raw-internal import");
+  const duplicate = assertConsumerImports(
+    [
+      { file: "a.ts", source: `import x from "@shy/avante-engine-sdk";` },
+      { file: "b.ts", source: `import y from "@avante/engine-sdk";` },
+    ],
+    { entries, root, label: "engine spellings" },
+  );
+  assert.equal(duplicate.duplicate, true, "two spellings of the engine SDK still fail the gate");
+});
+
 /* ---------------------------------------------------------------------------
    The worker, the sign-in gate and the one-page rule.
 

@@ -5045,6 +5045,21 @@
       "paths": [
         "vendor/agent-loop-guard/"
       ]
+    },
+    {
+      "id": "p-throttle",
+      "name": "p-throttle 8.1.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/p-throttle/blob/09f6e9503dd590b9a3c9e33711ff65a23cf1032b/license",
+      "source": "https://github.com/sindresorhus/p-throttle",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2027-01-01",
+      "note": "Whole MIT p-throttle 8.1.1 repository at tag `v8.1.1` with licence under vendor/p-throttle (R-789); separate browser-safe ESM adapter for bounded agent call rates.",
+      "paths": [
+        "vendor/p-throttle/"
+      ]
     }
   ]
 }
