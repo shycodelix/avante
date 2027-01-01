@@ -2636,6 +2636,16 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - Added: 2026-12-27
 - Note: Whole MIT sindresorhus/p-map repository at version 7.1.2 commit 0efc93a561d6b6953153eca1b610d3cf3488a95d in vendor/p-map with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written mapPool helper in packages/avante-engine-sdk/src/media-compute.js with the adapter (pass 85).
 
+### p-throttle 8.1.1
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/p-throttle/blob/09f6e9503dd590b9a3c9e33711ff65a23cf1032b/license
+- Source: https://github.com/sindresorhus/p-throttle
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2027-01-01
+- Note: Whole MIT p-throttle 8.1.1 repository at tag `v8.1.1` with licence under vendor/p-throttle (R-789); separate browser-safe ESM adapter for bounded agent call rates.
+
 ### p-timeout 8.1.0
 
 - Licence: MIT

@@ -80404,6 +80404,39 @@
       },
       "count": 17,
       "bytes": 157522
+    },
+    {
+      "name": "p-throttle",
+      "repo": "https://github.com/sindresorhus/p-throttle",
+      "branch": "main",
+      "commit": "09f6e9503dd590b9a3c9e33711ff65a23cf1032b",
+      "folder": "vendor/p-throttle",
+      "version": "8.1.1",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2027-01-01",
+      "note": "Whole MIT sindresorhus/p-throttle repository at tag `v8.1.1` commit 09f6e9503dd590b9a3c9e33711ff65a23cf1032b in vendor/p-throttle; published 8.1.1, zero runtime dependencies, pure ESM source with no Node API, dev-only scripts and no install/prepare/prepack/prepublish hook (R-789).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "b15324485a2f3ff4a3295a59bdc536c4e16d696594b0af7428c5d19731a5c323",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "000e1346357e3c12073422e66a0da204a4fca342f3f3a951eda4848eed224780",
+        "gc-test.js": "3c91ebd04d319d1e122d3670826f381bd308ec7ae79082c09a019be85d512d01",
+        "index.d.ts": "e9acee9f1deb7fcd78d0dd9c6352994a80e32ed6846335fa9d10f915ada7e21a",
+        "index.js": "5567e2731fa0393079ac096c10ebbedbec5a1cd7e687a8ba2021e96c44ef3fcf",
+        "index.test-d.ts": "b91d860d93a04ef04c253619ae321fcb860ad32dd2758f8f439962798faeee95",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "a9b0766abfe0ab13a804c4c019dec89e317274d09d280991f2fc45b66c7445d6",
+        "readme.md": "bbfa76e1ee80871b57ad1c1a3566dcf3917f0453177ffca999b178ed071d7db7",
+        "tests/main.js": "5144bec15d9179723faa1d89975bfa5d559146f6e254116c36ebe869cedfdfc7",
+        "tests/weight-option.js": "54e8efd897c8a5578f771b86957df28db591e89092365bb1deb879073a5f384f"
+      },
+      "count": 16,
+      "bytes": 88161
     }
   ]
 }
