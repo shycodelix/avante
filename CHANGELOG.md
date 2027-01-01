@@ -613,6 +613,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ae7d75a)
 - rebuild the avante engine (c9cc8b8)
 - rebuild the avante engine (01073d3)
 - rebuild the avante engine (e7b2f34)
@@ -2157,6 +2158,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-477 continuous apartment and Seoul playthrough (baec990)
 - record R-477 bath geometry, browser evidence and release hold (f0a2181)
 - record R-477 cutlery geometry and matched frame evidence (0134e37)
 - close R-789 p-throttle absorb (9ec4045)
@@ -3398,4 +3400,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4392 commits scanned -->
+<!-- 4394 commits scanned -->
