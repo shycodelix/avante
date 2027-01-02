@@ -622,6 +622,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f752ecb)
 - rebuild the avante engine (dcf408d)
 - rebuild the avante engine (28d24cc)
 - rebuild the avante engine (8665e1a)
@@ -2195,6 +2196,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-466 for the existing pedestrian loop route (01e77cd)
 - checkpoint R-477 with the Shy PR and its evidence (b04acb7)
 - close R-465 with Andy's production proof (9ea6ee8)
 - checkpoint R-445 source offer and runtime coverage proof (409e2b5)
@@ -3466,4 +3468,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4461 commits scanned -->
+<!-- 4463 commits scanned -->
