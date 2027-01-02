@@ -177,8 +177,8 @@ export function createFirstBlock({ ROOM_STEP, box, createRoom, stepRoom }, { see
   const inCab = (p = room.player) => within(cab.bounds, p.x, p.z) && p.z <= cab.bounds[3] - RADIUS + 1e-9;
 
   const setDoors = () => {
-    // Only a riding lift is shut. The street door opens before a runner reaches it.
-    liftDoor.solid = state.lift.phase === "riding";
+    // The lift stays shut while riding or still opening. The street door opens before a runner reaches it.
+    liftDoor.solid = state.lift.phase === "riding" || state.lift.phase === "opening";
     streetDoor.solid = state.street < PASSABLE;
   };
   setDoors();
