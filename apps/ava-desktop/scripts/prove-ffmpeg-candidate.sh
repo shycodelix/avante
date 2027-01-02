@@ -103,7 +103,6 @@ docker run --rm --network none -v "$proof:/proof" "$image" \
 sha256sum "$proof/fixture.mp4"
 test "$(sha256sum "$proof/fixture.mp4" | awk '{print $1}')" = 07c071fa8c40c396c3696539e3bc911195abad0c085b19fb020fcbe0bc9b9d52
 chmod 755 "$proof"
-chmod 644 "$proof/candidate-ffmpeg" "$proof/fixture.mp4"
 candidate_sha="$(sha256sum "$candidate" | awk '{print $1}')"
 # Prove the same binary's version, configure, capability and linkage checks on
 # the Ubuntu 24.04 proof runtime and on a second distro runtime (Debian 13).
