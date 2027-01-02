@@ -619,6 +619,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (41154b6)
 - rebuild the avante engine (99fa8d1)
 - rebuild the avante engine (5b8913d)
 - rebuild the avante engine (7798aa3)
@@ -2185,6 +2186,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-445 opt-in source stage and release gates (339ad42)
 - record R-445 source FFmpeg stage (5d4b9b7)
 - checkpoint R-465 deployed build and live browser gate (5043bc6)
 - claim R-445 for buffy r445-source-stage-20270102 (86982d0)
@@ -3447,4 +3449,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4442 commits scanned -->
+<!-- 4444 commits scanned -->
