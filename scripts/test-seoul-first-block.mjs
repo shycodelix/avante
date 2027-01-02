@@ -233,3 +233,16 @@ real("save on the street, load in a new world, and both walk on identically", (e
   let home = null; for (let i = 0; i < 900 && !home; i++) home = b.step({}).arrived;
   assert.deepEqual(home, HOME, "the penthouse anchor survives the save");
 });
+
+
+test("the lift door stays solid until the lift is fully open, then yields", () => {
+  const world = createFirstBlock(stub(), { seed: 7 }), { state, room } = world;
+  const liftDoor = () => room.boxes.find((b) => b.name === "lift-door");
+  assert.equal(world.depart(HOME), true);
+  until(world, () => state.lift.phase === "opening");
+  assert.equal(liftDoor().solid, true, "shut while the doors are opening");
+  until(world, () => state.lift.phase === "open");
+  assert.equal(liftDoor().solid, false, "passable once open");
+  world.step({ action: "ride-home" });
+  assert.equal(liftDoor().solid, false, "the doorway stays passable while closing so a step back reopens it");
+});
