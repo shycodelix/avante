@@ -622,6 +622,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (28d24cc)
 - rebuild the avante engine (8665e1a)
 - rebuild the avante engine (e318761)
 - rebuild the avante engine (9466012)
@@ -2193,6 +2194,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-465 with Andy's production proof (9ea6ee8)
 - checkpoint R-445 source offer and runtime coverage proof (409e2b5)
 - record R-445 probe fixture fix (949d7a8)
 - match R-445 feature subject (5d2f03b)
@@ -3462,4 +3464,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4457 commits scanned -->
+<!-- 4459 commits scanned -->
