@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- route the kiosk along the existing pedestrian loop (f0020b6)
 - add R-445 source offer and runtime coverage proof (#396) (a579b8e)
 - add R-445 source offer and runtime coverage proof (82239b8)
 - add opt-in pinned source FFmpeg stage for R-445 (#395) (67fab51)
