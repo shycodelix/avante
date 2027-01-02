@@ -142,3 +142,19 @@ reference: [FFmpeg licensing notes](https://ffmpeg.org/legal.html),
 This is engineering evidence and a distribution-review gate, not a legal
 conclusion or a public release. Other targets need their own receipts and
 matching source review.
+
+## Opt-in source-built FFmpeg stage (R-445)
+
+The default Linux stage above is unchanged while the distribution review is
+pending. To exercise the private source-built candidate, set
+`AVA_FFMPEG_SOURCE_KIT` to a complete verified v1 source kit created with
+`apps/ava-desktop/scripts/ffmpeg_source_kit.py create` and run
+`apps/ava-desktop/scripts/stage.sh linux`. The stage verifies the recipe digest
+against `scripts/ffmpeg-source-manifest.json`, verifies all seven kit members,
+builds with the frozen `build-ffmpeg-candidate.sh` recipe, and stages the
+binary, GPL texts, source manifest and `licenses/ffmpeg-source-receipt.json`.
+That receipt records the source pins, actual binary digest and toolchain, and
+keeps `public_release_ready` false. The raw `R445_BUILD_INPUTS=ci-archives`
+route stays an explicit one-off proof mode only. Supported distro coverage,
+public source access and the default installer switch remain open release
+gates; this option does not publish or replace the default binary.

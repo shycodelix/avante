@@ -110,3 +110,16 @@ from the kit. Keep the private directories on trusted storage; do not store,
 publish or upload kit bytes, binaries or packages to CI artifacts. Local
 retention does not establish public access, identical binaries, an immutable
 toolchain, or installer compatibility. All publication gates above still apply.
+
+## Opt-in stage entry (R-445)
+
+`stage.sh` keeps the legacy default binary and the R-438 publication hold. When
+`AVA_FFMPEG_SOURCE_KIT` names a complete verified v1 kit, the Linux stage calls
+`scripts/stage-ffmpeg-source.sh`. That helper checks
+`scripts/ffmpeg-source-manifest.json` against the frozen recipe digest, verifies
+all seven kit members before any output, builds with the reviewed recipe, checks
+the binary's version, configure flags, required encoders/demuxers/muxers/filters
+and allowed shared libraries, and installs `bin/ffmpeg`, the two GPL texts, the
+manifest and `licenses/ffmpeg-source-receipt.json` (`public_release_ready` stays
+false). The stage does not accept raw archives as a fallback. The default
+installer switch, public source access and distribution review remain open.

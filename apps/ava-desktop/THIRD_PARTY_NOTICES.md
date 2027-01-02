@@ -26,6 +26,24 @@ is a standalone static executable (`licenses/ffmpeg.LICENSE`); llama.cpp's MIT
 licence and CPython's licence travel in `licenses/` too. Model weights are not
 shipped and are the user's choice.
 
+## FFmpeg source-built staging option (R-445, Linux x86_64)
+
+The opt-in `AVA_FFMPEG_SOURCE_KIT` Linux stage replaces `bin/ffmpeg` with a
+candidate built from the pinned FFmpeg n7.1.6 commit
+`bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee` (archive SHA-256
+`b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61`) and
+x264 commit `31e19f92f00c7003fa115047ce50978bc98c3a0d` (archive SHA-256
+`531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94`) through
+the frozen `build-ffmpeg-candidate.sh` recipe from a complete verified v1
+source kit. FFmpeg is built with `--enable-gpl --enable-libx264`
+(GPL-2.0-or-later); x264 is GPL-2.0-or-later. The staged resources carry the
+FFmpeg `COPYING.GPLv2` and x264 `COPYING` texts as `licenses/ffmpeg.LICENSE`
+and `licenses/x264.LICENSE`, the source pins as
+`licenses/ffmpeg-source-manifest.json`, and the actual build receipt as
+`licenses/ffmpeg-source-receipt.json`. This is a private candidate stage only:
+the default installer keeps the legacy binary below and public distribution
+stays on hold pending the source-access and distribution review.
+
 ## FFmpeg distribution evidence (Linux x86_64)
 
 The Linux installer includes the exact upstream release README and licence in
