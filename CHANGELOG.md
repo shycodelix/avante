@@ -619,6 +619,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (11e6155)
 - rebuild the avante engine (41154b6)
 - rebuild the avante engine (99fa8d1)
 - rebuild the avante engine (5b8913d)
@@ -2186,6 +2187,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-477 by claude for the PS2 cinematic pass (55c146e)
 - checkpoint R-445 opt-in source stage and release gates (339ad42)
 - record R-445 source FFmpeg stage (5d4b9b7)
 - checkpoint R-465 deployed build and live browser gate (5043bc6)
@@ -3449,4 +3451,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4444 commits scanned -->
+<!-- 4446 commits scanned -->
