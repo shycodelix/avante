@@ -617,6 +617,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (efb20a9)
 - rebuild the avante engine (2526950)
 - rebuild the avante engine (81d6e56)
 - rebuild the avante engine (3a8d806)
@@ -2176,6 +2177,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record the lift threshold fix (6352eda)
 - claim R-465 for buffy r465-elevator-lobby (7136023)
 - close R-473 and the Shy release gate (8a8bd47)
 - close R-674 after acceptance audit (f85636c)
@@ -3177,6 +3179,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- prove the lift door stays shut until open (04ee18f)
 - bridge fecha in browser graph and disposable checkout checks (01b9548)
 - keep fraction.js on the main branch expectation (98e7629)
 - correct main-branch expectation for array-find-index in absorb guard (4e9a9ce)
@@ -3430,4 +3433,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4423 commits scanned -->
+<!-- 4428 commits scanned -->
