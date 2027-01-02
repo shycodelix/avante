@@ -571,3 +571,19 @@ test("R-579: actual offline Ava fresh and cached retrieval scopes Blender Skills
     assert.ok(oldStatus.sources.some(source => source.source === "ROADMAP_LEDGER.md#R-486"), "existing roadmap ID still retrieves");
   }
 });
+
+test("R-477: Ava retrieves the Kanda gait and window-city lessons as partial evidence", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText }), index = buildKnowledgeIndex(docs);
+  for (const [id, query, fact] of [
+    ["#k-0051", "walk and run clips foot sliding at the engine speed", /plant/i],
+    ["#k-0052", "window city skyline draw order lit windows speckle", /flat varying/i],
+  ]) {
+    const entry = docs.find((doc) => doc.source.endsWith(id));
+    assert.equal(entry?.verification, "partial", id);
+    assert.match(entry.text, fact);
+    assert.ok(searchKnowledge(index, query, { limit: 4 }).some((hit) => hit.source.endsWith(id)), `${id} answers "${query}"`);
+    assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 }).some((hit) => hit.source.endsWith(id)), false);
+  }
+  assert.match(answerQuestion({ question: "walk and run clips foot sliding at the engine speed", index }).reply, /partial evidence \(not complete\)/i);
+});
