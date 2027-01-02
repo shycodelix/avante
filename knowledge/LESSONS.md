@@ -386,3 +386,19 @@ check: In Shy run node --test scripts/test-skyhouse-shading.mjs scripts/test-bed
 proof: shycodelix/shycodelix-site@baf5e7b6d52afc0d016284f7d17305dc1540865e local export. Shy PR 119 release pending.
 status: partial
 license: MIT original code and Skyhouse models
+
+## k-0051
+module: shycodelix-site/lib/penthouse/gait.js and avatar.js (Kanda walk and run clips)
+trap: Playing a walk or run clip faster to match the Engine speed makes the feet slide. Measure the clip first. Share the extra speed between cadence and stride, plant the bearing toe where it landed with two-bone leg correction, and spread the clip's loop seam over its last third. Old Kanda clips slid near 1 m/s with a 139 degree knee; the fitted ones stay under 0.12 m/s. Keep the simulation fixed: only the pose changes, after the mixer and before drawing.
+check: In Shy run node --test scripts/test-kanda-gait.mjs at 60 and 30 Hz for foot slide, knee range, toe speed, joint snaps, head jolt and jogging elbows.
+proof: shycodelix/shycodelix-site@fedbad6f2ab094ccd21d5676dfd4ee87a09457c7 local export. Release pending.
+status: partial
+license: MIT original code; the rig keeps its recorded CC0 source
+
+## k-0052
+module: shycodelix-site/lib/penthouse/seoul-panorama.js and scene.js (Kanda lounge window city)
+trap: A city behind glass can cost a weak GPU more than the room. Use one mesh with night and day vertex colours and draw windows in the shader. Pass the building seed as a flat varying, or interpolation noise turns lit windows into speckle. Fade window detail to its average before it shimmers. Give the city a later renderOrder than the opaque room so walls reject it first.
+check: In Shy run node --test scripts/test-seoul-panorama.mjs, then compare kanda-bench old and new with software WebGL in alternating pairs.
+proof: shycodelix/shycodelix-site@fedbad6f2ab094ccd21d5676dfd4ee87a09457c7 local export. Release pending.
+status: partial
+license: MIT original code and geometry
