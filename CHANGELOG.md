@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add R-445 source offer and second-distro runtime proof (82239b8)
 - add opt-in pinned source FFmpeg stage for R-445 (#395) (67fab51)
 - add opt-in pinned source FFmpeg stage for R-445 (9d71926)
 - add MIT toml 5.0.1 and parse Cargo.toml at call sites (R-790) (be3abce)
