@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- kiosk loop route for R-466 (#398) (1f77309)
 - route the kiosk along the existing pedestrian loop (f0020b6)
 - add R-445 source offer and runtime coverage proof (#396) (a579b8e)
 - add R-445 source offer and runtime coverage proof (82239b8)
@@ -623,6 +624,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (62be537)
 - rebuild the avante engine (f01b2ea)
 - rebuild the avante engine (f752ecb)
 - rebuild the avante engine (dcf408d)
@@ -2199,6 +2201,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - checkpoint the R-466 pedestrian loop route slice (b249619)
+- keep the v0.4.0 changelog heading and add the loop entry (9235466)
+- update changelog for the R-466 loop route (a46f6ac)
 - claim R-466 for the existing pedestrian loop route (01e77cd)
 - checkpoint R-477 with the Shy PR and its evidence (b04acb7)
 - close R-465 with Andy's production proof (9ea6ee8)
@@ -3471,4 +3475,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4465 commits scanned -->
+<!-- 4470 commits scanned -->
