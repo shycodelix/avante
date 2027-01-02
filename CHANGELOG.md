@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add R-445 source offer and runtime coverage proof (#396) (a579b8e)
 - add R-445 source offer and runtime coverage proof (82239b8)
 - add opt-in pinned source FFmpeg stage for R-445 (#395) (67fab51)
 - add opt-in pinned source FFmpeg stage for R-445 (9d71926)
@@ -621,6 +622,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e318761)
 - rebuild the avante engine (9466012)
 - rebuild the avante engine (11e6155)
 - rebuild the avante engine (41154b6)
@@ -2190,6 +2192,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-445 probe fixture fix (949d7a8)
+- match R-445 feature subject (5d2f03b)
+- record R-445 source offer proof (ba892f4)
 - claim R-445 source offer and runtime coverage proof (38fcc3f)
 - claim R-477 by claude for the PS2 cinematic pass (55c146e)
 - checkpoint R-445 opt-in source stage and release gates (339ad42)
@@ -3455,4 +3460,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4448 commits scanned -->
+<!-- 4455 commits scanned -->
