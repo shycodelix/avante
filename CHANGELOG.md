@@ -617,6 +617,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7798aa3)
 - rebuild the avante engine (431bab6)
 - rebuild the avante engine (0a74999)
 - rebuild the avante engine (3cdc7e9)
@@ -2180,6 +2181,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-445 for buffy r445-source-stage-20270102 (86982d0)
 - release R-477 to pending for claude to claim (03a2754)
 - claim R-477 for buffy r477-ps2-polish (d30fe22)
 - release R-477 to pending after owner transfer (720629f)
@@ -3439,4 +3441,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4434 commits scanned -->
+<!-- 4436 commits scanned -->
