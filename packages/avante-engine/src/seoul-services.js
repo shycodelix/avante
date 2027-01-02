@@ -19,7 +19,7 @@ export function readWallet(value) {
   }
   const { item, inspected, destination } = value;
   if (balance < 0 || typeof inspected !== "boolean" || (item === null ? inspected : !item || item !== receipts.at(-1)?.item) ||
-      ![null,"store","cafe","tower"].includes(destination)) return null;
+      ![null,"store","cafe","tower","loop"].includes(destination)) return null;
   return { receipts, item, inspected, destination, balance };
 }
 
@@ -68,7 +68,7 @@ export function createNeighborhood(physics, { seed = 0, hour = 20, wallet } = {}
     if(seated)return item==="toast" && inspected?["eat","stand"]:["stand"];
     const id=atCounter()?.id;
     if(pending)return ["buy","cancel"];
-    if(id==="kiosk")return ["to-store","to-cafe","to-tower"];
+    if(id==="kiosk")return ["to-store","to-cafe","to-tower","to-loop"];
     if(item && !inspected)return ["inspect"];
     if(item && item!=="toast")return ["drink"];
     if(item==="toast")return bySeat()?["sit"]:[];
@@ -124,6 +124,11 @@ export function serviceRoute(block, destination) {
   const {x,z} = venues.find(v=>v.id==="kiosk");
   const path = [[x,z+1.8],[x,z-1]];
   if(destination==="tower")return [...path,...layout.route.slice(2).reverse()];
+  if(destination==="loop"){
+    const [kx,kz]=path[1];
+    const i=layout.loop.reduce((best,p,at)=>Math.hypot(p[0]-kx,p[1]-kz)<Math.hypot(layout.loop[best][0]-kx,layout.loop[best][1]-kz)?at:best,0);
+    return [...path,...layout.loop.slice(i),...layout.loop.slice(0,i),layout.loop[i],path[1],path[0]];
+  }
   const target=venues.find(v=>v.id===destination && v.id!=="kiosk");
   return target ? [...path,[target.x,z-1],[target.x,target.z]] : [];
 }
