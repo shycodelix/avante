@@ -617,6 +617,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (431bab6)
+- rebuild the avante engine (0a74999)
 - rebuild the avante engine (3cdc7e9)
 - rebuild the avante engine (efb20a9)
 - rebuild the avante engine (2526950)
@@ -2178,6 +2180,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- release R-477 to pending for claude to claim (03a2754)
 - claim R-477 for buffy r477-ps2-polish (d30fe22)
 - release R-477 to pending after owner transfer (720629f)
 - record the lift threshold fix (6352eda)
@@ -3436,4 +3439,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4431 commits scanned -->
+<!-- 4434 commits scanned -->
