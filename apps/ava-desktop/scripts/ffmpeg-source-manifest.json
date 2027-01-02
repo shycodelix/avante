@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "public_release_ready": false,
+  "distribution_review": "pending",
+  "platform": "linux-x86_64",
+  "source_archive_command": "git -C <checkout> archive --format=tar --prefix=<name>/ <commit> | gzip -n",
+  "ffmpeg": {
+    "name": "FFmpeg",
+    "version": "n7.1.6",
+    "repository": "https://github.com/FFmpeg/FFmpeg.git",
+    "commit": "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+    "tree": "1b7a172a670a09e280ab1e5f34b2c79ad02386c9",
+    "archive": "ffmpeg.tar.gz",
+    "archive_sha256": "b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61",
+    "license_path": "COPYING.GPLv2",
+    "license_file": "ffmpeg.COPYING.GPLv2",
+    "license_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+  },
+  "x264": {
+    "name": "x264",
+    "repository": "https://code.videolan.org/videolan/x264.git",
+    "commit": "31e19f92f00c7003fa115047ce50978bc98c3a0d",
+    "tree": "898c5c5b3851a8736e44fcb69ccd2b29fd84a48f",
+    "archive": "x264.tar.gz",
+    "archive_sha256": "531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94",
+    "license_path": "COPYING",
+    "license_file": "x264.COPYING",
+    "license_sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+  },
+  "recipe": {
+    "file": "build-ffmpeg-candidate.sh",
+    "sha256": "48dee1fa6d853f2e0176f8a74c378594a46b08c69f4457663ce805b54f669905"
+  },
+  "toolchain": {
+    "file": "historical-toolchain.txt",
+    "record_sha256": "c0f6e3bc65d76f074e17805b0a975e26ed781400c0f1936127e8359a6c3ee4c1"
+  },
+  "binary": {
+    "version_prefix": "ffmpeg version 7.1.6",
+    "required_buildconf": [
+      "--enable-gpl",
+      "--enable-libx264",
+      "--disable-autodetect",
+      "--disable-network",
+      "--disable-x86asm",
+      "--disable-shared",
+      "--enable-static"
+    ],
+    "encoders": ["libx264", "aac", "wrapped_avframe", "pcm_s16le"],
+    "demuxers": ["mov"],
+    "muxers": ["mp4", "null"],
+    "filters": ["crop", "setsar", "scale", "format", "aformat", "aresample", "buffer", "buffersink", "abuffer", "abuffersink"],
+    "allowed_shared_libraries": [
+      "linux-vdso.so.1",
+      "libc.so.6",
+      "libm.so.6",
+      "libpthread.so.0",
+      "libdl.so.2",
+      "librt.so.1",
+      "libgcc_s.so.1",
+      "ld-linux-x86-64.so.2"
+    ]
+  }
+}

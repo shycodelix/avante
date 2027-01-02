@@ -1,5 +1,6 @@
 """Offline R445 private source kit; all fixture bytes are synthetic."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -187,6 +188,63 @@ class KitTests(unittest.TestCase):
         self.assertIn("digest", bad.stderr)
         self.assertFalse(self.dest.exists())
         self.assertNotEqual(subprocess.run(cmd + ["--pins", "fake"], capture_output=True).returncode, 0)
+
+
+class SourceStageManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.scripts = Path(__file__).resolve().parent
+        self.manifest = json.loads((self.scripts / "ffmpeg-source-manifest.json").read_text())
+
+    def test_manifest_matches_trusted_source_pins_and_frozen_recipe(self):
+        m = self.manifest
+        self.assertEqual(m["schema"], 1)
+        self.assertIs(m["public_release_ready"], False)
+        for name, key in (("ffmpeg.tar.gz", "archive_sha256"), ("x264.tar.gz", "archive_sha256")):
+            source = "ffmpeg" if name.startswith("ffmpeg") else "x264"
+            self.assertEqual(m[source][key], kit.INPUTS[name])
+            self.assertEqual(m[source]["archive"], name)
+        for name, source in (("ffmpeg.COPYING.GPLv2", "ffmpeg"), ("x264.COPYING", "x264")):
+            self.assertEqual(m[source]["license_file"], name)
+            self.assertEqual(m[source]["license_sha256"], kit.INPUTS[name])
+            self.assertEqual(m[source]["license_path"], name.split(".", 1)[1])
+        self.assertEqual(m["recipe"]["file"], kit.RECIPE_PATH.name)
+        self.assertEqual(m["recipe"]["sha256"], kit.PINS[kit.RECIPE])
+        self.assertEqual(hashlib.sha256(kit.RECIPE_PATH.read_bytes()).hexdigest(), m["recipe"]["sha256"])
+        self.assertEqual(m["toolchain"]["file"], kit.TOOLCHAIN)
+        self.assertEqual(m["toolchain"]["record_sha256"], kit.PINS[kit.TOOLCHAIN])
+        self.assertEqual(hashlib.sha256(kit.TOOLCHAIN_TEXT).hexdigest(), m["toolchain"]["record_sha256"])
+
+    def test_default_stage_stays_legacy_and_source_stage_is_explicit(self):
+        stage = (self.scripts / "stage.sh").read_text()
+        helper = (self.scripts / "stage-ffmpeg-source.sh").read_text()
+        self.assertIn("AVA_FFMPEG_SOURCE_KIT", stage)
+        self.assertIn("stage-ffmpeg-source.sh", stage)
+        for needle in ("ffmpeg-source-manifest.json", "ffmpeg-source-receipt.json",
+                       "ffmpeg_source_kit.py", "build-ffmpeg-candidate.sh",
+                       "ffmpeg.COPYING.GPLv2", "x264.COPYING"):
+            self.assertIn(needle, helper)
+        prefix = stage[:stage.index("AVA_FFMPEG_SOURCE_KIT")]
+        self.assertIn("ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz", prefix + stage)
+        self.assertIn("e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99", stage)
+
+    def test_helper_refuses_missing_or_unverified_kit_before_output(self):
+        helper = self.scripts / "stage-ffmpeg-source.sh"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            res = root / "res"
+            (res / "bin").mkdir(parents=True)
+            (res / "licenses").mkdir()
+            work = root / "work"
+            bad = root / "not-a-kit"
+            bad.mkdir(mode=0o700)
+            for source in (str(bad), str(root / "missing-kit")):
+                out = subprocess.run(["bash", str(helper), str(res), str(work), source],
+                                     capture_output=True, text=True, check=False)
+                self.assertNotEqual(out.returncode, 0)
+                self.assertIn("R445 refused", out.stderr)
+                self.assertFalse((res / "bin/ffmpeg").exists())
+                self.assertFalse((res / "licenses/ffmpeg-source-receipt.json").exists())
+                self.assertFalse(work.exists())
 
 
 if __name__ == "__main__":
