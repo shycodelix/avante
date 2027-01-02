@@ -346,6 +346,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep R-445 probe fixture readable without chmod (18bcc9a)
 - keep the lift door shut until fully open (be710f8)
 - reject plans bound to mismatched source metadata (7be5a22)
 - include vendor/toml in pin-guard CLI fixtures (d63e8a4)
