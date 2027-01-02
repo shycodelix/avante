@@ -622,6 +622,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8665e1a)
 - rebuild the avante engine (e318761)
 - rebuild the avante engine (9466012)
 - rebuild the avante engine (11e6155)
@@ -2192,6 +2193,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- checkpoint R-445 source offer and runtime coverage proof (409e2b5)
 - record R-445 probe fixture fix (949d7a8)
 - match R-445 feature subject (5d2f03b)
 - record R-445 source offer proof (ba892f4)
@@ -3460,4 +3462,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4455 commits scanned -->
+<!-- 4457 commits scanned -->
