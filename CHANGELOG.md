@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add opt-in pinned source FFmpeg stage for R-445 (#395) (67fab51)
 - add opt-in pinned source FFmpeg stage for R-445 (9d71926)
 - add MIT toml 5.0.1 and parse Cargo.toml at call sites (R-790) (be3abce)
 - add MIT p-throttle 8.1.1 as separate part (R-789) (719b3bf)
@@ -618,6 +619,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (99fa8d1)
 - rebuild the avante engine (5b8913d)
 - rebuild the avante engine (7798aa3)
 - rebuild the avante engine (431bab6)
@@ -2183,6 +2185,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-445 source FFmpeg stage (5d4b9b7)
 - checkpoint R-465 deployed build and live browser gate (5043bc6)
 - claim R-445 for buffy r445-source-stage-20270102 (86982d0)
 - release R-477 to pending for claude to claim (03a2754)
@@ -3444,4 +3447,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4438 commits scanned -->
+<!-- 4442 commits scanned -->
