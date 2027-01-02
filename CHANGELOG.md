@@ -343,6 +343,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep the lift door shut until fully open (be710f8)
 - reject plans bound to mismatched source metadata (7be5a22)
 - include vendor/toml in pin-guard CLI fixtures (d63e8a4)
 - keep unknown scoped /sdk packages separate (e61215f)
