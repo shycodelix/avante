@@ -35,14 +35,25 @@ candidate built from the pinned FFmpeg n7.1.6 commit
 x264 commit `31e19f92f00c7003fa115047ce50978bc98c3a0d` (archive SHA-256
 `531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94`) through
 the frozen `build-ffmpeg-candidate.sh` recipe from a complete verified v1
-source kit. FFmpeg is built with `--enable-gpl --enable-libx264`
-(GPL-2.0-or-later); x264 is GPL-2.0-or-later. The staged resources carry the
-FFmpeg `COPYING.GPLv2` and x264 `COPYING` texts as `licenses/ffmpeg.LICENSE`
-and `licenses/x264.LICENSE`, the source pins as
-`licenses/ffmpeg-source-manifest.json`, and the actual build receipt as
-`licenses/ffmpeg-source-receipt.json`. This is a private candidate stage only:
-the default installer keeps the legacy binary below and public distribution
-stays on hold pending the source-access and distribution review.
+source kit. FFmpeg upstream is LGPL-2.1-or-later by default; this build is
+GPL-2.0-or-later because it uses `--enable-gpl --enable-libx264`; x264 is
+GPL-2.0-or-later. The pinned trees are
+`1b7a172a670a09e280ab1e5f34b2c79ad02386c9` (FFmpeg) and
+`898c5c5b3851a8736e44fcb69ccd2b29fd84a48f` (x264), and the licence text
+SHA-256 values are
+`8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643` and
+`32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670`.
+The staged resources carry the FFmpeg `COPYING.GPLv2` and x264 `COPYING` texts
+as `licenses/ffmpeg.LICENSE` and `licenses/x264.LICENSE`, the source pins as
+`licenses/ffmpeg-source-manifest.json`, the published source offer as
+`licenses/ffmpeg-source-offer.json` and `licenses/ffmpeg-source-offer.md`, and
+the actual build receipt as `licenses/ffmpeg-source-receipt.json`. The ELF
+dynamic table has a GLIBC symbol floor of `2.38`. The source offer and
+retrieval commands are published at
+https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/docs/FFMPEG-SOURCE-OFFER.md.
+This is a private candidate stage only: the default installer keeps the legacy
+binary below and public distribution stays on hold pending the owner release
+gate.
 
 ## FFmpeg distribution evidence (Linux x86_64)
 

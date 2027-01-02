@@ -18,11 +18,25 @@ test "$(sha256sum "$res/bundle.manifest.json" | awk '{print $1}')" = "$(awk '{pr
 import hashlib,json,sys,pathlib
 res=pathlib.Path(sys.argv[1])
 manifest=json.loads((res/"bundle.manifest.json").read_text())
-for name in ("bin/ffmpeg","licenses/ffmpeg.LICENSE","licenses/x264.LICENSE","licenses/ffmpeg-CANDIDATE.txt"):
+for name in ("bin/ffmpeg","licenses/ffmpeg.LICENSE","licenses/x264.LICENSE","licenses/ffmpeg-source-manifest.json","licenses/ffmpeg-source-offer.json","licenses/ffmpeg-source-offer.md","licenses/ffmpeg-CANDIDATE.txt"):
     [item]=[x for x in manifest["files"] if x["path"]==name]
     file=res/name
     assert not file.is_symlink()
     assert item["bytes"]==file.stat().st_size and item["sha256"]==hashlib.sha256(file.read_bytes()).hexdigest()
+src=json.loads((res/"licenses/ffmpeg-source-manifest.json").read_text())
+offer=json.loads((res/"licenses/ffmpeg-source-offer.json").read_text())
+assert offer["schema"]==1 and offer["public_release_ready"] is False and src["public_release_ready"] is False
+assert offer["offer_document_url"].startswith("https://github.com/shycodelix/avante/")
+assert offer["installed_files"]==["licenses/ffmpeg.LICENSE","licenses/x264.LICENSE","licenses/ffmpeg-source-manifest.json","licenses/ffmpeg-source-offer.json","licenses/ffmpeg-source-offer.md"]
+for key in ("ffmpeg","x264"):
+    assert offer["sources"][key]["commit"]==src[key]["commit"]
+    assert offer["sources"][key]["archive_sha256"]==src[key]["archive_sha256"]
+    assert offer["sources"][key]["license_sha256"]==src[key]["license_sha256"]
+    assert offer["sources"][key]["repository_url"].startswith("https://")
+    assert offer["sources"][key]["license_url"].startswith("https://")
+notices=(res/"THIRD_PARTY_NOTICES.md").read_text()
+for token in ("ffmpeg-source-offer.json","ffmpeg-source-offer.md","FFMPEG-SOURCE-OFFER.md","GPL-2.0-or-later","LGPL-2.1-or-later","2.38"):
+    assert token in notices, token
 PY
 test ! -e "$data"
 install -d -m 700 -o tester -g tester "$data"

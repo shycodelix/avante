@@ -6,6 +6,7 @@ image="$1"
 legacy_deb="$(readlink -f "$2")"
 out="$(readlink -f "$3")"
 scripts="$(cd "$(dirname "$0")" && pwd)"
+PYTHONDONTWRITEBYTECODE=1 python3 -B "$scripts/ffmpeg_source_offer.py" verify
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/proof"
@@ -67,16 +68,23 @@ res="$work/package/usr/lib/ava-desktop/resources"
 legacy="$res/bin/ffmpeg"
 test "$(sha256sum "$legacy" | awk '{print $1}')" = e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99
 cp "$legacy" "$proof/legacy-ffmpeg"
+cp "$candidate" "$proof/candidate-ffmpeg"
+chmod 755 "$candidate" "$proof/candidate-ffmpeg"
 cp "$candidate" "$legacy"
 chmod 755 "$legacy"
 rm "$res/licenses/ffmpeg-linux-x64.README" "$res/licenses/ffmpeg-linux-x64.LICENSE"
 cp "$proof/ffmpeg.COPYING.GPLv2" "$res/licenses/ffmpeg.LICENSE"
 cp "$proof/x264.COPYING" "$res/licenses/x264.LICENSE"
+cp "$scripts/ffmpeg-source-manifest.json" "$res/licenses/ffmpeg-source-manifest.json"
+cp "$scripts/ffmpeg-source-offer.json" "$res/licenses/ffmpeg-source-offer.json"
+cp "$scripts/../docs/FFMPEG-SOURCE-OFFER.md" "$res/licenses/ffmpeg-source-offer.md"
 cat >"$res/licenses/ffmpeg-CANDIDATE.txt" <<EOF
 R445 PRIVATE TEST CANDIDATE ONLY. Not a release.
 FFmpeg n7.1.6 $ff_rev; https://github.com/FFmpeg/FFmpeg
 x264 $x_rev; https://code.videolan.org/videolan/x264.git
-GPL software. Source/build evidence reviewed separately before any publication.
+GPL-2.0-or-later software. Published source offer:
+https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/docs/FFMPEG-SOURCE-OFFER.md
+Default staging and public release remain on hold.
 EOF
 cat "$res/licenses/ffmpeg-CANDIDATE.txt" >>"$res/THIRD_PARTY_NOTICES.md"
 cat "$res/licenses/ffmpeg-CANDIDATE.txt" >>"$work/package/usr/share/doc/ava-desktop/THIRD_PARTY_NOTICES.md"
@@ -95,6 +103,26 @@ docker run --rm --network none -v "$proof:/proof" "$image" \
 sha256sum "$proof/fixture.mp4"
 test "$(sha256sum "$proof/fixture.mp4" | awk '{print $1}')" = 07c071fa8c40c396c3696539e3bc911195abad0c085b19fb020fcbe0bc9b9d52
 chmod 755 "$proof"
+candidate_sha="$(sha256sum "$candidate" | awk '{print $1}')"
+# Prove the same binary's version, configure, capability and linkage checks on
+# the Ubuntu 24.04 proof runtime and on a second distro runtime (Debian 13).
+docker run --rm --network none -v "$proof:/proof:ro" -v "$scripts:/scripts:ro" "$image" \
+  bash /scripts/probe-ffmpeg-runtime.sh /proof/candidate-ffmpeg /proof/fixture.mp4 "$candidate_sha" | tee "$out/r445-runtime-ubuntu24.04.log"
+docker run --rm --network none -v "$proof:/proof:ro" -v "$scripts:/scripts:ro" debian:trixie-slim \
+  bash /scripts/probe-ffmpeg-runtime.sh /proof/candidate-ffmpeg /proof/fixture.mp4 "$candidate_sha" | tee "$out/r445-runtime-debian13.log"
+# Record the known lower-glibc floor failure instead of silently claiming it.
+if docker run --rm --network none -v "$proof:/proof:ro" -v "$scripts:/scripts:ro" ubuntu:22.04 \
+  bash /scripts/probe-ffmpeg-runtime.sh /proof/candidate-ffmpeg /proof/fixture.mp4 "$candidate_sha" \
+  >"$out/r445-runtime-ubuntu22.04.log" 2>&1; then
+  echo 'R-445 runtime probe: ubuntu:22.04 unexpectedly passed' >&2
+  exit 1
+fi
+grep -Fq 'GLIBC_2.38' "$out/r445-runtime-ubuntu22.04.log" || {
+  cat "$out/r445-runtime-ubuntu22.04.log"
+  echo 'R-445 runtime probe: ubuntu:22.04 failed for an unexpected reason' >&2
+  exit 1
+}
+echo 'R-445 runtime probe: ubuntu:22.04 glibc 2.35 refused GLIBC_2.38 as expected' | tee -a "$out/r445-runtime-ubuntu22.04.log"
 docker run --rm --network none -v "$proof:/proof:ro" -v "$scripts:/scripts:ro" "$image" bash /scripts/smoke-ffmpeg-candidate.sh | tee "$out/r445-actual-proof.log"
 # Only metadata/logs travel in ordinary CI artifacts, not binaries, packages,
 # source archives, test media, or a claimed source-ready receipt.

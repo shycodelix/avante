@@ -153,8 +153,16 @@ pending. To exercise the private source-built candidate, set
 against `scripts/ffmpeg-source-manifest.json`, verifies all seven kit members,
 builds with the frozen `build-ffmpeg-candidate.sh` recipe, and stages the
 binary, GPL texts, source manifest and `licenses/ffmpeg-source-receipt.json`.
-That receipt records the source pins, actual binary digest and toolchain, and
-keeps `public_release_ready` false. The raw `R445_BUILD_INPUTS=ci-archives`
-route stays an explicit one-off proof mode only. Supported distro coverage,
-public source access and the default installer switch remain open release
-gates; this option does not publish or replace the default binary.
+That receipt records the source pins, actual binary digest, GLIBC symbol floor
+and toolchain, and keeps `public_release_ready` false. The staged resources
+also carry `licenses/ffmpeg-source-offer.json` and
+`licenses/ffmpeg-source-offer.md`. The raw `R445_BUILD_INPUTS=ci-archives`
+route stays an explicit one-off proof mode only. The public source offer,
+retrieval commands, licence terms and exact tested runtime table are in
+[`FFMPEG-SOURCE-OFFER.md`](FFMPEG-SOURCE-OFFER.md); run
+`python3 apps/ava-desktop/scripts/ffmpeg_source_offer.py verify` (add
+`--remote` to check the published URLs and licence bytes). The source-built
+candidate currently requires glibc 2.38+; Ubuntu 24.04 and Debian 13 are
+proven, while Ubuntu 22.04 and Debian 12 are refused by their older loaders.
+The default installer switch, public release artifact and any wider distro
+claim remain open; this option does not publish or replace the default binary.

@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add R-445 source offer and runtime coverage proof (82239b8)
 - add opt-in pinned source FFmpeg stage for R-445 (#395) (67fab51)
 - add opt-in pinned source FFmpeg stage for R-445 (9d71926)
 - add MIT toml 5.0.1 and parse Cargo.toml at call sites (R-790) (be3abce)
@@ -345,6 +346,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep R-445 probe fixture readable without chmod (18bcc9a)
 - keep the lift door shut until fully open (be710f8)
 - reject plans bound to mismatched source metadata (7be5a22)
 - include vendor/toml in pin-guard CLI fixtures (d63e8a4)

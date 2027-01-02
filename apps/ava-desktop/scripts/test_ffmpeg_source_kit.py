@@ -1,15 +1,19 @@
 """Offline R445 private source kit; all fixture bytes are synthetic."""
+import copy
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import ffmpeg_runtime
 import ffmpeg_source_kit as kit
+import ffmpeg_source_offer as offer
 
 
 class TrustedInputsTests(unittest.TestCase):
@@ -245,6 +249,117 @@ class SourceStageManifestTests(unittest.TestCase):
                 self.assertFalse((res / "bin/ffmpeg").exists())
                 self.assertFalse((res / "licenses/ffmpeg-source-receipt.json").exists())
                 self.assertFalse(work.exists())
+
+
+class SourceOfferTests(unittest.TestCase):
+    def setUp(self):
+        self.desktop = Path(__file__).resolve().parent.parent
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "scripts").mkdir()
+        (self.root / "docs").mkdir()
+        for name in ("ffmpeg-source-manifest.json", "ffmpeg-source-offer.json"):
+            shutil.copyfile(self.desktop / "scripts" / name, self.root / "scripts" / name)
+        shutil.copyfile(self.desktop / "THIRD_PARTY_NOTICES.md", self.root / "THIRD_PARTY_NOTICES.md")
+        shutil.copyfile(self.desktop / "docs/FFMPEG-SOURCE-OFFER.md", self.root / "docs/FFMPEG-SOURCE-OFFER.md")
+
+    def test_checked_in_offer_has_real_urls_pins_licences_and_notices(self):
+        manifest, checked, doc = offer.verify(self.desktop)
+        self.assertIs(manifest["public_release_ready"], False)
+        self.assertIs(checked["public_release_ready"], False)
+        self.assertEqual(offer.main(["verify", "--root", str(self.desktop)]), 0)
+        for source in ("ffmpeg", "x264"):
+            self.assertTrue(checked["sources"][source]["repository_url"].startswith("https://"))
+            self.assertTrue(checked["sources"][source]["commit_url"].startswith("https://"))
+            self.assertTrue(checked["sources"][source]["license_url"].startswith("https://"))
+            self.assertIn(checked["sources"][source]["commit"], doc)
+
+    def test_missing_url_pin_notice_or_document_token_is_refused(self):
+        base_manifest = json.loads((self.root / "scripts/ffmpeg-source-manifest.json").read_text())
+        base_offer = json.loads((self.root / "scripts/ffmpeg-source-offer.json").read_text())
+        base_notices = (self.root / "THIRD_PARTY_NOTICES.md").read_text()
+        base_doc = (self.root / "docs/FFMPEG-SOURCE-OFFER.md").read_text()
+
+        def reset():
+            (self.root / "THIRD_PARTY_NOTICES.md").write_text(base_notices)
+            (self.root / "docs/FFMPEG-SOURCE-OFFER.md").write_text(base_doc)
+
+        def write(manifest, checked):
+            (self.root / "scripts/ffmpeg-source-manifest.json").write_text(json.dumps(manifest))
+            (self.root / "scripts/ffmpeg-source-offer.json").write_text(json.dumps(checked))
+
+        cases = []
+        for label, mutate in (
+            ("ffmpeg repository URL missing", lambda m, o: o["sources"]["ffmpeg"].pop("repository_url")),
+            ("x264 license URL missing", lambda m, o: m["x264"].pop("license_url")),
+            ("x264 license URL not HTTPS", lambda m, o: o["sources"]["x264"].__setitem__("license_url", "http://example.org/COPYING")),
+            ("ffmpeg commit pin missing", lambda m, o: o["sources"]["ffmpeg"].__setitem__("commit", "0" * 40)),
+            ("ffmpeg tree pin changed", lambda m, o: m["ffmpeg"].__setitem__("tree", "0" * 40)),
+            ("x264 archive pin missing", lambda m, o: o["sources"]["x264"].pop("archive_sha256")),
+            ("x264 licence pin missing", lambda m, o: m["x264"].pop("license_sha256")),
+            ("x264 licence SPDX changed", lambda m, o: o["sources"]["x264"].__setitem__("license_spdx", "LGPL-2.1-or-later")),
+            ("offer document URL missing", lambda m, o: o.pop("offer_document_url")),
+            ("build recipe URL missing", lambda m, o: o["build"].pop("recipe_url")),
+            ("build patch field missing", lambda m, o: o["build"].pop("patches")),
+            ("release gate missing", lambda m, o: o.__setitem__("release_gate", "")),
+            ("licence analysis missing LGPL term", lambda m, o: o["licence_analysis"].__setitem__("ffmpeg_upstream_licence", "GPL-2.0-or-later")),
+            ("required glibc floor missing", lambda m, o: m["binary"].pop("required_glibc")),
+            ("source offer file list missing", lambda m, o: o["installed_files"].pop()),
+        ):
+            cases.append((label, "json", mutate))
+        for token in ("GPL-2.0-or-later", "LGPL-2.1-or-later", "licenses/ffmpeg-source-offer.json",
+                      "licenses/ffmpeg-source-offer.md", "FFMPEG-SOURCE-OFFER.md",
+                      "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee", "2.38"):
+            cases.append((f"notice token {token} missing", "notices", token))
+        for token in ("https://ffmpeg.org/legal.html", "https://code.videolan.org/videolan/x264",
+                      "b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61",
+                      "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+                      "GLIBC_2.38", "Debian 13", "Ubuntu 22.04"):
+            cases.append((f"document token {token} missing", "doc", token))
+        for label, kind, change in cases:
+            with self.subTest(label=label):
+                reset()
+                manifest = copy.deepcopy(base_manifest)
+                checked = copy.deepcopy(base_offer)
+                if kind == "json":
+                    change(manifest, checked)
+                    write(manifest, checked)
+                elif kind == "notices":
+                    write(manifest, checked)
+                    (self.root / "THIRD_PARTY_NOTICES.md").write_text(base_notices.replace(change, ""))
+                else:
+                    write(manifest, checked)
+                    (self.root / "docs/FFMPEG-SOURCE-OFFER.md").write_text(base_doc.replace(change, ""))
+                with self.assertRaises(ValueError):
+                    offer.verify(self.root)
+
+    def test_runtime_probe_and_manifest_share_capability_lists(self):
+        manifest = json.loads((self.desktop / "scripts/ffmpeg-source-manifest.json").read_text())
+        probe = (self.desktop / "scripts/probe-ffmpeg-runtime.sh").read_text()
+        self.assertIn(manifest["binary"]["version_prefix"], probe)
+        for flag in manifest["binary"]["required_buildconf"]:
+            self.assertIn(flag, probe)
+        for key in ("encoders", "demuxers", "muxers", "filters"):
+            for name in manifest["binary"][key]:
+                with self.subTest(key=key, name=name):
+                    self.assertIn(name, probe)
+        for name in manifest["binary"]["allowed_shared_libraries"]:
+            with self.subTest(library=name):
+                self.assertIn(name, probe)
+        self.assertEqual(manifest["binary"]["required_glibc"], "2.38")
+
+    def test_glibc_symbol_floor_parser_proves_and_refutes(self):
+        table = "  (GLIBC_2.35) hypot\n  (GLIBC_2.38) __isoc23_sscanf\n  (GLIBC_2.34) __libc_start_main\n"
+        self.assertEqual(ffmpeg_runtime.glibc_versions(table), ["2.34", "2.35", "2.38"])
+        self.assertEqual(ffmpeg_runtime.required_glibc(table), "2.38")
+        self.assertEqual(ffmpeg_runtime.verify_glibc(table, "2.38"), "2.38")
+        for expected in ("2.34", "2.35", "2.39", ""):
+            with self.subTest(expected=expected):
+                with self.assertRaises(ValueError):
+                    ffmpeg_runtime.verify_glibc(table, expected)
+        with self.assertRaises(ValueError):
+            ffmpeg_runtime.required_glibc("no versions")
 
 
 if __name__ == "__main__":

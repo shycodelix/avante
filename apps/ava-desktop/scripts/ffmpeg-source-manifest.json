@@ -4,28 +4,44 @@
   "distribution_review": "pending",
   "platform": "linux-x86_64",
   "source_archive_command": "git -C <checkout> archive --format=tar --prefix=<name>/ <commit> | gzip -n",
+  "source_offer": {
+    "file": "ffmpeg-source-offer.json",
+    "document": "../docs/FFMPEG-SOURCE-OFFER.md",
+    "document_url": "https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/docs/FFMPEG-SOURCE-OFFER.md"
+  },
   "ffmpeg": {
     "name": "FFmpeg",
     "version": "n7.1.6",
     "repository": "https://github.com/FFmpeg/FFmpeg.git",
+    "repository_url": "https://github.com/FFmpeg/FFmpeg",
     "commit": "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+    "commit_url": "https://github.com/FFmpeg/FFmpeg/commit/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+    "tag_url": "https://github.com/FFmpeg/FFmpeg/releases/tag/n7.1.6",
+    "legal_url": "https://ffmpeg.org/legal.html",
     "tree": "1b7a172a670a09e280ab1e5f34b2c79ad02386c9",
     "archive": "ffmpeg.tar.gz",
     "archive_sha256": "b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61",
     "license_path": "COPYING.GPLv2",
     "license_file": "ffmpeg.COPYING.GPLv2",
-    "license_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    "license_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "license_spdx": "GPL-2.0-or-later",
+    "license_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee/COPYING.GPLv2"
   },
   "x264": {
     "name": "x264",
     "repository": "https://code.videolan.org/videolan/x264.git",
+    "repository_url": "https://code.videolan.org/videolan/x264",
     "commit": "31e19f92f00c7003fa115047ce50978bc98c3a0d",
+    "commit_url": "https://code.videolan.org/videolan/x264/-/commit/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+    "mirror_url": "https://github.com/mirror/x264/commit/31e19f92f00c7003fa115047ce50978bc98c3a0d",
     "tree": "898c5c5b3851a8736e44fcb69ccd2b29fd84a48f",
     "archive": "x264.tar.gz",
     "archive_sha256": "531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94",
     "license_path": "COPYING",
     "license_file": "x264.COPYING",
-    "license_sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+    "license_sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670",
+    "license_spdx": "GPL-2.0-or-later",
+    "license_url": "https://code.videolan.org/videolan/x264/-/raw/31e19f92f00c7003fa115047ce50978bc98c3a0d/COPYING"
   },
   "recipe": {
     "file": "build-ffmpeg-candidate.sh",
@@ -37,6 +53,7 @@
   },
   "binary": {
     "version_prefix": "ffmpeg version 7.1.6",
+    "required_glibc": "2.38",
     "required_buildconf": [
       "--enable-gpl",
       "--enable-libx264",
