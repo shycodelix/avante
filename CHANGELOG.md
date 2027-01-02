@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add opt-in pinned source FFmpeg stage for R-445 (9d71926)
 - add MIT toml 5.0.1 and parse Cargo.toml at call sites (R-790) (be3abce)
 - add MIT p-throttle 8.1.1 as separate part (R-789) (719b3bf)
 - absorb agent-loop-guard and guard runAgentTurn loops (R-788) (fffa061)
