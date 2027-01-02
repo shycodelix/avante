@@ -2178,6 +2178,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-477 for buffy r477-ps2-polish (d30fe22)
 - release R-477 to pending after owner transfer (720629f)
 - record the lift threshold fix (6352eda)
 - claim R-465 for buffy r465-elevator-lobby (7136023)
@@ -3435,4 +3436,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4430 commits scanned -->
+<!-- 4431 commits scanned -->
