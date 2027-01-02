@@ -121,5 +121,11 @@ all seven kit members before any output, builds with the reviewed recipe, checks
 the binary's version, configure flags, required encoders/demuxers/muxers/filters
 and allowed shared libraries, and installs `bin/ffmpeg`, the two GPL texts, the
 manifest and `licenses/ffmpeg-source-receipt.json` (`public_release_ready` stays
-false). The stage does not accept raw archives as a fallback. The default
-installer switch, public source access and distribution review remain open.
+false). The stage also verifies and installs the published source offer as
+`licenses/ffmpeg-source-offer.json` and `licenses/ffmpeg-source-offer.md`, and
+records the binary's required GLIBC symbol floor (`2.38` for the current
+Ubuntu 24.04 build; see [FFMPEG-SOURCE-OFFER.md](FFMPEG-SOURCE-OFFER.md) for
+pinned URLs, licence terms, retrieval commands and the exact tested distro
+table). The stage does not accept raw archives as a fallback. The default
+installer switch, public release artifact and owner distribution gate remain
+open.

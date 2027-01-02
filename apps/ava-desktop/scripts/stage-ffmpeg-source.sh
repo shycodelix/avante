@@ -35,6 +35,10 @@ if digest != manifest["recipe"]["sha256"]:
     raise SystemExit(f"R-445: recipe digest mismatch: {digest}")
 PY
 
+# The published source offer (URLs, pins, licence texts and notices) must be
+# complete before any output is created.
+PYTHONDONTWRITEBYTECODE=1 python3 -B "$SCRIPTS/ffmpeg_source_offer.py" verify
+
 # Verify every member of the private v1 kit before creating work output or
 # extracting either source archive. The recipe repeats this gate.
 PYTHONDONTWRITEBYTECODE=1 python3 -B "$SCRIPTS/ffmpeg_source_kit.py" verify "$KIT"
@@ -48,6 +52,8 @@ install -m 755 "$BIN" "$RES/bin/ffmpeg"
 install -m 644 "$KIT/ffmpeg.COPYING.GPLv2" "$RES/licenses/ffmpeg.LICENSE"
 install -m 644 "$KIT/x264.COPYING" "$RES/licenses/x264.LICENSE"
 install -m 644 "$MANIFEST" "$RES/licenses/ffmpeg-source-manifest.json"
+install -m 644 "$SCRIPTS/ffmpeg-source-offer.json" "$RES/licenses/ffmpeg-source-offer.json"
+install -m 644 "$(dirname "$SCRIPTS")/docs/FFMPEG-SOURCE-OFFER.md" "$RES/licenses/ffmpeg-source-offer.md"
 
 # Prove the staged binary's source-bound version, static linkage and supported
 # capability surface, then write a receipt next to the manifest. The binary
@@ -69,6 +75,9 @@ def run(*args):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import ffmpeg_runtime
 
 version = run(str(binary), "-version")
 first = version.splitlines()[0] if version else ""
@@ -113,6 +122,11 @@ unexpected = sorted(set(libraries) - allowed)
 if unexpected or any("libav" in x or "libx264" in x or "libsw" in x for x in libraries):
     raise SystemExit(f"R-445: unexpected shared libraries: {unexpected}")
 
+try:
+    glibc_floor = ffmpeg_runtime.verify_glibc(run("objdump", "-T", str(binary)), manifest["binary"]["required_glibc"])
+except ValueError as exc:
+    raise SystemExit(str(exc))
+
 kit_hashes = {name: digest(kit / name) for name in (
     "ffmpeg.tar.gz", "x264.tar.gz", "ffmpeg.COPYING.GPLv2", "x264.COPYING",
     "build-recipe.sh.txt", "historical-toolchain.txt", "R445-v1.sha256")}
@@ -128,8 +142,10 @@ receipt = {
         "version_line": first,
         "build_configuration": buildconf.strip(),
         "shared_libraries": sorted(set(libraries)),
+        "glibc_symbol_floor": glibc_floor,
     },
     "sources": {"ffmpeg": manifest["ffmpeg"], "x264": manifest["x264"]},
+    "source_offer": manifest["source_offer"],
     "recipe": manifest["recipe"],
     "kit_members_sha256": kit_hashes,
     "capabilities_checked": {

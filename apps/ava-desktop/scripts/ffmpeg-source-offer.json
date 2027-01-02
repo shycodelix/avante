@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "public_release_ready": false,
+  "distribution_review": "candidate evidence complete; default installer switch and public release artifact remain open for Andy's product decision",
+  "offer_document_url": "https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/docs/FFMPEG-SOURCE-OFFER.md",
+  "release_gate": "Default Linux staging stays on the legacy R-438 held binary. Flipping the default and publishing a release artifact are Andy's product decision.",
+  "licence_analysis": {
+    "ffmpeg_upstream_licence": "LGPL-2.1-or-later by default",
+    "built_ffmpeg_licence": "GPL-2.0-or-later because this recipe uses --enable-gpl --enable-libx264",
+    "x264_licence": "GPL-2.0-or-later",
+    "combined_binary_licence": "GPL-2.0-or-later (static combined executable, not LGPL-only)",
+    "source_offer_scope": "FFmpeg and x264 pinned commits, no patches, frozen build recipe and exact configure flags; system libc, libm and dynamic loader are not bundled"
+  },
+  "sources": {
+    "ffmpeg": {
+      "repository_url": "https://github.com/FFmpeg/FFmpeg",
+      "commit_url": "https://github.com/FFmpeg/FFmpeg/commit/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+      "tag_url": "https://github.com/FFmpeg/FFmpeg/releases/tag/n7.1.6",
+      "license_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee/COPYING.GPLv2",
+      "legal_url": "https://ffmpeg.org/legal.html",
+      "retrieval": "git clone https://github.com/FFmpeg/FFmpeg.git && git -C FFmpeg checkout bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+      "version": "n7.1.6",
+      "commit": "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
+      "tree": "1b7a172a670a09e280ab1e5f34b2c79ad02386c9",
+      "archive": "ffmpeg.tar.gz",
+      "archive_sha256": "b0e353fb37e6db6a0eca2a57444015af10185077fed09129316e2ba81026da61",
+      "license_file": "ffmpeg.COPYING.GPLv2",
+      "license_path": "COPYING.GPLv2",
+      "license_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "license_spdx": "GPL-2.0-or-later",
+      "installed_license": "licenses/ffmpeg.LICENSE"
+    },
+    "x264": {
+      "repository_url": "https://code.videolan.org/videolan/x264",
+      "commit_url": "https://code.videolan.org/videolan/x264/-/commit/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "mirror_url": "https://github.com/mirror/x264/commit/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "license_url": "https://code.videolan.org/videolan/x264/-/raw/31e19f92f00c7003fa115047ce50978bc98c3a0d/COPYING",
+      "retrieval": "git clone https://code.videolan.org/videolan/x264.git && git -C x264 checkout 31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "commit": "31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "tree": "898c5c5b3851a8736e44fcb69ccd2b29fd84a48f",
+      "archive": "x264.tar.gz",
+      "archive_sha256": "531d3ce76e81f14fd0fe6077cb6e8459debd6f4c9afdaac0d025d4a47dcd7c94",
+      "license_file": "x264.COPYING",
+      "license_path": "COPYING",
+      "license_sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670",
+      "license_spdx": "GPL-2.0-or-later",
+      "installed_license": "licenses/x264.LICENSE"
+    }
+  },
+  "build": {
+    "recipe_url": "https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/scripts/build-ffmpeg-candidate.sh",
+    "manifest_url": "https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/scripts/ffmpeg-source-manifest.json",
+    "offer_json_url": "https://github.com/shycodelix/avante/blob/master/apps/ava-desktop/scripts/ffmpeg-source-offer.json",
+    "archive_retrieval": "git -C <checkout> archive --format=tar --prefix=<name>/ <commit> | gzip -n",
+    "patches": "none"
+  },
+  "installed_files": [
+    "licenses/ffmpeg.LICENSE",
+    "licenses/x264.LICENSE",
+    "licenses/ffmpeg-source-manifest.json",
+    "licenses/ffmpeg-source-offer.json",
+    "licenses/ffmpeg-source-offer.md"
+  ]
+}
