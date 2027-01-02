@@ -1058,7 +1058,9 @@ Checkpoint 2026-12-25T11:26Z: shycodelix-site PR #103 is open at f0769ff1fcda841
 
 Andy 2026-12-25 00:16 Manila penthouse completion before Seoul expansion. Exact Shy 811a8732 Penthouse.js:249 absolute div role=dialog nonmodal leaves underlying buttons/canvas keyboard focusable; existing StudioPC and RainWalk use native dialogs. Scope original six furnished rooms, no room duplication or design replacement. Actual red-before/pass-after Tab/Shift+Tab initial focus, background inert, nested archive/book/cart/console Escape semantics retained, exact x/z/yaw/focus return, 390/1440 map fallback and no ghost movement. Coordinate R462 physical input ownership, no unrelated code, exact CI/READY and production. No speed target.
 
-## R-465 — Connect central Seoul penthouse elevator to a walkable lobby and first block (claimed buffy r465-elevator-lobby 2027-01-02T01:55Z; Kanda; CI green at e476a9fb; live browser production proof pending)
+## R-465 — Connect central Seoul penthouse elevator to a walkable lobby and first block (closed by Andy 2027-01-02; Kanda; site head e476a9fb; full production proof)
+
+Closed 2027-01-02 by Andy as closing owner. His cloud browser drove deployed https://shycodelix.vercel.app/penthouse/ (upstream revision fb6e53360f11497ed2f22b5c6c9ef698805a9253, site head e476a9fb55f620247e59cd7645f14791defcf934) at 1440x900 with real keyboard input and no state injected: first place transition lobby with lift="open" exactly once; guide answer "남쪽, 35미터 · South side, 35 m on foot" persisted onto the street; street drew 6 draw calls and 28,166 triangles; no closed-shop prompts on the walkable block; crossings exactly [lobby, street, lobby, lift], all lift="open"; "Ride up home" returned exactly to x -5.84, z 5.17, yaw 0 with focus on the canvas; Escape inside the lift car returned exactly to x -5.93, z 5.05, yaw 0. Full acceptance met.
 
 Claimed 2027-01-02T01:55Z by buffy as r465-elevator-lobby: safe reversible slice only — elevator-to-lobby threshold and first block entry, proven from real CI browser state transitions with a fail-before/pass-after test; no workflow edit. Existing evidence below is kept.
 
