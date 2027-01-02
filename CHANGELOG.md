@@ -616,6 +616,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2526950)
 - rebuild the avante engine (81d6e56)
 - rebuild the avante engine (3a8d806)
 - rebuild the avante engine (f438098)
@@ -2174,6 +2175,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-465 for buffy r465-elevator-lobby (7136023)
 - close R-473 and the Shy release gate (8a8bd47)
 - close R-674 after acceptance audit (f85636c)
 - record R-477 shoulder seam proof and release hold (437018f)
@@ -3427,4 +3429,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 4421 commits scanned -->
+<!-- 4423 commits scanned -->
