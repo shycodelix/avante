@@ -1134,7 +1134,9 @@ Claim hosanna r476-room03-20261225 2026-12-24T21:30Z. Completed Shy PR #92 https
 
 Andy explicitly corrected Dec25 02:11 Manila: studio is Room 03, NOT the bedroom. Preserve Primary suite bedroom labels and all bedroom assets/state. Audit visual studio/Room 07 labels in layout/runtime/HUD/map/door, archive UI, app/room/page.js and app/penthouse metadata and desktop launcher aliases; change user-facing studio name to Room 03 while retaining internal `studio`/`room07` IDs, old URLs and saved aliases, studio.glb and all geometry/collider/door/PC/arcade/return behavior. No broad route migration, no broken old links. After character pilot R478, actual 390/1440 HUD/map/door, Room03 entry and StudioPC/arcade archive, exact focus/xz return and existing bedroom unchanged. Existing R464 modal focus scope remains separate. Exact CI/READY production. No speed target.
 
-## R-477 — Rebuild Kanda in PS2-era cinematic realism, starting in Room 03 (claimed buffy r477-ps2-polish 2027-01-02T04:29Z; Kanda)
+## R-477 — Rebuild Kanda in PS2-era cinematic realism, starting in Room 03 (pending, reserved for claude to claim himself; Kanda)
+
+Owner-authorized release 2027-01-02T04:55Z: Andy returned R-477 to pending, reserved for claude (ItsmeAlei) to claim in his own name. Prior Buffy claim r477-ps2-polish and every Codex commit and evidence are preserved. Buffy made no edits to codex/r477-hoop or PR #124. Open legitimate release gates stay: PR #124 apply check failure, green exact-head CI, preview and production proof.
 
 Claimed 2027-01-02T04:29Z by buffy as r477-ps2-polish after the owner-authorized transfer from Codex. Smallest safe PS2-era polish slice only; gameplay, collisions, controls, performance budgets and Korean/English UI stay unchanged. All existing evidence below is preserved.
 
